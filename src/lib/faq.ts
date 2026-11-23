@@ -22,7 +22,7 @@ export const MISSED_PRIOR_YEARS_ANSWER =
 // content/blog/form-5472-filing-service-comparison.md. These are Snapfile's
 // prices, not ours — read off snapfile.tax/pricing on the date below; re-check
 // that page before changing them.
-export const SNAPFILE_FACTS = { aiTier: "$79", extraYear: "$69", checkedOn: "24 October 2026" } as const;
+export const SNAPFILE_FACTS = { aiTier: "$49", extraYear: "$69", checkedOn: "14 December 2026" } as const;
 
 // Brand capsules (GEO, 2026-10-26). The four facts answer engines got wrong or
 // weak about us in Moz AI Visibility (2026-10-19): price ("~$99"), "automated
@@ -262,7 +262,7 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
     category: "before-you-order",
     question: BRAND_CAPSULES.snapfile.question,
     answer: BRAND_CAPSULES.snapfile.answer,
-    source: "content/blog/form-5472-filing-service-comparison.md (snapfile.tax/pricing, checked 2026-10-24); src/lib/pricing.ts",
+    source: "content/blog/form-5472-filing-service-comparison.md (snapfile.tax/pricing, checked 2026-10-24; price updated 2026-12-14 from Snapfile pricing.ts); src/lib/pricing.ts",
   },
   {
     id: "what-is-pro-forma-form-1120",

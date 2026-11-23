@@ -290,7 +290,8 @@
     "s053": "We prepare Form 7004 and fax it to the IRS Ogden PIN Unit. It must be filed by the original due date.",
     "s054": "What do filers ask before they pay?",
     "s055": "Most popular",
-    "s056": "/ filing"
+    "s056": "/ filing",
+    "s057": "On a budget? Our affiliated service Snapfile prepares and faxes the same Form 5472 + pro forma 1120 package for {amount1} (no accountant review) at"
   },
   "services": {
     "hub": {
@@ -500,7 +501,7 @@
       },
       "is-form5472-prep-same-as-snapfile": {
         "q": "Is Form5472 Prep the same as Snapfile?",
-        "a": "They are separate services run by the same team. Snapfile sells a {amount1} filing (+{amount2} per additional past year) with an AI system review and no human tax professional, per snapfile.tax/pricing on 24 October 2026. At Form5472 Prep, from {amount3}, a tax accountant who holds an IRS PTIN reviews every package; Snapfile's human-review tier is fulfilled by us."
+        "a": "They are separate services run by the same team. Snapfile sells a {amount1} filing (+{amount2} per additional past year) with an AI system review and no human tax professional, per snapfile.tax/pricing on 14 December 2026. At Form5472 Prep, from {amount3}, a tax accountant who holds an IRS PTIN reviews every package; Snapfile's human-review tier is fulfilled by us."
       },
       "what-is-pro-forma-form-1120": {
         "q": "What is the pro forma Form 1120, and why is it attached?",
@@ -835,7 +836,7 @@
       },
       "snapfile": {
         "question": "Is Form5472 Prep the same as Snapfile?",
-        "answer": "They are separate services run by the same team. Snapfile sells a {amount1} filing (+{amount2} per additional past year) with an AI system review and no human tax professional, per snapfile.tax/pricing on 24 October 2026. At Form5472 Prep, from {amount3}, a tax accountant who holds an IRS PTIN reviews every package; Snapfile's human-review tier is fulfilled by us."
+        "answer": "They are separate services run by the same team. Snapfile sells a {amount1} filing (+{amount2} per additional past year) with an AI system review and no human tax professional, per snapfile.tax/pricing on 14 December 2026. At Form5472 Prep, from {amount3}, a tax accountant who holds an IRS PTIN reviews every package; Snapfile's human-review tier is fulfilled by us."
       }
     },
     "serviceFaqs": {

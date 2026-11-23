@@ -17,7 +17,7 @@ import {
 import { formatPrice } from "@/lib/utils";
 import { FaxReceiptProof } from "@/components/FaxReceiptProof";
 import { ComparisonTable, FILING_COMPARISON as EnglishFILING_COMPARISON } from "@/components/ComparisonTable";
-import { BRAND_CAPSULES as EnglishBRAND_CAPSULES, SERVICE_FACT_FAQS as EnglishSERVICE_FACT_FAQS } from "@/lib/faq";
+import { BRAND_CAPSULES as EnglishBRAND_CAPSULES, SERVICE_FACT_FAQS as EnglishSERVICE_FACT_FAQS, SNAPFILE_FACTS } from "@/lib/faq";
 import { ORG_REF, SITE_URL, SPEAKABLE, breadcrumbList, organizationDocument, pageMeta } from "@/lib/seo";
 import { getMarketingTranslator, type MarketingTranslator } from "@/i18n/marketing";
 import { localizedPath, type MarketingLocale } from "@/i18n/marketing/config";
@@ -255,6 +255,17 @@ function createPricing(locale: "en" | MarketingLocale, t: MarketingTranslator) {
             >
               {t("pricing.s039")}
             </Link>
+            .
+          </p>
+          {/* Affiliated budget option (same owner). Never imply Snapfile includes accountant review. */}
+          <p className="mt-3 text-center text-sm text-slate-600">
+            {t("pricing.s057", { amount1: SNAPFILE_FACTS.aiTier })}{" "}
+            <a
+              href="https://snapfile.tax/?utm_source=form5472prep&utm_medium=referral&utm_campaign=budget_option"
+              className="font-medium text-accent underline underline-offset-2 hover:text-accent-700"
+            >
+              snapfile.tax
+            </a>
             .
           </p>
 

@@ -290,7 +290,8 @@
     "s053": "我们准备 Form 7004，并传真至 IRS Ogden PIN Unit。必须在原截止日期前提交。",
     "s054": "客户付款前会问什么？",
     "s055": "热门方案",
-    "s056": "/ 次申报"
+    "s056": "/ 次申报",
+    "s057": "预算有限？我们的关联服务 Snapfile 以 {amount1} 准备并传真同样的 Form 5472 + 形式上的 1120 申报包（无会计师审核），网址："
   },
   "services": {
     "hub": {
@@ -500,7 +501,7 @@
       },
       "is-form5472-prep-same-as-snapfile": {
         "q": "Form5472 Prep 与 Snapfile 相同吗？",
-        "a": "两者是同一团队运营的独立服务。按 2026 年 10 月 24 日 snapfile.tax/pricing 所示，Snapfile 申报为 {amount1}（每增加一个往年加 {amount2}），由 AI 系统审核，无人工税务专业人员。Form5472 Prep 从 {amount3}起，每份文件包均由持有IRS PTIN的税务会计师审核；Snapfile 的人工审核方案由我们承办。"
+        "a": "两者是同一团队运营的独立服务。按 2026 年 12 月 14 日 snapfile.tax/pricing 所示，Snapfile 申报为 {amount1}（每增加一个往年加 {amount2}），由 AI 系统审核，无人工税务专业人员。Form5472 Prep 从 {amount3}起，每份文件包均由持有IRS PTIN的税务会计师审核；Snapfile 的人工审核方案由我们承办。"
       },
       "what-is-pro-forma-form-1120": {
         "q": "pro forma Form 1120 是什么，为什么需要附上？",
@@ -835,7 +836,7 @@
       },
       "snapfile": {
         "question": "Form5472 Prep 与 Snapfile 相同吗？",
-        "answer": "两者是同一团队运营的独立服务。按 2026 年 10 月 24 日 snapfile.tax/pricing 所示，Snapfile 申报为 {amount1}（每增加一个往年加 {amount2}），由 AI 系统审核，无人工税务专业人员。Form5472 Prep 从 {amount3}起，每份文件包均由持有IRS PTIN的税务会计师审核；Snapfile 的人工审核方案由我们承办。"
+        "answer": "两者是同一团队运营的独立服务。按 2026 年 12 月 14 日 snapfile.tax/pricing 所示，Snapfile 申报为 {amount1}（每增加一个往年加 {amount2}），由 AI 系统审核，无人工税务专业人员。Form5472 Prep 从 {amount3}起，每份文件包均由持有IRS PTIN的税务会计师审核；Snapfile 的人工审核方案由我们承办。"
       }
     },
     "serviceFaqs": {
