@@ -8,7 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/input";
 import {
   MULTI_YEAR_ADDON_CENTS,
-  multiYearAddonCents,
+  PARTNER_DISCOUNT_PER_ITEM_CENTS,
+  partnerDiscountCents,
+  partnerTotalPriceCents,
   tierInfo,
   totalPriceCents,
   promoDiscountCents,
@@ -46,6 +48,7 @@ export type ReviewStepFiling = {
   yearData?: { taxYear: number; rcsWhyMissed?: string | null }[];
   tier: string | null;
   funnelSource: string | null;
+  partnerId?: string | null;
 };
 
 // Layout: the step switches to two columns (details left, sticky order
@@ -126,17 +129,24 @@ export function ReviewStep({
     }
   }
 
-  const activeTier = tierInfo(pricedTierValue);
   const yearCount = filing.taxYears.length || 1;
   const extraYears = Math.max(0, yearCount - 1);
-  const addOnCents = multiYearAddonCents(yearCount);
-  const total = totalPriceCents(pricedTierValue, yearCount);
-  // Launch promotion — driven by the filing's funnelSource using the exact
-  // same helpers /api/checkout runs server-side, so the figure on this button
-  // is the figure Stripe charges. 0 for every non-promo filing, which makes
-  // dueNow === total and leaves this step rendering exactly as it always has.
-  const promoDiscount = promoDiscountCents(filing.funnelSource, total);
-  const dueNow = total - promoDiscount;
+  const partnerPricing = !!filing.partnerId || isPartner;
+  const retailTotal = totalPriceCents(pricedTierValue, yearCount);
+  const partnerDiscount = partnerPricing && !isTestFiling ? partnerDiscountCents(yearCount) : 0;
+  const activeTier = {
+    ...tierInfo(pricedTierValue),
+    priceCents: partnerPricing
+      ? partnerTotalPriceCents(pricedTierValue, 1)
+      : tierInfo(pricedTierValue).priceCents,
+  };
+  const addOnUnitCents = MULTI_YEAR_ADDON_CENTS - (partnerPricing ? PARTNER_DISCOUNT_PER_ITEM_CENTS : 0);
+  const addOnCents = isTestFiling ? 0 : extraYears * addOnUnitCents;
+  const total = partnerPricing ? partnerTotalPriceCents(pricedTierValue, yearCount) : retailTotal;
+  // Partner prices already include the per-year saving. Only a promotion's
+  // excess over that saving is shown here, so the discounts never stack.
+  const promoDiscount = isTestFiling ? 0 : Math.max(0, promoDiscountCents(filing.funnelSource, retailTotal) - partnerDiscount);
+  const dueNow = Math.max(0, total - promoDiscount);
   const [email, setEmail] = useState(filing.email ?? "");
   const [emailError, setEmailError] = useState<string | null>(null);
   const [paying, setPaying] = useState(false);
@@ -253,6 +263,7 @@ export function ReviewStep({
               />
               <div className="mt-4">
                 <TierChooser
+                  partnerPricing={partnerPricing}
                   selectedTier={selectedTier}
                   disabled={tierSaving}
                   onSelect={(key) => void handleSelectTier(key)}
@@ -261,7 +272,7 @@ export function ReviewStep({
               {extraYears > 0 && (
                 <p className="mt-3 text-xs text-slate-500">
                   {w("Prices shown are for the first tax year. Each additional past year adds")}{" "}
-                  {formatUsd(MULTI_YEAR_ADDON_CENTS)} {w(" on either plan.")}</p>
+                  {formatUsd(addOnUnitCents)} {w(" on either plan.")}</p>
               )}
               <IncludedFeatures features={sharedTierFeatures()} />
             </section>
@@ -325,6 +336,7 @@ export function ReviewStep({
             activeTier={activeTier}
             extraYears={extraYears}
             addOnCents={addOnCents}
+            addOnUnitCents={addOnUnitCents}
             promoDiscount={promoDiscount}
             total={total}
             dueNow={dueNow}

@@ -5,7 +5,7 @@ import { getCurrentPartner } from "@/lib/partner/auth";
 import { prisma } from "@/lib/prisma";
 import { stripe } from "@/lib/stripe";
 import { env } from "@/lib/env";
-import { MULTI_YEAR_ADDON_CENTS, MULTI_YEAR_ADDON_LABEL, multiYearAddonCents, tierInfo, isTestTier, resolveTier, promoDiscountCents, PROMO_LABEL } from "@/lib/pricing";
+import { MULTI_YEAR_ADDON_CENTS, MULTI_YEAR_ADDON_LABEL, multiYearAddonCents, tierInfo, isTestTier, resolveTier, promoDiscountCents, partnerDiscountCents, PROMO_LABEL } from "@/lib/pricing";
 import { generatePackage, type SignatureLocation } from "@/lib/pdf/generatePackage";
 import { filingToPackageInput } from "@/lib/pdf/packageInput";
 import { runPreflight } from "@/lib/pdf/preflight";
@@ -80,7 +80,16 @@ export async function POST(req: Request) {
   // persisted at draft creation) — never from anything in this request body.
   // Computed here, ahead of the session-reuse check below, because the amount
   // is what decides whether an existing session is still the right one.
-  const discountCents = promoDiscountCents(filing.funnelSource, expectedTotalCents);
+  const promoDiscount = promoDiscountCents(filing.funnelSource, expectedTotalCents);
+  const partnerDiscount = filing.partnerId && !isTestTier(filing.tier)
+    ? Math.min(expectedTotalCents, partnerDiscountCents(yearCount))
+    : 0;
+  // Owner decision 2026-11-29: partner and promo discounts never stack.
+  const partnerDiscountWins = partnerDiscount > 0 && partnerDiscount >= promoDiscount;
+  const discountCents = Math.max(partnerDiscount, promoDiscount);
+  const couponId = discountCents > 0
+    ? `f5472_${partnerDiscountWins ? "partner" : "promo50"}_${discountCents}`
+    : null;
   const expectedChargeCents = expectedTotalCents - discountCents;
 
   // ─── Re-pin the stored classification BEFORE anything can return early ───
@@ -310,20 +319,10 @@ export async function POST(req: Request) {
       quantity: extraYears,
     });
   }
-  // ─── Launch promotion ───
-  // expectedTotalCents / discountCents were computed above (the session-reuse
-  // check needs them). line_items above stay at FULL list price and the
-  // reduction rides as a Stripe coupon, so the customer sees the list price
-  // and a separate "−$50" on the Checkout page and on their receipt.
+  // Keep retail line items and apply the single winning discount through the
+  // same coupon path used by promotions. Reuse and Stripe see the same total.
   let discounts: Array<{ coupon: string }> | undefined;
-  if (discountCents > 0) {
-    // Deterministic coupon id, keyed on the amount off. The promotion is a
-    // FLAT $50 off the base fee (PROMO_DISCOUNT_CENTS) on either tier — not a
-    // percentage of the order — so in practice exactly one coupon object
-    // (f5472_promo50_5000) ever exists in the Stripe account. Keying on the
-    // amount rather than hardcoding the id keeps that true if the figure is
-    // ever retuned, without stamping a new amount onto the old coupon.
-    const couponId = `f5472_promo50_${discountCents}`;
+  if (couponId) {
     try {
       try {
         await stripe().coupons.retrieve(couponId);
@@ -333,7 +332,7 @@ export async function POST(req: Request) {
           amount_off: discountCents,
           currency: "usd",
           duration: "once",
-          name: PROMO_LABEL,
+          name: partnerDiscountWins ? "Partner pricing" : PROMO_LABEL,
         });
       }
     } catch (err) {
@@ -341,7 +340,7 @@ export async function POST(req: Request) {
       // discounted figure on the landing page and in the wizard; charging them
       // list price instead is a chargeback and an ad-policy violation. Fail the
       // request loudly instead.
-      console.error("[checkout] promo coupon setup failed — refusing to charge full price", err);
+      console.error("[checkout] discount coupon setup failed — refusing to charge full price", err);
       return NextResponse.json(
         { error: "We couldn't apply your discount. Nothing has been charged — please try again." },
         { status: 500 },
@@ -375,7 +374,9 @@ export async function POST(req: Request) {
     // a second one. The predecessor prevents replaying a session expired at an earlier price.
     // v2: the branded checkout sends different session params, and Stripe rejects a reused key
     // with different params, so keys from before the branding deploy must not be reused.
-    { idempotencyKey: `checkout_v3_${filing.id}_${tier.priceCents}_${yearCount}_${discountCents}_${filing.stripeSessionId ?? "initial"}` },
+    // v4: equal partner/promo amounts can use different coupon ids; include
+    // that identity so Stripe never replays a session with different params.
+    { idempotencyKey: `checkout_v4_${filing.id}_${tier.priceCents}_${yearCount}_${discountCents}_${couponId ?? "none"}_${filing.stripeSessionId ?? "initial"}` },
     (p, o) => stripe().checkout.sessions.create(p, o),
   );
 

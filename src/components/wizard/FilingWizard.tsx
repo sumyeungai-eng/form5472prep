@@ -14,7 +14,9 @@ import { COUNTRIES } from "@/lib/countries";
 import { normalizeUsStateCode } from "@/lib/pdf/textFormat";
 import {
   MULTI_YEAR_ADDON_CENTS,
-  multiYearAddonCents,
+  PARTNER_DISCOUNT_PER_ITEM_CENTS,
+  partnerTotalPriceCents,
+  isTestTier,
   tierInfo,
   totalPriceCents,
   promoTotalCents,
@@ -117,6 +119,7 @@ import { BUSINESS_ACTIVITIES } from "@/lib/irsCodes/presets";
 export { BUSINESS_ACTIVITIES };
 
 type Filing = {
+  partnerId?: string | null;
   id: string;
   email: string | null;
   llcName: string | null;
@@ -503,6 +506,7 @@ export const FilingWizard = forwardRef<FilingWizardHandle, FilingWizardProps>(fu
             onEditFormationDate={() => setStepKey("entity")}
             saving={saving}
             hidePrice={viewer === "client"}
+            partnerPricing={!!filing.partnerId || viewer === "partner"}
           />
         )}
         {stepKey === "rcs" && (
@@ -683,9 +687,11 @@ export const FilingWizard = forwardRef<FilingWizardHandle, FilingWizardProps>(fu
                 // Report the amount actually about to be charged (promo
                 // applied) so ad-platform value optimisation isn't trained on
                 // a price the customer never paid.
-                amountCents: promoTotalCents(
-                  filing.funnelSource,
-                  totalPriceCents(filing.tier, filing.taxYears.length || 1),
+                amountCents: Math.min(
+                  promoTotalCents(filing.funnelSource, totalPriceCents(filing.tier, filing.taxYears.length || 1)),
+                  filing.partnerId || viewer === "partner"
+                    ? partnerTotalPriceCents(filing.tier, filing.taxYears.length || 1)
+                    : Infinity,
                 ),
               });
               router.push(url);
@@ -1575,8 +1581,10 @@ export function YearsStep({
   onEditFormationDate,
   saving,
   hidePrice = false,
+  partnerPricing = !!filing.partnerId,
 }: {
   hidePrice?: boolean;
+  partnerPricing?: boolean;
   filing: Filing;
   onSubmit: (data: YearStepSubmitData) => Promise<void>;
   onFormReady?: (get: (() => YearStepSubmitData | null) | null) => void;
@@ -1771,9 +1779,13 @@ export function YearsStep({
   // filing.tier; this step only picks the year count. Each additional past
   // year adds a flat MULTI_YEAR_ADDON_CENTS on top of the tier base, on
   // either tier. The tier itself can be changed later on the Review step.
-  const activeTier = tierInfo(filing.tier);
+  const activeTier = {
+    ...tierInfo(filing.tier),
+    priceCents: partnerPricing ? partnerTotalPriceCents(filing.tier, 1) : tierInfo(filing.tier).priceCents,
+  };
+  const addOnUnitCents = MULTI_YEAR_ADDON_CENTS - (partnerPricing ? PARTNER_DISCOUNT_PER_ITEM_CENTS : 0);
   const extraYears = Math.max(0, selected.length - 1);
-  const addOnTotalCents = multiYearAddonCents(selected.length);
+  const addOnTotalCents = isTestTier(filing.tier) ? 0 : extraYears * addOnUnitCents;
   const totalCents = activeTier.priceCents + addOnTotalCents;
   // ── Form 7004 gate: which year it can rescue, and whether to ask ──────────
   // A 7004 covers exactly ONE tax year, and on a multi-year catch-up the only
@@ -2338,7 +2350,7 @@ export function YearsStep({
               {w(activeTier.label)}: {formatUsd(activeTier.priceCents)}
               {extraYears > 0 && (
                 <span className="text-slate-500">
-                  {" "}+ {extraYears} {w(" {count, plural, one {extra year} other {extra years}}", { count: extraYears })} × {formatUsd(MULTI_YEAR_ADDON_CENTS)} = {formatUsd(totalCents)}
+                  {" "}+ {extraYears} {w(" {count, plural, one {extra year} other {extra years}}", { count: extraYears })} × {formatUsd(addOnUnitCents)} = {formatUsd(totalCents)}
                 </span>
               )}
             </p>

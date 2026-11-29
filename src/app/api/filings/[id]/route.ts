@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getOwnedFiling, bindFilingToEmail, FilingAccessLostError, toClientFiling } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
-import { totalPriceCents, isTier } from "@/lib/pricing";
+import { totalPriceCents, partnerTotalPriceCents, isTier } from "@/lib/pricing";
 import { del } from "@/lib/storage";
 import { collectFilingStorageKeys, type FilingWithKeys } from "@/lib/filingStorageKeys";
 import { isValidPbaCode } from "@/lib/irsCodes";
@@ -560,7 +560,7 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
     // Tier is independent of year count in the new pricing model. Year count
     // drives a flat per-extra-year add-on layered on the chosen tier base.
     const tierValue = (data.tier as string) ?? filing.tier;
-    data.amountPaid = totalPriceCents(tierValue, years.length);
+    data.amountPaid = filing.partnerId ? partnerTotalPriceCents(tierValue, years.length) : totalPriceCents(tierValue, years.length);
     // Per-year delinquency drives DIIRSP. A FINAL short year's deadline is NOT
     // the following April 15 — it's the 15th day of the 4th month after the
     // dissolution month (IRC §6072 applied to the short period), so a final

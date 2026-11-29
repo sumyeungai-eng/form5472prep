@@ -2,7 +2,8 @@ import Link from "next/link";
 import { FolderOpen, Search } from "lucide-react";
 import { requirePartner } from "@/lib/partner/auth";
 import { prisma } from "@/lib/prisma";
-import { getTiersForSource } from "@/lib/pricing";
+import { getTiersForSource, partnerTotalPriceCents, MULTI_YEAR_ADDON_CENTS, PARTNER_DISCOUNT_PER_ITEM_CENTS } from "@/lib/pricing";
+import { formatUsd } from "@/lib/utils";
 import { timeAgo } from "@/lib/admin/filingPresence";
 import { PartnerHero } from "./PartnerHero";
 import { PartnerStatCards } from "./PartnerStatCards";
@@ -279,8 +280,9 @@ export default async function PartnerDashboard({
         )}
 
         <p className="mt-6 text-xs text-slate-500 leading-relaxed">
-          Each filing is paid for individually at checkout and signed by your client. Need volume
-          pricing or invoicing? Email{" "}
+          Standard {formatUsd(partnerTotalPriceCents("standard", 1))}, Express {formatUsd(partnerTotalPriceCents("express", 1))},
+          each extra past year {formatUsd(MULTI_YEAR_ADDON_CENTS - PARTNER_DISCOUNT_PER_ITEM_CENTS)}.
+          Fax included. Pay per filing, no platform fee. Your client signs; you pay. Need help? Email{" "}
           <a href="mailto:support@form5472prep.com" className="text-accent hover:underline">
             support@form5472prep.com
           </a>

@@ -97,6 +97,21 @@ export const TIER_ORDER: Tier[] = ["standard", "express"];
 export const MULTI_YEAR_ADDON_CENTS = 9900;
 export const MULTI_YEAR_ADDON_LABEL = "Additional past tax year";
 
+// Owner decision 2026-11-29: every partner gets $50 off the tier base and
+// each additional past tax year. Form 7004, EIN and ITIN prices are unchanged.
+export const PARTNER_DISCOUNT_PER_ITEM_CENTS = 5000;
+
+export function partnerDiscountCents(yearCount: number): number {
+  return PARTNER_DISCOUNT_PER_ITEM_CENTS * Math.max(1, yearCount);
+}
+
+export function partnerTotalPriceCents(
+  tierValue: string | null | undefined,
+  yearCount: number,
+): number {
+  return Math.max(0, totalPriceCents(tierValue, yearCount) - partnerDiscountCents(yearCount));
+}
+
 export const DEFAULT_TIER: Tier = "standard";
 
 // Admin-only test tier. Not in TIERS so it never appears on /pricing or
@@ -147,8 +162,8 @@ export const FAX_FEE_LABEL = "IRS fax delivery (included)";
 
 // Launch promotion ENDED 2026-08-19. Kept as a switch: add a funnelSource
 // string here to re-run a fixed-amount promotion in future. While this set is
-// empty, isPromoSource() always returns false and every order is charged full
-// list price.
+// empty, isPromoSource() always returns false and retail orders pay full
+// list price. Partner pricing is independent of this promotion switch.
 export const PROMO_SOURCES: ReadonlySet<string> = new Set<string>([]);
 
 // $50 off the base filing fee, so the ad's headline price is $99 on standard

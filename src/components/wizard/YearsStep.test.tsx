@@ -72,3 +72,13 @@ describe("YearsStep year picker", () => {
     expect(html).toContain(">2026<");
   });
 });
+
+describe("YearsStep partner price summary", () => {
+  it.each(["standard", "express"])("quotes %s partner base and extra years", (tier) => {
+    const html = render(draft({ partnerId: "p1", tier, taxYears: [2023, 2024, 2025], llcDateIncorporated: "2023-01-01T00:00:00.000Z" }));
+    expect(html).toContain(tier === "standard" ? "$99.00" : "$149.00");
+    expect(html).toContain("$49.00");
+    expect(html).toContain(tier === "standard" ? "$197.00" : "$247.00");
+    expect(html).not.toContain("$199.00");
+  });
+});

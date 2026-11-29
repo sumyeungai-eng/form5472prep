@@ -20,6 +20,7 @@ export function OrderSummary({
   activeTier,
   extraYears,
   addOnCents,
+  addOnUnitCents = MULTI_YEAR_ADDON_CENTS,
   promoDiscount,
   total,
   dueNow,
@@ -30,6 +31,7 @@ export function OrderSummary({
   activeTier: TierInfo;
   extraYears: number;
   addOnCents: number;
+  addOnUnitCents?: number;
   promoDiscount: number;
   total: number;
   dueNow: number;
@@ -77,7 +79,7 @@ export function OrderSummary({
           {extraYears > 0 && (
             <LineItem
               label={w("{v0} additional tax year{v1}", { v0: extraYears, v1: extraYears === 1 ? "" : "s" })}
-              detail={w("{v0} × {v1}", { v0: extraYears, v1: formatUsd(MULTI_YEAR_ADDON_CENTS) })}
+              detail={w("{v0} × {v1}", { v0: extraYears, v1: formatUsd(addOnUnitCents) })}
               amount={formatUsd(addOnCents)}
             />
           )}

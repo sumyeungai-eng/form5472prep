@@ -5,14 +5,14 @@ import { HowToSummary } from "@/components/HowToSummary";
 import { JsonLd } from "@/components/JsonLd";
 import { PartnerScreenshots } from "@/components/PartnerScreenshots";
 import { env } from "@/lib/env";
-import { EXPRESS_TURNAROUND, MULTI_YEAR_ADDON_CENTS, STANDARD_TURNAROUND, TIERS } from "@/lib/pricing";
+import { EXPRESS_TURNAROUND, MULTI_YEAR_ADDON_CENTS, STANDARD_TURNAROUND, PARTNER_DISCOUNT_PER_ITEM_CENTS, partnerTotalPriceCents } from "@/lib/pricing";
 import { formatPrice } from "@/lib/utils";
 import { CONTENT_LAST_REVIEWED, SPEAKABLE, breadcrumbList, howTo, organizationNode, pageMeta, AREA_SERVED } from "@/lib/seo";
 import { PartnerApplyForm } from "./PartnerApplyForm";
 
-const STD = formatPrice(TIERS.standard.priceCents);
-const EXP = formatPrice(TIERS.express.priceCents);
-const ADD = formatPrice(MULTI_YEAR_ADDON_CENTS);
+const STD = formatPrice(partnerTotalPriceCents("standard", 1));
+const EXP = formatPrice(partnerTotalPriceCents("express", 1));
+const ADD = formatPrice(MULTI_YEAR_ADDON_CENTS - PARTNER_DISCOUNT_PER_ITEM_CENTS);
 
 export const metadata: Metadata = {
   // `absolute` skips the root layout's "%s · Form5472 Prep" template so the
@@ -43,7 +43,7 @@ const faq = [
   },
   {
     q: "How does payment work?",
-    a: `You pay for each filing at checkout, at the same prices as direct customers: Standard ${STD} (ready in ${STANDARD_TURNAROUND}) or Express ${EXP} (ready to sign in ${EXPRESS_TURNAROUND}), +${ADD} per additional past year on either tier, IRS fax delivery included. Your clients never see our prices. The filing and the accountant review are identical on both tiers; only the speed differs. For volume pricing or consolidated invoicing, email support@form5472prep.com.`,
+    a: `You pay for each filing at checkout, at partner prices: Standard ${STD} (ready in ${STANDARD_TURNAROUND}) or Express ${EXP} (ready to sign in ${EXPRESS_TURNAROUND}), +${ADD} per additional past year on either tier, IRS fax delivery included. Your clients never see our prices. The filing and the accountant review are identical on both tiers; only the speed differs. Pay per filing, with no platform fee.`,
   },
   {
     q: "How do I become a partner?",
@@ -92,7 +92,7 @@ const HOW_TO_META = {
   totalTime: "PT10M", // Partner hands-on time per client filing, not IRS processing time.
   tools: ["Form5472 Prep partner dashboard", "Secure client review and sign link"],
   supplies: ["Client LLC information", "Client owner information", "Reportable transaction totals"],
-  cost: { currency: "USD", value: String(TIERS.standard.priceCents / 100) },
+  cost: { currency: "USD", value: String(partnerTotalPriceCents("standard", 1) / 100) },
 };
 
 export default function PartnersPage() {
@@ -148,9 +148,9 @@ export default function PartnersPage() {
             <p className="font-mono text-[11px] font-medium uppercase tracking-[0.15em] text-accent mb-1">
               Partner Program
             </p>
-            <p className="font-serif text-2xl font-semibold text-ink">Same pricing as direct</p>
+            <p className="font-serif text-2xl font-semibold text-ink">Partner pricing</p>
             <p className="text-sm text-slate-500 mt-1">
-              From {STD} per filing · fax included · no subscription
+              Standard {STD} · Express {EXP} · fax included
             </p>
             <a
               href="#apply"
@@ -170,7 +170,7 @@ export default function PartnersPage() {
                 "Approved within ~1 business day",
                 "Passwordless email sign-in",
                 "Pay per filing — no platform fee",
-                "Volume pricing available on request",
+                `Each extra past year ${ADD}`,
               ].map((item) => (
                 <li key={item} className="flex items-center gap-2">
                   <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0" />

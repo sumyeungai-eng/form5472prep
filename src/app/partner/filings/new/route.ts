@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentPartner } from "@/lib/partner/auth";
 import { prisma } from "@/lib/prisma";
-import { DEFAULT_TIER, totalPriceCents } from "@/lib/pricing";
+import { DEFAULT_TIER, partnerTotalPriceCents } from "@/lib/pricing";
 import { env } from "@/lib/env";
 
 export const runtime = "nodejs";
@@ -27,7 +27,7 @@ export async function GET() {
       partnerId: partner.id,
       status: "DRAFT",
       tier: DEFAULT_TIER,
-      amountPaid: totalPriceCents(DEFAULT_TIER, 0),
+      amountPaid: partnerTotalPriceCents(DEFAULT_TIER, 0),
       taxYears: [],
       funnelSource: "partner",
     },

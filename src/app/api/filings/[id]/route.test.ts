@@ -43,6 +43,7 @@ vi.mock("@/lib/storage", () => ({
 }));
 
 import { GET, PATCH } from "./route";
+import { partnerTotalPriceCents, totalPriceCents } from "@/lib/pricing";
 
 describe("customer filing API never exposes staff identities", () => {
   const stored = {
@@ -543,5 +544,28 @@ describe("filing PATCH Form 7004 extension fields", () => {
     );
 
     expect(res.status).toBe(400);
+  });
+});
+
+describe("PATCH draft amountPaid", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    db.update.mockImplementation(async ({ data }) => ({ id: "f1", ...data }));
+  });
+
+  it.each(["standard", "express"])("stores %s totals for partners and retail", async (tier) => {
+    for (const partnerId of ["p1", null]) {
+      for (const years of [1, 2, 3]) {
+        session.getOwnedFiling.mockResolvedValue({ id: "f1", status: "DRAFT", tier: "standard", partnerId, taxYears: [2025], isFinalReturn: false });
+        const res = await PATCH(new Request("http://x/api/filings/f1", {
+          method: "PATCH",
+          body: JSON.stringify({ tier, taxYears: Array.from({ length: years }, (_, i) => 2025 - i) }),
+        }), { params: { id: "f1" } });
+        expect(res.status).toBe(200);
+        expect(db.update).toHaveBeenLastCalledWith(expect.objectContaining({
+          data: expect.objectContaining({ amountPaid: partnerId ? partnerTotalPriceCents(tier, years) : totalPriceCents(tier, years) }),
+        }));
+      }
+    }
   });
 });

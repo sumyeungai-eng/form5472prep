@@ -11,6 +11,7 @@ import {
   promoTotalCents,
   tierInfo,
   totalPriceCents,
+  partnerTotalPriceCents,
 } from "@/lib/pricing";
 import { formatUsd } from "@/lib/utils";
 import { ReviewStep, type ReviewStepFiling } from "./ReviewStep";
@@ -184,5 +185,41 @@ describe("ReviewStep viewer modes", () => {
 
   it("retail view still has the email input", () => {
     expect(renderAs("retail")).toContain('type="email"');
+  });
+});
+
+describe("partner review prices", () => {
+  it.each(["standard", "express"])("shows %s partner prices for 1–3 years", (tier) => {
+    for (const years of [1, 2, 3]) {
+      const filing = { ...baseFiling, partnerId: "p1", tier, taxYears: Array.from({ length: years }, (_, i) => 2025 - i) };
+      const html = renderToStaticMarkup(<ReviewStep filing={filing} viewer="partner" onBack={() => {}} onPay={async () => {}} onSelectTier={async () => {}} saving={false} />);
+      expect(html).toContain(`Pay ${formatUsd(partnerTotalPriceCents(tier, years))} securely`);
+      expect(html).toContain(formatUsd(partnerTotalPriceCents("standard", 1)));
+      expect(html).toContain(formatUsd(partnerTotalPriceCents("express", 1)));
+      if (years > 1) expect(html).toContain(`${years - 1} × $49.00`);
+      expect(html).not.toContain("$199.00");
+      expect(html).not.toContain("$50 launch promotion");
+    }
+  });
+
+  it("does not stack the active $50 promotion on partner prices", () => {
+    const source = "__partner_review_promo__";
+    (PROMO_SOURCES as Set<string>).add(source);
+    try {
+      expect(render({ ...baseFiling, partnerId: "p1", funnelSource: source, taxYears: [2024, 2025] })).toContain("Pay $148.00 securely");
+    } finally {
+      (PROMO_SOURCES as Set<string>).delete(source);
+    }
+  });
+
+  it("keeps client review free of prices and payment buttons", () => {
+    const html = renderToStaticMarkup(<ReviewStep filing={{ ...baseFiling, partnerId: "p1" }} viewer="client" onBack={() => {}} onPay={async () => {}} onSelectTier={async () => {}} saving={false} />);
+    expect(html).not.toContain("$99");
+    expect(html).not.toContain("$149");
+    expect(html).not.toContain("Pay ");
+  });
+
+  it("keeps partner test orders at $0", () => {
+    expect(render({ ...baseFiling, partnerId: "p1", tier: "test", taxYears: [2023, 2024, 2025] })).toContain("Pay $0.00 securely");
   });
 });

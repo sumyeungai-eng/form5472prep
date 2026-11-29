@@ -3,7 +3,7 @@
 import { useWizardText } from "@/components/wizard/useWizardText";
 
 import { Check, Clock } from "lucide-react";
-import { TIERS, TIER_ORDER, type Tier } from "@/lib/pricing";
+import { TIERS, TIER_ORDER, partnerTotalPriceCents, type Tier } from "@/lib/pricing";
 import { formatUsd } from "@/lib/utils";
 import { tierOnlyFeatures } from "./tierFeatures";
 
@@ -14,8 +14,10 @@ export function TierChooser({
   selectedTier,
   disabled,
   onSelect,
+  partnerPricing = false,
 }: {
   selectedTier: Tier;
+  partnerPricing?: boolean;
   disabled: boolean;
   onSelect: (tier: Tier) => void;
 }) {
@@ -64,7 +66,7 @@ export function TierChooser({
               {w(info.subtitle)}
             </span>
             <span className="mt-3 block pl-7 font-serif text-2xl font-semibold tabular-nums tracking-tight text-ink">
-              {formatUsd(info.priceCents)}
+              {formatUsd(partnerPricing ? partnerTotalPriceCents(key, 1) : info.priceCents)}
             </span>
             {ownFeatures.length > 0 && (
               <ul className="ml-7 mt-3 space-y-1.5 border-t border-slate-200/80 pt-3 text-xs leading-snug text-slate-600">
