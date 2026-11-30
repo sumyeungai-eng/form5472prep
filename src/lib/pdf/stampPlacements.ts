@@ -162,7 +162,16 @@ export async function stampPlacements(
     }
     const page = pdf.getPage(idx);
     if (p.kind === "signature" || p.kind === "preparerSignature" || p.kind === "preparerName") {
-      page.drawImage(images.get(p.kind)!, { x: p.x, y: p.y, width: p.width, height: p.height });
+      const image = images.get(p.kind)!;
+      const scale = Math.min(p.width / image.width, p.height / image.height);
+      const width = image.width * scale;
+      const height = image.height * scale;
+      page.drawImage(image, {
+        x: p.x + (p.width - width) / 2,
+        y: p.y + (p.height - height) / 2,
+        width,
+        height,
+      });
     } else if ((p.kind === "date" || p.kind === "text") && textFont) {
       page.drawText(toPdfSafe(p.text), {
         x: p.x,

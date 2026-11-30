@@ -73,6 +73,37 @@ describe("stampPlacements", () => {
     expect(loaded.getPageCount()).toBe(1);
   });
 
+  it.each([
+    { boxWidth: 200, boxHeight: 32, width: 120, height: 32, offsetX: 40, offsetY: 0 },
+    { boxWidth: 180, boxHeight: 45, width: 168.75, height: 45, offsetX: 5.625, offsetY: 0 },
+    { boxWidth: 150, boxHeight: 40, width: 150, height: 40, offsetX: 0, offsetY: 0 },
+    { boxWidth: 150, boxHeight: 80, width: 150, height: 40, offsetX: 0, offsetY: 20 },
+  ])("contains and centres all three image kinds in a $boxWidth x $boxHeight box", async ({
+    boxWidth, boxHeight, width, height, offsetX, offsetY,
+  }) => {
+    const pdf = await PDFDocument.create();
+    pdf.addPage([612, 792]);
+    const pdfBytes = await pdf.save();
+    const pngBytes = new Uint8Array(await sharp({
+      create: { width: 600, height: 160, channels: 4, background: "#123456" },
+    }).png().toBuffer());
+    const draw = vi.spyOn(PDFPage.prototype, "drawImage");
+    try {
+      await stampPlacements(pdfBytes, pngBytes, [
+        { kind: "signature", page: 1, x: 17, y: 29, width: boxWidth, height: boxHeight },
+        { kind: "preparerSignature", page: 1, x: 17, y: 29, width: boxWidth, height: boxHeight },
+        { kind: "preparerName", page: 1, x: 17, y: 29, width: boxWidth, height: boxHeight },
+      ], pngBytes, pngBytes);
+
+      expect(draw).toHaveBeenCalledTimes(3);
+      for (const [, options] of draw.mock.calls) {
+        expect(options).toEqual({ x: 17 + offsetX, y: 29 + offsetY, width, height });
+      }
+    } finally {
+      draw.mockRestore();
+    }
+  });
+
   it("only accepts preparer signatures where the caller allows them", () => {
     const body = { placements: [{ kind: "preparerSignature", page: 1, x: 5, y: 5, width: 90, height: 30 }] };
     expect(parsePlacements(body)).toEqual({ ok: false, error: "preparer signatures are not supported here" });
