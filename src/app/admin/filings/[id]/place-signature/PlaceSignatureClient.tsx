@@ -988,6 +988,7 @@ function PreparerSignaturePad({
           className="mt-1 block w-full text-xs text-slate-700 file:mr-3 file:rounded file:border file:border-slate-300 file:bg-white file:px-3 file:py-1.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-600"
         />
       </label>
+      <p className="text-xs text-slate-600">Use dark ink on a white background for the cleanest result.</p>
       <p className="text-xs text-slate-600">PNG or JPEG, up to 5 MB. Clear to draw again.</p>
       {uploading && <p role="status" className="text-xs text-violet-800">Converting image…</p>}
       {uploadError && <p role="alert" className="text-xs text-rose-700">{uploadError}</p>}
