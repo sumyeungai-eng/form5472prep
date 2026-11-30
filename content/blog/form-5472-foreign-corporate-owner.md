@@ -2,7 +2,7 @@
 title: "Form 5472 When a Foreign Company Owns the US LLC"
 description: "A foreign company can wholly own a US disregarded LLC. Form 5472 must identify the direct and ultimate owners and related-party transactions."
 date: 2026-08-19
-updated: 2026-11-04
+updated: 2026-11-30
 author: "Form5472 Prep"
 tags: ["form-5472", "foreign-company", "corporate-owner", "related-parties"]
 draft: false
@@ -21,6 +21,8 @@ The [IRS single-member LLC page](https://www.irs.gov/businesses/small-businesses
 Form 5472 adds a limited reporting rule on top of that default classification. For tax years beginning on or after 1 January 2017, and ending on or after December 13, 2017, the IRS instructions treat a foreign-owned U.S. disregarded entity as separate from its owner and as a corporation only for section 6038A reporting. That special rule is why a disregarded LLC with a foreign corporate parent can still need a [pro forma Form 1120](/pro-forma-1120) and Form 5472.
 
 The U.S. LLC needs its own EIN for the Form 5472 package. The foreign parent does not simply write its home-country registration number where the LLC EIN belongs.
+
+The parent's home-country filings stay separate from the U.S. package. A UK limited company that owns a U.S. LLC, for example, still files its own Company Tax Return (CT600) with HMRC and its accounts with Companies House. Both can be filed online with software such as [Taxley](https://taxley.co.uk).
 
 ## Who is the direct owner and who is the ultimate owner?
 

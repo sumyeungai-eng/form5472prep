@@ -2,7 +2,7 @@
 title: "Form 5472 for UK Residents With a U.S. LLC"
 description: "Form 5472 for UK residents covers the annual filing package for a foreign-owned US LLC, reportable transactions, deadlines, and late-filing consequences."
 date: 2026-05-21
-updated: 2026-09-29
+updated: 2026-11-30
 author: "Form5472 Prep"
 tags: ["form-5472", "uk-residents", "foreign-owned-llc", "disregarded-entity"]
 draft: false
@@ -136,6 +136,8 @@ A common question, though technically outside the scope of Form 5472: do you owe
 Short answer: probably yes, because HMRC generally taxes UK residents on their worldwide income, and a US LLC that's a disregarded entity for US purposes doesn't create a US income tax liability for a non-US owner — but it may well create a UK income tax (or capital gains) liability depending on how the income is classified.
 
 This is a separate issue from your Form 5472 obligation. The IRS requirement exists regardless of your UK tax position. But it's worth talking to a UK accountant if you're extracting significant income from a US LLC, because HMRC and the IRS treat the same entity differently.
+
+If you also run a UK limited company, its UK filings are separate from your LLC's IRS filings. They generally include a Company Tax Return (CT600) to HMRC and accounts to Companies House, and software such as [Taxley](https://taxley.co.uk) supports filing them online.
 
 ---
 
