@@ -46,9 +46,15 @@ export async function POST(req: Request, { params }: { params: { id: string } })
     useSavedPreparerName?: unknown;
     rememberPreparerName?: unknown;
   };
+  if (principal.adminId && (body.useSavedPreparerSignature === "house" || body.useSavedPreparerName === "house")) {
+    return NextResponse.json({ error: "House images are for the shared admin login" }, { status: 403 });
+  }
   const parsed = parsePlacements(body, { allowPreparerSignature: true });
   if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
   const placements = parsed.placements;
+  // parsePlacements validates coordinates and strips metadata; retain the
+  // submitted version on each placement to bind House bytes to the preview.
+  const placementInputs = body.placements as { kind?: unknown; useHouseVersion?: unknown }[];
 
   const needsSignatureImage = placements.some((p) => p.kind === "signature");
   if (needsSignatureImage && !filing.signaturePngKey) {
@@ -73,7 +79,11 @@ export async function POST(req: Request, { params }: { params: { id: string } })
       bytes = decodePngDataUrl(image.png);
     } else if (image.saved === "house") {
       const setting = await prisma.appSetting.findUnique({ where: { key: HOUSE_PREPARER_KEYS[image.label] } });
-      if (setting?.value) bytes = await getStorageObject(setting.value).catch(() => null);
+      if (!setting?.value || placementInputs.filter((p) => p.kind === image.kind)
+        .some((p) => p.useHouseVersion !== setting.value)) {
+        return NextResponse.json({ error: "The house preparer image changed — reload to see the current one" }, { status: 409 });
+      }
+      bytes = await getStorageObject(setting.value).catch(() => null);
     } else if (image.saved === true && principal.adminId) {
       const admin = await prisma.admin.findUnique({
         where: { id: principal.adminId },
@@ -165,6 +175,7 @@ export async function POST(req: Request, { params }: { params: { id: string } })
         field: image.field,
         before: null,
         after: {
+          source: image.png !== undefined ? "drawn_or_uploaded" : image.saved === "house" ? "house" : "saved",
           [image.keyField]: filingCopyKey,
           signedBy: principal.email ?? "shared admin session",
           placements: placements.filter((p) => p.kind === image.kind).length,

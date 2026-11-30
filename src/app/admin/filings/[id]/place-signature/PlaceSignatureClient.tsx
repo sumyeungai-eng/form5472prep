@@ -122,10 +122,10 @@ export function PlaceSignatureClient({
   const [sigUrl, setSigUrl] = useState<string | null>(null);
   // Saved personal/house images use object URLs. New drawings and uploads
   // are PNG data URLs sent through the same save path.
-  const [preparerSig, setPreparerSig] = useState<{ url: string; source: "saved" | "house" | "drawn" | "uploaded" } | null>(null);
+  const [preparerSig, setPreparerSig] = useState<SavedPreparerImage | { url: string; source: "drawn" | "uploaded" } | null>(null);
   const [savedPreparerSig, setSavedPreparerSig] = useState<SavedPreparerImage | null>(null);
   const [padKind, setPadKind] = useState<"preparer" | "preparerName" | null>(null);
-  const [preparerName, setPreparerName] = useState<{ url: string; source: "saved" | "house" | "drawn" | "uploaded" } | null>(null);
+  const [preparerName, setPreparerName] = useState<SavedPreparerImage | { url: string; source: "drawn" | "uploaded" } | null>(null);
   const [savedPreparerName, setSavedPreparerName] = useState<SavedPreparerImage | null>(null);
   const [rememberPreparerName, setRememberPreparerName] = useState(canSavePreparerSignature);
   const [rememberPreparerSig, setRememberPreparerSig] = useState(canSavePreparerSignature);
@@ -225,7 +225,7 @@ export function PlaceSignatureClient({
     // time pdfjs needs them.
   }, [filingId, resolvedEndpoints.pdf, resolvedEndpoints.signaturePng]);
 
-  // Prefer the admin's personal image, otherwise use the house image.
+  // Personal logins load their own images; only shared logins load House.
   useEffect(() => {
     if (!allowPreparerSignature) return;
     let cancelled = false;
@@ -240,8 +240,10 @@ export function PlaceSignatureClient({
           if (!saved || cancelled) return;
           const url = URL.createObjectURL(saved.blob);
           objectUrls.push(url);
-          const image = { url, source: saved.source };
+          const { blob: _blob, ...savedImage } = saved;
+          const image = { url, ...savedImage };
           tool.setSaved(image);
+          // Keep any drawing/upload chosen while the saved image was loading.
           tool.setImage((cur) => cur ?? image);
         } catch {
           // No saved drawing — the admin can draw one.
@@ -409,8 +411,10 @@ export function PlaceSignatureClient({
       const pdfX = p.cssX / RENDER_SCALE;
       const pdfYBottom = size.heightPts - (p.cssY + p.cssHeight) / RENDER_SCALE;
       if (p.kind === "signature" || p.kind === "preparer" || p.kind === "preparerName") {
+        const image = p.kind === "preparer" ? preparerSig : p.kind === "preparerName" ? preparerName : null;
         return {
           kind: p.kind === "preparer" ? ("preparerSignature" as const) : p.kind,
+          ...(image?.source === "house" ? { useHouseVersion: image.useHouseVersion } : {}),
           page: p.pageIndex + 1,
           x: pdfX,
           y: pdfYBottom,
@@ -1030,7 +1034,7 @@ export function PreparerSignaturePad({
           </label>
         ) : (
           <span className="text-slate-500">
-            Signed in with the shared admin password. To save this {kind} for all logins, use Manage saved images.
+            Signed in with the shared admin password. To save this {kind} for the shared admin login, use Manage saved images.
           </span>
         ))}
         <div className="flex-1" />

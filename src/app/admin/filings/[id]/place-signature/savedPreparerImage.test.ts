@@ -14,24 +14,28 @@ describe.each(["name", "signature"] as const)("saved preparer %s precedence", ki
     expect(fetchMock).toHaveBeenCalledExactlyOnceWith(endpoint, { cache: "no-store" });
   });
 
-  it("falls back to the matching house image when personal is absent", async () => {
-    const blob = new Blob(["house"]);
-    fetchMock.mockResolvedValueOnce({ ok: false, status: 404 }).mockResolvedValueOnce({ ok: true, blob: async () => blob });
-    expect(await loadSavedPreparerImage(kind, true)).toEqual({ blob, source: "house" });
-    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([endpoint, `${endpoint}&scope=house`]);
+  it("offers no house fallback when the personal image is absent", async () => {
+    fetchMock.mockResolvedValueOnce({ ok: false, status: 404 });
+    expect(await loadSavedPreparerImage(kind, true)).toBeNull();
+    expect(fetchMock).toHaveBeenCalledExactlyOnceWith(endpoint, { cache: "no-store" });
   });
 
   it("preselects house directly for shared sessions", async () => {
     const blob = new Blob(["shared"]);
-    fetchMock.mockResolvedValueOnce({ ok: true, blob: async () => blob });
-    expect(await loadSavedPreparerImage(kind, false)).toEqual({ blob, source: "house" });
+    fetchMock.mockResolvedValueOnce({ ok: true, blob: async () => blob, headers: new Headers({ "X-Preparer-Image-Version": "house_version.png" }) });
+    expect(await loadSavedPreparerImage(kind, false)).toEqual({ blob, source: "house", useHouseVersion: "house_version.png" });
     expect(fetchMock).toHaveBeenCalledExactlyOnceWith(`${endpoint}&scope=house`, { cache: "no-store" });
   });
 
-  it("returns no option when neither image is saved", async () => {
+  it("does not offer an unversioned house preview", async () => {
+    fetchMock.mockResolvedValueOnce({ ok: true, blob: async () => new Blob(["shared"]), headers: new Headers() });
+    expect(await loadSavedPreparerImage(kind, false)).toBeNull();
+  });
+
+  it("returns no option when the shared login has no house image", async () => {
     fetchMock.mockResolvedValue({ ok: false, status: 404 });
-    expect(await loadSavedPreparerImage(kind, true)).toBeNull();
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(await loadSavedPreparerImage(kind, false)).toBeNull();
+    expect(fetchMock).toHaveBeenCalledExactlyOnceWith(`${endpoint}&scope=house`, { cache: "no-store" });
   });
 
   it("does not replace an inaccessible personal image with a house image", async () => {

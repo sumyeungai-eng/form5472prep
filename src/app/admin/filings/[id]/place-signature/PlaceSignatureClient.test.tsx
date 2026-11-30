@@ -89,7 +89,7 @@ describe("preparer image upload", () => {
   it.each(["name", "signature"] as const)("shared sessions preselect and can reselect the House preparer %s option", async kind => {
     personalLogin = false;
     const fetchMock = vi.fn().mockImplementation(async (url: string) => ({
-      ok: true, blob: async () => new Blob([url]),
+      ok: true, blob: async () => new Blob([url]), headers: new Headers({ "X-Preparer-Image-Version": `${url}.png` }),
     }));
     vi.stubGlobal("fetch", fetchMock);
     const createUrl = vi.spyOn(URL, "createObjectURL").mockImplementation(() => `blob:saved-${createUrl.mock.calls.length}`);
@@ -121,8 +121,7 @@ describe("preparer image upload", () => {
     personalLogin = ownLogin;
     const fetchMock = vi.fn().mockImplementation(async (url: string, options?: RequestInit) => {
       if (options?.method === "POST") return { ok: true, json: async () => ({ pagesSigned: 1 }) };
-      if (url === "/api/admin/preparer-signature?kind=name") return { ok: false, status: 404 };
-      return { ok: true, blob: async () => new Blob([url]) };
+      return { ok: true, blob: async () => new Blob([url]), headers: new Headers({ "X-Preparer-Image-Version": `${url}.png` }) };
     });
     vi.stubGlobal("fetch", fetchMock);
     const createUrl = vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:saved");
@@ -142,16 +141,62 @@ describe("preparer image upload", () => {
       render();
     }
     place();
-    expect(click("Preparer name")).toContain("House preparer name");
+    expect(click("Preparer name")).toContain(ownLogin ? "Your saved name" : "House preparer name");
     place();
     const save = hostProps("button").find(props => Array.isArray(props.children) && props.children.includes("Save signed PDF"))!;
     await save.onClick!({} as MouseEvent<HTMLButtonElement>);
     const [url, options] = fetchMock.mock.calls.find(([, options]) => options?.method === "POST")!;
     expect(url).toBe("/api/admin/filings/filing_1/place-signature");
     expect(JSON.parse(options.body)).toEqual({
-      placements: [expect.objectContaining({ kind: "preparerSignature" }), expect.objectContaining({ kind: "preparerName" })],
-      useSavedPreparerSignature: ownLogin ? true : "house", useSavedPreparerName: "house",
+      placements: [expect.objectContaining({ kind: "preparerSignature", ...(ownLogin ? {} : { useHouseVersion: "/api/admin/preparer-signature?kind=signature&scope=house.png" }) }),
+        expect.objectContaining({ kind: "preparerName", ...(ownLogin ? {} : { useHouseVersion: "/api/admin/preparer-signature?kind=name&scope=house.png" }) })],
+      useSavedPreparerSignature: ownLogin ? true : "house", useSavedPreparerName: ownLogin ? true : "house",
     });
+    if (ownLogin) expect(JSON.parse(options.body).placements.every((p: Record<string, unknown>) => !("useHouseVersion" in p))).toBe(true);
+    cleanup();
+  });
+
+  it.each(["name", "signature"] as const)("personal logins with no saved %s can draw/upload without a House option", async kind => {
+    const fetchMock = vi.fn().mockImplementation(async (url: string) => url.includes("scope=house")
+      ? { ok: true, blob: async () => new Blob(["house"]) }
+      : { ok: false, status: 404 });
+    vi.stubGlobal("fetch", fetchMock);
+    const createUrl = vi.spyOn(URL, "createObjectURL");
+    render();
+    const cleanup = hooks.savedEffects[0]();
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    // Let both async loaders finish before inspecting the rendered options.
+    await Promise.resolve();
+    render();
+    expect(createUrl).not.toHaveBeenCalled();
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
+      "/api/admin/preparer-signature?kind=signature", "/api/admin/preparer-signature?kind=name",
+    ]);
+    const html = click(`Preparer ${kind}`);
+    expect(html).toContain("Upload image");
+    expect(html).not.toContain("House preparer");
+    expect(hostProps("img").some(props => props.alt === `your preparer ${kind}`)).toBe(false);
+    await upload();
+    expect(click(`Use this ${kind}`)).toContain("Uploaded image");
+    cleanup();
+  });
+
+  it.each([true, false])("keeps an upload selected when saved images arrive later (personal login=%s)", async ownLogin => {
+    personalLogin = ownLogin;
+    let resolveImage!: (response: { ok: boolean; blob: () => Promise<Blob>; headers: Headers }) => void;
+    const pending = new Promise<{ ok: boolean; blob: () => Promise<Blob>; headers: Headers }>(resolve => { resolveImage = resolve; });
+    vi.stubGlobal("fetch", vi.fn().mockReturnValue(pending));
+    const createUrl = vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:saved");
+    render();
+    const cleanup = hooks.savedEffects[0]();
+    click("Preparer name");
+    await upload();
+    click("Use this name");
+    resolveImage({ ok: true, blob: async () => new Blob(["saved"]), headers: new Headers({ "X-Preparer-Image-Version": "house_saved.png" }) });
+    await vi.waitFor(() => expect(createUrl).toHaveBeenCalledTimes(2));
+    render();
+    expect(hostProps("img").find(props => props.alt === "your preparer name")?.src).toBe("data:image/png;base64,bmFtZQ==");
+    expect(click("Write a new one")).toContain(ownLogin ? "Use My saved name" : "Use House preparer name");
     cleanup();
   });
 

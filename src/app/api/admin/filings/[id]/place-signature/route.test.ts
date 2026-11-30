@@ -38,6 +38,8 @@ import { MAX_PREPARER_SIGNATURE_BYTES } from "@/lib/pdf/preparerSignature";
 const params = { params: { id: "filing_1" } };
 const preparerPlacement = { kind: "preparerSignature", page: 2, x: 400, y: 80, width: 90, height: 30 };
 const namePlacement = { ...preparerPlacement, kind: "preparerName", width: 200, height: 32 };
+const houseSignaturePlacement = { ...preparerPlacement, useHouseVersion: "house_preparer_signature_key.png" };
+const houseNamePlacement = { ...namePlacement, useHouseVersion: "house_preparer_name_key.png" };
 const clientPlacement = { kind: "signature", page: 1, x: 100, y: 80, width: 90, height: 30 };
 let pngDataUrl = "";
 let savedPng: Uint8Array;
@@ -120,9 +122,9 @@ describe("place-signature with a preparer signature", () => {
     expect(db.adminUpdate).not.toHaveBeenCalled();
   });
 
-  it.each([null, "admin_1"])("resolves house name and signature independently for admin %s", async adminId => {
-    auth.getAdminPrincipal.mockResolvedValue({ adminId, email: null });
-    const response = await post({ placements: [preparerPlacement, namePlacement],
+  it("stamps matching house versions independently for the shared login", async () => {
+    auth.getAdminPrincipal.mockResolvedValue({ adminId: null, email: null });
+    const response = await post({ placements: [houseSignaturePlacement, houseNamePlacement],
       useSavedPreparerSignature: "house", useSavedPreparerName: "house" });
     expect(response.status).toBe(200);
     expect(db.settingFind.mock.calls).toEqual([
@@ -139,6 +141,59 @@ describe("place-signature with a preparer signature", () => {
     expect(log.logFilingChange).toHaveBeenCalledTimes(2);
   });
 
+  it.each([
+    { placement: houseSignaturePlacement, selector: "useSavedPreparerSignature" },
+    { placement: houseNamePlacement, selector: "useSavedPreparerName" },
+  ])("rejects a changed or unversioned house preview for $selector before any writes", async ({ placement, selector }) => {
+    auth.getAdminPrincipal.mockResolvedValue({ adminId: null, email: null });
+    for (const useHouseVersion of ["old_preview.png", undefined, null, 42]) {
+      const response = await post({ placements: [{ ...placement, useHouseVersion }], [selector]: "house" });
+      expect(response.status).toBe(409);
+      expect(await response.json()).toEqual({ error: "The house preparer image changed — reload to see the current one" });
+    }
+    expect(storage.get).not.toHaveBeenCalled();
+    expect(stamp.stampPlacements).not.toHaveBeenCalled();
+    expect(storage.put).not.toHaveBeenCalled();
+    expect(storage.putPdf).not.toHaveBeenCalled();
+    expect(db.filingUpdate).not.toHaveBeenCalled();
+    expect(log.logFilingChange).not.toHaveBeenCalled();
+  });
+
+  it("checks every house placement's version, including a stale second placement", async () => {
+    auth.getAdminPrincipal.mockResolvedValue({ adminId: null, email: null });
+    const response = await post({ placements: [houseSignaturePlacement, { ...houseSignaturePlacement, useHouseVersion: "old.png" }],
+      useSavedPreparerSignature: "house" });
+    expect(response.status).toBe(409);
+    expect(stamp.stampPlacements).not.toHaveBeenCalled();
+    expect(storage.putPdf).not.toHaveBeenCalled();
+  });
+
+  it.each(["useSavedPreparerSignature", "useSavedPreparerName"])("rejects personal login house requests via %s before any image writes", async field => {
+    const response = await post({ placements: [preparerPlacement, namePlacement], [field]: "house" });
+    expect(response.status).toBe(403);
+    expect(await response.json()).toEqual({ error: "House images are for the shared admin login" });
+    expect(db.settingFind).not.toHaveBeenCalled();
+    expect(storage.get).not.toHaveBeenCalled();
+    expect(storage.put).not.toHaveBeenCalled();
+    expect(storage.putPdf).not.toHaveBeenCalled();
+    expect(db.filingUpdate).not.toHaveBeenCalled();
+    expect(log.logFilingChange).not.toHaveBeenCalled();
+  });
+
+  it.each(["house", "saved", "drawn_or_uploaded"] as const)("audits source %s for both preparer images", async source => {
+    if (source === "house") auth.getAdminPrincipal.mockResolvedValue({ adminId: null, email: null });
+    const body = source === "drawn_or_uploaded"
+      ? { preparerSignaturePng: pngDataUrl, preparerNamePng: pngDataUrl,
+          useSavedPreparerSignature: true, useSavedPreparerName: true }
+      : { useSavedPreparerSignature: source === "house" ? "house" : true, useSavedPreparerName: source === "house" ? "house" : true };
+    expect((await post({ placements: source === "house" ? [houseSignaturePlacement, houseNamePlacement] : [preparerPlacement, namePlacement], ...body })).status).toBe(200);
+    for (const field of ["preparer_signature", "preparer_name"]) {
+      expect(log.logFilingChange).toHaveBeenCalledWith(expect.objectContaining({
+        field, after: expect.objectContaining({ source }),
+      }));
+    }
+  });
+
   it("keeps a personal choice personal even when a house image is available", async () => {
     expect((await post({ placements: [namePlacement], useSavedPreparerName: true })).status).toBe(200);
     expect(db.settingFind).not.toHaveBeenCalled();
@@ -146,10 +201,11 @@ describe("place-signature with a preparer signature", () => {
   });
 
   it.each(["absent setting", "missing blob", "corrupt blob"])("rejects an unusable house name (%s) without substituting another kind", async failure => {
+    auth.getAdminPrincipal.mockResolvedValue({ adminId: null, email: null });
     if (failure === "absent setting") db.settingFind.mockResolvedValueOnce(null);
     if (failure === "missing blob") storage.get.mockRejectedValueOnce(new Error("missing"));
     if (failure === "corrupt blob") storage.get.mockResolvedValueOnce(new Uint8Array([1, 2, 3]));
-    expect((await post({ placements: [namePlacement], useSavedPreparerName: "house" })).status).toBe(400);
+    expect((await post({ placements: [houseNamePlacement], useSavedPreparerName: "house" })).status).toBe(failure === "absent setting" ? 409 : 400);
     expect(db.settingFind).toHaveBeenCalledExactlyOnceWith({ where: { key: "house_preparer_name_key" } });
     expect(db.adminFind).not.toHaveBeenCalled();
     expect(stamp.stampPlacements).not.toHaveBeenCalled();
@@ -183,7 +239,7 @@ describe("place-signature with a preparer signature", () => {
       preparerNameKey: expect.stringMatching(/^admin_admin_1_preparer_name_\d+_[0-9a-f]{8}\.png$/),
     } });
     expect(log.logFilingChange).toHaveBeenCalledWith({ filingId: "filing_1", adminId: "admin_1", source: "admin",
-      field: "preparer_name", before: null, after: { preparerNameKey: key, signedBy: "preparer@example.test", placements: 1 } });
+      field: "preparer_name", before: null, after: { source: "drawn_or_uploaded", preparerNameKey: key, signedBy: "preparer@example.test", placements: 1 } });
   });
 
   it("reuses only the personal admin's saved name, without overwriting their signature", async () => {

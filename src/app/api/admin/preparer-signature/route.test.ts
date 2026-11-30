@@ -22,6 +22,8 @@ describe.each([
     vi.clearAllMocks();
     auth.getAdminPrincipal.mockResolvedValue({ adminId: "personal_1", email: "staff@example.test" });
     db.findUnique.mockResolvedValue({ preparerSignatureKey: "signature.png", preparerNameKey: "name.png" });
+    db.update.mockReset().mockResolvedValue({});
+    storage.put.mockReset().mockResolvedValue("stored");
     storage.get.mockResolvedValue(new Uint8Array([1, 2, 3]));
   });
 
@@ -43,9 +45,44 @@ describe.each([
     expect(storage.get).toHaveBeenCalledExactlyOnceWith(saved);
   });
 
-  it("forgets only the selected drawing", async () => {
+  it("audits the real before key before forgetting only the selected drawing", async () => {
     expect((await DELETE(request())).status).toBe(200);
     expect(db.update).toHaveBeenCalledExactlyOnceWith({ where: { id: "personal_1" }, data: { [key]: null } });
+    const [auditKey, auditBytes, contentType] = storage.put.mock.calls[0];
+    expect(auditKey).toMatch(/^admin_personal_1_preparer_(name|signature)_\d+_[0-9a-f]{8}\.png\.audit\.json$/);
+    expect(contentType).toBe("application/json");
+    expect(JSON.parse(Buffer.from(auditBytes).toString())).toEqual({
+      adminId: "personal_1", source: "admin", scope: "personal", action: "delete",
+      field: key === "preparerNameKey" ? "preparer_name" : "preparer_signature",
+      before: saved, after: null, changedAt: expect.any(String),
+    });
+    expect(storage.put.mock.invocationCallOrder[0]).toBeLessThan(db.update.mock.invocationCallOrder[0]);
+  });
+
+  it("keeps the personal image when its delete audit cannot be written", async () => {
+    storage.put.mockRejectedValueOnce(new Error("audit unavailable"));
+    const response = await DELETE(request());
+    expect(response.status).toBe(500);
+    expect(await response.json()).toEqual({ error: "Could not delete the preparer image. Please try again." });
+    expect(db.update).not.toHaveBeenCalled();
+  });
+
+  it("marks a personal delete audit failed after a database failure and preserves before on retry", async () => {
+    db.update.mockRejectedValueOnce(new Error("database unavailable"));
+    expect((await DELETE(request())).status).toBe(500);
+    const [auditKey, bytes] = storage.put.mock.calls[0];
+    expect(JSON.parse(Buffer.from(bytes).toString()).before).toBe(saved);
+    const [failedKey, failedBytes] = storage.put.mock.calls[1];
+    expect(failedKey).toBe(`${auditKey}.failed.json`);
+    expect(JSON.parse(Buffer.from(failedBytes).toString())).toEqual({
+      auditKey, status: "failed", reason: "database change failed", failedAt: expect.any(String),
+    });
+    expect(storage.put.mock.invocationCallOrder[0]).toBeLessThan(db.update.mock.invocationCallOrder[0]);
+    expect(db.update.mock.invocationCallOrder[0]).toBeLessThan(storage.put.mock.invocationCallOrder[1]);
+    expect((await DELETE(request())).status).toBe(200);
+    const [retryKey, retryBytes] = storage.put.mock.calls[2];
+    expect(retryKey).not.toBe(auditKey);
+    expect(JSON.parse(Buffer.from(retryBytes).toString()).before).toBe(saved);
   });
 
   it("returns 404 for an absent drawing without falling back to the other kind", async () => {
@@ -69,13 +106,16 @@ describe.each([
     expect(storage.get).not.toHaveBeenCalled();
   });
 
-  it("shared-password sessions have nothing to reuse or forget", async () => {
+  it("shared-password sessions have no personal image and cannot delete one", async () => {
     auth.getAdminPrincipal.mockResolvedValue({ adminId: null });
     expect((await GET(request())).status).toBe(404);
-    expect((await DELETE(request())).status).toBe(200);
+    const response = await DELETE(request());
+    expect(response.status).toBe(403);
+    expect(await response.json()).toEqual({ error: "Sign in with your own admin email to delete images" });
     expect(db.findUnique).not.toHaveBeenCalled();
     expect(db.update).not.toHaveBeenCalled();
     expect(storage.get).not.toHaveBeenCalled();
+    expect(storage.put).not.toHaveBeenCalled();
   });
 });
 
@@ -104,6 +144,7 @@ describe.each(["name", "signature"] as const)("house preparer %s", kind => {
     expect(new Uint8Array(await response.arrayBuffer())).toEqual(new Uint8Array([1, 2, 3]));
     expect(settings.findUnique).toHaveBeenCalledExactlyOnceWith({ where: { key: settingKey } });
     expect(storage.get).toHaveBeenCalledExactlyOnceWith(savedKey);
+    expect(response.headers.get("X-Preparer-Image-Version")).toBe(savedKey);
     expect(db.findUnique).not.toHaveBeenCalled();
   });
 
@@ -123,6 +164,7 @@ describe.each(["name", "signature"] as const)("house preparer %s", kind => {
       actor: adminId ?? "shared", source: "admin", scope: "house", action: "save", field: `preparer_${kind}`,
       before: savedKey, after: key, changedAt: expect.any(String),
     });
+    expect(storage.put.mock.invocationCallOrder[1]).toBeLessThan(settings.upsert.mock.invocationCallOrder[0]);
     expect(db.update).not.toHaveBeenCalled();
     expect(filing.update).not.toHaveBeenCalled();
   });
@@ -136,7 +178,61 @@ describe.each(["name", "signature"] as const)("house preparer %s", kind => {
       actor: adminId ?? "shared", source: "admin", scope: "house", action: "delete", field: `preparer_${kind}`,
       before: savedKey, after: null, changedAt: expect.any(String),
     });
+    expect(storage.put.mock.invocationCallOrder[0]).toBeLessThan(settings.deleteMany.mock.invocationCallOrder[0]);
     expect(db.update).not.toHaveBeenCalled();
+  });
+
+  it.each(["save", "delete"])("keeps the house setting when the %s audit cannot be written", async action => {
+    if (action === "save") storage.put.mockResolvedValueOnce("stored");
+    storage.put.mockRejectedValueOnce(new Error("audit unavailable"));
+    const png = await sharp({ create: { width: 3, height: 3, channels: 4, background: "#fff" } }).png().toBuffer();
+    const response = action === "save"
+      ? await POST(request("POST", { png: `data:image/png;base64,${png.toString("base64")}` }))
+      : await DELETE(request("DELETE"));
+    expect(response.status).toBe(500);
+    expect(await response.json()).toEqual({ error: `Could not ${action === "save" ? "save" : "delete"} the preparer image. Please try again.` });
+    expect(settings.upsert).not.toHaveBeenCalled();
+    expect(settings.deleteMany).not.toHaveBeenCalled();
+  });
+
+  it.each(["save", "delete"])("marks the house %s audit failed when the setting change fails", async action => {
+    const change = action === "save" ? settings.upsert : settings.deleteMany;
+    change.mockRejectedValueOnce(new Error("database unavailable"));
+    const png = await sharp({ create: { width: 3, height: 3, channels: 4, background: "#fff" } }).png().toBuffer();
+    const response = action === "save"
+      ? await POST(request("POST", { png: `data:image/png;base64,${png.toString("base64")}` }))
+      : await DELETE(request("DELETE"));
+    expect(response.status).toBe(500);
+    const auditIndex = action === "save" ? 1 : 0;
+    expect(storage.put).toHaveBeenCalledTimes(auditIndex + 2);
+    const [auditKey, auditBytes] = storage.put.mock.calls[auditIndex];
+    expect(JSON.parse(Buffer.from(auditBytes).toString())).toEqual(expect.objectContaining({
+      before: savedKey, scope: "house", action,
+    }));
+    const [failedKey, failedBytes, contentType] = storage.put.mock.calls[auditIndex + 1];
+    expect(failedKey).toBe(`${auditKey}.failed.json`);
+    expect(contentType).toBe("application/json");
+    expect(JSON.parse(Buffer.from(failedBytes).toString())).toEqual({
+      auditKey, status: "failed", reason: "database change failed", failedAt: expect.any(String),
+    });
+    expect(storage.put.mock.invocationCallOrder[auditIndex]).toBeLessThan(change.mock.invocationCallOrder[0]);
+    expect(change.mock.invocationCallOrder[0]).toBeLessThan(storage.put.mock.invocationCallOrder[auditIndex + 1]);
+  });
+
+  it.each(["audit", "setting"])("retains the original before key when DELETE is retried after a failed %s write", async failure => {
+    let current: string | null = savedKey;
+    settings.findUnique.mockImplementation(async () => current ? { key: settingKey, value: current } : null);
+    settings.deleteMany.mockImplementation(async () => { current = null; return { count: 1 }; });
+    if (failure === "audit") storage.put.mockRejectedValueOnce(new Error("audit unavailable"));
+    else settings.deleteMany.mockRejectedValueOnce(new Error("database unavailable"));
+    expect((await DELETE(request("DELETE"))).status).toBe(500);
+    expect(current).toBe(savedKey);
+    expect((await DELETE(request("DELETE"))).status).toBe(200);
+    expect(current).toBeNull();
+    const attempts = storage.put.mock.calls.filter(([key]) => !key.endsWith(".failed.json"));
+    expect(attempts).toHaveLength(2);
+    expect(new Set(attempts.map(([key]) => key)).size).toBe(2);
+    for (const [, bytes] of attempts) expect(JSON.parse(Buffer.from(bytes).toString()).before).toBe(savedKey);
   });
 
   it("does not fall back to another image when a setting or blob is missing", async () => {
@@ -199,6 +295,7 @@ describe("saving personal preparer images without a filing", () => {
     auth.getAdminPrincipal.mockResolvedValue({ adminId: "personal_1", email: "staff@example.test" });
     storage.put.mockReset().mockResolvedValue("stored");
     db.update.mockReset().mockResolvedValue({});
+    db.findUnique.mockReset().mockResolvedValue({ preparerSignatureKey: "old_signature.png", preparerNameKey: "old_name.png" });
     png = await sharp({ create: { width: 600, height: 160, channels: 4, background: "#fff" } }).png().toBuffer();
   });
 
@@ -214,7 +311,7 @@ describe("saving personal preparer images without a filing", () => {
     expect(key).toMatch(new RegExp(`^admin_personal_1_${field}_\\d+_[0-9a-f]{8}\\.png$`));
     expect(storage.put).toHaveBeenCalledWith(key, new Uint8Array(png), "image/png");
     expect(db.update).toHaveBeenCalledExactlyOnceWith({ where: { id: "personal_1" }, data: { [keyField]: key } });
-    expect(db.findUnique).not.toHaveBeenCalled();
+    expect(db.findUnique).toHaveBeenCalledExactlyOnceWith({ where: { id: "personal_1" }, select: { [keyField]: true } });
     expect(filing.findUnique).not.toHaveBeenCalled();
     expect(filing.update).not.toHaveBeenCalled();
     expect(storage.put).toHaveBeenCalledTimes(2);
@@ -223,10 +320,41 @@ describe("saving personal preparer images without a filing", () => {
     expect(contentType).toBe("application/json");
     const audit = Buffer.from(auditBytes).toString();
     expect(JSON.parse(audit)).toEqual({
-      adminId: "personal_1", source: "admin", field, before: null,
+      adminId: "personal_1", source: "admin", scope: "personal", action: "save", field,
+      before: keyField === "preparerNameKey" ? "old_name.png" : "old_signature.png",
       after: { [keyField]: key, savedBy: "staff@example.test" }, changedAt: expect.any(String),
     });
     expect(audit).not.toContain(dataUrl(png));
+    expect(storage.put.mock.invocationCallOrder[1]).toBeLessThan(db.update.mock.invocationCallOrder[0]);
+  });
+
+  it.each(["name", "signature"])("records a null before key on the first personal %s save", async kind => {
+    db.findUnique.mockResolvedValue({ preparerNameKey: null, preparerSignatureKey: null });
+    expect((await post(kind)).status).toBe(200);
+    expect(JSON.parse(Buffer.from(storage.put.mock.calls[1][1]).toString()).before).toBeNull();
+  });
+
+  it.each(["name", "signature"])("keeps the personal %s key when its save audit fails", async kind => {
+    storage.put.mockResolvedValueOnce("stored").mockRejectedValueOnce(new Error("audit unavailable"));
+    const response = await post(kind);
+    expect(response.status).toBe(500);
+    expect(await response.json()).toEqual({ error: "Could not save the preparer image. Please try again." });
+    expect(db.update).not.toHaveBeenCalled();
+  });
+
+  it.each(["name", "signature"])("marks a personal %s save audit failed when the account change fails", async kind => {
+    db.update.mockRejectedValueOnce(new Error("database unavailable"));
+    expect((await post(kind)).status).toBe(500);
+    expect(storage.put).toHaveBeenCalledTimes(3);
+    const [auditKey, auditBytes] = storage.put.mock.calls[1];
+    expect(JSON.parse(Buffer.from(auditBytes).toString()).before).toBe(kind === "name" ? "old_name.png" : "old_signature.png");
+    const [failedKey, failedBytes] = storage.put.mock.calls[2];
+    expect(failedKey).toBe(`${auditKey}.failed.json`);
+    expect(JSON.parse(Buffer.from(failedBytes).toString())).toEqual({
+      auditKey, status: "failed", reason: "database change failed", failedAt: expect.any(String),
+    });
+    expect(storage.put.mock.invocationCallOrder[1]).toBeLessThan(db.update.mock.invocationCallOrder[0]);
+    expect(db.update.mock.invocationCallOrder[0]).toBeLessThan(storage.put.mock.invocationCallOrder[2]);
   });
 
   it("rejects shared-password sessions before saving anything", async () => {

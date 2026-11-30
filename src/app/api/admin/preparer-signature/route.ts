@@ -10,6 +10,7 @@ export const dynamic = "force-dynamic";
 
 // Personal images default to the caller's account. scope=house is shared by
 // all authenticated admins, including shared-password sessions.
+// Replaced/deleted house/personal image blobs are intentionally kept for the audit trail.
 function imageKind(req: Request) {
   const kind = new URL(req.url).searchParams.get("kind");
   if (kind === "name") return { key: "preparerNameKey" as const, label: "name" as const };
@@ -20,6 +21,24 @@ function imageKind(req: Request) {
 function imageScope(req: Request) {
   const scope = new URL(req.url).searchParams.get("scope");
   return scope === null || scope === "personal" ? "personal" : scope === "house" ? "house" : null;
+}
+
+// Persist intent before changing the reference. Keep the original entry immutable
+// on failure (including DELETE retries), with a separate outcome sidecar.
+async function auditedChange(auditKey: string, entry: Record<string, unknown>, change: () => Promise<unknown>) {
+  await put(auditKey, Buffer.from(JSON.stringify(entry)), "application/json");
+  try {
+    await change();
+  } catch (err) {
+    try {
+      await put(`${auditKey}.failed.json`, Buffer.from(JSON.stringify({
+        auditKey, status: "failed", reason: "database change failed", failedAt: new Date().toISOString(),
+      })), "application/json");
+    } catch (auditErr) {
+      console.error("[preparer-signature] failed audit outcome write failed", { auditKey, error: auditErr });
+    }
+    throw err;
+  }
 }
 
 export async function POST(req: Request) {
@@ -47,25 +66,25 @@ export async function POST(req: Request) {
     if (scope === "house") {
       const settingKey = HOUSE_PREPARER_KEYS[image.label];
       const previous = await prisma.appSetting.findUnique({ where: { key: settingKey } });
-      await prisma.appSetting.upsert({ where: { key: settingKey }, create: { key: settingKey, value: key }, update: { value: key } });
-      await put(`${key}.audit.json`, Buffer.from(JSON.stringify({
+      await auditedChange(`${key}.audit.json`, {
         actor: principal.adminId ?? "shared", source: "admin", scope, action: "save", field,
         before: previous?.value ?? null, after: key, changedAt: new Date().toISOString(),
-      })), "application/json");
+      }, () => prisma.appSetting.upsert({ where: { key: settingKey }, create: { key: settingKey, value: key }, update: { value: key } }));
       return NextResponse.json({ ok: true });
     }
-    await prisma.admin.update({ where: { id: principal.adminId! }, data: { [image.key]: key } });
+    const previous = await prisma.admin.findUnique({ where: { id: principal.adminId! }, select: { [image.key]: true } });
     // FilingChangeLog has a required filing FK. Keep an immutable, account-
     // scoped audit sidecar instead: the same field/key metadata, no PNG data,
     // and no fabricated filing or schema change to save a personal image.
-    await put(`${key}.audit.json`, Buffer.from(JSON.stringify({
+    await auditedChange(`${key}.audit.json`, {
       adminId: principal.adminId,
       source: "admin",
+      scope, action: "save",
       field,
-      before: null,
+      before: previous?.[image.key] ?? null,
       after: { [image.key]: key, savedBy: principal.email },
       changedAt: new Date().toISOString(),
-    })), "application/json");
+    }, () => prisma.admin.update({ where: { id: principal.adminId! }, data: { [image.key]: key } }));
   } catch (err) {
     console.error("[preparer-signature] image save failed", err);
     return NextResponse.json({ error: "Could not save the preparer image. Please try again." }, { status: 500 });
@@ -94,7 +113,10 @@ export async function GET(req: Request) {
   const bytes = await getStorageObject(key).catch(() => null);
   if (!bytes) return NextResponse.json({ error: `no saved ${image.label}` }, { status: 404 });
   return new NextResponse(Buffer.from(bytes), {
-    headers: { "Content-Type": "image/png", "Cache-Control": "no-store" },
+    headers: {
+      "Content-Type": "image/png", "Cache-Control": "no-store",
+      ...(scope === "house" ? { "X-Preparer-Image-Version": key } : {}),
+    },
   });
 }
 
@@ -109,18 +131,29 @@ export async function DELETE(req: Request) {
     try {
       const settingKey = HOUSE_PREPARER_KEYS[image.label];
       const previous = await prisma.appSetting.findUnique({ where: { key: settingKey } });
-      await prisma.appSetting.deleteMany({ where: { key: settingKey } });
-      await put(`house_preparer_${image.label}_${Date.now()}_${randomUUID().slice(0, 8)}.png.audit.json`, Buffer.from(JSON.stringify({
+      await auditedChange(`house_preparer_${image.label}_${Date.now()}_${randomUUID().slice(0, 8)}.png.audit.json`, {
         actor: principal.adminId ?? "shared", source: "admin", scope, action: "delete", field: `preparer_${image.label}`,
         before: previous?.value ?? null, after: null, changedAt: new Date().toISOString(),
-      })), "application/json");
+      }, () => prisma.appSetting.deleteMany({ where: { key: settingKey } }));
     } catch (err) {
       console.error("[preparer-signature] house image delete failed", err);
       return NextResponse.json({ error: "Could not delete the preparer image. Please try again." }, { status: 500 });
     }
     return NextResponse.json({ ok: true });
   }
-  if (!principal.adminId) return NextResponse.json({ ok: true });
-  await prisma.admin.update({ where: { id: principal.adminId }, data: { [image.key]: null } });
+  if (!principal.adminId) {
+    return NextResponse.json({ error: "Sign in with your own admin email to delete images" }, { status: 403 });
+  }
+  try {
+    const previous = await prisma.admin.findUnique({ where: { id: principal.adminId }, select: { [image.key]: true } });
+    const auditKey = savedPreparerImageKey(principal.adminId, `preparer_${image.label}`, `${Date.now()}_${randomUUID().slice(0, 8)}`);
+    await auditedChange(`${auditKey}.audit.json`, {
+      adminId: principal.adminId, source: "admin", scope, action: "delete", field: `preparer_${image.label}`,
+      before: previous?.[image.key] ?? null, after: null, changedAt: new Date().toISOString(),
+    }, () => prisma.admin.update({ where: { id: principal.adminId! }, data: { [image.key]: null } }));
+  } catch (err) {
+    console.error("[preparer-signature] personal image delete failed", err);
+    return NextResponse.json({ error: "Could not delete the preparer image. Please try again." }, { status: 500 });
+  }
   return NextResponse.json({ ok: true });
 }
