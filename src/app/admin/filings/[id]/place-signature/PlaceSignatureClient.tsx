@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Loader2 } from "lucide-react";
 import { LEGACY_PREPARER_NAME_MESSAGE, UNKNOWN_PREPARER_NAME_MESSAGE } from "@/lib/pdf/preparerSignatureVersion";
+import { convertPreparerImage, PREPARER_PAD_HEIGHT, PREPARER_PAD_WIDTH } from "./preparerImage";
 
 // Render the PDF at 1.5x for crisp display on retina. The display→PDF
 // coordinate conversion just divides by this factor.
@@ -119,11 +120,11 @@ export function PlaceSignatureClient({
   const [pageSizes, setPageSizes] = useState<PageSize[]>([]);
   const [sigUrl, setSigUrl] = useState<string | null>(null);
   // Preparer signature: "saved" = the admin's account copy (object URL),
-  // "drawn" = drawn on the pad just now (PNG data URL, sent on save).
-  const [preparerSig, setPreparerSig] = useState<{ url: string; source: "saved" | "drawn" } | null>(null);
+  // New drawings and uploads are PNG data URLs sent through the same save path.
+  const [preparerSig, setPreparerSig] = useState<{ url: string; source: "saved" | "drawn" | "uploaded" } | null>(null);
   const [hasSavedPreparerSig, setHasSavedPreparerSig] = useState(false);
   const [padKind, setPadKind] = useState<"preparer" | "preparerName" | null>(null);
-  const [preparerName, setPreparerName] = useState<{ url: string; source: "saved" | "drawn" } | null>(null);
+  const [preparerName, setPreparerName] = useState<{ url: string; source: "saved" | "drawn" | "uploaded" } | null>(null);
   const [hasSavedPreparerName, setHasSavedPreparerName] = useState(false);
   const [rememberPreparerName, setRememberPreparerName] = useState(canSavePreparerSignature);
   const [rememberPreparerSig, setRememberPreparerSig] = useState(canSavePreparerSignature);
@@ -444,12 +445,12 @@ export function PlaceSignatureClient({
         body: JSON.stringify({
           placements: pdfPlacements,
           ...(placements.some((p) => p.kind === "preparer") && preparerSig
-            ? preparerSig.source === "drawn"
+            ? preparerSig.source !== "saved"
               ? { preparerSignaturePng: preparerSig.url, rememberPreparerSignature: rememberPreparerSig }
               : { useSavedPreparerSignature: true }
             : {}),
           ...(placements.some((p) => p.kind === "preparerName") && preparerName
-            ? preparerName.source === "drawn"
+            ? preparerName.source !== "saved"
               ? { preparerNamePng: preparerName.url, rememberPreparerName }
               : { useSavedPreparerName: true }
             : {}),
@@ -622,7 +623,7 @@ export function PlaceSignatureClient({
               <>
                 {/* eslint-disable-next-line @next/next/no-img-element -- internal admin drawing object/data URL. */}
                 <img src={activeTool.image.url} alt={`your preparer ${activeTool.noun}`} className="h-6 w-auto border border-slate-200 bg-white" />
-                <span>{activeTool.image.source === "saved" ? `Your saved ${activeTool.noun}` : "Drawn just now"}</span>
+                <span>{activeTool.image.source === "saved" ? `Your saved ${activeTool.noun}` : activeTool.image.source === "uploaded" ? "Uploaded image" : "Drawn just now"}</span>
               </>
             ) : (
               <span>No preparer {activeTool.noun} yet</span>
@@ -716,8 +717,8 @@ export function PlaceSignatureClient({
           remember={padTool.remember}
           onRememberChange={padTool.setRemember}
           onCancel={() => setPadKind(null)}
-          onUse={(dataUrl) => {
-            padTool.setImage({ url: dataUrl, source: "drawn" });
+          onUse={(dataUrl, source) => {
+            padTool.setImage({ url: dataUrl, source });
             setPadKind(null);
             setMode(padTool.kind);
           }}
@@ -857,7 +858,7 @@ export function PlaceSignatureClient({
   );
 }
 
-// Shared drawing pad for the PREPARER's own signature or handwritten name. White background so the
+// Shared drawing/upload pad for the PREPARER's own signature or handwritten name. White background so the
 // server's chroma-key turns it transparent like the client signature.
 function PreparerSignaturePad({
   kind,
@@ -874,11 +875,26 @@ function PreparerSignaturePad({
   remember: boolean;
   onRememberChange: (v: boolean) => void;
   onCancel: () => void;
-  onUse: (dataUrl: string) => void;
+  onUse: (dataUrl: string, source: "drawn" | "uploaded") => void;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const drawing = useRef(false);
   const [hasInk, setHasInk] = useState(false);
+  const [uploadedImage, setUploadedImage] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+
+  async function upload(file: File) {
+    setUploadError(null);
+    setUploading(true);
+    try {
+      setUploadedImage(await convertPreparerImage(file));
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : "Could not upload this image. Please try again.");
+    } finally {
+      setUploading(false);
+    }
+  }
 
   useEffect(() => {
     const c = canvasRef.current;
@@ -894,6 +910,7 @@ function PreparerSignaturePad({
     return { x: ((e.clientX - r.left) * c.width) / r.width, y: ((e.clientY - r.top) * c.height) / r.height };
   }
   function down(e: React.PointerEvent<HTMLCanvasElement>) {
+    if (uploading) return;
     const ctx = canvasRef.current?.getContext("2d");
     if (!ctx) return;
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -919,6 +936,8 @@ function PreparerSignaturePad({
     drawing.current = false;
   }
   function clear() {
+    setUploadedImage(null);
+    setUploadError(null);
     const c = canvasRef.current;
     const ctx = c?.getContext("2d");
     if (!c || !ctx) return;
@@ -935,21 +954,45 @@ function PreparerSignaturePad({
         </p>
         <p className="text-xs text-violet-800">
           For the Form 1120 &ldquo;Paid Preparer Use Only&rdquo; box. {kind === "name" ? "Print your name by hand." : "Sign as yourself, the paid preparer."} This is
-          your own {kind}.
+          your own {kind}. You can also upload an image instead of drawing.
         </p>
       </div>
       <canvas
         ref={canvasRef}
-        width={600}
-        height={160}
+        width={PREPARER_PAD_WIDTH}
+        height={PREPARER_PAD_HEIGHT}
         onPointerDown={down}
         onPointerMove={move}
         onPointerUp={up}
         onPointerLeave={up}
-        className="w-full max-w-xl h-[120px] rounded border border-violet-300 bg-white touch-none cursor-crosshair"
+        className={`w-full max-w-xl h-[120px] rounded border border-violet-300 bg-white touch-none cursor-crosshair${uploadedImage ? " hidden" : ""}`}
       />
+      {uploadedImage && (
+        <div className="space-y-1">
+          <p className="text-xs font-medium text-violet-900">Uploaded image</p>
+          {/* eslint-disable-next-line @next/next/no-img-element -- locally converted preparer PNG data URL. */}
+          <img src={uploadedImage} alt={`Uploaded preparer ${kind}`} className="w-full max-w-xl h-[120px] object-contain rounded border border-violet-300 bg-white" />
+        </div>
+      )}
+      <label className="block text-xs font-medium text-violet-900">
+        Upload image
+        <input
+          type="file"
+          accept="image/png,image/jpeg"
+          disabled={uploading}
+          onChange={async (e) => {
+            const file = e.currentTarget.files?.[0];
+            e.currentTarget.value = "";
+            if (file) await upload(file);
+          }}
+          className="mt-1 block w-full text-xs text-slate-700 file:mr-3 file:rounded file:border file:border-slate-300 file:bg-white file:px-3 file:py-1.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-600"
+        />
+      </label>
+      <p className="text-xs text-slate-600">PNG or JPEG, up to 5 MB. Clear to draw again.</p>
+      {uploading && <p role="status" className="text-xs text-violet-800">Converting image…</p>}
+      {uploadError && <p role="alert" className="text-xs text-rose-700">{uploadError}</p>}
       <div className="flex flex-wrap items-center gap-3 text-xs">
-        <button type="button" onClick={clear} className="px-3 py-1.5 rounded border border-slate-300 bg-white hover:bg-slate-50">
+        <button type="button" onClick={clear} disabled={uploading} className="px-3 py-1.5 rounded border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-50">
           Clear
         </button>
         {canSave ? (
@@ -969,10 +1012,14 @@ function PreparerSignaturePad({
         </button>
         <button
           type="button"
-          disabled={!hasInk}
+          disabled={uploading || (!hasInk && !uploadedImage)}
           onClick={() => {
+            if (uploadedImage) {
+              onUse(uploadedImage, "uploaded");
+              return;
+            }
             const c = canvasRef.current;
-            if (c) onUse(c.toDataURL("image/png"));
+            if (c) onUse(c.toDataURL("image/png"), "drawn");
           }}
           className="px-3 py-1.5 rounded bg-violet-600 text-white font-medium hover:bg-violet-700 disabled:opacity-50"
         >
