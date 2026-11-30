@@ -10,6 +10,7 @@ import {
   LayoutDashboard,
   MessageCircleQuestion,
   Newspaper,
+  PenLine,
   Printer,
 } from "lucide-react";
 import type { AdminCounters } from "@/lib/admin/counters";
@@ -153,6 +154,12 @@ export const ADMIN_NAV: NavGroup[] = [
   {
     label: "Tools",
     items: [
+      {
+        label: "My preparer images",
+        href: "/admin/preparer-images",
+        icon: PenLine,
+        match: "prefix",
+      },
       {
         label: "Test order",
         href: "/admin/test-order",

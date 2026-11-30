@@ -22,11 +22,13 @@ const db = vi.hoisted(() => ({
   filingUpdate: vi.fn(),
   adminFind: vi.fn(),
   adminUpdate: vi.fn(),
+  settingFind: vi.fn(),
 }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     filing: { findUnique: db.filingFind, update: db.filingUpdate },
     admin: { findUnique: db.adminFind, update: db.adminUpdate },
+    appSetting: { findUnique: db.settingFind },
   },
 }));
 
@@ -64,6 +66,7 @@ describe("place-signature with a preparer signature", () => {
     auth.getAdminPrincipal.mockResolvedValue({ adminId: "admin_1", email: "preparer@example.test", via: "cookie" });
     db.filingFind.mockResolvedValue({ id: "filing_1", generatedPdfKey: "unsigned.pdf", signaturePngKey: "client.png", generatorVersion: "2.5.2" });
     db.adminFind.mockResolvedValue({ preparerSignatureKey: "admin_admin_1_saved.png", preparerNameKey: "admin_admin_1_name.png" });
+    db.settingFind.mockImplementation(async ({ where }: { where: { key: string } }) => ({ value: `${where.key}.png` }));
     const png = await sharp({ create: { width: 3, height: 3, channels: 4, background: "#fff" } }).png().toBuffer();
     savedPng = new Uint8Array(png);
     clientPng = new Uint8Array(await sharp({ create: { width: 4, height: 4, channels: 4, background: "#000" } }).png().toBuffer());
@@ -115,6 +118,42 @@ describe("place-signature with a preparer signature", () => {
     expect(preparerPng).toEqual(savedPng);
     expect(storage.get).toHaveBeenCalledWith("admin_admin_1_saved.png");
     expect(db.adminUpdate).not.toHaveBeenCalled();
+  });
+
+  it.each([null, "admin_1"])("resolves house name and signature independently for admin %s", async adminId => {
+    auth.getAdminPrincipal.mockResolvedValue({ adminId, email: null });
+    const response = await post({ placements: [preparerPlacement, namePlacement],
+      useSavedPreparerSignature: "house", useSavedPreparerName: "house" });
+    expect(response.status).toBe(200);
+    expect(db.settingFind.mock.calls).toEqual([
+      [{ where: { key: "house_preparer_signature_key" } }],
+      [{ where: { key: "house_preparer_name_key" } }],
+    ]);
+    expect(storage.get).toHaveBeenCalledWith("house_preparer_signature_key.png");
+    expect(storage.get).toHaveBeenCalledWith("house_preparer_name_key.png");
+    expect(db.adminFind).not.toHaveBeenCalled();
+    expect(db.adminUpdate).not.toHaveBeenCalled();
+    const args = stamp.stampPlacements.mock.calls[0] as unknown as unknown[];
+    expect(args[3]).toEqual(savedPng);
+    expect(args[4]).toEqual(savedPng);
+    expect(log.logFilingChange).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps a personal choice personal even when a house image is available", async () => {
+    expect((await post({ placements: [namePlacement], useSavedPreparerName: true })).status).toBe(200);
+    expect(db.settingFind).not.toHaveBeenCalled();
+    expect(storage.get).toHaveBeenCalledWith("admin_admin_1_name.png");
+  });
+
+  it.each(["absent setting", "missing blob", "corrupt blob"])("rejects an unusable house name (%s) without substituting another kind", async failure => {
+    if (failure === "absent setting") db.settingFind.mockResolvedValueOnce(null);
+    if (failure === "missing blob") storage.get.mockRejectedValueOnce(new Error("missing"));
+    if (failure === "corrupt blob") storage.get.mockResolvedValueOnce(new Uint8Array([1, 2, 3]));
+    expect((await post({ placements: [namePlacement], useSavedPreparerName: "house" })).status).toBe(400);
+    expect(db.settingFind).toHaveBeenCalledExactlyOnceWith({ where: { key: "house_preparer_name_key" } });
+    expect(db.adminFind).not.toHaveBeenCalled();
+    expect(stamp.stampPlacements).not.toHaveBeenCalled();
+    expect(storage.putPdf).not.toHaveBeenCalled();
   });
 
   it("rejects an invalid drawn image, including a corrupt file with a PNG header", async () => {

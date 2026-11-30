@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Loader2 } from "lucide-react";
 import { LEGACY_PREPARER_NAME_MESSAGE, UNKNOWN_PREPARER_NAME_MESSAGE } from "@/lib/pdf/preparerSignatureVersion";
 import { convertPreparerImage, PREPARER_PAD_HEIGHT, PREPARER_PAD_WIDTH } from "./preparerImage";
+import { loadSavedPreparerImage, type SavedPreparerImage } from "./savedPreparerImage";
 
 // Render the PDF at 1.5x for crisp display on retina. The display→PDF
 // coordinate conversion just divides by this factor.
@@ -119,13 +120,13 @@ export function PlaceSignatureClient({
   const [defaultTextValue, setDefaultTextValue] = useState<string>("");
   const [pageSizes, setPageSizes] = useState<PageSize[]>([]);
   const [sigUrl, setSigUrl] = useState<string | null>(null);
-  // Preparer signature: "saved" = the admin's account copy (object URL),
-  // New drawings and uploads are PNG data URLs sent through the same save path.
-  const [preparerSig, setPreparerSig] = useState<{ url: string; source: "saved" | "drawn" | "uploaded" } | null>(null);
-  const [hasSavedPreparerSig, setHasSavedPreparerSig] = useState(false);
+  // Saved personal/house images use object URLs. New drawings and uploads
+  // are PNG data URLs sent through the same save path.
+  const [preparerSig, setPreparerSig] = useState<{ url: string; source: "saved" | "house" | "drawn" | "uploaded" } | null>(null);
+  const [savedPreparerSig, setSavedPreparerSig] = useState<SavedPreparerImage | null>(null);
   const [padKind, setPadKind] = useState<"preparer" | "preparerName" | null>(null);
-  const [preparerName, setPreparerName] = useState<{ url: string; source: "saved" | "drawn" | "uploaded" } | null>(null);
-  const [hasSavedPreparerName, setHasSavedPreparerName] = useState(false);
+  const [preparerName, setPreparerName] = useState<{ url: string; source: "saved" | "house" | "drawn" | "uploaded" } | null>(null);
+  const [savedPreparerName, setSavedPreparerName] = useState<SavedPreparerImage | null>(null);
   const [rememberPreparerName, setRememberPreparerName] = useState(canSavePreparerSignature);
   const [rememberPreparerSig, setRememberPreparerSig] = useState(canSavePreparerSignature);
   const [placements, setPlacements] = useState<Placement[]>([]);
@@ -224,25 +225,24 @@ export function PlaceSignatureClient({
     // time pdfjs needs them.
   }, [filingId, resolvedEndpoints.pdf, resolvedEndpoints.signaturePng]);
 
-  // Load the admin's own saved drawings independently (404 = none saved).
+  // Prefer the admin's personal image, otherwise use the house image.
   useEffect(() => {
     if (!allowPreparerSignature) return;
     let cancelled = false;
     const objectUrls: string[] = [];
     for (const tool of [
-      { endpoint: "/api/admin/preparer-signature", setImage: setPreparerSig, setHasSaved: setHasSavedPreparerSig },
-      { endpoint: "/api/admin/preparer-signature?kind=name", setImage: setPreparerName, setHasSaved: setHasSavedPreparerName },
+      { kind: "signature" as const, setImage: setPreparerSig, setSaved: setSavedPreparerSig },
+      { kind: "name" as const, setImage: setPreparerName, setSaved: setSavedPreparerName },
     ]) {
       void (async () => {
         try {
-          const res = await fetch(tool.endpoint, { cache: "no-store" });
-          if (!res.ok || cancelled) return;
-          const blob = await res.blob();
-          if (cancelled) return;
-          const url = URL.createObjectURL(blob);
+          const saved = await loadSavedPreparerImage(tool.kind, canSavePreparerSignature);
+          if (!saved || cancelled) return;
+          const url = URL.createObjectURL(saved.blob);
           objectUrls.push(url);
-          tool.setHasSaved(true);
-          tool.setImage((cur) => cur ?? { url, source: "saved" });
+          const image = { url, source: saved.source };
+          tool.setSaved(image);
+          tool.setImage((cur) => cur ?? image);
         } catch {
           // No saved drawing — the admin can draw one.
         }
@@ -252,7 +252,7 @@ export function PlaceSignatureClient({
       cancelled = true;
       objectUrls.forEach((url) => URL.revokeObjectURL(url));
     };
-  }, [allowPreparerSignature]);
+  }, [allowPreparerSignature, canSavePreparerSignature]);
 
   // Pre-allocate canvas slots by guessing 1-50 pages. The actual count is
   // unknown until pdfjs returns it; we mount up to 50 and only fill what
@@ -445,14 +445,14 @@ export function PlaceSignatureClient({
         body: JSON.stringify({
           placements: pdfPlacements,
           ...(placements.some((p) => p.kind === "preparer") && preparerSig
-            ? preparerSig.source !== "saved"
-              ? { preparerSignaturePng: preparerSig.url, rememberPreparerSignature: rememberPreparerSig }
-              : { useSavedPreparerSignature: true }
+            ? preparerSig.source === "saved" || preparerSig.source === "house"
+              ? { useSavedPreparerSignature: preparerSig.source === "house" ? "house" : true }
+              : { preparerSignaturePng: preparerSig.url, rememberPreparerSignature: rememberPreparerSig }
             : {}),
           ...(placements.some((p) => p.kind === "preparerName") && preparerName
-            ? preparerName.source !== "saved"
-              ? { preparerNamePng: preparerName.url, rememberPreparerName }
-              : { useSavedPreparerName: true }
+            ? preparerName.source === "saved" || preparerName.source === "house"
+              ? { useSavedPreparerName: preparerName.source === "house" ? "house" : true }
+              : { preparerNamePng: preparerName.url, rememberPreparerName }
             : {}),
         }),
       });
@@ -474,9 +474,9 @@ export function PlaceSignatureClient({
   const pageCount = pageSizes.length;
   const preparerTools = [
     { kind: "preparer", label: "Preparer signature", noun: "signature", image: preparerSig, setImage: setPreparerSig,
-      hasSaved: hasSavedPreparerSig, remember: rememberPreparerSig, setRemember: setRememberPreparerSig },
+      saved: savedPreparerSig, remember: rememberPreparerSig, setRemember: setRememberPreparerSig },
     { kind: "preparerName", label: "Preparer name", noun: "name", image: preparerName, setImage: setPreparerName,
-      hasSaved: hasSavedPreparerName, remember: rememberPreparerName, setRemember: setRememberPreparerName },
+      saved: savedPreparerName, remember: rememberPreparerName, setRemember: setRememberPreparerName },
   ] as const;
   const activeTool = preparerTools.find((tool) => tool.kind === mode);
   const padTool = preparerTools.find((tool) => tool.kind === padKind);
@@ -617,13 +617,18 @@ export function PlaceSignatureClient({
         {allowPreparerSignature && allowPreparerName && preparerNameVersionUnknown && (
           <p className="text-xs text-amber-700">{UNKNOWN_PREPARER_NAME_MESSAGE}</p>
         )}
+        {allowPreparerSignature && (
+          <Link href="/admin/preparer-images" className="text-xs text-slate-600 hover:underline">
+            Manage saved images
+          </Link>
+        )}
         {activeTool && (
           <span className="text-xs text-slate-600 inline-flex items-center gap-2">
             {activeTool.image ? (
               <>
                 {/* eslint-disable-next-line @next/next/no-img-element -- internal admin drawing object/data URL. */}
                 <img src={activeTool.image.url} alt={`your preparer ${activeTool.noun}`} className="h-6 w-auto border border-slate-200 bg-white" />
-                <span>{activeTool.image.source === "saved" ? `Your saved ${activeTool.noun}` : activeTool.image.source === "uploaded" ? "Uploaded image" : "Drawn just now"}</span>
+                <span>{activeTool.image.source === "house" ? `House preparer ${activeTool.noun}` : activeTool.image.source === "saved" ? `Your saved ${activeTool.noun}` : activeTool.image.source === "uploaded" ? "Uploaded image" : "Drawn just now"}</span>
               </>
             ) : (
               <span>No preparer {activeTool.noun} yet</span>
@@ -712,7 +717,13 @@ export function PlaceSignatureClient({
         <PreparerSignaturePad
           key={padTool.kind}
           kind={padTool.noun}
-          hasSaved={padTool.hasSaved}
+          hasSaved={padTool.saved?.source === "saved"}
+          savedOption={padTool.saved ? { url: padTool.saved.url, label: padTool.saved.source === "house" ? `House preparer ${padTool.noun}` : `My saved ${padTool.noun}` } : undefined}
+          onUseSaved={() => {
+            if (padTool.saved) padTool.setImage(padTool.saved);
+            setPadKind(null);
+            setMode(padTool.kind);
+          }}
           canSave={canSavePreparerSignature}
           remember={padTool.remember}
           onRememberChange={padTool.setRemember}
@@ -860,7 +871,7 @@ export function PlaceSignatureClient({
 
 // Shared drawing/upload pad for the PREPARER's own signature or handwritten name. White background so the
 // server's chroma-key turns it transparent like the client signature.
-function PreparerSignaturePad({
+export function PreparerSignaturePad({
   kind,
   hasSaved,
   canSave,
@@ -868,6 +879,9 @@ function PreparerSignaturePad({
   onRememberChange,
   onCancel,
   onUse,
+  showRemember = true,
+  savedOption,
+  onUseSaved,
 }: {
   kind: "signature" | "name";
   hasSaved: boolean;
@@ -876,6 +890,9 @@ function PreparerSignaturePad({
   onRememberChange: (v: boolean) => void;
   onCancel: () => void;
   onUse: (dataUrl: string, source: "drawn" | "uploaded") => void;
+  showRemember?: boolean;
+  savedOption?: { url: string; label: string };
+  onUseSaved?: () => void;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const drawing = useRef(false);
@@ -948,6 +965,15 @@ function PreparerSignaturePad({
 
   return (
     <div className="rounded-lg border border-violet-200 bg-violet-50/60 p-4 space-y-3">
+      {savedOption && onUseSaved && (
+        <div className="flex items-center gap-3">
+          {/* eslint-disable-next-line @next/next/no-img-element -- authenticated saved preparer image. */}
+          <img src={savedOption.url} alt={savedOption.label} className="h-10 max-w-48 object-contain rounded border border-violet-200 bg-white" />
+          <button type="button" onClick={onUseSaved} className="text-sm text-violet-900 underline">
+            Use {savedOption.label}
+          </button>
+        </div>
+      )}
       <div>
         <p className="text-sm font-semibold text-violet-900">
           {kind === "name" ? "Write the preparer's name (print it by hand)" : "Preparer signature (your own)"}
@@ -958,6 +984,7 @@ function PreparerSignaturePad({
         </p>
       </div>
       <canvas
+        aria-label={`Draw your preparer ${kind}`}
         ref={canvasRef}
         width={PREPARER_PAD_WIDTH}
         height={PREPARER_PAD_HEIGHT}
@@ -996,17 +1023,16 @@ function PreparerSignaturePad({
         <button type="button" onClick={clear} disabled={uploading} className="px-3 py-1.5 rounded border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-50">
           Clear
         </button>
-        {canSave ? (
+        {showRemember && (canSave ? (
           <label className="inline-flex items-center gap-1.5 text-slate-700">
             <input type="checkbox" checked={remember} onChange={(e) => onRememberChange(e.target.checked)} />
             {hasSaved ? `Replace my saved ${kind} with this one` : "Save to my admin account for next time"}
           </label>
         ) : (
           <span className="text-slate-500">
-            Signed in with the shared admin password, so this {kind} can&apos;t be saved for next time. Sign in
-            with your own admin email to keep it.
+            Signed in with the shared admin password. To save this {kind} for all logins, use Manage saved images.
           </span>
-        )}
+        ))}
         <div className="flex-1" />
         <button type="button" onClick={onCancel} className="px-3 py-1.5 rounded border border-slate-300 bg-white hover:bg-slate-50">
           Cancel

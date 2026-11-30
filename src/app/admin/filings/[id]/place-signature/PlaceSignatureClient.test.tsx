@@ -8,10 +8,13 @@ import { convertPreparerImage } from "./preparerImage";
 
 // Like LanguageMenu.test.tsx, use real SSR plus captured host events and state:
 // this repo uses the node test environment without a DOM testing dependency.
-const hooks = vi.hoisted(() => ({ values: [] as unknown[], index: 0 }));
+const hooks = vi.hoisted(() => ({ values: [] as unknown[], index: 0, savedEffects: [] as (() => (() => void))[] }));
 vi.mock("react", async original => ({
   ...await original<typeof import("react")>(),
-  useEffect: () => {}, // PDF loading and saved-image GETs aren't needed here.
+  // Capture saved-image loading independently of PDF.js and drawing setup.
+  useEffect: (effect: () => (() => void), deps: unknown[]) => {
+    if (deps.length === 2) hooks.savedEffects.push(effect);
+  },
   useState: (initial: unknown) => {
     const index = hooks.index++;
     if (index >= hooks.values.length) hooks.values[index] = initial;
@@ -43,6 +46,7 @@ function hostProps<Tag extends keyof React.JSX.IntrinsicElements>(tag: Tag) {
 let personalLogin = true;
 function render() {
   hooks.index = 0;
+  hooks.savedEffects = [];
   vi.mocked(jsx).mockClear();
   vi.mocked(jsxs).mockClear();
   vi.mocked(jsxDEV).mockClear();
@@ -79,9 +83,78 @@ beforeEach(() => {
   personalLogin = true;
   vi.mocked(convertPreparerImage).mockReset().mockResolvedValue("data:image/png;base64,bmFtZQ==");
 });
-afterEach(() => vi.clearAllMocks());
+afterEach(() => { vi.clearAllMocks(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 describe("preparer image upload", () => {
+  it.each(["name", "signature"] as const)("shared sessions preselect and can reselect the House preparer %s option", async kind => {
+    personalLogin = false;
+    const fetchMock = vi.fn().mockImplementation(async (url: string) => ({
+      ok: true, blob: async () => new Blob([url]),
+    }));
+    vi.stubGlobal("fetch", fetchMock);
+    const createUrl = vi.spyOn(URL, "createObjectURL").mockImplementation(() => `blob:saved-${createUrl.mock.calls.length}`);
+    const revokeUrl = vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
+    render();
+    const cleanup = hooks.savedEffects[0]();
+    await vi.waitFor(() => expect(createUrl).toHaveBeenCalledTimes(2));
+    render();
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
+      "/api/admin/preparer-signature?kind=signature&scope=house",
+      "/api/admin/preparer-signature?kind=name&scope=house",
+    ]);
+    expect(click(`Preparer ${kind}`)).toContain(`House preparer ${kind}`);
+    // A saved image is already selected, so choosing the tool doesn't open a pad.
+    expect(hostProps("input").some(props => props.type === "file")).toBe(false);
+    const drawNew = kind === "name" ? "Write a new one" : "Draw a new one";
+    expect(click(drawNew)).toContain(`Use House preparer ${kind}`);
+    expect(hostProps("img").some(props => props.alt === `House preparer ${kind}`)).toBe(true);
+    await upload();
+    expect(click(`Use this ${kind}`)).toContain("Uploaded image");
+    click(drawNew);
+    expect(click(`Use House preparer ${kind}`)).toContain(`House preparer ${kind}`);
+    expect(hostProps("input").some(props => props.type === "file")).toBe(false);
+    cleanup();
+    expect(revokeUrl).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([true, false])("sends the selected personal/house sources to placement (personal login=%s)", async ownLogin => {
+    personalLogin = ownLogin;
+    const fetchMock = vi.fn().mockImplementation(async (url: string, options?: RequestInit) => {
+      if (options?.method === "POST") return { ok: true, json: async () => ({ pagesSigned: 1 }) };
+      if (url === "/api/admin/preparer-signature?kind=name") return { ok: false, status: 404 };
+      return { ok: true, blob: async () => new Blob([url]) };
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    const createUrl = vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:saved");
+    render();
+    const cleanup = hooks.savedEffects[0]();
+    await vi.waitFor(() => expect(createUrl).toHaveBeenCalledTimes(2));
+    // Stand in for the page dimensions normally loaded by the PDF.js effect.
+    hooks.values[4] = [{ widthPts: 612, heightPts: 792 }];
+    render();
+    expect(click("Preparer signature")).toContain(ownLogin ? "Your saved signature" : "House preparer signature");
+    const savedLabel = ownLogin ? "My saved signature" : "House preparer signature";
+    expect(click("Draw a new one")).toContain(`Use ${savedLabel}`);
+    click(`Use ${savedLabel}`);
+    function place() {
+      const page = hostProps("div").find(props => props.className?.includes("cursor-crosshair") && props.onClick)!;
+      page.onClick!({ clientX: 150, clientY: 120, currentTarget: { getBoundingClientRect: () => ({ left: 0, top: 0 }) } } as unknown as MouseEvent<HTMLDivElement>);
+      render();
+    }
+    place();
+    expect(click("Preparer name")).toContain("House preparer name");
+    place();
+    const save = hostProps("button").find(props => Array.isArray(props.children) && props.children.includes("Save signed PDF"))!;
+    await save.onClick!({} as MouseEvent<HTMLButtonElement>);
+    const [url, options] = fetchMock.mock.calls.find(([, options]) => options?.method === "POST")!;
+    expect(url).toBe("/api/admin/filings/filing_1/place-signature");
+    expect(JSON.parse(options.body)).toEqual({
+      placements: [expect.objectContaining({ kind: "preparerSignature" }), expect.objectContaining({ kind: "preparerName" })],
+      useSavedPreparerSignature: ownLogin ? true : "house", useSavedPreparerName: "house",
+    });
+    cleanup();
+  });
+
   it.each([["Preparer name", "name", "Preparer signature", "signature"],
     ["Preparer signature", "signature", "Preparer name", "name"]])(
     "%s upload selects only its own image", async (label, kind, otherLabel, otherKind) => {

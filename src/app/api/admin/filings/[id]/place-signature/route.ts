@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { PDFDocument } from "pdf-lib";
 import { getAdminPrincipal } from "@/lib/admin/auth";
 import { logFilingChange } from "@/lib/admin/mutations";
-import { decodePngDataUrl, isReadablePng } from "@/lib/pdf/preparerSignature";
+import { decodePngDataUrl, HOUSE_PREPARER_KEYS, isReadablePng, savedPreparerImageKey } from "@/lib/admin/preparerImages";
 import { LEGACY_PREPARER_NAME_MESSAGE, preparerNameStatus, readPdfGeneratorVersion } from "@/lib/pdf/preparerSignatureVersion";
 import { parsePlacements, stampPlacements } from "@/lib/pdf/stampPlacements";
 import { prisma } from "@/lib/prisma";
@@ -21,7 +21,7 @@ export const maxDuration = 60;
 // Optional preparer signature and handwritten name (Form 1120 "Paid Preparer Use Only"): the
 // signing admin's OWN drawings, sent as `preparerSignaturePng` / `preparerNamePng`
 // or `useSavedPreparerSignature` / `useSavedPreparerName` to reuse personal
-// account copies. Each is kept per filing and audited by key, never image data.
+// account copies (true) or house copies ("house"). Each is kept per filing and audited by key, never image data.
 // Neither drawing is interchangeable with the other or the client signature.
 export async function POST(req: Request, { params }: { params: { id: string } }) {
   const principal = await getAdminPrincipal(req).catch(() => null);
@@ -71,6 +71,9 @@ export async function POST(req: Request, { params }: { params: { id: string } })
     let bytes: Uint8Array | null = null;
     if (image.png !== undefined) {
       bytes = decodePngDataUrl(image.png);
+    } else if (image.saved === "house") {
+      const setting = await prisma.appSetting.findUnique({ where: { key: HOUSE_PREPARER_KEYS[image.label] } });
+      if (setting?.value) bytes = await getStorageObject(setting.value).catch(() => null);
     } else if (image.saved === true && principal.adminId) {
       const admin = await prisma.admin.findUnique({
         where: { id: principal.adminId },
@@ -150,7 +153,7 @@ export async function POST(req: Request, { params }: { params: { id: string } })
     const filingCopyKey = `${filing.id}_${image.field}_${stamp}.png`;
     await put(filingCopyKey, bytes, "image/png");
     if (image.remember === true && principal.adminId) {
-      const adminKey = `admin_${principal.adminId}_${image.field}_${stamp}.png`;
+      const adminKey = savedPreparerImageKey(principal.adminId, image.field, stamp);
       await put(adminKey, bytes, "image/png");
       await prisma.admin.update({ where: { id: principal.adminId }, data: { [image.keyField]: adminKey } });
     }
