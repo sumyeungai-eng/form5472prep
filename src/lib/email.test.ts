@@ -164,30 +164,61 @@ describe("partner order receipt prices", () => {
     vi.unstubAllGlobals();
   });
 
-  it.each([undefined, "p1"])("itemises a two-year Standard partner order as $99 + $49 = $148 with partnerId %s", async (partnerId) => {
+  const receiptCases = [
+    { amountPaidCents: 24800, amounts: [149, 99, 248], adjustmentLabel: null },
+    { amountPaidCents: 14800, amounts: [99, 49, 148], adjustmentLabel: null },
+    { amountPaidCents: 20000, amounts: [99, 49, 52, 200], adjustmentLabel: "Adjustment" },
+    { amountPaidCents: 12025, amounts: [99, 49, -27.75, 120.25], adjustmentLabel: "Discount" },
+  ];
+
+  it.each([undefined, "p1"].flatMap((partnerId) => receiptCases.map((receipt) => ({ partnerId, ...receipt }))))(
+    "reconciles a two-year Standard partner order paid $amountPaidCents cents with partnerId $partnerId",
+    async ({ partnerId, amountPaidCents, amounts: expectedAmounts, adjustmentLabel }) => {
+      vi.stubEnv("RESEND_API_KEY", "test-key");
+      vi.stubEnv("EMAIL_PREVIEW_DIR", "");
+      vi.spyOn(prisma.filing, "findUnique").mockResolvedValue({
+        id: "partner_filing", partnerId: "p1", llcName: "Example Holdings LLC",
+        partner: { email: "alex@example.com" },
+      } as never);
+      const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ id: "mail1" }), { status: 200 }));
+      vi.stubGlobal("fetch", fetchMock);
+
+      await sendOrderConfirmationEmail({
+        ...minimalOrderArgs(), filingId: "partner_filing", partnerId, taxYears: [2024, 2025], amountPaidCents,
+      });
+
+      expect(fetchMock).toHaveBeenCalledOnce();
+      const mail = JSON.parse(fetchMock.mock.calls[0][1].body) as { to: string; html: string; text: string };
+      expect(mail.to).toBe("alex@example.com");
+      for (const body of [mail.html, mail.text]) {
+        const amounts = Array.from(body.matchAll(/(-?)\$(\d+(?:\.\d{2})?)/g), (match) => Number(`${match[1]}${match[2]}`));
+        expect(amounts).toEqual(expectedAmounts);
+        expect(amounts.slice(0, -1).reduce((sum, amount) => sum + Math.round(amount * 100), 0)).toBe(amountPaidCents);
+        if (adjustmentLabel) expect(body).toContain(adjustmentLabel);
+        else expect(body).not.toMatch(/Adjustment|Discount/);
+      }
+      if (partnerId === undefined) {
+        expect(prisma.filing.findUnique).toHaveBeenCalledWith({ where: { id: "partner_filing" }, select: { partnerId: true } });
+      }
+    },
+  );
+
+  it("keeps retail receipt rows unchanged", async () => {
     vi.stubEnv("RESEND_API_KEY", "test-key");
     vi.stubEnv("EMAIL_PREVIEW_DIR", "");
-    vi.spyOn(prisma.filing, "findUnique").mockResolvedValue({
-      id: "partner_filing", partnerId: "p1", llcName: "Example Holdings LLC",
-      partner: { email: "alex@example.com" },
-    } as never);
     const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ id: "mail1" }), { status: 200 }));
     vi.stubGlobal("fetch", fetchMock);
 
     await sendOrderConfirmationEmail({
-      ...minimalOrderArgs(), filingId: "partner_filing", partnerId, taxYears: [2024, 2025], amountPaidCents: 14800,
+      ...minimalOrderArgs(), partnerId: null, taxYears: [2024, 2025], amountPaidCents: 24800,
     });
 
     expect(fetchMock).toHaveBeenCalledOnce();
-    const mail = JSON.parse(fetchMock.mock.calls[0][1].body) as { to: string; html: string; text: string };
-    expect(mail.to).toBe("alex@example.com");
+    const mail = JSON.parse(fetchMock.mock.calls[0][1].body) as { html: string; text: string };
     for (const body of [mail.html, mail.text]) {
       const amounts = Array.from(body.matchAll(/\$(\d+(?:\.\d{2})?)/g), (match) => Number(match[1]));
-      expect(amounts).toEqual([99, 49, 148]);
-      expect(amounts[0] + amounts[1]).toBe(amounts[2]);
-    }
-    if (partnerId === undefined) {
-      expect(prisma.filing.findUnique).toHaveBeenCalledWith({ where: { id: "partner_filing" }, select: { partnerId: true } });
+      expect(amounts).toEqual([149, 99, 248]);
+      expect(body).not.toMatch(/Adjustment|Discount/);
     }
   });
 });

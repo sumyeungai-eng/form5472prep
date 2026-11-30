@@ -7,7 +7,7 @@ import { MAX_FAX_COPY_BYTES } from "@/lib/fax/clientCopy";
 // Get a key at https://resend.com — free tier sends 3,000/month.
 
 import { formatUsd } from "@/lib/utils";
-import { multiYearAddonCents, PARTNER_DISCOUNT_PER_ITEM_CENTS, partnerTotalPriceCents, tierInfo, type Tier } from "@/lib/pricing";
+import { multiYearAddonCents, PARTNER_DISCOUNT_PER_ITEM_CENTS, partnerTotalPriceCents, tierInfo, totalPriceCents, type Tier } from "@/lib/pricing";
 import { effectiveDueDateUtc, filingDueDateUtc, formatDueDate } from "@/lib/schemas";
 import type { EmailBrand } from "@/lib/partnerBrand";
 import { partnerClientRoute, redirectForPartner, type PartnerClientRoute } from "@/lib/partner/clientMail";
@@ -605,7 +605,7 @@ export async function sendOrderConfirmationEmail(args: OrderConfirmationArgs) {
   // filings still render a sensible label rather than crashing.
   const plan = tierInfo(tier);
   // Resolve from the filing so every confirmation caller (including admin
-  // resends) uses partner prices, even when the partner is the recipient.
+  // resends) recognises partner orders, even when the partner is the recipient.
   let isPartner = !!args.partnerId;
   if (args.partnerId === undefined && args.filingId && !process.env.EMAIL_PREVIEW_DIR) {
     const { prisma } = await import("@/lib/prisma");
@@ -614,7 +614,13 @@ export async function sendOrderConfirmationEmail(args: OrderConfirmationArgs) {
   }
   const tierKey = ["standard", "express", "priority", "rush", "premium", "single_year", "two_year_diirsp", "multi_year_diirsp"].includes(tier) ? tier : "standard";
   const tierLabel = t(`orderConfirmation.tier_${tierKey}`);
-  const tierPrice = formatUsd(isPartner ? partnerTotalPriceCents(tier, 1) : plan.priceCents);
+  const yearCount = taxYears.length || 1;
+  const extraYears = Math.max(0, yearCount - 1);
+  // Older partner orders may have paid retail. Otherwise itemise partner
+  // prices and reconcile any rollout overpayment or promotion to the charge.
+  const usePartnerPrices = isPartner && amountPaidCents !== totalPriceCents(tier, yearCount);
+  const tierPriceCents = usePartnerPrices ? partnerTotalPriceCents(tier, 1) : plan.priceCents;
+  const tierPrice = formatUsd(tierPriceCents);
   // Express orders: reviewed package ready to check and sign in under 3 days
   // of the order, 7 days a week (2026-10-11). Standard gets no timeframe.
   // Legacy "rush" resolves to standard.
@@ -627,11 +633,11 @@ export async function sendOrderConfirmationEmail(args: OrderConfirmationArgs) {
   const reviewStepPlain = isExpress
     ? t("orderConfirmation.reviewStepPlain2")
     : t("orderConfirmation.reviewStepPlain");
-  const yearCount = taxYears.length || 1;
-  const extraYears = Math.max(0, yearCount - 1);
-  const addOnCents = isPartner
+  const addOnCents = usePartnerPrices
     ? Math.max(0, multiYearAddonCents(yearCount) - PARTNER_DISCOUNT_PER_ITEM_CENTS * extraYears)
     : multiYearAddonCents(yearCount);
+  const adjustmentCents = isPartner ? amountPaidCents - tierPriceCents - addOnCents : 0;
+  const adjustmentLabel = adjustmentCents < 0 ? "Discount" : "Adjustment";
   const yearsLabel = taxYears.join(", ");
   const llcLine = llcName ?? t("orderConfirmation.llcLine");
   const hasPdf = !!pdfBytes && pdfBytes.byteLength > 0;
@@ -674,6 +680,9 @@ export async function sendOrderConfirmationEmail(args: OrderConfirmationArgs) {
   const multiYearRowHtml = extraYears > 0
     ? `<tr><td style="padding:4px 0;color:${EMAIL_STYLES.muted};">${t("orderConfirmation.multiYearRowHtml", { v1: extraYears, v2: extraYears === 1 ? "" : t("shared.pluralSuffix") })}</td><td align="right" style="padding:4px 0;">${formatUsd(addOnCents)}</td></tr>`
     : "";
+  const adjustmentRowHtml = adjustmentCents !== 0
+    ? `<tr><td style="padding:4px 0;color:${EMAIL_STYLES.muted};">${adjustmentLabel}</td><td align="right" style="padding:4px 0;">${formatUsd(adjustmentCents)}</td></tr>`
+    : "";
 
   const step3Html = `<li style="margin-bottom:6px;">${t("orderConfirmation.body2")}</li>`;
   const step3Text = t("orderConfirmation.body");
@@ -700,7 +709,7 @@ export async function sendOrderConfirmationEmail(args: OrderConfirmationArgs) {
           <tr><td style="padding:4px 0;color:${EMAIL_STYLES.muted};">${t("orderConfirmation.bodyHtml4", { v14: taxYears.length > 1 ? t("shared.pluralSuffix") : "" })}</td><td align="right" style="padding:4px 0;">${escapeHtml(yearsLabel)}</td></tr>
           <tr><td style="padding:4px 0;color:${EMAIL_STYLES.muted};">${t("orderConfirmation.bodyHtml5")}</td><td align="right" style="padding:4px 0;">${escapeHtml(tierLabel)} — ${tierPrice}</td></tr>
           ${faxFeeRowHtml}
-          ${multiYearRowHtml}
+          ${multiYearRowHtml}${adjustmentRowHtml}
           <tr><td style="padding:10px 0 4px;border-top:1px solid ${EMAIL_STYLES.border};font-weight:600;">${t("orderConfirmation.bodyHtml6")}</td><td align="right" style="padding:10px 0 4px;border-top:1px solid ${EMAIL_STYLES.border};font-weight:600;">${formatUsd(amountPaidCents)}</td></tr>
         </table>
       </td></tr>
@@ -773,6 +782,7 @@ export async function sendOrderConfirmationEmail(args: OrderConfirmationArgs) {
       t("orderConfirmation.text3", { v0: tierLabel, v1: tierPrice }) +
       faxFeeTextLine +
       multiYearTextLine +
+      (adjustmentCents !== 0 ? `${adjustmentLabel}: ${formatUsd(adjustmentCents)}\n` : "") +
       t("orderConfirmation.text2", { v0: formatUsd(amountPaidCents) }) +
       "\n" +
       nextStepsText + "\n" +
