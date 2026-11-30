@@ -7,7 +7,7 @@ import { MAX_FAX_COPY_BYTES } from "@/lib/fax/clientCopy";
 // Get a key at https://resend.com — free tier sends 3,000/month.
 
 import { formatUsd } from "@/lib/utils";
-import { multiYearAddonCents, tierInfo, type Tier } from "@/lib/pricing";
+import { multiYearAddonCents, PARTNER_DISCOUNT_PER_ITEM_CENTS, partnerTotalPriceCents, tierInfo, type Tier } from "@/lib/pricing";
 import { effectiveDueDateUtc, filingDueDateUtc, formatDueDate } from "@/lib/schemas";
 import type { EmailBrand } from "@/lib/partnerBrand";
 import { partnerClientRoute, redirectForPartner, type PartnerClientRoute } from "@/lib/partner/clientMail";
@@ -544,6 +544,8 @@ type OrderConfirmationArgs = {
   // Filing ID is used to deeplink the email CTA to the sign page through
   // the magic-link auth handler's ?next= parameter.
   filingId?: string;
+  // Known filing context, also usable by render-only email previews.
+  partnerId?: string | null;
   // Source attribution — drives which tier table is used to render the
   // tier label + per-tier price in the email. Premium funnel sources are
   // billed at PREMIUM_TIERS so the email must show those values to match
@@ -602,9 +604,17 @@ export async function sendOrderConfirmationEmail(args: OrderConfirmationArgs) {
   // Resolve the tier through pricing.ts so legacy tier values from old
   // filings still render a sensible label rather than crashing.
   const plan = tierInfo(tier);
+  // Resolve from the filing so every confirmation caller (including admin
+  // resends) uses partner prices, even when the partner is the recipient.
+  let isPartner = !!args.partnerId;
+  if (args.partnerId === undefined && args.filingId && !process.env.EMAIL_PREVIEW_DIR) {
+    const { prisma } = await import("@/lib/prisma");
+    const filing = await prisma.filing.findUnique({ where: { id: args.filingId }, select: { partnerId: true } });
+    isPartner = !!filing?.partnerId;
+  }
   const tierKey = ["standard", "express", "priority", "rush", "premium", "single_year", "two_year_diirsp", "multi_year_diirsp"].includes(tier) ? tier : "standard";
   const tierLabel = t(`orderConfirmation.tier_${tierKey}`);
-  const tierPrice = formatUsd(plan.priceCents);
+  const tierPrice = formatUsd(isPartner ? partnerTotalPriceCents(tier, 1) : plan.priceCents);
   // Express orders: reviewed package ready to check and sign in under 3 days
   // of the order, 7 days a week (2026-10-11). Standard gets no timeframe.
   // Legacy "rush" resolves to standard.
@@ -619,7 +629,9 @@ export async function sendOrderConfirmationEmail(args: OrderConfirmationArgs) {
     : t("orderConfirmation.reviewStepPlain");
   const yearCount = taxYears.length || 1;
   const extraYears = Math.max(0, yearCount - 1);
-  const addOnCents = multiYearAddonCents(yearCount);
+  const addOnCents = isPartner
+    ? Math.max(0, multiYearAddonCents(yearCount) - PARTNER_DISCOUNT_PER_ITEM_CENTS * extraYears)
+    : multiYearAddonCents(yearCount);
   const yearsLabel = taxYears.join(", ");
   const llcLine = llcName ?? t("orderConfirmation.llcLine");
   const hasPdf = !!pdfBytes && pdfBytes.byteLength > 0;

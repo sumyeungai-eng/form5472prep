@@ -557,10 +557,6 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
     }
     const years = parsedYears.data.taxYears.slice().sort((a, b) => a - b);
     data.taxYears = years;
-    // Tier is independent of year count in the new pricing model. Year count
-    // drives a flat per-extra-year add-on layered on the chosen tier base.
-    const tierValue = (data.tier as string) ?? filing.tier;
-    data.amountPaid = filing.partnerId ? partnerTotalPriceCents(tierValue, years.length) : totalPriceCents(tierValue, years.length);
     // Per-year delinquency drives DIIRSP. A FINAL short year's deadline is NOT
     // the following April 15 — it's the 15th day of the 4th month after the
     // dissolution month (IRC §6072 applied to the short period), so a final
@@ -569,6 +565,15 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
     // shared isYearDelinquent encodes both rules; feed it the dissolution date
     // (null for non-final filings, so those keep the April-15 deadline).
     data.isDiirsp = recomputeIsDiirsp(years);
+  }
+
+  // Either pricing input can change independently in a draft.
+  if (data.taxYears !== undefined || data.tier !== undefined) {
+    const tierValue = (data.tier as string) ?? filing.tier;
+    const yearCount = ((data.taxYears as number[] | undefined) ?? filing.taxYears).length;
+    data.amountPaid = filing.partnerId
+      ? partnerTotalPriceCents(tierValue, yearCount)
+      : totalPriceCents(tierValue, yearCount);
   }
 
   // An extension answer ALONE has to be able to flip the classification: the

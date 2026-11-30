@@ -553,6 +553,21 @@ describe("PATCH draft amountPaid", () => {
     db.update.mockImplementation(async ({ data }) => ({ id: "f1", ...data }));
   });
 
+  it.each(["p1", null])("recomputes a tier-only change with partnerId %s using the saved years", async (partnerId) => {
+    for (const [from, tier, expected] of [["standard", "express", partnerId ? 19800 : 29800], ["express", "standard", partnerId ? 14800 : 24800]] as const) {
+      session.getOwnedFiling.mockResolvedValue({
+        id: "f1", status: "DRAFT", tier: from, partnerId, taxYears: [2024, 2025], isFinalReturn: false,
+      });
+      const res = await PATCH(new Request("http://x/api/filings/f1", {
+        method: "PATCH", body: JSON.stringify({ tier }),
+      }), { params: { id: "f1" } });
+      expect(res.status).toBe(200);
+      expect(db.update).toHaveBeenLastCalledWith(expect.objectContaining({
+        data: expect.objectContaining({ tier, amountPaid: expected }),
+      }));
+    }
+  });
+
   it.each(["standard", "express"])("stores %s totals for partners and retail", async (tier) => {
     for (const partnerId of ["p1", null]) {
       for (const years of [1, 2, 3]) {

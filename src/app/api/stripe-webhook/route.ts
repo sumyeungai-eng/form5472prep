@@ -1,5 +1,5 @@
 import { isSupersededCheckout, sendSupersededCheckoutAlert } from "@/lib/checkoutSessions";
-import { notifyPaidOrderTelegram } from "@/lib/telegram";
+import { notifyPaidOrderTelegram, sendAdminTelegram } from "@/lib/telegram";
 import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { stripe } from "@/lib/stripe";
@@ -7,7 +7,7 @@ import { env } from "@/lib/env";
 import { prisma } from "@/lib/prisma";
 import { makeMagicLink } from "@/lib/magicLink";
 import { sendEmail, sendMagicLinkEmail, sendOrderConfirmationEmail, sendNewOrderAdminEmail } from "@/lib/email";
-import { resolveTier } from "@/lib/pricing";
+import { resolveTier, totalPriceCents, partnerTotalPriceCents, promoDiscountCents } from "@/lib/pricing";
 import { effectiveDueDateUtc, extensionUnclear, formatDueDate } from "@/lib/schemas";
 import { generatePackage, type SignatureLocation } from "@/lib/pdf/generatePackage";
 import { filingToPackageInput } from "@/lib/pdf/packageInput";
@@ -23,6 +23,7 @@ import { notifyApplicationPaid } from "@/lib/applicationNotifications";
 import { supersedeDraftsFor } from "@/lib/supersedeDrafts";
 import { requiresReasonableCause } from "@/lib/completeness";
 import { stampPaidAt } from "@/lib/paidAt";
+import { notifyAdminBestEffort } from "@/lib/adminNotify";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -186,6 +187,37 @@ export async function POST(req: Request) {
         where: { id: filing.id },
         data: { amountPaid: session.amount_total ?? filing.amountPaid },
       });
+      if (filing.partnerId && session.amount_total != null) {
+        const yearCount = filing.taxYears.length || 1;
+        const retailTotal = totalPriceCents(filing.tier, yearCount);
+        // Match checkout: the larger discount wins; partner and promo never stack.
+        const expectedCharge = Math.min(
+          partnerTotalPriceCents(filing.tier, yearCount),
+          retailTotal - promoDiscountCents(filing.funnelSource, retailTotal),
+        );
+        const overpaid = session.amount_total - expectedCharge;
+        if (overpaid > 0) {
+          const message = `Partner overpaid ${formatUsd(overpaid)} — refund the difference in Stripe`;
+          const adminLink = `${env.appUrl}/admin/filings/${encodeURIComponent(filing.id)}`;
+          // Operational identifiers only: no customer names, email or tax data.
+          const lines = [message, `Ref: ${filing.id}`, adminLink];
+          const text = lines.join("\n");
+          const escaped = text.replace(/[&<>"']/g, (char) => ({
+            "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+          })[char]!);
+          // Independent best-effort channels: neither can interrupt fulfilment.
+          await notifyAdminBestEffort([
+            () => sendEmail({
+              to: env.adminEmail,
+              subject: message,
+              text,
+              html: `<pre>${escaped}</pre>`,
+              log: { kind: "admin_partner_overpayment", filingId: filing.id },
+            }),
+            () => sendAdminTelegram(lines),
+          ], 4000);
+        }
+      }
       try {
         await supersedeDraftsFor(filing.id);
       } catch (err) {
@@ -338,6 +370,7 @@ export async function POST(req: Request) {
             locale: filing.user.locale,
             email: filing.user.email,
             filingId: filing.id,
+            partnerId: filing.partnerId,
             llcName: filing.llcName,
             taxYears: filing.taxYears,
             tier,

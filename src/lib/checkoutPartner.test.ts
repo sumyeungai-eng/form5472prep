@@ -144,6 +144,26 @@ describe("partner checkout prices and coupons", () => {
     expect(m.couponCreate).not.toHaveBeenCalled();
   });
 
+  it.each([
+    { partnerId: "p1", promo: 0, couponId: "f5472_partner_5000" },
+    { partnerId: null, promo: 5000, couponId: "f5472_promo50_5000" },
+  ])("opens checkout when another request creates $couponId first", async ({ partnerId, promo, couponId }) => {
+    m.filing.partnerId = partnerId;
+    m.promoDiscount.mockReturnValue(promo);
+    m.couponCreate.mockRejectedValueOnce(Object.assign(new Error("Coupon already exists"), { code: "resource_already_exists" }));
+    expect((await post({ filingId: "f1", email: "retail@example.test" })).status).toBe(200);
+    expect(m.couponRetrieve).toHaveBeenCalledWith(couponId);
+    expect(m.couponCreate).toHaveBeenCalledWith(expect.objectContaining({ id: couponId }));
+    expect(m.stripeCreate).toHaveBeenCalledOnce();
+    expect(m.stripeCreate.mock.calls[0][0].discounts).toEqual([{ coupon: couponId }]);
+  });
+
+  it("does not charge full price when coupon creation fails for another reason", async () => {
+    m.couponCreate.mockRejectedValueOnce(Object.assign(new Error("Stripe unavailable"), { code: "api_error" }));
+    expect((await post({ filingId: "f1" })).status).toBe(500);
+    expect(m.stripeCreate).not.toHaveBeenCalled();
+  });
+
   it.each([0, 18000])("reuses a session at the winning charge with a %i-cent promo", async (promo) => {
     m.promoDiscount.mockReturnValue(promo);
     Object.assign(m.filing, { taxYears: [2024, 2025], stripeSessionId: "cs_old" });

@@ -39,7 +39,7 @@
 // blank line = new block; "- " = bullet; "1. " = numbered step;
 // **bold**; [label](/internal-path).
 // ─────────────────────────────────────────────────────────────────────────────
-import { MULTI_YEAR_ADDON_CENTS, STANDARD_TURNAROUND, EXPRESS_TURNAROUND, TIERS } from "@/lib/pricing";
+import { MULTI_YEAR_ADDON_CENTS, PARTNER_DISCOUNT_PER_ITEM_CENTS, partnerTotalPriceCents, STANDARD_TURNAROUND, EXPRESS_TURNAROUND, TIERS } from "@/lib/pricing";
 import { formatPrice } from "@/lib/utils";
 import { parseLandingBody } from "@/lib/landing-body";
 
@@ -54,6 +54,9 @@ const PAGES_REWRITTEN = "2026-10-15";
 const STD = formatPrice(TIERS.standard.priceCents);
 const EXP = formatPrice(TIERS.express.priceCents);
 const ADD = formatPrice(MULTI_YEAR_ADDON_CENTS);
+const PARTNER_STD = formatPrice(partnerTotalPriceCents("standard", 1));
+const PARTNER_EXP = formatPrice(partnerTotalPriceCents("express", 1));
+const PARTNER_ADD = formatPrice(MULTI_YEAR_ADDON_CENTS - PARTNER_DISCOUNT_PER_ITEM_CENTS);
 const STD_2Y = formatPrice(TIERS.standard.priceCents + MULTI_YEAR_ADDON_CENTS);
 const STD_3Y = formatPrice(TIERS.standard.priceCents + MULTI_YEAR_ADDON_CENTS * 2);
 const IRS_FAX = "+1-855-887-7737";
@@ -93,9 +96,8 @@ export type ServicePage = {
   related: Array<{ href: string; label: string; blurb: string }>;
   /** schema.org Service.serviceType */
   serviceType: string;
-  /** False for the partner pages: no Offer markup, because volume pricing is
-   *  by request. The body copy still states the direct-customer prices that
-   *  partner filings are charged at. */
+  /** False for the partner pages: the shared retail Offer does not describe
+   *  their partner prices. These pages state applicable prices in the body. */
   showOffer: boolean;
   /** Official IRS pages relevant to this page, rendered as visible outbound
    *  links (target=_blank, followed). Every URL must be on https://www.irs.gov/
@@ -833,7 +835,7 @@ Missed years work the same way as for direct customers: one package and one reas
         heading: "What happens when a client has missed years, a dormant LLC or a closed one?",
         body: `The same three situations come up in most client lists, and each runs through the partner account like an ordinary filing. You choose the years and the situation when you start the client's filing; the client still signs every return.
 
-- **Missed years.** One package and one reasonable-cause statement per late year, at ${ADD} for each year after the first. See the [late Form 5472 filing service](/services/late-form-5472-filing-service).
+- **Missed years.** One package and one reasonable-cause statement per late year, at ${PARTNER_ADD} for each year after the first. See the [late Form 5472 filing service](/services/late-form-5472-filing-service).
 - **A quiet LLC.** An owner who paid the state fee or registered agent personally has usually created a reportable transaction. See [Form 5472 filing for dormant LLC owners](/services/form-5472-filing-for-dormant-llc).
 - **A dissolved LLC.** The last short year needs a final return with the final-return box checked. See the [final Form 5472 for a dissolved LLC](/services/final-form-5472-for-dissolved-llc).
 
@@ -841,9 +843,9 @@ Accountants weighing a referral against a partner account can start with [Form 5
       },
       {
         heading: "How much does white label Form 5472 filing cost?",
-        body: `Form5472 Prep charges partners the same per filing as direct customers, with no platform fee: ${STD} for a Standard filing ready in ${STANDARD_TURNAROUND}, ${EXP} for Express, ready to sign in ${EXPRESS_TURNAROUND}, and ${ADD} for each extra past year, IRS fax included.
+        body: `Form5472 Prep charges partners ${PARTNER_STD} for a Standard filing ready in ${STANDARD_TURNAROUND}, ${PARTNER_EXP} for Express, ready to sign in ${EXPRESS_TURNAROUND}, and ${PARTNER_ADD} for each extra past year, IRS fax included, with no platform fee.
 
-You pay for each filing at checkout, and what you charge your own client is up to you. Ask about volume pricing or consolidated invoicing when you apply through the [partner program](/partners).`,
+You pay these partner prices for each filing at checkout, and what you charge your own client is up to you. Apply through the [partner program](/partners).`,
       },
     ],
     faqs: [
@@ -1400,7 +1402,7 @@ Other returns stay with your firm or the client: partnership returns, a full For
       },
       {
         q: "What does each client filing cost?",
-        a: `Form5472 Prep charges partner filings the same as direct ones: ${STD} on Standard (${STANDARD_TURNAROUND}), ${EXP} on Express (ready to sign in ${EXPRESS_TURNAROUND}), +${ADD} per additional past year, IRS fax delivery included. Ask about volume pricing when you apply.`,
+        a: `Form5472 Prep charges partners ${PARTNER_STD} on Standard (${STANDARD_TURNAROUND}), ${PARTNER_EXP} on Express (ready to sign in ${EXPRESS_TURNAROUND}), and ${PARTNER_ADD} per additional past year, IRS fax delivery included. These prices apply to every partner filing.`,
       },
       {
         q: "Can my firm enter the client's information?",

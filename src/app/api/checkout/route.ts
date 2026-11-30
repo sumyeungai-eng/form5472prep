@@ -327,13 +327,19 @@ export async function POST(req: Request) {
       try {
         await stripe().coupons.retrieve(couponId);
       } catch {
-        await stripe().coupons.create({
-          id: couponId,
-          amount_off: discountCents,
-          currency: "usd",
-          duration: "once",
-          name: partnerDiscountWins ? "Partner pricing" : PROMO_LABEL,
-        });
+        try {
+          await stripe().coupons.create({
+            id: couponId,
+            amount_off: discountCents,
+            currency: "usd",
+            duration: "once",
+            name: partnerDiscountWins ? "Partner pricing" : PROMO_LABEL,
+          });
+        } catch (err) {
+          // Another checkout may have created this deterministic ID after
+          // our retrieve. Both partner and promo coupons can safely reuse it.
+          if ((err as { code?: string } | null)?.code !== "resource_already_exists") throw err;
+        }
       }
     } catch (err) {
       // NEVER fall through to full price here. The customer was shown the

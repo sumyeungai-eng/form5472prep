@@ -14,7 +14,7 @@ import {
 import { existsSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { LANDING_PAGES, getLandingPage } from "./landing-pages";
-import { TIERS, MULTI_YEAR_ADDON_CENTS, STANDARD_TURNAROUND, EXPRESS_TURNAROUND } from "./pricing";
+import { TIERS, MULTI_YEAR_ADDON_CENTS, PARTNER_DISCOUNT_PER_ITEM_CENTS, partnerTotalPriceCents, STANDARD_TURNAROUND, EXPRESS_TURNAROUND } from "./pricing";
 import { formatPrice } from "./utils";
 
 // The compact-keywords on-page checklist (playbook §6), asserted per page.
@@ -44,6 +44,7 @@ const AUDIENCE_PAGES = new Set([
   "form-5472-for-accountants",
   "form-5472-for-bookkeepers",
 ]);
+const PARTNER_PRICE_PAGES = new Set(["white-label-form-5472-filing", "form-5472-for-accountants"]);
 const wordCount = (s: string) => s.split(/\s+/).filter((w) => /[A-Za-z0-9]/.test(w)).length;
 
 function firstSentence(markup: string): string {
@@ -242,6 +243,11 @@ describe("services pages: on-page rules", () => {
             MULTI_YEAR_ADDON_CENTS,
             TIERS.standard.priceCents + MULTI_YEAR_ADDON_CENTS,
             TIERS.standard.priceCents + 2 * MULTI_YEAR_ADDON_CENTS,
+            ...(PARTNER_PRICE_PAGES.has(page.slug) ? [
+              partnerTotalPriceCents("standard", 1),
+              partnerTotalPriceCents("express", 1),
+              MULTI_YEAR_ADDON_CENTS - PARTNER_DISCOUNT_PER_ITEM_CENTS,
+            ] : []),
           ].map(formatPrice),
         );
         // $25,000 (§6038A(d)) and $20,000,000 (§1.6038A-4(b)(2)(ii)) are statutory, not prices.
@@ -251,15 +257,27 @@ describe("services pages: on-page rules", () => {
         for (const p of prices) expect(allowed).toContain(p);
       });
 
-      // Every page, partner pages included, states both plans' prices and
+      // Every page states both applicable plans' prices and
       // turnarounds so an answer engine can quote them from this page alone.
       it("states the Standard and Express prices and turnarounds", () => {
         const body = servicePlainBody(page);
-        expect(body).toContain(formatPrice(TIERS.standard.priceCents));
-        expect(body).toContain(formatPrice(TIERS.express.priceCents));
+        expect(body).toContain(formatPrice(PARTNER_PRICE_PAGES.has(page.slug) ? partnerTotalPriceCents("standard", 1) : TIERS.standard.priceCents));
+        expect(body).toContain(formatPrice(PARTNER_PRICE_PAGES.has(page.slug) ? partnerTotalPriceCents("express", 1) : TIERS.express.priceCents));
         expect(body).toContain(STANDARD_TURNAROUND);
         expect(body).toContain(EXPRESS_TURNAROUND);
       });
+
+      if (PARTNER_PRICE_PAGES.has(page.slug)) {
+        it("quotes partner unit prices without promising volume pricing or parity with direct prices", () => {
+          const priceCopy = page.slug === "form-5472-for-accountants"
+            ? page.faqs.find((faq) => faq.q === "What does each client filing cost?")!.a
+            : page.sections.find((section) => section.heading === "How much does white label Form 5472 filing cost?")!.body;
+          expect(priceCopy).toContain(formatPrice(partnerTotalPriceCents("standard", 1)));
+          expect(priceCopy).toContain(formatPrice(partnerTotalPriceCents("express", 1)));
+          expect(priceCopy).toContain(formatPrice(MULTI_YEAR_ADDON_CENTS - PARTNER_DISCOUNT_PER_ITEM_CENTS));
+          expect(servicePlainBody(page)).not.toMatch(/volume pricing|same (per filing )?as direct/i);
+        });
+      }
 
       it("shows the IRS Ogden mailing address only in its current form", () => {
         const text = servicePlainBody(page);
