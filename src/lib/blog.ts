@@ -140,6 +140,26 @@ async function readFile(slug: string): Promise<Post | null> {
 }
 
 const ARTWORK_ALTS: Record<string, string> = {
+  "form-5472-by-country-of-residence":
+    "A globe beside a routing table illustrates what the owner's country of residence changes on Form 5472",
+  "form-5472-penalty-and-late-filing-guide":
+    "An IRS notice beside a branching decision list illustrates routing a late Form 5472 by situation",
+  "pay-form-5472-penalty-from-abroad":
+    "A payment figure beside a globe illustrates paying an IRS penalty from outside the United States",
+  "form-5472-for-online-sellers-and-creators":
+    "Stacked revenue records beside a ledger illustrate Form 5472 sorted by how an LLC earns",
+  "new-york-llc-foreign-owner-tax-filing":
+    "A state filing notice beside a dated fee line illustrates New York requirements for a foreign-owned LLC",
+  "foreign-owned-llc-state-requirements-by-state":
+    "A ticked list beside annual fee figures illustrates what an LLC's state changes each year",
+  "form-5472-penalty-appeal-after-denial":
+    "A refused claim beside a second submission illustrates escalating a denied penalty decision",
+  "owner-died-who-files-form-5472":
+    "An ownership record passing to a second holder illustrates who files Form 5472 after the owner dies",
+  "firpta-foreign-owned-llc-sells-us-property":
+    "A property transfer beside a withholding figure illustrates FIRPTA when a US property is sold",
+  "form-8833-treaty-disclosure-foreign-owned-llc":
+    "A treaty document beside a disclosure form illustrates when a treaty position must be reported",
   "is-it-safe-to-use-an-ein-service":
     "An identity document and an SS-4 application beside a ticked checklist illustrate what an EIN service collects and what happens to it",
   "form-1120x-foreign-owned-llc":

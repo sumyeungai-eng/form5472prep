@@ -249,6 +249,16 @@ function svg({ accent, motif: kind, glyphs, location }) {
 }
 
 const POSTS = {
+  "form-5472-by-country-of-residence": { accent: C.navySoft, motif: "globe", glyphs: ["globe", "doc", "person", "check"] },
+  "form-5472-penalty-and-late-filing-guide": { accent: C.clay, motif: "notice", glyphs: ["warn", "doc", "calendar", "check"] },
+  "pay-form-5472-penalty-from-abroad": { accent: C.amber, motif: "split", glyphs: ["hash", "globe", "doc", "check"] },
+  "form-5472-for-online-sellers-and-creators": { accent: C.teal, motif: "stack", glyphs: ["person", "doc", "hash", "check"] },
+  "new-york-llc-foreign-owner-tax-filing": { accent: C.navy, motif: "card", glyphs: ["doc", "hash", "calendar", "check"] },
+  "foreign-owned-llc-state-requirements-by-state": { accent: C.green, motif: "checklist", glyphs: ["doc", "hash", "calendar", "check"] },
+  "form-5472-penalty-appeal-after-denial": { accent: C.clay, motif: "correct", glyphs: ["warn", "two", "doc", "check"] },
+  "owner-died-who-files-form-5472": { accent: C.navy, motif: "stack", glyphs: ["person", "two", "doc", "check"] },
+  "firpta-foreign-owned-llc-sells-us-property": { accent: C.green, motif: "split", glyphs: ["doc", "hash", "two", "check"] },
+  "form-8833-treaty-disclosure-foreign-owned-llc": { accent: C.teal, motif: "globe", glyphs: ["globe", "doc", "two", "check"] },
   "is-it-safe-to-use-an-ein-service": { accent: C.teal, motif: "card", glyphs: ["person", "doc", "hash", "check"] },
   "form-1120x-foreign-owned-llc": { accent: C.clay, motif: "correct", glyphs: ["doc", "pen", "two", "check"] },
   "form-7004-line-by-line-foreign-owned-llc": { accent: C.navySoft, motif: "card", glyphs: ["doc", "pen", "hash", "check"] },
