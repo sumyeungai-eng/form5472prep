@@ -4,7 +4,7 @@ seoTitle: "1099-NEC Deadline for a Foreign-Owned LLC"
 description: "The 2026 Form 1099-NEC threshold is now $2,000, the deadline lands on 1 February 2027, and a non-US contractor working abroad gets no 1099 at all."
 date: 2026-11-01
 publishAt: "2026-11-01T09:00:00+00:00"
-updated: 2026-10-30
+updated: 2026-11-01
 author: "Form5472 Prep"
 tags: ["form-5472", "1099-nec", "foreign-contractors", "w-8ben", "deadline"]
 draft: false

@@ -150,15 +150,15 @@ const ARTWORK_ALTS: Record<string, string> = {
     "Stacked revenue records beside a ledger illustrate Form 5472 sorted by how an LLC earns",
   "new-york-llc-foreign-owner-tax-filing":
     "A state filing notice beside a dated fee line illustrates New York requirements for a foreign-owned LLC",
-  "foreign-owned-llc-state-requirements-by-state":
+  "foreign-owned-llc-state-requirements":
     "A ticked list beside annual fee figures illustrates what an LLC's state changes each year",
   "form-5472-penalty-appeal-after-denial":
     "A refused claim beside a second submission illustrates escalating a denied penalty decision",
   "owner-died-who-files-form-5472":
     "An ownership record passing to a second holder illustrates who files Form 5472 after the owner dies",
-  "firpta-foreign-owned-llc-sells-us-property":
+  "firpta-foreign-owned-llc-property-sale":
     "A property transfer beside a withholding figure illustrates FIRPTA when a US property is sold",
-  "form-8833-treaty-disclosure-foreign-owned-llc":
+  "form-8833-treaty-disclosure-foreign-llc":
     "A treaty document beside a disclosure form illustrates when a treaty position must be reported",
   "is-it-safe-to-use-an-ein-service":
     "An identity document and an SS-4 application beside a ticked checklist illustrate what an EIN service collects and what happens to it",

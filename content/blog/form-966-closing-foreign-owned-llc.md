@@ -3,7 +3,7 @@ title: "Do You File Form 966 When Closing a Foreign-Owned LLC?"
 description: "Form 966 is a corporate dissolution form, and the IRS does not tell a foreign-owned single-member LLC to file it. What the IRS does ask for instead."
 date: 2026-10-15
 publishAt: "2026-10-15T09:00:00+01:00"
-updated: 2026-10-07
+updated: 2026-10-15
 author: "Form5472 Prep"
 tags: ["form-5472", "llc-dissolution", "final-return", "form-966", "foreign-owned-llc"]
 draft: false

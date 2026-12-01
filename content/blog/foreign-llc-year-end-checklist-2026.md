@@ -4,7 +4,7 @@ seoTitle: "Foreign-Owned LLC Year-End Checklist"
 description: "What the foreign owner of a US LLC should finish before 31 December 2026: close the books, label every owner transfer, collect W-9 and W-8BEN forms."
 date: 2026-11-02
 publishAt: "2026-11-02T09:00:00+00:00"
-updated: 2026-10-30
+updated: 2026-11-02
 author: "Form5472 Prep"
 tags: ["form-5472", "foreign-owned-llc", "year-end", "recordkeeping", "deadline"]
 draft: false
@@ -49,7 +49,7 @@ The cheap fix takes an afternoon: open the 2026 statements, and against every li
 
 Two forms, and the distinction is the payee's status, not where your bank is.
 
-A US contractor completes a Form W-9. A non-US contractor completes a Form W-8BEN, or W-8BEN-E for an entity. The [IRS Instructions for Form W-8BEN](https://www.irs.gov/instructions/iw8ben) say the form establishes "that you are not a U.S. person," that it goes to "the withholding agent or payer" and never to the IRS, and that it should be given "before the payment is made." It stays in effect through the last day of the third succeeding calendar year unless a circumstance changes, so a W-8BEN signed in 2023 may already have expired.
+A US contractor completes a Form W-9. A non-US contractor completes a Form W-8BEN, or W-8BEN-E for an entity. The [IRS Instructions for Form W-8BEN](https://www.irs.gov/instructions/iw8ben) say the form establishes "that you are not a U.S. person," that it goes to "the withholding agent or payer" and never to the IRS, and that it should be given "before the payment is made." A W-8BEN signed in 2023 generally remains valid through 31 December 2026 unless a change in circumstances invalidates it earlier; check it before year end.
 
 Alongside each W-8, record where the contractor physically performed the work. That single fact decides which January and March deadlines apply to you — and it is far easier to establish in December than in February.
 

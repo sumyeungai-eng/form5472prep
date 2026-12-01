@@ -40,7 +40,7 @@ A foreign-owned U.S. DE uses the special fax or mail process when it is a report
 
 The instructions also define a corporation as 25% foreign owned if it has at least one direct or indirect 25% foreign shareholder at any time during the tax year. A foreign-owned U.S. DE is a domestic disregarded entity wholly owned by a foreign person, and the instructions treat it as separate from its owner only for the section 6038A reporting rules.
 
-For a typical non-U.S. individual or foreign company that wholly owns a U.S. single-member LLC, the practical result is simple: if the LLC had a reportable transaction, the Form 5472 package goes to the Ogden PIN Unit by fax or mail. The 2025 calendar-year package is normally due 15 April 2026 under the [IRS Form 1120 instructions](https://www.irs.gov/instructions/i1120), with a 15 October 2026 extended deadline if [Form 7004](https://www.irs.gov/forms-pubs/about-form-7004) is filed by the regular due date.
+For a typical non-U.S. individual or foreign company that wholly owns a U.S. single-member LLC, the practical result is simple: if the LLC had a reportable transaction, the Form 5472 package goes to the Ogden PIN Unit by fax or mail. The 2025 calendar-year package was generally due 15 April 2026 under the [IRS Form 1120 instructions](https://www.irs.gov/instructions/i1120), or 15 October 2026 with a timely [Form 7004](https://www.irs.gov/forms-pubs/about-form-7004). Both dates have passed. For tax year 2026, the calendar-year package is generally due 15 April 2027, or 15 October 2027 with a timely Form 7004.
 
 ## What should appear in the payment totals and Part V?
 

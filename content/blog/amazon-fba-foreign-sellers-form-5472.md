@@ -24,7 +24,7 @@ This guide covers what FBA sellers specifically need to report, which transactio
 - **The initial inventory funding wire** you sent from your home-country bank account to the LLC is a capital contribution — also reportable.
 - **Amazon FBA fees, storage fees, and ad spend** paid from the LLC's own Amazon account are NOT reportable. They're expenses between the LLC and Amazon — a third party, not a related party.
 - **The 2026 OBBBA 1% remittance tax (IRC §4475) does NOT apply** to Amazon payouts swept from your US LLC bank account to your foreign bank account — bank-funded transfers are exempt.
-- **Practitioners report faster, more automated notice generation in 2026** for missing or deficient Form 5472 filings.
+- **Failure to file costs $25,000; a substantially incomplete Form 5472 counts as not filed.** If the failure continues more than 90 days after IRS notification, another $25,000 applies per related party for each 30-day period (or part) thereafter ([Instructions for Form 5472](https://www.irs.gov/instructions/i5472)).
 - **The deadline** is April 15, extendable to October 15 with Form 7004.
 
 If the federal filing is the part you want handled, [start your Form 5472 filing](/start) — about 15 minutes.
@@ -92,7 +92,7 @@ Two developments in 2026 make Form 5472 non-compliance riskier than in any prior
 
 **1. Automated penalty notices**
 
-Practitioners report faster, more automated notice generation in 2026 for missing or deficient Form 5472 filings (see [EcomCPA](https://www.ecomcpa.com/), June 2026). The initial $25,000 penalty notice and the 90-day continuation notice can arrive before you have a chance to explain the facts, so by the time you see the letter, the clock is already running.
+The [Instructions for Form 5472](https://www.irs.gov/instructions/i5472) impose an initial $25,000 failure-to-file penalty; a substantially incomplete form counts as not filed. If the failure continues for more than 90 days after IRS notification, an additional $25,000 applies per related party for each 30-day period (or part of one) thereafter. The initial penalty already applies to the missed filing; the continuation penalty does not start on notice.
 
 **2. Cross-referencing with entity data**
 
@@ -143,7 +143,7 @@ The deadline is **April 15**, extendable to **October 15** by filing Form 7004 b
 
 ## What if you have multiple years of unfiled Form 5472?
 
-The fix is the **Delinquent International Information Return Submission Procedure (DIIRSP)**. You file all missing years together with a [reasonable cause statement](/form-5472-reasonable-cause-statement) explaining why you didn't file. The IRS decides each abatement request on its facts, and not knowing about the requirement is not, on its own, reasonable cause. The key: file before the IRS contacts you. Once you receive a notice, the continuation penalty starts immediately.
+The fix is the **Delinquent International Information Return Submission Procedure (DIIRSP)**. You file all missing years together with a [reasonable cause statement](/form-5472-reasonable-cause-statement) explaining why you didn't file. The IRS decides each abatement request on its facts, and not knowing about the requirement is not, on its own, reasonable cause. The key: file before the IRS contacts you. The initial $25,000 penalty already applies to the missed filing. Under the [Instructions for Form 5472](https://www.irs.gov/instructions/i5472), an additional $25,000 applies only if the failure continues for more than 90 days after IRS notification, then per related party for each 30-day period (or part of one) thereafter.
 
 See the [full DIIRSP guide](/blog/form-5472-filed-late-never-filed) for the step-by-step process.
 

@@ -14,7 +14,7 @@ draft: false
 
 The problem is practical: the LLC has an EIN and a penalty notice, but the owner has only a foreign bank account. An online payment button is useful only if the payment reaches the LLC's correct penalty account.
 
-If another tax year needs a preventative late filing and is not itself the subject of an IRS penalty notice, [start a Form 5472 filing](/start). An enrolled agent, CPA or attorney should handle an existing penalty notice and advise whether to pay or dispute the assessment. We prepare and submit the information return; we never respond to IRS notices or represent customers before the IRS.
+For a tax year not covered by an IRS penalty notice, [start a preventative Form 5472 filing](/start). For an existing notice, consult an enrolled agent, CPA or attorney. We offer no general notice-response, appeal or penalty-negotiation service. If an error in our own preparation causes a penalty, we handle the IRS response at no charge.
 
 ## Which payment routes can you use in 2026?
 
@@ -132,6 +132,6 @@ For a foreign-owned US disregarded entity, the pro forma Form 1120 with [Form 54
 
 No. We are not a CPA firm and give no tax advice. We prepare and submit information returns, reviewed by a tax accountant who holds an IRS PTIN. Buy IRS representation separately from an enrolled agent, CPA or attorney.
 
-Choose a route the bank and IRS can actually process, confirm the penalty coding, and retain evidence of delivery and credit. We prepare preventative late filings for tax years that are not themselves the subject of an IRS penalty notice; we never respond to a notice. For those preventative filings, [start the information-return package](/start): Standard takes 5-7 business days; Express is ready for you to check and sign in **under 3 days**, 7 days a week.
+Choose a route the bank and IRS can actually process, confirm the penalty coding, and retain evidence of delivery and credit. We prepare preventative late filings only for tax years not covered by an IRS penalty notice. For those preventative filings, [start the information-return package](/start): Standard takes 5-7 business days; Express is ready for you to check and sign in **under 3 days**, 7 days a week.
 
 *Educational content only; not tax or legal advice.*

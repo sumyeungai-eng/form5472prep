@@ -16,7 +16,7 @@ function words(text: string) {
 
 describe("buyer question answers", () => {
   it.each([
-    ["form-5472-deadline-tomorrow-urgent-filing", "Can Form5472 Prep get my filing ready before the deadline?"],
+    ["form-5472-deadline-tomorrow-urgent-filing", "How quickly can Form5472 Prep get my late filing ready?"],
     ["form-5472-penalty-notice-what-to-do", "What should I do if I get an IRS CP15 notice for Form 5472?"],
   ])("%s gives the requested question a 40-60 word direct answer", (slug, heading) => {
     const answer = extractQuestionHeadings(readPost(slug).content).find(({ q }) => q === heading)?.a;
@@ -27,7 +27,7 @@ describe("buyer question answers", () => {
 
   it("limits Express to readiness for signing and distinguishes transmission from acceptance", () => {
     const answers = extractQuestionHeadings(readPost("form-5472-deadline-tomorrow-urgent-filing").content);
-    const answer = answers.find(({ q }) => q === "Can Form5472 Prep get my filing ready before the deadline?")!.a;
+    const answer = answers.find(({ q }) => q === "How quickly can Form5472 Prep get my late filing ready?")!.a;
     expect(answer).toContain("ready to sign in under 3 days, 7 days a week");
     expect(answer).toContain("then check and sign");
     expect(answer).toContain("we fax it to the IRS");

@@ -71,7 +71,7 @@ California owners should review these transactions carefully:
 5. LLC paid owner compensation, rent, services or personal expenses.
 6. LLC was formed, acquired, disposed of or dissolved during the year.
 
-The 2025 tax year federal package for a calendar-year foreign-owned U.S. DE is generally due 15 April 2026, with a timely Form 7004 extension moving the filing deadline to 15 October 2026. The IRS Form 5472 instructions tie the due date to the attached Form 1120 due date and explain that Form 7004 must be filed by the regular due date for the extension ([IRS Form 5472 instructions](https://www.irs.gov/instructions/i5472)).
+The 2025 tax year federal package for a calendar-year foreign-owned U.S. DE was generally due 15 April 2026, or 15 October 2026 with a timely Form 7004. Both dates have passed. For tax year 2026, the calendar-year package is generally due 15 April 2027, or 15 October 2027 with a timely Form 7004. The IRS Form 5472 instructions tie the due date to the attached Form 1120 due date and explain that Form 7004 must be filed by the regular due date for the extension ([IRS Form 5472 instructions](https://www.irs.gov/instructions/i5472)).
 
 ## How should a California foreign owner build the filing calendar?
 

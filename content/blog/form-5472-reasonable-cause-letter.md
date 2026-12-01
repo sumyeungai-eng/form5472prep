@@ -154,4 +154,4 @@ Not by itself. The IRS says lack of knowledge generally does not qualify. The le
 
 No. The IRS decides from the facts, law and evidence. A clear letter improves the record, but it does not guarantee relief.
 
-Reasonable cause is proved by a coherent record, not persuasive adjectives. [Start the late Form 5472 package](/start) and review the [penalty-notice response guide](/blog/form-5472-penalty-notice-what-to-do) if a notice has arrived.
+Reasonable cause is proved by a coherent record, not persuasive adjectives. For tax years not covered by an IRS penalty notice, [start a preventative filing](/start). For notices, consult an enrolled agent, CPA or attorney; see the [notice-response guide](/blog/form-5472-penalty-notice-what-to-do).

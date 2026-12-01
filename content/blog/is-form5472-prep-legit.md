@@ -16,7 +16,7 @@ This is our explanation of the service and its limits. The [About page](/about),
 
 We prepare and fax the Form 5472 and pro forma Form 1120 package for foreign-owned US single-member LLCs treated as disregarded entities. You complete a guided intake form about the LLC, its owner and the year's transactions. Our team prepares the package from those answers, then sends it through review before you sign.
 
-The package includes a cover letter and Part V supporting statement, plus a reasonable cause statement for a late filing. We handle current and past tax years, including dormant-LLC and final-year filings. See the [Form 5472 filing service](/services/form-5472-filing-service) for that filing scope.
+The package includes a cover letter and Part V supporting statement, plus a reasonable cause statement for a late filing. We prepare preventative filings for tax years not covered by an IRS penalty notice, including dormant-LLC and final-year filings. See the [Form 5472 filing service](/services/form-5472-filing-service) for that filing scope.
 
 After you check and sign online, we fax the signed package to the IRS Ogden PIN Unit and send the timestamped fax receipt. The receipt records transmission; it is not an IRS acceptance notice.
 
@@ -28,7 +28,7 @@ You or another person authorized for the LLC signs the return. Our staff never s
 
 ## What is it not?
 
-We are not a CPA firm. We do not give tax advice, tax planning or legal advice, and we do not provide IRS representation. Our work is preparing and submitting forms from your information. We are not affiliated with the IRS or any government agency, and we cannot promise IRS acceptance or penalty relief.
+We are not a CPA firm. We do not give tax advice, tax planning or legal advice, and we do not provide IRS representation. We offer no general notice-response, appeal or penalty-negotiation service. We are not affiliated with the IRS or any government agency, and we cannot promise IRS acceptance or penalty relief.
 
 We do not prepare Form 1065, a full Form 1120 for an LLC taxed as a corporation, Form 1040-NR or state returns. We do not keep your books. Form 7004 extension filing is a separate paid service, rather than part of the Form 5472 filing fee.
 
@@ -64,4 +64,4 @@ Yes. Both tiers include the same package, accountant review and IRS fax delivery
 
 ### Will you represent me if the IRS questions the return?
 
-No. We do not provide IRS representation or tax advice. Our service prepares and submits the filing package; it does not promise how the IRS will process it or decide any penalty.
+No. We offer no general notice-response service. If an error in our own preparation causes a penalty, we handle the IRS response at no charge. Otherwise, consult a tax professional with IRS practice rights.

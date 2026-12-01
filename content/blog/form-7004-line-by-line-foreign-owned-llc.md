@@ -4,7 +4,7 @@ seoTitle: "Form 7004 Line by Line: Foreign-Owned LLC"
 description: "Form 7004 box by box for a foreign-owned disregarded LLC: form code 12, which Part II lines apply, what to enter when no tax is due, and the signature."
 date: 2026-11-07
 publishAt: "2026-11-07T09:00:00+00:00"
-updated: 2026-10-30
+updated: 2026-11-07
 author: "Form5472 Prep"
 tags: ["form-5472", "form-7004", "extension", "foreign-owned-llc", "deadline"]
 draft: false

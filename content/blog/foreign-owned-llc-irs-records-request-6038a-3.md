@@ -3,7 +3,7 @@ title: "What the IRS Can Ask For: Form 5472 Records and § 1.6038A-3"
 description: "The $25,000 Form 5472 penalty also hits failure to keep records. See what § 1.6038A-3 requires and which document evidences each reportable transaction."
 date: 2026-10-06
 publishAt: "2026-10-06T09:00:00+01:00"
-updated: 2026-10-03
+updated: 2026-10-06
 author: "Form5472 Prep"
 tags: ["form-5472", "recordkeeping", "6038a-3", "penalty", "foreign-owned-llc"]
 draft: false

@@ -4,7 +4,7 @@ seoTitle: "Does First Time Abate Cover Form 5472?"
 description: "First Time Abate does not cover the $25,000 Form 5472 penalty, with one conditional IRM exception where the form rode on a late-filed Form 1120."
 date: 2026-11-04
 publishAt: "2026-11-04T09:00:00+00:00"
-updated: 2026-10-30
+updated: 2026-11-04
 author: "Form5472 Prep"
 tags: ["form-5472", "penalty", "first-time-abate", "reasonable-cause", "foreign-owned-llc"]
 draft: false
@@ -92,7 +92,7 @@ IRM 20.1.9.5.5(2) states that reasonable cause can generally extend only to 90 d
 
 ## The bottom line
 
-First Time Abate is a genuine remedy for the wrong penalty, with one exception worth checking: if the penalty was systemically assessed with PRN 711 because the Form 5472 rode on a late-filed Form 1120, IRM 20.1.9.5.5(3) allows a PRC 018 abatement even where no failure-to-file penalty was assessed because there was $0 tax due — the normal state of a pro forma Form 1120. Outside that route the remedy is a documented reasonable cause showing under Treas. Reg. 1.6038A-4(b), signed under penalties of perjury, with a clean compliance history serving as one supporting fact rather than the argument. Nobody can promise the IRS will accept it. What you can control is that the delinquent years are actually filed and the statement is specific, dated and evidenced — our guides on [what to do with a penalty notice](/blog/form-5472-penalty-notice-what-to-do) and [what goes in the letter](/blog/form-5472-reasonable-cause-letter) cover both halves, and we prepare complete catch-up packages from {{price.standard}} when you [start a filing](/start).
+First Time Abate is a genuine remedy for the wrong penalty, with one exception worth checking: if the penalty was systemically assessed with PRN 711 because the Form 5472 rode on a late-filed Form 1120, IRM 20.1.9.5.5(3) allows a PRC 018 abatement even where no failure-to-file penalty was assessed because there was $0 tax due — the normal state of a pro forma Form 1120. Outside that route the remedy is a documented reasonable cause showing under Treas. Reg. 1.6038A-4(b), signed under penalties of perjury, with a clean compliance history serving as one supporting fact rather than the argument. Nobody can promise the IRS will accept it. File delinquent years and keep the statement specific, dated and evidenced — our guides on [what to do with a penalty notice](/blog/form-5472-penalty-notice-what-to-do) and [what goes in the letter](/blog/form-5472-reasonable-cause-letter) cover both halves, and we prepare preventative packages only for tax years not covered by an IRS penalty notice, from {{price.standard}}: [start a filing](/start).
 
 ## Frequently asked questions
 

@@ -126,7 +126,7 @@ If you want to handle this yourself, you need:
 - Form 5472 for each year (Part I, Part II, Part III with transactions, and Part V if applicable)
 - A well-drafted reasonable cause statement
 
-If you want someone else to handle it: [we prepare the complete DIIRSP package](/diirsp) — all years, the reasonable cause statement, and fax to the IRS — from {{price.standard}}. The [late Form 5472 filing service](/services/late-form-5472-filing-service) page shows what each year's package contains.
+[We prepare preventative catch-up packages](/diirsp) only for tax years not covered by an IRS penalty notice, including the reasonable cause statement and IRS fax delivery, from {{price.standard}}. The [late Form 5472 filing service](/services/late-form-5472-filing-service) page shows what each year's package contains.
 
 Current service tiers and multi-year options are listed on the [pricing page](/pricing).
 
@@ -152,7 +152,7 @@ You can still respond with a reasonable cause statement and request abatement. F
 
 **Is first-time abatement available for Form 5472 penalties?**
 
-The IRS First-Time Abatement (FTA) policy technically applies to penalties under IRC §6651, §6654, and §6655 — but not to §6038A international information return penalties. FTA is not the right tool here. Reasonable cause abatement is.
+First-Time Abatement (FTA) is not a general waiver for Form 5472 penalties; reasonable cause remains the main route. But [IRM 20.1.9.5.5(3)](https://www.irs.gov/irm/part20/irm_20-001-009) allows a conditional route: a PRN 711 penalty systemically assessed for Form 5472 attached to a late-filed Form 1120 may be abated with PRC 018 if the related Form 1120 failure-to-file penalty was abated under FTA, or would have qualified but none was assessed because there was $0 tax due or the return was fully paid (the normal position for a pro forma Form 1120). There must also be no similar PRN 625/711 penalties in the three prior periods, and the related Form 1120 must not have been filed late in those periods. See [First-Time Penalty Abatement for Form 5472](/blog/form-5472-first-time-penalty-abatement) for the conditions; relief is not guaranteed.
 
 ---
 

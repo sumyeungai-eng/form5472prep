@@ -10,7 +10,7 @@ draft: false
 
 **Last updated: September 11, 2026**
 
-Yes — you can extend the Form 5472 deadline by filing **Form 7004** by the original due date (April 15 for calendar-year filers), which moves your filing deadline to **October 15**. Because your Form 5472 attaches to a pro forma Form 1120, you enter the **Form 1120 code** on Form 7004, write **"Foreign-owned U.S. DE"** across the top, and **fax or mail it** — a foreign-owned disregarded entity cannot e-file. An extension gives you more time to *file*; it does not remove the obligation, and a missed or substantially incomplete Form 5472 can trigger the **$25,000 penalty under IRC §6038A(d)**. It also can't help once April 15 has passed.
+Yes — you can extend the Form 5472 deadline by filing **Form 7004** by the original due date (April 15 for calendar-year filers), which moves your filing deadline to **October 15**. Because your Form 5472 attaches to a pro forma Form 1120, you enter the **Form 1120 code** on Form 7004, write **"Foreign-owned U.S. DE"** across the top, and **fax or mail it** to the IRS Ogden PIN Unit by the return's due date, excluding extensions. Use the fax number or mailing address in the [Instructions for Form 5472](https://www.irs.gov/instructions/i5472), not the regular filing address in the Form 7004 instructions. An extension gives you more time to *file*; it does not remove the obligation, and a missed or substantially incomplete Form 5472 can trigger the **$25,000 penalty under IRC §6038A(d)**. It also can't help once April 15 has passed.
 
 Form 7004 is the IRS's "Application for Automatic Extension of Time To File Certain Business Income Tax, Information, and Other Returns." For a foreign-owned U.S. disregarded LLC, it extends the deadline for the pro forma Form 1120 that Form 5472 is attached to when properly and timely filed. The April 15 and October 15 dates below refer to the 2025 calendar tax year filed in 2026, absent special relief. Other years may shift for weekends or legal holidays. Starting an intake is not the same as filing the return.
 
@@ -33,7 +33,7 @@ A foreign-owned US disregarded entity files the extension a specific way, and ge
 
 1. **Complete Form 7004** and enter the **Form 1120 code** on Part I, line 1 — the code for the return your Form 5472 attaches to.
 2. **Write "Foreign-owned U.S. DE" across the top** of Form 7004, exactly as you do on the return itself.
-3. **Fax it to the IRS at +1-855-887-7737** (the IRS Ogden PIN Unit fax) or mail it to the address in the Form 5472 instructions. A foreign-owned U.S. DE **cannot e-file** Form 7004.
+3. **Fax it to the IRS at +1-855-887-7737** (the IRS Ogden PIN Unit fax) or mail it to that unit using the [Instructions for Form 5472](https://www.irs.gov/instructions/i5472), by the return's due date, excluding extensions. Do not use the regular filing address in the Form 7004 instructions.
 4. **Send it by the regular due date** — April 15, 2026 for the 2025 calendar tax year, absent special relief. Do not assume a failed fax attempt satisfies the deadline.
 5. **Keep the submitted extension and delivery evidence.** A provider's successful transmission report is not an IRS acceptance notice. October 15, 2026 applies only if the extension is valid and timely.
 
@@ -76,7 +76,7 @@ Yes. A foreign-owned US disregarded entity requests an extension by filing Form 
 
 ### Can I e-file Form 7004 for a foreign-owned disregarded entity?
 
-No. A foreign-owned U.S. DE cannot e-file Form 7004. The IRS requires you to fax it to +1-855-887-7737 or mail it to the address in the Form 5472 instructions, by the regular due date of the return.
+The [Instructions for Form 5472](https://www.irs.gov/instructions/i5472) direct a foreign-owned U.S. DE to fax or mail Form 7004 to the IRS Ogden PIN Unit by the return's due date, excluding extensions. Use the fax number or mailing address there, not the regular filing address in the Form 7004 instructions. E-filing is not the route those Form 5472 instructions direct.
 
 ### When is the Form 5472 extension deadline?
 

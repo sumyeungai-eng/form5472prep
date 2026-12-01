@@ -4,7 +4,7 @@ seoTitle: "Foreign-Owned LLC Hiring in the US"
 description: "Hiring in the US makes your disregarded LLC a separate entity for employment-tax purposes — and changes nothing about its Form 5472 obligation."
 date: 2026-10-09
 publishAt: "2026-10-09T09:00:00+01:00"
-updated: 2026-10-03
+updated: 2026-10-09
 author: "Form5472 Prep"
 tags: ["form-5472", "hiring", "us-employees", "independent-contractors", "foreign-owned-llc"]
 draft: false

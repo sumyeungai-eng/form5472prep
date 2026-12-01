@@ -1,7 +1,7 @@
 ---
-title: "Form 5472 Deadline Passed on 15 October 2026: Filing Late Now"
-seoTitle: "Form 5472 Deadline Passed: Filing Late Now"
-description: "The extended 2025 Form 5472 deadline passed on 15 October 2026. Filing late is the task now, and Express ({{price.express}}) has the package ready to sign in under 3 days."
+title: "Missed the Form 5472 Deadline? What to Do Now"
+seoTitle: "Missed the Form 5472 Deadline?"
+description: "Missed the 2025 Form 5472 deadline? File late now. Express ({{price.express}}) has your package ready to check and sign in under 3 days."
 date: 2026-10-13
 updated: 2026-10-24
 author: "Form5472 Prep"
@@ -15,7 +15,7 @@ If a 2025 Form 5472 is still unfiled, the deadline is no longer the thing to pla
 
 For the mechanics of catching up — several unfiled years at once, what belongs in a reasonable cause statement, what follows the fax — read [what to do if you filed late or never filed](/blog/form-5472-filed-late-never-filed). Every 2026 and 2027 date sits in [the Form 5472 deadline guide](/blog/form-5472-deadline-2026).
 
-## Can Form5472 Prep get my filing ready before the deadline?
+## How quickly can Form5472 Prep get my late filing ready?
 
 Express is ready to sign in under 3 days, 7 days a week. You then check and sign the package online, and we fax it to the IRS. We cannot promise the IRS accepts it on time: the fax receipt shows when it was sent, not IRS acceptance.
 
@@ -84,7 +84,7 @@ Keep the transmission receipt, and be clear about what it is: evidence that a pa
 
 Express ({{price.express}}) is the tier most late filers want, and the honest reason is time, not a deadline. A package ready to check and sign in under 3 days can be signed and faxed soon after; Standard is {{price.standard}} and ready in 5-7 business days, putting the fax a week or more out.
 
-For a filing already months late, that difference is days of exposure, not a different outcome: worth paying for if a notice has arrived or you want it closed, not worth it if a week makes no practical difference. We would rather say that than take the dearer order.
+For a filing already months late, that difference is days of exposure, not a different outcome: worth paying for if you want the year closed quickly, not worth it if a week makes no practical difference. We would rather say that than take the dearer order.
 
 Standard is not a lesser filing either. The forms, the accountant review, the reasonable cause statement where needed and the IRS fax delivery are identical on both tiers; only speed differs. Each additional past tax year is a flat {{price.additionalYear}} either way, so 2024 and 2025 together are one order. Full breakdown on the [pricing page](/pricing).
 

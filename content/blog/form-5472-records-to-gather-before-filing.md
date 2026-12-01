@@ -4,7 +4,7 @@ seoTitle: "Records to Gather for Form 5472"
 description: "What a preparer actually needs before Form 5472 can be filled in — and how to reconstruct the owner-LLC money trail when nothing was kept."
 date: 2026-11-06
 publishAt: "2026-11-06T09:00:00+00:00"
-updated: 2026-10-30
+updated: 2026-11-06
 author: "Form5472 Prep"
 tags: ["form-5472", "recordkeeping", "foreign-owned-llc", "6038a-3", "pre-filing"]
 draft: false

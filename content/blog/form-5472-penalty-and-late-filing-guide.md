@@ -12,7 +12,7 @@ draft: false
 
 **A Form 5472 penalty question starts with filing status and IRS contact. An unfiled return needs a complete filing; a late return needs records and follow-up. A penalty notice or denied relief request needs review by an enrolled agent, CPA or attorney. Filing late does not guarantee that the IRS will waive penalties.**
 
-Use the decision table to choose the guide that matches your situation. For missing returns covering years without a penalty notice, [start a preventative late filing](/start). We prepare preventative late filings for tax years that are not themselves the subject of an IRS penalty notice; we never respond to a notice.
+Use the decision table to choose the matching guide. We prepare preventative late filings only for tax years not covered by an IRS penalty notice. For those years, [start a preventative late filing](/start). We offer no general notice-response, appeal or penalty-negotiation service.
 
 ## What is the Form 5472 penalty in 2026?
 
@@ -30,7 +30,7 @@ Choose the row that matches the documents you have. A notice or denial takes pri
 |---|---|---|
 | A. Not yet filed | Confirm whether the regular or valid extended due date has passed. Prepare a complete return if required; a late extension does not fix an expired deadline. | [Unfiled and late Form 5472 returns](/blog/form-5472-filed-late-never-filed) |
 | B. Filed late already | Keep the exact signed package and delivery evidence. Filing does not prove IRS processing or penalty relief. Review errors separately. | [Receipt, confirmation and processing status](/blog/form-5472-irs-receipt-confirmation-status) |
-| C. Penalty notice received | Read the notice and its response date. Contact an enrolled agent, CPA or attorney; our preparation service does not handle notices. | [Penalty notice: what to do](/blog/form-5472-penalty-notice-what-to-do) |
+| C. Penalty notice received | Read the notice and its response date. Contact an enrolled agent, CPA or attorney; we offer no general notice-response service. | [Penalty notice: what to do](/blog/form-5472-penalty-notice-what-to-do) |
 | D. Reasonable cause denied | Preserve the denial and original submission. Ask an enrolled agent, CPA or attorney to review the stated reasons and any available next step. | [Reasonable-cause evidence and letter guide](/blog/form-5472-reasonable-cause-letter) and [penalty-notice guide](/blog/form-5472-penalty-notice-what-to-do) |
 | E. Multiple years outstanding | Build a year-by-year record of activity, filing evidence and IRS correspondence. Include closed or dissolved years in the review. | [Dissolved LLCs and catch-up filings](/blog/reinstate-dissolved-llc-catch-up-form-5472) and [assessment-period questions](/blog/form-5472-statute-of-limitations) |
 
@@ -94,7 +94,7 @@ Use the [reinstatement and catch-up guide](/blog/reinstate-dissolved-llc-catch-u
 
 ## What can Form5472 Prep prepare for an unnotified tax year?
 
-We prepare preventative late filings for tax years that are not themselves the subject of an IRS penalty notice; we never respond to a notice. Standard is {{price.standard}} with a turnaround of 5-7 business days. Express is {{price.express}}, ready for you to check and sign in under 3 days, 7 days a week. Each additional past tax year is +{{price.additionalYear}}. A tax accountant who holds an IRS PTIN reviews the package.
+We prepare preventative late filings only for tax years not covered by an IRS penalty notice. Standard is {{price.standard}} with a turnaround of 5-7 business days. Express is {{price.express}}, ready for you to check and sign in under 3 days, 7 days a week. Each additional past tax year is +{{price.additionalYear}}. A tax accountant who holds an IRS PTIN reviews the package.
 
 The preparation timetable concerns the package being ready for your review and signature. The package is faxed to the IRS Ogden fax line after you sign. The [filing-cost guide](/blog/form-5472-cost) explains the scope questions to compare before ordering.
 
@@ -118,7 +118,7 @@ No. Preserve the receipt as transmission evidence. The instructions do not descr
 
 ### Can Form5472 Prep respond to my penalty notice?
 
-No. We prepare preventative late filings for tax years that are not themselves the subject of an IRS penalty notice; we never respond to a notice. Contact an enrolled agent, CPA or attorney.
+We offer no general notice-response, appeal or penalty-negotiation service. If an error in our own preparation causes a penalty, we handle the IRS response at no charge. For other notices, contact an enrolled agent, CPA or attorney.
 
 ### What should I keep after reasonable cause is denied?
 
@@ -130,6 +130,6 @@ No. The IRS administrative-relief page lists specified penalty provisions and do
 
 ---
 
-Identify the filing status, preserve the evidence, and select the matching branch. For missing returns covering years without a penalty notice, [start your preventative late filing](/start). For a noticed year, take the correspondence and filing records to an enrolled agent, CPA or attorney.
+Identify the filing status, preserve the evidence, and select the matching branch. For missing tax years not covered by an IRS penalty notice, [start your preventative late filing](/start). For a noticed year, take the correspondence and filing records to an enrolled agent, CPA or attorney.
 
 *Educational content only; not tax or legal advice.*

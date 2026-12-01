@@ -1,5 +1,5 @@
 ---
-title: "Form 5472 Filing Cost: 2026 Breakdown"
+title: "Form 5472 Filing Cost: IRS Fees, DIY and Paid Help"
 description: "Form 5472 has no IRS filing fee. Compare the real preparation, delivery, recordkeeping, and scope costs of DIY and paid filing help."
 date: 2026-07-05
 updated: 2026-09-11

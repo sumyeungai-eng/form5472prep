@@ -102,7 +102,7 @@ Follow this sequence:
 
 The IRS Form 5472 instructions say foreign-owned U.S. DEs must use the special mailing address, not ordinary Form 1120 mailing addresses, and cannot file electronically ([IRS Form 5472 instructions](https://www.irs.gov/instructions/i5472)). Signing technology is a separate question from filing route; review the [pro forma 1120 signature guide](/blog/form-5472-pro-forma-1120-signature) and the [1120 pro forma instructions](/1120-pro-forma-instructions) before assembling the final package.
 
-For the 2025 tax year, a calendar-year package is generally due 15 April 2026. A timely Form 7004 can extend the filing deadline to 15 October 2026, but Form 7004 for this DE package must follow the same special foreign-owned U.S. DE fax or mail procedure described in the Form 5472 instructions.
+For the 2025 tax year, a calendar-year package was generally due 15 April 2026, or 15 October 2026 with a timely Form 7004. Both dates have passed. For tax year 2026, the calendar-year package is generally due 15 April 2027, or 15 October 2027 with a timely Form 7004. Form 7004 for this DE package must follow the same special foreign-owned U.S. DE fax or mail procedure described in the Form 5472 instructions.
 
 ## What mistakes cause incomplete packages?
 

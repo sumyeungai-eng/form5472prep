@@ -1,6 +1,6 @@
 ---
-title: "Form 5472 Deadline for 2026 and 2027"
-description: "The 2025 Form 5472 was due 15 October 2026 and that date has passed. See every 2026-2027 deadline, the Form 7004 rule, and what to do if you are late."
+title: "Form 5472 Deadlines: 2026 Tax Year and Late Returns"
+description: "Tax year 2026 is generally due 15 April 2027, or 15 October 2027 with a timely Form 7004. See late-filing steps for 2025."
 date: 2026-08-15
 updated: 2026-11-04
 author: "Form5472 Prep"
@@ -12,7 +12,7 @@ draft: false
 
 Form 5472 deadlines are simple in outline and easy to miss in practice, because this foreign-owned U.S. DE package is not e-filed. The current Form 5472 instructions do not describe a routine acceptance acknowledgment for the faxed package, so keep the exact submission and its transmission evidence. Silence establishes neither acceptance nor rejection.
 
-Here is the full calendar for tax years 2024 to 2027, plus the extension rule that is specific to foreign-owned disregarded entities and catches out people who assume Form 7004 works the way it does for everyone else.
+Here is the calendar for tax years 2024 to 2026, the general rule for later years, and the extension rule that is specific to foreign-owned disregarded entities and catches out people who assume Form 7004 works the way it does for everyone else.
 
 If a date has already passed for you, [we prepare and fax complete late packages with a reasonable cause letter from {{price.standard}}](/start). The [late Form 5472 filing service](/services/late-form-5472-filing-service) explains what each missed year's package includes.
 
@@ -20,16 +20,16 @@ If a date has already passed for you, [we prepare and fax complete late packages
 
 A calendar-year foreign-owned US LLC files Form 5472 with its pro forma Form 1120 by 15 April of the following year, or by 15 October with a timely Form 7004. Tax year 2025 was due 15 April 2026 (15 October 2026 extended); tax year 2026 is due 15 April 2027 (15 October 2027 extended).
 
-| Tax year | Standard due date | Extended due date (with Form 7004) | Status at 24 October 2026 |
+| Tax year | Standard due date | Extended due date (with Form 7004) | Filing position |
 |---|---|---|---|
 | **2024** | 15 April 2025 | 15 October 2025 | Both passed — file late now |
 | **2025** | 15 April 2026 | 15 October 2026 | Both passed — file late now |
 | **2026** | 15 April 2027 | 15 October 2027 | Upcoming |
-| **2027** | 15 April 2028 | 15 October 2028 | Upcoming |
+| **Later years** | Generally the 15th day of the fourth month after year-end | Generally six months later with a timely Form 7004 | Check weekends and legal holidays |
 
 If a due date falls on a Saturday, Sunday or legal holiday, it moves to the next business day.
 
-**For the 2025 tax year, the last possible date is 15 October 2026**, and only if Form 7004 was filed by 15 April 2026. There is no further extension. If you did not file Form 7004, your 2025 return has been late since 16 April 2026 and the penalty exposure is already running. Once 15 October 2026 has passed, an unfiled 2025 return is late either way, so file it as soon as possible. Our guide to [filing late now that the 15 October 2026 deadline has passed](/blog/form-5472-deadline-tomorrow-urgent-filing) covers the fastest route.
+**For the 2025 tax year, the final extended filing deadline was 15 October 2026**, and only if Form 7004 was filed by 15 April 2026. There is no further extension. If you did not file Form 7004, your 2025 return has been late since 16 April 2026 and the penalty exposure is already running. Because 15 October 2026 has passed, an unfiled 2025 return is late either way, so file it as soon as possible. Our guide to [filing late now that the 15 October 2026 deadline has passed](/blog/form-5472-deadline-tomorrow-urgent-filing) covers the fastest route.
 
 ## When is Form 5472 due?
 
@@ -37,7 +37,7 @@ Form 5472 is filed as an attachment to the reporting corporation's income tax re
 
 For a **calendar-year** LLC — which is the default and covers almost every foreign-owned LLC — that means **15 April** of the following year.
 
-For a **fiscal-year** LLC, the due date is generally the 15th day of the fourth month after the tax year ends — with one live exception. A tax year **ending 30 June that began before 1 January 2026** is due on the 15th day of the **third** month (so a year ended 30 June 2026 is due **15 September 2026**), and its automatic extension runs **seven** months, to 15 April 2027. Only a June-30 year that *begins* on or after 1 January 2026 — the first is the year ended 30 June 2027 — follows the standard fourth-month rule and the six-month extension. See the [Form 1120 instructions](https://www.irs.gov/instructions/i1120) and [Form 7004 instructions](https://www.irs.gov/instructions/i7004).
+For a **fiscal-year** LLC, the due date is generally the 15th day of the fourth month after the tax year ends — with one live exception. A tax year **ending 30 June that began before 1 January 2026** is due on the 15th day of the **third** month (so a year ended 30 June 2026 was due **15 September 2026**), and its automatic extension runs **seven** months, to 15 April 2027. Only a June-30 year that *begins* on or after 1 January 2026 — the first is the year ended 30 June 2027 — follows the standard fourth-month rule and the six-month extension. See the [Form 1120 instructions](https://www.irs.gov/instructions/i1120) and [Form 7004 instructions](https://www.irs.gov/instructions/i7004).
 
 For short years, fiscal years and extension scenarios, the [Form 5472 deadline calculator](/form-5472-deadline-calculator) converts those rules into a specific filing date. To move tax year 2026 to 15 October 2027, the [Form 7004 extension filing](/form-7004-extension) has to reach the IRS by 15 April 2027.
 
@@ -189,6 +189,6 @@ File all of them together with one reasonable cause statement, as soon as possib
 
 ---
 
-15 October 2026 is the final extended date for the 2025 tax year. The next deadline after it is 15 April 2027, for the 2026 tax year — and the best time to prepare it is January, not April.
+15 October 2026 was the final extended date for the 2025 tax year. The next deadline after it is 15 April 2027, for the 2026 tax year — and the best time to prepare it is January, not April.
 
 [Start your filing](/start), or read the [extension rules in detail](/blog/form-5472-extension) if you need more time.

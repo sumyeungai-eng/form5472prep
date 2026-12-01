@@ -4,7 +4,7 @@ seoTitle: "W-8BEN-E for a Foreign-Owned US LLC"
 description: "Line by line: whose name goes on line 1, when the LLC belongs on line 3, where the reference line goes and how long a W-8BEN-E stays valid."
 date: 2026-11-08
 publishAt: "2026-11-08T09:00:00+00:00"
-updated: 2026-10-30
+updated: 2026-11-08
 author: "Form5472 Prep"
 tags: ["form-5472", "w-8ben-e", "w-8ben", "withholding", "foreign-owned-llc"]
 draft: false

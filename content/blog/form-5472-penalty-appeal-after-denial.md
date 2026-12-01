@@ -14,7 +14,7 @@ draft: false
 
 Keep the denial letter, envelope, original request and delivery evidence together. Identify the issuing office before choosing the next document.
 
-If a separate information return still needs preparation, [start a Form 5472 filing](/start). For an assessed penalty, engage an enrolled agent, CPA or attorney to handle representation. We prepare and submit the information return; we do not appeal or negotiate penalties.
+For a tax year not covered by an IRS penalty notice, [start a preventative Form 5472 filing](/start). For an assessed penalty, engage an enrolled agent, CPA or attorney. We offer no general notice-response, appeal or penalty-negotiation service.
 
 ## What does a reasonable-cause denial actually decide?
 
@@ -137,8 +137,8 @@ No. The IRS permits paid-penalty refund claims. A valid claim, timely suit and t
 
 ### Can Form5472 Prep represent me?
 
-No. We are not a CPA firm and give no tax advice. Our information-return packages are reviewed by a tax accountant who holds an IRS PTIN. An enrolled agent, CPA or attorney should handle IRS representation; court proceedings require appropriate litigation counsel.
+No. We are not a CPA firm and give no tax advice. Our information-return packages are reviewed by a tax accountant who holds an IRS PTIN. We offer no general notice-response, appeal or penalty-negotiation service; if an error in our own preparation causes a penalty, we handle the IRS response at no charge. An enrolled agent, CPA or attorney should handle IRS representation; court proceedings require appropriate litigation counsel.
 
-Match the next document to the actual denial, preserve the deadline and obtain representation for the dispute. For separate information-return preparation, [start a filing](/start). Standard takes 5-7 business days; Express is ready for you to check and sign in **under 3 days**, 7 days a week.
+Preserve the denial and deadline, and obtain representation. For preventative preparation of tax years not covered by an IRS penalty notice, [start a filing](/start). Standard takes 5-7 business days; Express is ready for you to check and sign in **under 3 days**, 7 days a week.
 
 *Educational content only; not tax or legal advice.*

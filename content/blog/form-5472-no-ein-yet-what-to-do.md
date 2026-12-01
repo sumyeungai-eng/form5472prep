@@ -4,7 +4,7 @@ seoTitle: "No EIN Yet and Form 5472 Is Due"
 description: "No EIN with the Form 5472 deadline close? The IRS routes open to a foreign owner with no SSN, the SS-4 turnarounds, and the Form 7004 EIN trap."
 date: 2026-11-05
 publishAt: "2026-11-05T09:00:00+00:00"
-updated: 2026-10-30
+updated: 2026-11-05
 author: "Form5472 Prep"
 tags: ["form-5472", "ein", "form-ss-4", "foreign-owned-llc", "deadline"]
 draft: false

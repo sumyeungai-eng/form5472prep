@@ -4,7 +4,7 @@ seoTitle: "Delaware LLC Annual Tax 2027"
 description: "Delaware charges LLCs a flat $400 annual tax due 1 June, with no annual report. What late payment costs, and how it differs from franchise tax."
 date: 2026-10-31
 publishAt: "2026-10-31T09:00:00+00:00"
-updated: 2026-10-30
+updated: 2026-10-31
 author: "Form5472 Prep"
 tags: ["form-5472", "delaware-llc", "state-compliance", "foreign-owned-llc", "deadlines"]
 draft: false

@@ -60,7 +60,7 @@ The following transactions matter even when Texas revenue is zero:
 5. Transfers of property, services or rights with a related party.
 6. Formation, acquisition, disposition or dissolution of the LLC.
 
-The 2025 tax year federal package for a calendar-year foreign-owned U.S. DE is generally due 15 April 2026, with a timely Form 7004 extension moving the deadline to 15 October 2026. The Texas PIR follows the Comptroller due-date system, so the federal extension does not solve a Texas filing problem.
+The 2025 tax year federal package for a calendar-year foreign-owned U.S. DE was generally due 15 April 2026, or 15 October 2026 with a timely Form 7004. Both dates have passed. For tax year 2026, the calendar-year package is generally due 15 April 2027, or 15 October 2027 with a timely Form 7004. The Texas PIR follows the Comptroller due-date system, so the federal extension does not solve a Texas filing problem.
 
 ## What is the 2026 compliance workflow?
 

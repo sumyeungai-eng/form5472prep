@@ -4,7 +4,7 @@ seoTitle: "US Sales Tax vs VAT for a Foreign LLC"
 description: "US sales tax is not VAT: no federal tax, no input credits, no single registration. Verified 2026 thresholds for South Dakota, California and Texas."
 date: 2026-11-09
 publishAt: "2026-11-09T09:00:00+00:00"
-updated: 2026-10-30
+updated: 2026-11-09
 author: "Form5472 Prep"
 tags: ["form-5472", "sales-tax", "foreign-owned-llc", "state-compliance", "vat"]
 draft: false

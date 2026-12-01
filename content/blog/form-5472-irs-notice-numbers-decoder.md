@@ -4,7 +4,7 @@ seoTitle: "Decoding IRS Form 5472 Penalty Notices"
 description: "Decode the number on your IRS envelope — CP215, CP259, CP518B, CP161, CP162, CP504, LT11 and Notice 972CG — and what each one asks a filer for."
 date: 2026-10-05
 publishAt: "2026-10-05T09:00:00+01:00"
-updated: 2026-10-03
+updated: 2026-10-05
 author: "Form5472 Prep"
 tags: ["form-5472", "irs-notice", "penalty", "foreign-owned-llc", "cp215"]
 draft: false
@@ -16,7 +16,7 @@ You are holding an envelope with a two-letter prefix and three digits on it, and
 
 First, find the number. The IRS's [Understanding your IRS notice or letter](https://www.irs.gov/individuals/understanding-your-irs-notice-or-letter) hub — reviewed 26 May 2026 — says it plainly: "You can find the CP or LTR number on the right corner of the letter."
 
-If the notice names a year for which no Form 5472 package was ever sent, the missing filings are the part we handle: [we prepare and fax complete packages from {{price.standard}}](/start), and the timestamped receipt is what you cite when you write back.
+For a tax year the notice does not cover, [we prepare and fax complete packages from {{price.standard}}](/start), and the timestamped receipt is a dated record for your file. For the noticed year itself, contact an enrolled agent, CPA or attorney.
 
 ## Which IRS notice numbers might a Form 5472 filer receive?
 
@@ -66,7 +66,7 @@ A foreign-owned LLC can still receive it. An LLC that paid US contractors and fi
 
 CP504 and LT11 are both collection notices, and they differ in which rights they carry. CP504 identifies itself as the Notice of Intent to Levy under Internal Revenue Code section 6331(d) and lists what can be taken, including a state tax refund. LT11 and Letter 1058 share one IRS page, titled "Understanding your LT11 notice or letter 1058," which states the intent to seize property and points to the appeal route: Form 12153 and the collection due process FAQs.
 
-Neither page publishes a day count, and both say to act immediately. An unpaid [Form 5472 penalty](/form-5472-penalty) at either stage is past the point for a self-prepared letter — this is where a tax attorney or CPA earns the fee.
+Neither page publishes a day count, and both say to act immediately. An unpaid [Form 5472 penalty](/form-5472-penalty) at either stage is past the point for a self-prepared letter — this is where an enrolled agent, CPA or attorney earns the fee.
 
 ## What should you do in the first hour after opening the envelope?
 
@@ -78,9 +78,9 @@ Neither page publishes a day count, and both say to act immediately. An unpaid [
 6. **Diarise the printed deadline and work backwards.** If the date is close and your package is not ready, a written request for more time beats silence.
 7. **Keep the envelope and the postmark.** Dates of receipt occasionally matter later.
 
-If step 4 shows a year with no package at all, that gap is fixable this week. We prepare the pro forma Form 1120, Form 5472 and the Part V statement for each outstanding year, have it reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), and fax it to the IRS Ogden PIN Unit at 855-887-7737, returning the timestamped confirmation. Standard is {{price.standard}} in 5–7 business days, Express {{price.express}} ready to sign in under 3 days, each extra past year {{price.additionalYear}}; [see pricing](/pricing).
+If step 4 shows a tax year with no package at all that is not covered by an IRS penalty notice, that gap is fixable this week. We prepare the pro forma Form 1120, Form 5472 and the Part V statement for each outstanding year, have it reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), and fax it to the IRS Ogden PIN Unit at 855-887-7737, returning the timestamped confirmation. Standard is {{price.standard}} in 5-7 business days, Express {{price.express}} ready for you to check and sign in under 3 days, 7 days a week, each extra past year {{price.additionalYear}}; [see pricing](/pricing).
 
-We are not a CPA firm and we do not give tax advice. A provider fax receipt is transmission evidence, not IRS acceptance — but it is a dated fact you can put in front of the IRS. To move a missing year, [start your filing here](/start). If the notice concerns a deadline you can still meet, [the Form 5472 deadline guide](/blog/form-5472-deadline-2026) sets out the dates.
+We are not a CPA firm and we do not give tax advice. A provider fax receipt is transmission evidence, not IRS acceptance — but it is a dated fact you can put in front of the IRS. To move a missing tax year not covered by an IRS penalty notice, [start your filing here](/start). If the notice concerns a deadline you can still meet, [the Form 5472 deadline guide](/blog/form-5472-deadline-2026) sets out the dates.
 
 ## Frequently asked questions
 
@@ -110,10 +110,10 @@ Not necessarily — assuming so is risky. The table covers a narrow set. Search 
 
 ### Can you tell me what my specific notice means?
 
-We can tell you whether a tax year has a Form 5472 package on file with us and prepare any year that does not. We cannot interpret a penalty assessment or advise on a response — that is tax advice, and we do not give it.
+We can tell you whether a tax year has a Form 5472 package on file with us. We offer no general notice-response, appeal or penalty-negotiation service, and we do not give tax advice. If an error in our own preparation causes a penalty, we handle the IRS response at no charge. For other notices, contact an enrolled agent, CPA or attorney.
 
 ---
 
-Decoding the number is the first five minutes; reading the printed dates on your own copy is the next five. If a year on that notice has no Form 5472 package behind it, [start that filing here](/start) — a dated fax receipt is the one new fact you can add this week.
+Decoding the number is the first five minutes; reading the printed dates on your own copy is the next five. If a tax year not covered by an IRS penalty notice has no Form 5472 package behind it, [start that filing here](/start) — a dated fax receipt is the one new fact you can add this week. For the notice itself, take it to an enrolled agent, CPA or attorney.
 
 *Educational content only; not tax or legal advice.*

@@ -69,7 +69,7 @@ Use one attachment per Form 5472 or one cross-referenced entity schedule contain
 6. Form 5472 line or Part V category.
 7. Notes explaining why that rate method fits the transaction pattern.
 
-For the 2025 tax year, a calendar-year foreign-owned U.S. DE package is generally due 15 April 2026 under the [IRS Form 1120 instructions](https://www.irs.gov/instructions/i1120), or 15 October 2026 if [Form 7004](https://www.irs.gov/forms-pubs/about-form-7004) was timely filed. Build the exchange-rate schedule before signature, not after the fax receipt arrives.
+For the 2025 tax year, a calendar-year foreign-owned U.S. DE package was generally due 15 April 2026 under the [IRS Form 1120 instructions](https://www.irs.gov/instructions/i1120), or 15 October 2026 with a timely [Form 7004](https://www.irs.gov/forms-pubs/about-form-7004). Both dates have passed. For tax year 2026, the calendar-year package is generally due 15 April 2027, or 15 October 2027 with a timely Form 7004. Build the exchange-rate schedule before signature, not after the fax receipt arrives.
 
 ## How do exchange rates affect contributions, withdrawals and loans?
 

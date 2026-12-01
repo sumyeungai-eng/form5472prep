@@ -1,5 +1,5 @@
 ---
-title: "Do You Need an ITIN to File Form 5472? The 2026 Answer"
+title: "Do You Need an ITIN to File Form 5472?"
 description: "A foreign owner usually does not need an ITIN solely to file Form 5472. The LLC needs an EIN; the owner can use an FTIN and reference ID."
 date: 2026-08-31
 publishAt: "2026-08-31T09:00:00-04:00"

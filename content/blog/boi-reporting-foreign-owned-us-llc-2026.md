@@ -8,7 +8,7 @@ tags: ["foreign-owned-llc", "boi", "form-5472"]
 draft: false
 ---
 
-**A US-formed LLC has no BOI filing obligation, even if it is wholly owned by a non-US person. FinCEN's final rule, published in the Federal Register on 14 August 2026, permanently exempts US companies and US persons from beneficial ownership information reporting. Only entities formed under foreign law that register to do business in a US state or tribal jurisdiction still report — and only for their foreign individual owners.**
+**A US-formed LLC has no BOI filing obligation, even if it is wholly owned by a non-US person. FinCEN's final rule, published in the Federal Register on 14 August 2026, permanently exempts US companies and US persons from beneficial ownership information reporting. Only entities formed under foreign law that register to do business in a US state or tribal jurisdiction still report their foreign individual beneficial owners and, if registered on or after January 1, 2024, their non-US company applicants.**
 
 If your LLC was formed in Wyoming, Delaware, New Mexico, or any other US state, this page is the short version: you do not file a BOI report for it, and you do not need to update one you filed in 2024 or 2025. This guide covers how that changed, who is still on the hook, what happens to information already on file, and how to tell a real compliance notice from a scam letter — because BOI-themed scam mail did not stop just because the filing requirement did. [We handle the still-mandatory federal Form 5472 filing for foreign-owned US LLCs](/start) from {{price.standard}}; we do not file BOI reports, because for a US-formed LLC there is nothing left to file.
 

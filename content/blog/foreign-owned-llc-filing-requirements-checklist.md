@@ -1,5 +1,5 @@
 ---
-title: "Foreign-Owned US LLC Filing Checklist (2026)"
+title: "Foreign-Owned US LLC Filing Checklist"
 description: "A practical federal and state compliance checklist for a foreign-owned U.S. single-member LLC, including Form 5472, BOI, FBAR, and state-status checks."
 date: 2026-08-15
 updated: 2026-09-11

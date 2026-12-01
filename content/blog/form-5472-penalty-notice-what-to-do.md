@@ -12,7 +12,7 @@ draft: false
 
 The notice usually arrives as a **CP215, "Notice of Civil Penalty Charge."** It names your LLC, cites a tax year, and shows a $25,000 charge with a short response window. It is frightening precisely because it arrives with no warning and no explanation of what you did wrong.
 
-This guide explains what triggered the penalty, why the letter you may have already written did not stop it, and what an effective response actually contains. If you already received a CP 215 notice or §6038A penalty letter, contact a tax attorney or enrolled agent. We only prepare preventative late filings before the IRS sends a penalty notice; we do not appeal or negotiate penalties.
+This guide explains what triggered the penalty, why the letter you may have already written did not stop it, and what an effective response actually contains. For a CP215 notice or §6038A penalty letter, contact an enrolled agent, CPA or attorney. We prepare preventative filings only for tax years not covered by an IRS penalty notice; we offer no general notice-response, appeal or penalty-negotiation service.
 
 ## What should I do if I get an IRS CP15 notice for Form 5472?
 
@@ -110,7 +110,7 @@ If the response deadline is close and your package is not ready, a written reque
 4. **Write the reasonable cause statement.** Signed under penalties of perjury, addressed to the notice, with a dated chronology and attached documents. Reference the notice number and the LLC's EIN on every page.
 5. **Send it to the address on the notice** — not to Ogden, not to a general IRS address. Use a method that gives you proof of delivery.
 6. **Keep everything and expect a wait.** International penalty correspondence commonly takes many months for a substantive reply. Do not assume silence means acceptance.
-7. **If denied, you can appeal.** The IRS Independent Office of Appeals reviews international penalty cases. At that stage, if the amounts justify it, engage a tax attorney or CPA who handles § 6038A matters.
+7. **If denied, you can appeal.** The IRS Independent Office of Appeals reviews international penalty cases. At that stage, if the amounts justify it, engage an enrolled agent, CPA or attorney who handles § 6038A matters.
 
 ## What if you have several unfiled years?
 
@@ -127,15 +127,15 @@ The one thing that never helps is waiting. Penalties accrue, the "voluntary befo
 
 ## Getting the delinquent filings done
 
-If you already received a CP 215 notice or §6038A penalty letter, contact a tax attorney or enrolled agent. We only prepare preventative late filings before the IRS sends a penalty notice; we do not appeal or negotiate penalties.
+For a CP215 notice or §6038A penalty letter, contact an enrolled agent, CPA or attorney. We prepare preventative filings only for tax years not covered by an IRS penalty notice; we offer no general notice-response, appeal or penalty-negotiation service.
 
-For preventative filings before a penalty notice, [Form5472 Prep](/) prepares the complete package for each missing year — pro forma Form 1120, Form 5472, the Part V supporting statement, and a reasonable cause cover letter — has it reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), and faxes it to the IRS Ogden PIN Unit, returning a timestamped transmission receipt for your records. Standard filings are **{{price.standard}}** and ready in 5-7 business days; express is **{{price.express}}**, ready to sign in under 3 days; each additional past tax year is **+{{price.additionalYear}}**.
+For eligible tax years, [Form5472 Prep](/) prepares pro forma Form 1120, Form 5472, the Part V statement and a reasonable cause cover letter, reviewed by a tax accountant who holds an IRS PTIN. We fax the package to the IRS Ogden PIN Unit and return a timestamped transmission receipt. Standard is **{{price.standard}}** in 5-7 business days; Express is **{{price.express}}**, ready for you to check and sign in under 3 days, 7 days a week; each additional past tax year is **+{{price.additionalYear}}**.
 
 For current flat-fee options before you start, [see current pricing](/pricing).
 
 We are not a CPA firm and we do not give tax advice. If an error in our own preparation ever causes a penalty, we handle the IRS response at no charge.
 
-If you have not received a penalty notice, [start your preventative filing here](/start) — about 15 minutes of your time, IRS fax delivery included.
+For a tax year not covered by an IRS penalty notice, [start your preventative filing here](/start) — about 15 minutes of your time, IRS fax delivery included.
 
 ## Frequently asked questions
 
@@ -171,4 +171,4 @@ Commonly many months for international penalty correspondence. Silence during th
 
 A penalty notice is not the end of the process — but the clock on it is real. File every outstanding year, document your chronology, and respond in writing by the date printed on the notice.
 
-If you have missing years and no penalty notice, [start a preventative filing here](/start). If you already have a penalty notice, contact a tax attorney or enrolled agent. For the full catch-up procedure, see [filing Form 5472 late or never filed](/blog/form-5472-filed-late-never-filed). If you are unsure which years had reportable transactions, [our reportable transactions guide](/blog/form-5472-reportable-transactions-examples) walks through real examples.
+For missing tax years not covered by an IRS penalty notice, [start a preventative filing here](/start). For a live notice, contact an enrolled agent, CPA or attorney. For the full catch-up procedure, see [filing Form 5472 late or never filed](/blog/form-5472-filed-late-never-filed). If you are unsure which years had reportable transactions, [our reportable transactions guide](/blog/form-5472-reportable-transactions-examples) walks through real examples.
