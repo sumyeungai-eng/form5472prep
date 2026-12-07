@@ -7,7 +7,10 @@ export const metadata = {
     "Retention periods for filing records, signatures, IRS faxes, uploaded documents, support attachments, and payment records.",
   alternates: {
     canonical: "/data-retention",
-    types: { "application/rss+xml": `${SITE_URL}/feed.xml` },
+    types: {
+      "application/rss+xml": `${SITE_URL}/feed.xml`,
+      "text/markdown": `${SITE_URL}/data-retention.md`,
+    },
   },
   robots: { index: true, follow: true },
 };

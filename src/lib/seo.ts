@@ -102,12 +102,19 @@ export function pageMeta(input: PageMetaInput): Metadata {
           modifiedTime: input.modifiedTime,
         }
       : {};
+  const hasMarkdown =
+    ["/", "/pricing", "/faq", "/about", "/compare", "/compare/form-5472-filing-services"].includes(input.path) ||
+    /^\/services\/[a-z0-9-]+$/.test(input.path) ||
+    (/^\/blog\/[a-z0-9-]+$/.test(input.path) && Date.parse(input.publishedTime ?? "") <= Date.now());
 
   return {
     alternates: {
       canonical,
       ...(input.languages ? { languages: input.languages } : {}),
-      types: { "application/rss+xml": `${SITE_URL}/feed.xml` },
+      types: {
+        "application/rss+xml": `${SITE_URL}/feed.xml`,
+        ...(hasMarkdown ? { "text/markdown": `${SITE_URL}${input.path === "/" ? "/index" : input.path}.md` } : {}),
+      },
     },
     ...(input.robots ? { robots: input.robots } : {}),
     openGraph: {

@@ -7,7 +7,10 @@ export const metadata = {
     "How Form5472 Prep protects customer information, including bank transaction data accessed via Plaid, government identifiers, signatures, and tax filing records.",
   alternates: {
     canonical: "/security",
-    types: { "application/rss+xml": `${SITE_URL}/feed.xml` },
+    types: {
+      "application/rss+xml": `${SITE_URL}/feed.xml`,
+      "text/markdown": `${SITE_URL}/security.md`,
+    },
   },
   robots: { index: true, follow: true },
 };

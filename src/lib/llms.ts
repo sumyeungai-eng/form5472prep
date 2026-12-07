@@ -1,4 +1,4 @@
-import { getAllPosts, getPost, type PostMeta } from "@/lib/blog";
+import { getAllPosts, getPost, type Post, type PostMeta } from "@/lib/blog";
 import { COUNTRY_HUB_PATH } from "@/lib/blog-countries";
 import { tagSlug } from "@/lib/blog-tags";
 import { ADDON_RULE, BRAND_CAPSULES, FAQ_CATEGORIES, FAQ_ITEMS, FAQ_LAST_REVIEWED } from "@/lib/faq";
@@ -189,6 +189,12 @@ const COUNTRY_HUB_PAGE: PageLink = [
   "One Form 5472 guide per country of residence for foreign owners of a US single-member LLC, grouped by region, with city guides for digital nomads.",
 ];
 
+const COMPARISON_HUB_PAGE: PageLink = [
+  "Compare Form 5472 filing services",
+  "/compare",
+  "Neutral comparison pages for formation and registered-agent providers (Stripe Atlas, doola, Firstbase, Clemta, StartGlobal, Zenind, Northwest Registered Agent) and what to confirm about Form 5472.",
+];
+
 const CORE_PAGES: readonly PageLink[] = [
   ["Home", "/", "Form5472 Prep home — Form 5472 + pro forma 1120 filing for foreign-owned US LLCs."],
   ["Pricing", "/pricing", `Standard ${STD} and Express ${EXP} filing tiers with the full feature list.`],
@@ -203,7 +209,7 @@ const CORE_PAGES: readonly PageLink[] = [
   COUNTRY_HUB_PAGE,
   ["Contact", "/contact", "Contact Form5472 Prep for Form 5472, pro forma 1120, EIN, ITIN, and catch-up filing questions."],
   ["About", "/about", "What we do and don't do, how a filing works step by step, who reviews it, how customer data is protected and how our guides are sourced."],
-  ["Compare Form 5472 filing services", "/compare", "Neutral comparison pages for formation and registered-agent providers (Stripe Atlas, doola, Firstbase, Clemta, StartGlobal, Zenind, Northwest Registered Agent) and what to confirm about Form 5472."],
+  COMPARISON_HUB_PAGE,
   ["Form 5472 filing services compared: 2026 prices", "/compare/form-5472-filing-services", comparePageSummary()],
   ["Press kit", "/press", "Short blurb, boilerplate, key facts, logo files, brand colours and press contact for describing Form5472 Prep accurately."],
   ["Editorial policy", "/editorial-policy", "How our guides are sourced, reviewed, and kept current."],
@@ -395,6 +401,7 @@ export async function buildLlmsTxt(): Promise<string> {
 
   return [
     `# ${SITE_NAME}\n\n> ${ENTITY_SUMMARY} Last updated: ${lastUpdated}.`,
+    "Markdown versions: append .md to the pricing, FAQ, comparison, data retention, security, about, individual service or guide page URLs (home: /index.md).",
     buildQuickAnswers(),
     WHO_THIS_IS_FOR,
     WHAT_WE_DO,
@@ -534,6 +541,65 @@ function buildToolsDocument(): string {
   ].join("\n\n");
 }
 
+function buildServiceFactsDocument(): string {
+  return [
+    `# ${SITE_NAME} — service facts\nSource: ${SITE_URL}/pricing`,
+    WHO_THIS_IS_FOR,
+    WHAT_WE_DO,
+    WHAT_WE_DO_NOT_DO,
+    buildPricing(),
+    PRIVACY,
+    BACKGROUND,
+    FILING_DEADLINE,
+    buildContact(),
+  ].join("\n\n");
+}
+
+/** The public pages with Markdown drawn from the crawler corpus. */
+export async function getPageMarkdown(path: string): Promise<string | null> {
+  switch (path) {
+    case "/":
+      return [
+        `# ${SITE_NAME}\nSource: ${SITE_URL}/`,
+        ENTITY_SUMMARY,
+        WHO_THIS_IS_FOR,
+        WHAT_WE_DO,
+        buildPricing(),
+        buildAdditionalServices(),
+      ].join("\n\n");
+    case "/pricing":
+      return buildServiceFactsDocument();
+    case "/faq":
+      return buildFaqDocument();
+    case "/about":
+      return buildAboutDocument();
+    case "/compare": {
+      const [title, , description] = COMPARISON_HUB_PAGE;
+      return [
+        `# ${title}\nSource: ${SITE_URL}${path}`,
+        description,
+        [
+          ...CORE_PAGES.filter(([, pagePath]) => pagePath.startsWith("/compare/")).map(linkLine),
+          ...providerLandingPages().map((page) =>
+            linkLine([page.h1, `/${page.slug}`, page.metaDescription]),
+          ),
+        ].join("\n"),
+      ].join("\n\n");
+    }
+    case "/compare/form-5472-filing-services":
+      return buildPriceComparisonDocument();
+  }
+
+  const service = SERVICE_PAGES.find((page) => servicePath(page.slug) === path);
+  if (service) return buildServiceDocument(service);
+
+  const slug = path.match(/^\/blog\/([a-z0-9-]+)$/)?.[1];
+  if (!slug) return null;
+  const post = await getPost(slug);
+  if (!post || !(Date.parse(post.publishAt ?? post.date) <= Date.now())) return null;
+  return buildBlogDocument(post);
+}
+
 /**
  * /llms-full.txt — the CORE corpus (entity, pricing, FAQ, statistics, about,
  * price comparison, tools, EIN/ITIN, educational topic pages). Kept well under
@@ -553,19 +619,8 @@ export async function buildLlmsFullTxt(): Promise<string> {
     `Full text of every service page (${SERVICE_PAGES.length} pages) and formation-provider page is in a separate file: ${SITE_URL}/llms-services.txt`,
     `Full text of every guide (${posts.length} guides) is in a separate file: ${SITE_URL}/llms-guides.txt`,
   ].join("\n\n");
-  const factsDocument = [
-    `# ${SITE_NAME} — service facts\nSource: ${SITE_URL}/pricing`,
-    WHO_THIS_IS_FOR,
-    WHAT_WE_DO,
-    WHAT_WE_DO_NOT_DO,
-    buildPricing(),
-    PRIVACY,
-    BACKGROUND,
-    FILING_DEADLINE,
-    buildContact(),
-  ].join("\n\n");
   const documents = [
-    factsDocument,
+    buildServiceFactsDocument(),
     buildAboutDocument(),
     buildFaqDocument(),
     buildStatisticsDocument(),
@@ -618,17 +673,19 @@ export async function buildLlmsServicesTxt(): Promise<string> {
   return `${header}\n\n${documents.join(SECTION_SEPARATOR)}\n`;
 }
 
+function buildBlogDocument(post: Post): string {
+  return [
+    `# ${post.title}\nSource: ${SITE_URL}/blog/${post.slug}\nPublished: ${formatDate(post.date)}\nLast updated: ${formatDate(post.updated ?? post.date)}`,
+    post.body,
+  ].join("\n\n");
+}
+
 async function buildBlogDocuments(posts: PostMeta[]): Promise<string[]> {
   const fullPosts = await Promise.all(posts.map((post) => getPost(post.slug)));
 
   return fullPosts
     .filter((post): post is NonNullable<typeof post> => post !== null)
-    .map((post) =>
-      [
-        `# ${post.title}\nSource: ${SITE_URL}/blog/${post.slug}\nPublished: ${formatDate(post.date)}\nLast updated: ${formatDate(post.updated ?? post.date)}`,
-        post.body,
-      ].join("\n\n"),
-    );
+    .map(buildBlogDocument);
 }
 
 /** /llms-guides.txt — full text of every public guide. */

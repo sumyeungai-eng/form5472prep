@@ -29,9 +29,15 @@ export function localizedMetadata(locale: "en" | MarketingLocale, path: string, 
   const languages = marketingLanguageAlternates(path);
   if (locale === "en") return languages ? { ...metadata, alternates: { ...metadata.alternates, languages } } : metadata;
   const canonical = SITE_URL + localizedPath(locale, path);
+  const { "text/markdown": _englishMarkdown, ...types } = metadata.alternates?.types ?? {};
   return {
     ...metadata,
-    alternates: { ...metadata.alternates, canonical, ...(languages ? { languages } : {}) },
+    alternates: {
+      ...metadata.alternates,
+      canonical,
+      ...(metadata.alternates?.types ? { types } : {}),
+      ...(languages ? { languages } : {}),
+    },
     ...(MARKETING_LOCALES_INDEXABLE ? {} : { robots: { index: false, follow: true } }),
     openGraph: { ...metadata.openGraph, url: canonical, locale: locale === "de" ? "de_DE" : "zh_CN" },
   };

@@ -11,22 +11,34 @@ const onPortal = PORTAL_HOSTNAME ? [{ type: "host", value: PORTAL_HOSTNAME.repla
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  experimental: {
+    outputFileTracingIncludes: { "/md/\\[\\.\\.\\.path\\]": ["./content/blog/*.md"] },
+  },
   async rewrites() {
-    if (!onPortal) return { beforeFiles: [] };
     return {
       beforeFiles: [
-        { source: "/robots.txt", has: onPortal, destination: "/portal/robots" },
-        {
-          source: "/:path((?!invite/|filings/[^/]+/(?:edit|sign)$|api/|_next/|__nextjs|portal/).*)",
-          has: onPortal,
-          destination: "/portal/not-found",
-        },
+        ...(onPortal ? [
+          { source: "/robots.txt", has: onPortal, destination: "/portal/robots" },
+          {
+            source: "/:path((?!invite/|filings/[^/]+/(?:edit|sign)$|api/|_next/|__nextjs|portal/).*)",
+            has: onPortal,
+            destination: "/portal/not-found",
+          },
+        ] : []),
+        { source: "/md/:path*", destination: "/md/not-found" },
+      ],
+      afterFiles: [
+        { source: "/:path*.md", destination: "/md/:path*" },
       ],
     };
   },
   async redirects() {
     return [
-      ...buildI18nRedirects(),
+      // Let the Markdown handler return 404 for localized paths.
+      ...buildI18nRedirects().map(({ source, ...redirect }) => ({
+        ...redirect,
+        source: source.replace("/:path*", "/:path((?!.*\\.md/?$)[^/]+)*"),
+      })),
       // 2026-11-03: November blog slugs shortened to the 75-char URL limit (blog-slug-length.test.ts).
       { source: "/blog/form-1120x-foreign-owned-llc-amended-return", destination: "/blog/form-1120x-foreign-owned-llc", permanent: true },
       { source: "/blog/delaware-llc-annual-tax-2027-foreign-owner", destination: "/blog/delaware-llc-annual-tax-2027", permanent: true },
