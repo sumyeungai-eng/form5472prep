@@ -3,7 +3,7 @@ title: "Form 5472 Reasonable Estimates and the $50,000 Reporting Rule"
 seoTitle: "Form 5472 Reasonable Estimates and the $50,000 Rule"
 description: "Learn when Form 5472 permits a reasonable estimate, what the 75%-to-125% standard means, and why $50,000 is not a filing exemption."
 date: 2026-08-28
-updated: 2026-11-04
+updated: 2026-12-07
 author: "Form5472 Prep"
 tags: ["form-5472", "reasonable-estimates", "small-transactions", "recordkeeping"]
 draft: false
@@ -65,7 +65,7 @@ Likewise, do not combine unrelated categories merely to use one vague “$50,000
 
 An amount can be exact in euros, pounds, or yen but still require a US-dollar conversion method. Keep the original currency amount, transaction date, exchange-rate source, rate used, and resulting dollars together.
 
-Do not treat exchange-rate movement as a reason to estimate the underlying transaction. It is a conversion issue. Use a consistently applied, reasonable method that fits the current instructions and the facts. See the [currency-conversion guide](/blog/form-5472-currency-conversion-exchange-rates).
+Do not treat exchange-rate movement as a reason to estimate the underlying transaction. It is a conversion issue. Use a consistently applied, reasonable method that fits the current instructions and the facts. See the [currency-conversion guide](/blog/form-5472-currency-conversion-exchange-rates). If you document a yearly average, use the [IRS currency conversion table](/irs-yearly-average-exchange-rates) to check the published figure.
 
 ## What if better records arrive after I file an estimate?
 

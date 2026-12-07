@@ -2,7 +2,7 @@
 title: "Form 5472: Formation Costs and Registered Agent Fees"
 description: "Owner-paid formation costs and registered-agent fees can trigger Form 5472. See what is reportable, where it goes, and what records to keep."
 date: 2026-08-25
-updated: 2026-08-25
+updated: 2026-12-07
 author: "Form5472 Prep"
 tags: ["form-5472", "formation-costs", "registered-agent", "part-v"]
 draft: false
@@ -37,7 +37,7 @@ Use the payer and economic source of funds to classify each cost.
 | Annual agent renewal | Owner’s personal card | Report owner-funded amount |
 | Bank fee deducted from LLC account | LLC | Ordinary third-party cost, unless another related party funded or reimbursed it |
 
-When the owner first contributes $1,000 and the LLC then pays a $150 agent invoice from its account, the $1,000 contribution is the related-party transaction. The $150 payment to an unrelated agent is an ordinary business expense, not a second owner transaction.
+When the owner first contributes $1,000 and the LLC then pays a $150 agent invoice from its account, the $1,000 contribution is the related-party transaction. The $150 payment to an unrelated agent is an ordinary business expense, not a second owner transaction. See the [Form 5472 example for a capital contribution](/blog/form-5472-reportable-transactions-examples) for another opening-deposit scenario.
 
 ## Where do formation fees go on Form 5472?
 

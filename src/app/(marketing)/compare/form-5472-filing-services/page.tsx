@@ -480,6 +480,24 @@ export default function Form5472FilingServicesComparePage() {
             </dl>
           </section>
 
+          <section aria-labelledby="another-option">
+            <h2 id="another-option" className="font-serif text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
+              When is another option a better fit than Form5472 Prep?
+            </h2>
+            <p className="mt-3 max-w-3xl leading-relaxed text-slate-700">
+              DIY or lower-cost software can suit owners who are comfortable completing and checking their own forms.
+              A CPA or enrolled agent who handles international tax may be a better fit for complex ownership, an IRS
+              audit, representation, or tax advice. With DIY, you handle the required attachments and delivery.
+              For a foreign-owned U.S. disregarded entity, the{" "}
+              <a href="https://www.irs.gov/instructions/i5472" className={linkClass}>
+                IRS instructions
+              </a>{" "}
+              call for attaching Form 5472 to a pro forma Form 1120. Form5472 Prep prepares and submits that package,
+              with review by a tax accountant who holds an IRS PTIN before you check and sign. We are not a CPA firm
+              and give no tax advice.
+            </p>
+          </section>
+
           <section aria-labelledby="late-years">
             <h2 id="late-years" className="font-serif text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
               How much do late or past years cost?

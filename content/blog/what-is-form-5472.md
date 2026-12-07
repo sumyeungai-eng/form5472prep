@@ -2,7 +2,7 @@
 title: "What Is IRS Form 5472? A Jargon-Free Guide"
 description: "Form 5472 is an IRS return foreign-owned US LLCs must file yearly, even with zero revenue. See who must file it and what a missed filing actually costs."
 date: 2026-05-19
-updated: 2026-11-24
+updated: 2026-12-07
 author: "Form5472 Prep"
 tags: ["form-5472", "foreign-owned-llc", "getting-started"]
 draft: false
@@ -110,7 +110,7 @@ No. Use your FTIN on line 4b(3), or write "None" or "N/A" there if you have no f
 
 ### What's the difference between Form 5472 and Form 5471?
 
-Form 5472 is filed by a **US entity** (your US LLC) that has a foreign owner. Form 5471 is filed by a **US person** who owns a **foreign corporation** — the reverse direction. A non-US person with a US LLC files Form 5472, not 5471.
+Form 5472 is filed by a **US entity** (your US LLC) that has a foreign owner. Form 5471 is filed by a **US person** who owns a **foreign corporation** — the reverse direction. A non-US person with a US LLC files Form 5472, not 5471. See [Form 5471 vs Form 5472](/blog/form-5472-vs-form-5471) for a side-by-side look at who files each form.
 
 ### How much does it cost to file Form 5472?
 

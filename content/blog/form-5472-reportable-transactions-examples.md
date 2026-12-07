@@ -3,7 +3,7 @@ title: "Form 5472 Reportable Transactions: 15 Examples"
 description: "Form 5472 reports transactions between a foreign-owned U.S. LLC and related parties—not every sale or expense. See 15 practical examples."
 date: 2026-07-27
 publishAt: "2026-07-27T09:00:00-04:00"
-updated: 2026-08-28
+updated: 2026-12-07
 author: "Form5472 Prep"
 tags: ["form-5472", "reportable-transactions", "foreign-owned-llc", "filing-guide"]
 draft: false
@@ -16,6 +16,8 @@ Form 5472 is an information return, not a profit-and-loss statement. You start w
 The IRS instructions state that failing to file Form 5472 when due, filing it in the wrong manner, or failing to maintain required records can trigger a **$25,000** penalty under IRC Section 6038A(d) ([IRS Instructions for Form 5472](https://www.irs.gov/instructions/i5472)). If you want the complete package prepared and faxed to the IRS, [start your Form 5472 filing](/start).
 
 ## What counts as a reportable transaction on Form 5472?
+
+Form 5472 covers specified transactions between a reporting entity and a related party. For example, a foreign owner's cash contribution to a wholly owned U.S. disregarded LLC goes on the Part V attachment, as described in the [IRS Instructions for Form 5472](https://www.irs.gov/instructions/i5472). Record the contribution separately from any later withdrawal.
 
 A reportable transaction is a listed or described transaction with a related party. The [IRS Instructions for Form 5472](https://www.irs.gov/instructions/i5472) include monetary transactions listed in Part IV, transactions involving a foreign-owned U.S. disregarded entity listed in Part V, and certain nonmonetary or below-market transactions listed in Part VI.
 

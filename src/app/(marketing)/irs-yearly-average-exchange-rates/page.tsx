@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { JsonLd } from "@/components/JsonLd";
 import { env } from "@/lib/env";
 import { SPEAKABLE, breadcrumbList, organizationNode, pageMeta } from "@/lib/seo";
+import { seoTitle } from "@/lib/seo-title";
 import { TIERS } from "@/lib/pricing";
 import { formatPrice } from "@/lib/utils";
 import {
@@ -20,9 +21,9 @@ import {
 import { ExchangeRateConverter } from "./ExchangeRateConverter";
 
 const PAGE_PATH = "/irs-yearly-average-exchange-rates";
-const PAGE_TITLE = "IRS Yearly Average Exchange Rates (2021–2025) + Converter";
+const PAGE_TITLE = "IRS Yearly Average Currency Exchange Rates";
 const PAGE_DESCRIPTION =
-  "The IRS yearly average currency exchange rate table for 2021–2025, plus a free converter to translate foreign-currency amounts to or from U.S. dollars.";
+  "Look up IRS yearly average currency exchange rates for 2025, 2024 and earlier years. Use the free calculator to convert foreign currency to U.S. dollars.";
 
 // This tool's own content freshness date, separate from the site-wide
 // CONTENT_LAST_REVIEWED constant in src/lib/seo.ts — the rate data was
@@ -58,7 +59,7 @@ const RATE_FAQS = [
 ] as const;
 
 export const metadata: Metadata = {
-  title: { absolute: PAGE_TITLE },
+  title: seoTitle(PAGE_TITLE),
   description: PAGE_DESCRIPTION,
   ...pageMeta({
     title: PAGE_TITLE,
@@ -153,7 +154,23 @@ function RatesTable() {
     <section id="full-table" className="border-b border-slate-100 bg-paper py-16">
       <div className="mx-auto max-w-6xl px-6">
         <div className="max-w-3xl">
-          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-accent">
+          <h2 className="font-serif text-3xl font-semibold tracking-tight text-ink">
+            What are the IRS yearly average currency exchange rates for 2025?
+          </h2>
+          <p className="mt-4 text-sm leading-relaxed text-slate-600">
+            The 2025 IRS yearly averages give the units of each listed currency
+            per U.S. dollar. For example, the{" "}
+            <a
+              href={SOURCE_URL}
+              className="font-medium text-accent underline underline-offset-4 hover:no-underline"
+            >
+              IRS exchange-rate table
+            </a>{" "}
+            lists 1.398 Canadian dollars per U.S. dollar for 2025 and 1.370 for
+            2024. To convert to U.S. dollars, divide the foreign-currency amount
+            by the rate for that currency and year.
+          </p>
+          <p className="mt-8 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-accent">
             Full table
           </p>
           <h2 className="mt-3 font-serif text-3xl font-semibold tracking-tight text-ink">

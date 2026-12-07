@@ -2,7 +2,7 @@
 title: "When a Form 5472 Owner Becomes a U.S. Tax Resident"
 description: "A transition-year checklist for foreign-owned U.S. LLC owners who meet a U.S. tax-residency test, without assuming Form 5472 stops on arrival."
 date: 2026-09-11
-updated: 2026-09-11
+updated: 2026-12-07
 author: "Form5472 Prep"
 tags: ["form-5472", "tax-residency", "substantial-presence-test", "dual-status", "foreign-owned-llc"]
 draft: false
@@ -28,7 +28,7 @@ The [Form 5472 instructions](https://www.irs.gov/instructions/i5472) define a fo
 
 The same instructions say a corporation is 25% foreign owned if it has a direct or indirect 25% foreign shareholder **at any time during the tax year**. They generally require a reporting corporation with reportable related-party transactions to file Form 5472.
 
-Those rules are why “the owner arrived on June 1, so Form 5472 stopped on June 1” is not a safe shortcut. A preparer must identify when tax residence began, whether an exception, treaty position, or election applies, whether the LLC remained disregarded, which persons were foreign or domestic during the relevant periods, and when transactions occurred.
+Those rules are why “the owner arrived on June 1, so Form 5472 stopped on June 1” is not a safe shortcut. A preparer must identify when tax residence began, whether an exception, treaty position, or election applies, whether the LLC remained disregarded, which persons were foreign or domestic during the relevant periods, and when transactions occurred. If you also own shares in a foreign corporation, check [when Form 5471 or Form 5472 applies](/blog/form-5472-vs-form-5471) for each entity.
 
 ## Residency transition decision matrix
 
