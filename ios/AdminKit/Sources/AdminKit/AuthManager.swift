@@ -61,36 +61,92 @@ public final class AuthManager: ObservableObject {
         case signedIn(AdminProfile)
     }
 
+    /// Why the stored session could not be checked at launch (network down,
+    /// server error). The session is kept; the UI offers Retry. Only a real
+    /// 401 signs the operator out.
+    public struct RestoreFailure: Sendable, Equatable {
+        public let message: String
+        public let detail: String?
+    }
+
+    public static let sessionExpiredNotice = "Your session expired. Sign in again."
+
     @Published public private(set) var state: State
+    /// Shown on the sign-in screen after the app signed itself out because the
+    /// server rejected the session.
+    @Published public private(set) var sessionNotice: String?
+    @Published public private(set) var restoreFailure: RestoreFailure?
+    @Published public private(set) var isRestoring = false
 
     public let client: APIClient
+    /// Unsent customer-message drafts (memory only), kept across a
+    /// session-expired re-login in the same process.
+    public let messageDrafts = MessageDraftStore()
+
     private let tokenStore: any TokenStore
     private let deviceName: String
+    private let signOutNetworkBudget: Duration
+    private var isSigningOut = false
 
     public init(
         client: APIClient,
         tokenStore: any TokenStore,
-        deviceName: String = "iPhone"
+        deviceName: String = "iPhone",
+        signOutNetworkBudget: Duration = .seconds(2)
     ) {
         self.client = client
         self.tokenStore = tokenStore
         self.deviceName = deviceName
+        self.signOutNetworkBudget = signOutNetworkBudget
         state = .unknown
+        client.setUnauthorizedHandler { [weak self] rejectedToken in
+            await self?.sessionRejected(token: rejectedToken)
+        }
+    }
+
+    public var isSignedIn: Bool {
+        if case .signedIn = state { return true }
+        return false
     }
 
     public func restore() async {
+        isRestoring = true
+        defer { isRestoring = false }
+        let storedToken: String?
         do {
-            guard let token = try tokenStore.read(), !token.isEmpty else {
-                state = .signedOut
-                return
-            }
+            storedToken = try tokenStore.read()
+        } catch {
+            restoreFailure = RestoreFailure(
+                message: "The saved session could not be read from the Keychain.",
+                detail: String(describing: type(of: error))
+            )
+            return
+        }
+        guard let storedToken, !storedToken.isEmpty else {
+            restoreFailure = nil
+            state = .signedOut
+            return
+        }
+        do {
             let profile = try await client.me()
+            restoreFailure = nil
             state = .signedIn(profile)
         } catch APIError.unauthorized {
+            restoreFailure = nil
+            if let current = try? tokenStore.read(), current != storedToken {
+                // A sign-in finished while this check was in flight.
+                return
+            }
             try? tokenStore.clear()
+            sessionNotice = Self.sessionExpiredNotice
             state = .signedOut
         } catch {
-            state = .signedOut
+            // Offline or server trouble: keep the stored session and let the
+            // operator retry instead of showing the sign-in screen.
+            restoreFailure = RestoreFailure(
+                message: AdminFormatting.errorMessage(for: error),
+                detail: AdminFormatting.diagnosticDetail(for: error)
+            )
         }
     }
 
@@ -104,7 +160,7 @@ public final class AuthManager: ObservableObject {
             password: password,
             deviceName: deviceName
         )
-        state = .signedIn(profile)
+        didSignIn(profile)
     }
 
     public func handle(url: URL) async throws {
@@ -121,13 +177,59 @@ public final class AuthManager: ObservableObject {
         try await exchange(token: token)
     }
 
+    /// Explicit sign-out. Best effort, before the Keychain is cleared: stop
+    /// push for this device (`DELETE /devices/apns`), then revoke the device
+    /// token (`POST /auth/logout`). The network part never takes longer than
+    /// the budget (2 s) and its failures are ignored; local state is always
+    /// cleared.
     public func signOut() async {
+        guard !isSigningOut else { return }
+        isSigningOut = true
+        defer { isSigningOut = false }
+
+        let hasToken = ((try? tokenStore.read()) ?? nil).map { !$0.isEmpty } ?? false
+        if hasToken {
+            let client = client
+            await TimeBudget.run(signOutNetworkBudget) {
+                try? await client.unregisterAPNs()
+                guard !Task.isCancelled else { return }
+                try? await client.logout()
+            }
+        }
+
         try? tokenStore.clear()
+        messageDrafts.removeAll()
+        sessionNotice = nil
+        restoreFailure = nil
+        state = .signedOut
+    }
+
+    public func dismissSessionNotice() {
+        sessionNotice = nil
+    }
+
+    /// The single "session expired" path (B1): any authenticated request that
+    /// got a 401 lands here via `APIClient`. A 401 for a token that is no
+    /// longer the stored one (a newer sign-in happened) is ignored.
+    func sessionRejected(token rejectedToken: String?) {
+        guard !isSigningOut, case .signedIn = state else { return }
+        if let current = try? tokenStore.read(), !current.isEmpty, current != rejectedToken {
+            return
+        }
+        try? tokenStore.clear()
+        restoreFailure = nil
+        sessionNotice = Self.sessionExpiredNotice
         state = .signedOut
     }
 
     private func exchange(token: String) async throws {
         let profile = try await client.exchange(token: token, deviceName: deviceName)
+        didSignIn(profile)
+    }
+
+    private func didSignIn(_ profile: AdminProfile) {
+        sessionNotice = nil
+        restoreFailure = nil
         state = .signedIn(profile)
     }
 }

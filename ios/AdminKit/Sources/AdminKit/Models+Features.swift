@@ -343,11 +343,190 @@ public struct ApplicationSummary: Codable, Sendable, Identifiable {
     }
 }
 
+/// `POST /filings/[id]/actions` answers `{ "data": { ...actionResult, "replayed": Bool } }`
+/// (src/app/api/admin/v1/filings/[id]/actions/route.ts). The action result keys
+/// differ per action (src/lib/admin/filingActions.ts), so every key is optional
+/// and unknown keys are ignored.
 public struct FilingActionResult: Codable, Sendable {
     public let replayed: Bool
+    public let ok: Bool?
+    public let emailSent: Bool?
+    public let emailSkipped: Bool?
+    public let pdfAttached: Bool?
+    public let preflightStatus: String?
+    public let draftOnly: Bool?
+    public let overrideCleared: Bool?
+    public let releaseWarning: String?
+    public let note: String?
+    public let faxJobId: String?
 
-    public init(replayed: Bool) {
+    public init(
+        replayed: Bool,
+        ok: Bool? = nil,
+        emailSent: Bool? = nil,
+        emailSkipped: Bool? = nil,
+        pdfAttached: Bool? = nil,
+        preflightStatus: String? = nil,
+        draftOnly: Bool? = nil,
+        overrideCleared: Bool? = nil,
+        releaseWarning: String? = nil,
+        note: String? = nil,
+        faxJobId: String? = nil
+    ) {
         self.replayed = replayed
+        self.ok = ok
+        self.emailSent = emailSent
+        self.emailSkipped = emailSkipped
+        self.pdfAttached = pdfAttached
+        self.preflightStatus = preflightStatus
+        self.draftOnly = draftOnly
+        self.overrideCleared = overrideCleared
+        self.releaseWarning = releaseWarning
+        self.note = note
+        self.faxJobId = faxJobId
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case replayed, ok, emailSent, emailSkipped, pdfAttached, preflightStatus
+        case draftOnly, overrideCleared, releaseWarning, note, faxJobId
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        replayed = (try? container.decodeIfPresent(Bool.self, forKey: .replayed)) ?? false
+        ok = try? container.decodeIfPresent(Bool.self, forKey: .ok)
+        emailSent = try? container.decodeIfPresent(Bool.self, forKey: .emailSent)
+        emailSkipped = try? container.decodeIfPresent(Bool.self, forKey: .emailSkipped)
+        pdfAttached = try? container.decodeIfPresent(Bool.self, forKey: .pdfAttached)
+        preflightStatus = try? container.decodeIfPresent(String.self, forKey: .preflightStatus)
+        draftOnly = try? container.decodeIfPresent(Bool.self, forKey: .draftOnly)
+        overrideCleared = try? container.decodeIfPresent(Bool.self, forKey: .overrideCleared)
+        releaseWarning = try? container.decodeIfPresent(String.self, forKey: .releaseWarning)
+        note = try? container.decodeIfPresent(String.self, forKey: .note)
+        faxJobId = try? container.decodeIfPresent(String.self, forKey: .faxJobId)
+    }
+
+    /// Partial outcomes the server reported alongside success. A non-empty list
+    /// must be shown as a warning, never as plain success.
+    public var warnings: [String] {
+        var result: [String] = []
+        if ok == false {
+            result.append("The server did not confirm the action completed.")
+        }
+        if emailSent == false {
+            result.append(
+                emailSkipped == true
+                    ? "No email was sent to the customer."
+                    : "The customer email was not sent."
+            )
+        }
+        if pdfAttached == false {
+            result.append("The email went out without the PDF attached.")
+        }
+        if preflightStatus == "failed" {
+            result.append("Pre-flight checks failed on the new package. Review it before releasing.")
+        }
+        if overrideCleared == true {
+            result.append("The recorded pre-flight override was cleared.")
+        }
+        if draftOnly == true, note == nil {
+            result.append("Only a draft was saved; the reviewed PDF is still the client version.")
+        }
+        if let releaseWarning, !releaseWarning.isEmpty {
+            result.append(releaseWarning)
+        }
+        if let note, !note.isEmpty {
+            result.append(note)
+        }
+        return result
+    }
+}
+
+/// `PATCH /applications/[type]/[id]` answers only
+/// `{ id, status, adminNotes, ein }` (EIN) or `{ id, status, adminNotes, itin }`
+/// (ITIN) — src/app/api/admin/v1/applications/[type]/[id]/route.ts. Only `id`
+/// is required; a key the server sent as `null` is kept apart from a key it did
+/// not send, so a merge never invents a value.
+public struct ApplicationUpdateResult: Decodable, Sendable, Equatable {
+    public enum Field: Sendable, Equatable {
+        case absent
+        case null
+        case value(String)
+    }
+
+    public let id: String
+    public let status: Field
+    public let adminNotes: Field
+    public let ein: Field
+    public let itin: Field
+
+    public init(
+        id: String,
+        status: Field = .absent,
+        adminNotes: Field = .absent,
+        ein: Field = .absent,
+        itin: Field = .absent
+    ) {
+        self.id = id
+        self.status = status
+        self.adminNotes = adminNotes
+        self.ein = ein
+        self.itin = itin
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case id, status, adminNotes, ein, itin
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(String.self, forKey: .id)
+        status = Self.field(container, .status)
+        adminNotes = Self.field(container, .adminNotes)
+        ein = Self.field(container, .ein)
+        itin = Self.field(container, .itin)
+    }
+
+    private static func field(
+        _ container: KeyedDecodingContainer<CodingKeys>,
+        _ key: CodingKeys
+    ) -> Field {
+        guard container.contains(key) else { return .absent }
+        if (try? container.decodeNil(forKey: key)) == true { return .null }
+        if let value = try? container.decode(String.self, forKey: key) { return .value(value) }
+        return .absent
+    }
+}
+
+public extension ApplicationSummary {
+    /// The row with every field the PATCH response reported applied to it.
+    func merging(_ update: ApplicationUpdateResult) -> ApplicationSummary {
+        func apply(_ field: ApplicationUpdateResult.Field, to current: String?) -> String? {
+            switch field {
+            case .absent: current
+            case .null: nil
+            case let .value(value): value
+            }
+        }
+        let newStatus: String = switch update.status {
+        case let .value(value): value
+        case .absent, .null: status
+        }
+        return ApplicationSummary(
+            id: id,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+            fullName: fullName,
+            email: email,
+            phone: phone,
+            status: newStatus,
+            llcName: llcName,
+            llcState: llcState,
+            ein: apply(update.ein, to: ein),
+            itinReason: itinReason,
+            itin: apply(update.itin, to: itin),
+            adminNotes: apply(update.adminNotes, to: adminNotes)
+        )
     }
 }
 
@@ -457,5 +636,22 @@ public struct PartnerPerformance: Codable, Sendable, Identifiable {
         self.filings = filings
         self.paidFilings = paidFilings
         self.revenueCents = revenueCents
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case partnerId, name, email, filings, paidFilings, revenueCents
+    }
+
+    // src/lib/admin/reporting.ts types `name` as `string | null`; fall back to
+    // the email so one partner row can never fail the whole analytics screen.
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        partnerId = try container.decode(String.self, forKey: .partnerId)
+        email = try container.decode(String.self, forKey: .email)
+        let decodedName = try container.decodeIfPresent(String.self, forKey: .name)
+        name = decodedName.flatMap { $0.isEmpty ? nil : $0 } ?? email
+        filings = try container.decode(Int.self, forKey: .filings)
+        paidFilings = try container.decode(Int.self, forKey: .paidFilings)
+        revenueCents = try container.decode(Int.self, forKey: .revenueCents)
     }
 }

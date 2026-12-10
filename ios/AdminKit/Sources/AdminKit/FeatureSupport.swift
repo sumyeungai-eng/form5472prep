@@ -37,6 +37,31 @@ public enum AdminFormatting {
             : "\(days)d \(remainingHours)h ago"
     }
 
+    /// Formats a date-only value (stored by the server as UTC midnight, e.g.
+    /// `llcDateIncorporated`) in UTC, so a device west of UTC never shows the
+    /// previous calendar day.
+    public static func dateOnly(_ date: Date, locale: Locale = .autoupdatingCurrent) -> String {
+        date.formatted(
+            Date.FormatStyle(
+                date: .abbreviated,
+                time: .omitted,
+                locale: locale,
+                calendar: Calendar(identifier: .gregorian),
+                timeZone: TimeZone(identifier: "UTC")!
+            )
+        )
+    }
+
+    /// "Couldn't refresh" banner text for a reload that failed while older
+    /// data stays on screen, so stale numbers are never presented as current.
+    public static func staleBannerMessage(_ cause: String, lastLoadedAt: Date?) -> String {
+        guard let lastLoadedAt else {
+            return "\(cause) The data below may be out of date."
+        }
+        let time = lastLoadedAt.formatted(date: .omitted, time: .shortened)
+        return "\(cause) Showing data from \(time)."
+    }
+
     public static func errorMessage(for error: Error) -> String {
         if let localizedError = error as? LocalizedError,
            let description = localizedError.errorDescription {
@@ -89,6 +114,35 @@ public struct CursorPagination<Item: Sendable>: Sendable {
     public mutating func append(_ items: [Item], nextCursor: String?) {
         self.items.append(contentsOf: items)
         self.nextCursor = nextCursor
+    }
+}
+
+public extension CursorPagination where Item: Identifiable {
+    /// Replaces the rows, dropping repeated ids (first occurrence wins).
+    mutating func replaceDeduplicated(with items: [Item], nextCursor: String?) {
+        replace(with: Self.deduplicated(items, excluding: []), nextCursor: nextCursor)
+    }
+
+    /// Appends a page, dropping rows whose id is already listed (a row that
+    /// moved between pages while paginating must not appear twice).
+    mutating func appendDeduplicated(_ items: [Item], nextCursor: String?) {
+        let existing = Set(self.items.map(\.id))
+        append(Self.deduplicated(items, excluding: existing), nextCursor: nextCursor)
+    }
+
+    /// Replaces one row in place (matched by id). Returns false if absent.
+    @discardableResult
+    mutating func update(_ item: Item) -> Bool {
+        guard let index = items.firstIndex(where: { $0.id == item.id }) else { return false }
+        var copy = items
+        copy[index] = item
+        replace(with: copy, nextCursor: nextCursor)
+        return true
+    }
+
+    private static func deduplicated(_ items: [Item], excluding: Set<Item.ID>) -> [Item] {
+        var seen = excluding
+        return items.filter { seen.insert($0.id).inserted }
     }
 }
 

@@ -339,14 +339,24 @@ struct AdminAccountToolbar: ToolbarContent {
 }
 
 struct AdminInlineErrorBanner: View {
+    let title: String?
     let message: String
     let detail: String?
+    let onRetry: (() -> Void)?
     let onDismiss: () -> Void
     @Environment(\.colorScheme) private var colorScheme
 
-    init(message: String, detail: String? = nil, onDismiss: @escaping () -> Void) {
+    init(
+        title: String? = nil,
+        message: String,
+        detail: String? = nil,
+        onRetry: (() -> Void)? = nil,
+        onDismiss: @escaping () -> Void
+    ) {
+        self.title = title
         self.message = message
         self.detail = detail
+        self.onRetry = onRetry
         self.onDismiss = onDismiss
     }
 
@@ -356,6 +366,10 @@ struct AdminInlineErrorBanner: View {
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 4) {
+                if let title {
+                    Text(title)
+                        .font(.footnote.weight(.semibold))
+                }
                 Text(message)
                     .font(.footnote)
                     .fixedSize(horizontal: false, vertical: true)
@@ -367,6 +381,13 @@ struct AdminInlineErrorBanner: View {
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                         .textSelection(.enabled)
+                }
+
+                if let onRetry {
+                    Button("Retry", action: onRetry)
+                        .font(.footnote.weight(.semibold))
+                        .buttonStyle(.borderless)
+                        .frame(minHeight: 44)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

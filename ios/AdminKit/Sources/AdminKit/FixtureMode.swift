@@ -35,7 +35,7 @@ final class FixtureURLProtocol: URLProtocol, @unchecked Sendable {
         let fixture = Self.fixtureResponse(for: request)
         let response = HTTPURLResponse(
             url: url,
-            statusCode: 200,
+            statusCode: fixture.status,
             httpVersion: "HTTP/1.1",
             headerFields: ["Content-Type": fixture.contentType]
         )!
@@ -46,55 +46,79 @@ final class FixtureURLProtocol: URLProtocol, @unchecked Sendable {
 
     override func stopLoading() {}
 
-    private static func fixtureResponse(for request: URLRequest) -> (
+    /// Every fixture mirrors the real route handler's response shape (see the
+    /// route file named next to each case). Internal so the contract tests can
+    /// decode each one through `APIClient`.
+    static func fixtureResponse(for request: URLRequest) -> (
+        status: Int,
         contentType: String,
         body: Data
     ) {
         let method = request.httpMethod ?? "GET"
         let path = request.url?.path ?? ""
+        let query = URLComponents(url: request.url ?? URL(fileURLWithPath: "/"), resolvingAgainstBaseURL: false)?
+            .queryItems ?? []
         switch (method, path) {
+        // src/app/api/admin/v1/me/route.ts
         case ("GET", "/api/admin/v1/me"):
             return json(adminProfileJSON)
+        // src/app/api/admin/v1/devices/apns/route.ts: 204, no body.
+        case ("POST", "/api/admin/v1/devices/apns"), ("DELETE", "/api/admin/v1/devices/apns"):
+            return (204, "application/json", Data())
+        // POST /api/admin/v1/auth/logout (server side being added): { revoked: true }.
+        case ("POST", "/api/admin/v1/auth/logout"):
+            return json(#"{"data":{"revoked":true}}"#)
+        // src/app/api/admin/v1/dashboard/route.ts -> lib/admin/reporting.ts
         case ("GET", "/api/admin/v1/dashboard"):
             return json(dashboardJSON)
+        // src/app/api/admin/v1/filings/route.ts
         case ("GET", "/api/admin/v1/filings"):
             return json(filingsJSON)
+        // src/app/api/admin/v1/filings/[id]/pdf/route.ts
         case ("GET", let pdfPath)
             where pdfPath.hasPrefix("/api/admin/v1/filings/")
                 && pdfPath.hasSuffix("/pdf"):
-            return ("application/pdf", tinyPDFData())
+            return (200, "application/pdf", tinyPDFData())
+        // src/app/api/admin/v1/filings/[id]/actions/route.ts: { ...result, replayed }
         case ("POST", let actionPath)
             where actionPath.hasPrefix("/api/admin/v1/filings/")
                 && actionPath.hasSuffix("/actions"):
-            return json(#"{"data":{"replayed":false}}"#)
+            return json(#"{"data":{"ok":true,"replayed":false}}"#)
+        // src/app/api/admin/v1/filings/[id]/messages/route.ts: { message: {...} }
         case ("POST", let messagePath)
             where messagePath.hasPrefix("/api/admin/v1/filings/")
                 && messagePath.hasSuffix("/messages"):
             let body = requestJSONObject(request)["body"] as? String ?? "Fixture message"
-            let encodedBody = jsonString(body)
+            let encodedBody = jsonString(body.trimmingCharacters(in: .whitespacesAndNewlines))
             return json(
-                #"{"data":{"id":"fixture_message_new","fromAdmin":true,"body":\#(encodedBody),"readAt":null,"createdAt":"2026-08-25T09:00:00.000Z"}}"#
+                #"{"data":{"message":{"id":"fixture_message_\#(UUID().uuidString)","fromAdmin":true,"body":\#(encodedBody),"readAt":null,"createdAt":"2026-08-25T09:00:00.000Z"}}}"#
             )
+        // src/app/api/admin/v1/filings/[id]/route.ts
         case ("GET", let detailPath)
             where detailPath.hasPrefix("/api/admin/v1/filings/"):
             let id = String(detailPath.dropFirst("/api/admin/v1/filings/".count))
             return json(filingDetailJSON(id: id))
+        // src/app/api/admin/v1/applications/route.ts: the row keys differ by type.
         case ("GET", "/api/admin/v1/applications"):
-            return json(applicationsJSON)
+            let type = query.first(where: { $0.name == "type" })?.value
+            return json(type == "itin" ? itinApplicationsJSON : einApplicationsJSON)
+        // src/app/api/admin/v1/applications/[type]/[id]/route.ts
         case ("PATCH", let applicationPath)
             where applicationPath.hasPrefix("/api/admin/v1/applications/"):
             return json(updatedApplicationJSON(path: applicationPath, request: request))
+        // src/app/api/admin/v1/analytics/route.ts -> lib/admin/reporting.ts
         case ("GET", "/api/admin/v1/analytics"):
             return json(analyticsJSON)
+        // src/app/api/admin/v1/partners/route.ts
         case ("GET", "/api/admin/v1/partners"):
             return json(partnersJSON)
         default:
-            return json(#"{"data":{}}"#)
+            return (404, "application/json", Data(#"{"error":{"code":"not_found","message":"No fixture"}}"#.utf8))
         }
     }
 
-    private static func json(_ value: String) -> (contentType: String, body: Data) {
-        ("application/json", Data(value.utf8))
+    private static func json(_ value: String) -> (status: Int, contentType: String, body: Data) {
+        (200, "application/json", Data(value.utf8))
     }
 
     private static func jsonString(_ value: String) -> String {
@@ -129,23 +153,45 @@ final class FixtureURLProtocol: URLProtocol, @unchecked Sendable {
         return data
     }
 
+    /// The PATCH route selects only `id`, `status`, `adminNotes` and the
+    /// type's identifier, and stores an empty string as null.
     private static func updatedApplicationJSON(path: String, request: URLRequest) -> String {
         let fields = requestJSONObject(request)
         let components = path.split(separator: "/")
         let type = components.dropLast().last.map(String.init) ?? "ein"
         let id = components.last.map(String.init) ?? "fixture_application"
-        let status = fields["status"] as? String ?? "IN_REVIEW"
-        let notes = fields["adminNotes"] as? String
-        let identifier = fields[type] as? String
-        let encodedID = jsonString(id)
-        let encodedStatus = jsonString(status)
-        let encodedNotes = notes.map(jsonString) ?? "null"
-        let encodedIdentifier = identifier.map(jsonString) ?? "null"
-        let typeFields = type == "itin"
-            ? #""llcName":null,"llcState":null,"ein":null,"itinReason":"Federal tax reporting","itin":\#(encodedIdentifier)"#
-            : #""llcName":"Fixture LLC","llcState":"WY","ein":\#(encodedIdentifier),"itinReason":null,"itin":null"#
-        return #"{"data":{"id":\#(encodedID),"createdAt":"2026-07-20T08:10:00.123Z","updatedAt":"2026-08-25T09:00:00.000Z","fullName":"Fixture Applicant","email":"fixture@example.com","phone":null,"status":\#(encodedStatus),\#(typeFields),"adminNotes":\#(encodedNotes)}}"#
+        let row = (type == "itin" ? itinFixtureRows : einFixtureRows).first { $0.id == id }
+        let status = fields["status"] as? String ?? row?.status ?? "IN_REVIEW"
+        func stored(_ key: String, current: String?) -> String {
+            if let sent = fields[key] as? String {
+                return sent.isEmpty ? "null" : jsonString(sent)
+            }
+            return current.map(jsonString) ?? "null"
+        }
+        let identifierKey = type == "itin" ? "itin" : "ein"
+        return #"{"data":{"id":\#(jsonString(id)),"status":\#(jsonString(status)),"adminNotes":\#(stored("adminNotes", current: row?.adminNotes)),"\#(identifierKey)":\#(stored(identifierKey, current: row?.identifier))}}"#
     }
+
+    private struct FixtureApplicationRow {
+        let id: String
+        let status: String
+        let identifier: String?
+        let adminNotes: String?
+    }
+
+    private static let einFixtureRows = [
+        FixtureApplicationRow(id: "fixture_application_ein_001", status: "RECEIVED", identifier: nil, adminNotes: nil),
+        FixtureApplicationRow(id: "fixture_application_ein_002", status: "IN_REVIEW", identifier: nil, adminNotes: "Waiting for state confirmation."),
+        FixtureApplicationRow(id: "fixture_application_ein_003", status: "COMPLETED", identifier: "88-7654321", adminNotes: "EIN issued and delivered."),
+        FixtureApplicationRow(id: "fixture_application_ein_004", status: "CANCELLED", identifier: nil, adminNotes: nil),
+    ]
+
+    private static let itinFixtureRows = [
+        FixtureApplicationRow(id: "fixture_application_itin_001", status: "DOCS_REQUESTED", identifier: nil, adminNotes: "Customer documents requested."),
+        FixtureApplicationRow(id: "fixture_application_itin_002", status: "W7_SUBMITTED", identifier: nil, adminNotes: nil),
+        FixtureApplicationRow(id: "fixture_application_itin_003", status: "COMPLETED", identifier: "912-70-4567", adminNotes: "ITIN issued."),
+        FixtureApplicationRow(id: "fixture_application_itin_004", status: "IN_REVIEW", identifier: nil, adminNotes: nil),
+    ]
 
     private static func tinyPDFData() -> Data {
         let stream = "BT /F1 18 Tf 36 100 Td (Fixture PDF) Tj ET\n"
@@ -206,12 +252,22 @@ final class FixtureURLProtocol: URLProtocol, @unchecked Sendable {
         "applicationQueue": {
           "ein": {
             "RECEIVED": 6,
-            "IN_REVIEW": 4
+            "IN_REVIEW": 4,
+            "DOCS_REQUESTED": 0,
+            "PAYMENT_PENDING": 0,
+            "PROCESSING": 1,
+            "COMPLETED": 9,
+            "CANCELLED": 1
           },
           "itin": {
-            "AWAITING_CUSTOMER": 3,
-            "SUBMITTED": 5,
-            "COMPLETED": 11
+            "RECEIVED": 0,
+            "IN_REVIEW": 2,
+            "DOCS_REQUESTED": 3,
+            "PAYMENT_PENDING": 0,
+            "CAA_SCHEDULED": 1,
+            "W7_SUBMITTED": 5,
+            "COMPLETED": 11,
+            "CANCELLED": 0
           }
         },
         "needsAttention": [
@@ -232,6 +288,12 @@ final class FixtureURLProtocol: URLProtocol, @unchecked Sendable {
             "filingId": "fixture_filing_003",
             "llcName": "Northstar Imports LLC",
             "ageHours": 18
+          },
+          {
+            "kind": "validation_failed",
+            "filingId": "fixture_filing_008",
+            "llcName": "Extraordinarily Long Legal Company Name Holdings International LLC",
+            "ageHours": 52
           },
           {
             "kind": "stale_paid",
@@ -362,39 +424,23 @@ final class FixtureURLProtocol: URLProtocol, @unchecked Sendable {
     }
     """#
 
-    private static let applicationsJSON = #"""
+    // GET /applications?type=ein: id, createdAt, updatedAt, fullName, email,
+    // llcName, status, ein, phone, llcState (no notes, no ITIN keys).
+    static let einApplicationsJSON = #"""
     {
       "data": {
         "items": [
           {
-            "id": "fixture_application_ein_001",
-            "createdAt": "2026-07-20T08:10:00.123Z",
-            "updatedAt": "2026-07-20T09:45:00.123Z",
-            "fullName": "Elena García",
-            "email": "elena.garcia@example.com",
-            "phone": "+34 612 345 678",
-            "status": "RECEIVED",
-            "llcName": "García Digital Products LLC",
-            "llcState": "WY",
+            "id": "fixture_application_ein_004",
+            "createdAt": "2026-07-06T07:05:39.123Z",
+            "updatedAt": "2026-07-16T18:28:14.123Z",
+            "fullName": "Martin Novak",
+            "email": "martin.novak@example.com",
+            "llcName": "Novak Product Studio LLC",
+            "status": "CANCELLED",
             "ein": null,
-            "itinReason": null,
-            "itin": null,
-            "adminNotes": null
-          },
-          {
-            "id": "fixture_application_ein_002",
-            "createdAt": "2026-07-18T13:22:11.123Z",
-            "updatedAt": "2026-07-20T07:04:31.123Z",
-            "fullName": "Omar Al-Farsi",
-            "email": "omar.alfarsi@example.com",
-            "phone": null,
-            "status": "IN_REVIEW",
-            "llcName": "Desert Bridge Commerce LLC",
-            "llcState": "DE",
-            "ein": null,
-            "itinReason": null,
-            "itin": null,
-            "adminNotes": "Waiting for state confirmation."
+            "phone": "+420 777 123 456",
+            "llcState": null
           },
           {
             "id": "fixture_application_ein_003",
@@ -402,59 +448,58 @@ final class FixtureURLProtocol: URLProtocol, @unchecked Sendable {
             "updatedAt": "2026-07-19T11:35:27.123Z",
             "fullName": "Priya Nair",
             "email": "priya.nair@example.com",
-            "phone": "+91 98765 43210",
-            "status": "COMPLETED",
             "llcName": "Coconut Grove Analytics LLC",
-            "llcState": "NM",
+            "status": "COMPLETED",
             "ein": "88-7654321",
-            "itinReason": null,
-            "itin": null,
-            "adminNotes": "EIN issued and delivered."
+            "phone": "+91 98765 43210",
+            "llcState": "NM"
           },
           {
-            "id": "fixture_application_ein_004",
-            "createdAt": "2026-07-06T07:05:39.123Z",
-            "updatedAt": "2026-07-16T18:28:14.123Z",
-            "fullName": "Martin Novak",
-            "email": "martin.novak@example.com",
-            "phone": "+420 777 123 456",
-            "status": "CANCELLED",
-            "llcName": "Novak Product Studio LLC",
-            "llcState": null,
+            "id": "fixture_application_ein_002",
+            "createdAt": "2026-07-18T13:22:11.123Z",
+            "updatedAt": "2026-07-20T07:04:31.123Z",
+            "fullName": "Omar Al-Farsi",
+            "email": "omar.alfarsi@example.com",
+            "llcName": "Desert Bridge Commerce LLC",
+            "status": "IN_REVIEW",
             "ein": null,
-            "itinReason": null,
-            "itin": null,
-            "adminNotes": null
-          },
-          {
-            "id": "fixture_application_itin_001",
-            "createdAt": "2026-07-19T06:12:52.123Z",
-            "updatedAt": "2026-07-20T10:02:17.123Z",
-            "fullName": "Sofía Morales",
-            "email": "sofia.morales@example.com",
-            "phone": "+52 55 1234 5678",
-            "status": "AWAITING_CUSTOMER",
-            "llcName": null,
-            "llcState": null,
-            "ein": null,
-            "itinReason": "Federal tax reporting for a U.S. single-member LLC",
-            "itin": null,
-            "adminNotes": "Customer documents requested."
-          },
-          {
-            "id": "fixture_application_itin_002",
-            "createdAt": "2026-07-12T12:36:09.123Z",
-            "updatedAt": "2026-07-18T14:51:44.123Z",
-            "fullName": "Kenji Watanabe",
-            "email": "kenji.watanabe@example.com",
             "phone": null,
-            "status": "SUBMITTED",
-            "llcName": null,
-            "llcState": null,
+            "llcState": "DE"
+          },
+          {
+            "id": "fixture_application_ein_001",
+            "createdAt": "2026-07-20T08:10:00.123Z",
+            "updatedAt": "2026-07-20T09:45:00.123Z",
+            "fullName": "Elena García",
+            "email": "elena.garcia@example.com",
+            "llcName": "García Digital Products LLC",
+            "status": "RECEIVED",
             "ein": null,
-            "itinReason": "Claiming a tax treaty benefit",
-            "itin": null,
-            "adminNotes": null
+            "phone": "+34 612 345 678",
+            "llcState": "WY"
+          }
+        ],
+        "nextCursor": null
+      }
+    }
+    """#
+
+    // GET /applications?type=itin: id, createdAt, updatedAt, fullName, email,
+    // phone, itinReason, status, itin (no notes, no LLC/EIN keys).
+    static let itinApplicationsJSON = #"""
+    {
+      "data": {
+        "items": [
+          {
+            "id": "fixture_application_itin_004",
+            "createdAt": "2026-06-20T05:42:18.123Z",
+            "updatedAt": "2026-07-14T16:08:33.123Z",
+            "fullName": "Léa Dubois",
+            "email": "lea.dubois@example.com",
+            "phone": "+33 6 12 34 56 78",
+            "itinReason": "Receiving U.S.-source partnership income",
+            "status": "IN_REVIEW",
+            "itin": null
           },
           {
             "id": "fixture_application_itin_003",
@@ -463,28 +508,31 @@ final class FixtureURLProtocol: URLProtocol, @unchecked Sendable {
             "fullName": "Amara Okafor",
             "email": "amara.okafor@example.com",
             "phone": "+234 803 555 0198",
-            "status": "COMPLETED",
-            "llcName": null,
-            "llcState": null,
-            "ein": null,
             "itinReason": "U.S. federal tax return filing",
-            "itin": "912-70-4567",
-            "adminNotes": "ITIN issued."
+            "status": "COMPLETED",
+            "itin": "912-70-4567"
           },
           {
-            "id": "fixture_application_itin_004",
-            "createdAt": "2026-06-20T05:42:18.123Z",
-            "updatedAt": "2026-07-14T16:08:33.123Z",
-            "fullName": "Léa Dubois",
-            "email": "lea.dubois@example.com",
-            "phone": "+33 6 12 34 56 78",
-            "status": "IN_REVIEW",
-            "llcName": null,
-            "llcState": null,
-            "ein": null,
-            "itinReason": "Receiving U.S.-source partnership income",
-            "itin": null,
-            "adminNotes": null
+            "id": "fixture_application_itin_002",
+            "createdAt": "2026-07-12T12:36:09.123Z",
+            "updatedAt": "2026-07-18T14:51:44.123Z",
+            "fullName": "Kenji Watanabe",
+            "email": "kenji.watanabe@example.com",
+            "phone": null,
+            "itinReason": "Claiming a tax treaty benefit",
+            "status": "W7_SUBMITTED",
+            "itin": null
+          },
+          {
+            "id": "fixture_application_itin_001",
+            "createdAt": "2026-07-19T06:12:52.123Z",
+            "updatedAt": "2026-07-20T10:02:17.123Z",
+            "fullName": "Sofía Morales",
+            "email": "sofia.morales@example.com",
+            "phone": "+52 55 1234 5678",
+            "itinReason": "Federal tax reporting for a U.S. single-member LLC",
+            "status": "DOCS_REQUESTED",
+            "itin": null
           }
         ],
         "nextCursor": null
@@ -516,7 +564,7 @@ final class FixtureURLProtocol: URLProtocol, @unchecked Sendable {
             "paid": 41,
             "confirmed": 34,
             "revenueCents": 642300,
-            "conversionRate": 42.7
+            "conversionRate": 0.427
           },
           {
             "source": "google_ads",
@@ -524,7 +572,7 @@ final class FixtureURLProtocol: URLProtocol, @unchecked Sendable {
             "paid": 29,
             "confirmed": 21,
             "revenueCents": 431800,
-            "conversionRate": 37.2
+            "conversionRate": 0.372
           },
           {
             "source": "referral",
@@ -532,7 +580,7 @@ final class FixtureURLProtocol: URLProtocol, @unchecked Sendable {
             "paid": 25,
             "confirmed": 22,
             "revenueCents": 389500,
-            "conversionRate": 56.8
+            "conversionRate": 0.568
           },
           {
             "source": "direct",
@@ -540,7 +588,7 @@ final class FixtureURLProtocol: URLProtocol, @unchecked Sendable {
             "paid": 14,
             "confirmed": 10,
             "revenueCents": 218900,
-            "conversionRate": 42.4
+            "conversionRate": 0.424
           }
         ],
         "partnerPerformance": [
@@ -608,9 +656,10 @@ final class FixtureURLProtocol: URLProtocol, @unchecked Sendable {
               "llcAddress": "1200 Market Street, Suite 900",
               "llcCity": "Wilmington",
               "llcState": "DE",
+              "llcFormationState": "DE",
               "llcZip": "19801",
               "llcCountry": "US",
-              "llcDateIncorporated": "2022-03-14T00:00:00.123Z",
+              "llcDateIncorporated": "2022-03-14T00:00:00.000Z",
               "llcBusinessActivity": "Management consulting and market research",
               "llcBusinessCode": "541611",
               "ownerName": "Nadia Rahman",
@@ -620,6 +669,9 @@ final class FixtureURLProtocol: URLProtocol, @unchecked Sendable {
               "ownerCountryBusiness": "SG",
               "ownerFtin": "S1234567D",
               "ownerItin": null,
+              "ownerSsnMasked": null,
+              "ownerSsnSubmittedAt": null,
+              "ownerSsnRequestedAt": null,
               "ownerReferenceId": "OWNER-NR-2024",
               "taxYears": [2023, 2024],
               "isDiirsp": false,
@@ -634,6 +686,7 @@ final class FixtureURLProtocol: URLProtocol, @unchecked Sendable {
               "updatedAt": "2026-07-20T10:20:30.123Z",
               "partnerId": "fixture_partner_001",
               "hasGeneratedPdf": true,
+              "generatedPdfKey": "filings/fixture/unsigned_v3.pdf",
               "hasSignedPdf": true,
               "hasFaxedPdf": false,
               "hasCustomerSignature": true,

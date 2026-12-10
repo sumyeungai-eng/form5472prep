@@ -5,10 +5,13 @@ public struct DashboardView: View {
     @ObservedObject private var authManager: AuthManager
     @StateObject private var viewModel: DashboardViewModel
     @State private var isConfirmingSignOut = false
+    @Environment(\.scenePhase) private var scenePhase
+    private let client: APIClient
 
     private let ranges = ["7d", "30d", "90d", "12m"]
 
     public init(client: APIClient, authManager: AuthManager) {
+        self.client = client
         self.authManager = authManager
         _viewModel = StateObject(
             wrappedValue: DashboardViewModel(client: client, authManager: authManager)
@@ -61,7 +64,12 @@ public struct DashboardView: View {
             }
         }
         .onChange(of: viewModel.range) { _, _ in
-            Task { await viewModel.load() }
+            Task { await viewModel.rangeDidChange() }
+        }
+        .onChange(of: scenePhase) { _, newPhase in
+            if newPhase == .active, viewModel.summary != nil, viewModel.needsRefresh() {
+                Task { await viewModel.load() }
+            }
         }
     }
 
@@ -81,6 +89,18 @@ public struct DashboardView: View {
             }
             .frame(minHeight: 360)
         } else if let summary = viewModel.summary {
+            if let errorMessage = viewModel.errorMessage {
+                AdminInlineErrorBanner(
+                    title: "Couldn’t refresh",
+                    message: AdminFormatting.staleBannerMessage(
+                        errorMessage,
+                        lastLoadedAt: viewModel.lastLoadedAt
+                    ),
+                    detail: viewModel.errorDetail,
+                    onRetry: { Task { await viewModel.load() } },
+                    onDismiss: viewModel.dismissError
+                )
+            }
             if isEmpty(summary) {
                 EmptyStateView(
                     title: "No Activity",
@@ -170,46 +190,67 @@ public struct DashboardView: View {
                     Label("Nothing needs attention", systemImage: "checkmark.circle.fill")
                         .foregroundStyle(AdminTheme.success)
                 } else {
-                    ForEach(Array(summary.needsAttention.enumerated()), id: \.element.filingId) { index, item in
+                    ForEach(Array(summary.needsAttention.enumerated()), id: \.element.id) { index, item in
                         if index > 0 {
                             Divider()
                                 .overlay(AdminTheme.cardBorder)
                         }
-                        HStack(alignment: .top, spacing: 12) {
-                            Image(systemName: attentionIcon(item.kind))
-                                .font(.body.weight(.semibold))
-                                .foregroundStyle(attentionColor(item.kind))
-                                .frame(width: 32, height: 32)
-                                .background(
-                                    attentionColor(item.kind).opacity(0.12),
-                                    in: RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                )
-                                .accessibilityHidden(true)
-
-                            VStack(alignment: .leading, spacing: 5) {
-                                HStack(alignment: .firstTextBaseline, spacing: 10) {
-                                    Text(attentionLabel(item.kind))
-                                        .font(.headline)
-                                    Spacer(minLength: 8)
-                                    Text(AdminFormatting.age(hours: item.ageHours))
-                                        .font(.caption)
-                                        .fontDesign(.monospaced)
-                                        .foregroundStyle(AdminTheme.secondaryText)
-                                        .adminTabularNumbers()
-                                }
-                                Text(
-                                    item.llcName.flatMap { $0.isEmpty ? nil : $0 }
-                                        ?? "Untitled filing"
-                                )
-                                    .font(.subheadline)
-                                    .foregroundStyle(AdminTheme.secondaryText)
-                            }
+                        NavigationLink {
+                            FilingDetailView(
+                                filingID: item.filingId,
+                                client: client,
+                                authManager: authManager
+                            )
+                        } label: {
+                            attentionRow(item)
                         }
+                        .buttonStyle(.plain)
+                        .accessibilityHint("Opens the filing")
                     }
                 }
             }
             .card()
         }
+    }
+
+    private func attentionRow(_ item: AttentionItem) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: attentionIcon(item.kind))
+                .font(.body.weight(.semibold))
+                .foregroundStyle(attentionColor(item.kind))
+                .frame(width: 32, height: 32)
+                .background(
+                    attentionColor(item.kind).opacity(0.12),
+                    in: RoundedRectangle(cornerRadius: 8, style: .continuous)
+                )
+                .accessibilityHidden(true)
+
+            VStack(alignment: .leading, spacing: 5) {
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    Text(attentionLabel(item.kind))
+                        .font(.headline)
+                    Spacer(minLength: 8)
+                    Text(AdminFormatting.age(hours: item.ageHours))
+                        .font(.caption)
+                        .fontDesign(.monospaced)
+                        .foregroundStyle(AdminTheme.secondaryText)
+                        .adminTabularNumbers()
+                }
+                Text(
+                    item.llcName.flatMap { $0.isEmpty ? nil : $0 }
+                        ?? "Untitled filing"
+                )
+                    .font(.subheadline)
+                    .foregroundStyle(AdminTheme.secondaryText)
+            }
+            Image(systemName: "chevron.right")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(AdminTheme.secondaryText)
+                .frame(minHeight: 32)
+                .accessibilityHidden(true)
+        }
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        .contentShape(Rectangle())
     }
 
     private func metricCard(

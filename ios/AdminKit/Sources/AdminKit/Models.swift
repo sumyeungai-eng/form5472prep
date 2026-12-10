@@ -44,7 +44,10 @@ public struct ApplicationQueue: Codable, Sendable {
     }
 }
 
-public struct AttentionItem: Codable, Sendable {
+public struct AttentionItem: Codable, Sendable, Identifiable {
+    /// One filing can need attention for several reasons (reporting.ts adds one
+    /// item per kind), so the filing id alone is not unique.
+    public var id: String { "\(kind):\(filingId)" }
     public let kind: String
     public let filingId: String
     public let llcName: String?

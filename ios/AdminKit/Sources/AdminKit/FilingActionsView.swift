@@ -26,21 +26,32 @@ public struct FilingActionsView: View {
             }
         }
 
+        /// What the button does next time after an attempt whose outcome is
+        /// unknown (the same request, same idempotency key).
+        var retryTitle: String {
+            switch self {
+            case .resendOrderConfirmation: "Retry order confirmation email"
+            case .resendMagicLink: "Retry sign-in link email"
+            case .regeneratePdf: "Retry PDF regeneration"
+            case .retryFax: "Retry sending the fax"
+            }
+        }
+
         var confirmationMessage: String {
             switch self {
             case .retryFax:
                 "This sends a real fax to the IRS."
             case .regeneratePdf:
-                "This discards the signed PDF and the customer must sign again."
+                // Mirrors regeneratePdf in src/lib/admin/filingActions.ts.
+                "Builds a new package from the current filing data. Refused once the filing is signed or faxed. "
+                    + "If the package was released to the client, the release is withdrawn and the client "
+                    + "cannot open it until you release it again; a signature the client already drew on the "
+                    + "old package is discarded. If an accountant-reviewed PDF is the client version, only a "
+                    + "draft is saved and the reviewed PDF stays."
             case .resendOrderConfirmation, .resendMagicLink:
                 "This emails the customer."
             }
         }
-    }
-
-    private struct ActionIntent {
-        let operation: SideEffect
-        let idempotencyKey: String
     }
 
     private let filingID: String
@@ -49,16 +60,28 @@ public struct FilingActionsView: View {
     private let client: APIClient
     private let onRefresh: @MainActor () async -> Void
 
+    @ObservedObject private var keyStore: PendingActionKeyStore
     @State private var confirmationOperation: SideEffect?
-    @State private var inFlightIntent: ActionIntent?
-    @State private var failedIntent: ActionIntent?
+    @State private var inFlightOperation: SideEffect?
     @State private var isChangingStatus = false
     @State private var selectedStatus: String
     @State private var illegalTransitionMessage: String?
     @State private var isShowingOverrideReason = false
     @State private var overrideReason = ""
+    @State private var refaxServerMessage: String?
+    @State private var refaxReason = ""
     @State private var errorMessage: String?
     @State private var successMessage: String?
+    @State private var warningMessages: [String] = []
+
+    /// The server's minimum for a re-fax reason (MIN_REFAX_REASON_CHARS,
+    /// counted without whitespace).
+    static let minimumRefaxReasonLength = 10
+
+    static func isValidRefaxReason(_ reason: String) -> Bool {
+        reason.unicodeScalars.filter { !CharacterSet.whitespacesAndNewlines.contains($0) }.count
+            >= minimumRefaxReasonLength
+    }
 
     private let statuses = [
         "DRAFT", "PAID", "PDF_GENERATED", "SIGNATURE_PENDING",
@@ -70,6 +93,7 @@ public struct FilingActionsView: View {
         currentStatus: String,
         hasSignedPdf: Bool,
         client: APIClient,
+        keyStore: PendingActionKeyStore = .shared,
         onRefresh: @escaping @MainActor () async -> Void
     ) {
         self.filingID = filingID
@@ -77,6 +101,7 @@ public struct FilingActionsView: View {
         self.hasSignedPdf = hasSignedPdf
         self.client = client
         self.onRefresh = onRefresh
+        _keyStore = ObservedObject(wrappedValue: keyStore)
         _selectedStatus = State(initialValue: currentStatus)
     }
 
@@ -105,10 +130,27 @@ public struct FilingActionsView: View {
             }
 
             if let successMessage {
-                Label(successMessage, systemImage: "checkmark.circle.fill")
-                    .font(.subheadline)
-                    .foregroundStyle(AdminTheme.success)
-                    .fixedSize(horizontal: false, vertical: true)
+                if warningMessages.isEmpty {
+                    Label(successMessage, systemImage: "checkmark.circle.fill")
+                        .font(.subheadline)
+                        .foregroundStyle(AdminTheme.success)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Label(
+                            "\(successMessage), with warnings",
+                            systemImage: "exclamationmark.circle.fill"
+                        )
+                        .font(.subheadline.weight(.semibold))
+                        ForEach(warningMessages, id: \.self) { warning in
+                            Text(warning)
+                                .font(.subheadline)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    .foregroundStyle(AdminTheme.warning)
+                    .accessibilityElement(children: .combine)
+                }
             }
 
             if let errorMessage {
@@ -132,12 +174,17 @@ public struct FilingActionsView: View {
                 }
             }
 
-            if let failedIntent, !isBusy {
-                Button("Retry \(failedIntent.operation.label.lowercased())") {
-                    Task { await perform(failedIntent) }
+            if !isBusy {
+                ForEach(pendingOperations, id: \.self) { operation in
+                    Button(operation.retryTitle) {
+                        presentConfirmation(for: operation)
+                    }
+                    .buttonStyle(AdminSecondaryButtonStyle())
+                    .disabled(operation == .retryFax && !hasSignedPdf)
+                    .accessibilityHint(
+                        "The last attempt's outcome is unknown. Retrying resends the same request, so it cannot run twice."
+                    )
                 }
-                .buttonStyle(AdminSecondaryButtonStyle())
-                .accessibilityHint("Retries the same request without creating a new operation")
             }
         }
         .disabled(isBusy)
@@ -148,17 +195,27 @@ public struct FilingActionsView: View {
         ) {
             if let operation = confirmationOperation {
                 Button(operation.label, role: operation == .retryFax ? .destructive : nil) {
-                    let intent = ActionIntent(
-                        operation: operation,
-                        idempotencyKey: UUID().uuidString
-                    )
-                    failedIntent = nil
-                    Task { await perform(intent) }
+                    confirm(operation)
                 }
             }
             Button("Cancel", role: .cancel) {}
         } message: {
             Text(confirmationOperation?.confirmationMessage ?? "")
+        }
+        .alert("Send this fax again?", isPresented: refaxBinding) {
+            TextField("Reason (at least 10 characters)", text: $refaxReason)
+            Button("Send fax", role: .destructive) {
+                confirmForcedRefax()
+            }
+            .disabled(!Self.isValidRefaxReason(refaxReason))
+            Button("Cancel", role: .cancel) {
+                refaxServerMessage = nil
+            }
+        } message: {
+            Text(
+                "\(refaxServerMessage ?? "") This sends a real fax to the IRS. "
+                    + "Write why it must be sent again (at least \(Self.minimumRefaxReasonLength) characters)."
+            )
         }
         .sheet(isPresented: $isChangingStatus) {
             statusSheet
@@ -178,7 +235,22 @@ public struct FilingActionsView: View {
     }
 
     private var isBusy: Bool {
-        inFlightIntent != nil || isChangingStatusOperation
+        inFlightOperation != nil || isChangingStatusOperation
+    }
+
+    /// Actions whose last attempt has an unknown outcome (a pending key).
+    private var pendingOperations: [SideEffect] {
+        _ = keyStore.revision
+        return [.resendOrderConfirmation, .resendMagicLink, .regeneratePdf, .retryFax].filter {
+            keyStore.pending(filingID: filingID, action: $0.rawValue) != nil
+        }
+    }
+
+    private var refaxBinding: Binding<Bool> {
+        Binding(
+            get: { refaxServerMessage != nil },
+            set: { if !$0 { refaxServerMessage = nil } }
+        )
     }
 
     @State private var isChangingStatusOperation = false
@@ -229,12 +301,41 @@ public struct FilingActionsView: View {
 
     private func sideEffectButton(_ operation: SideEffect) -> some View {
         actionButton(operation.label, systemImage: operation.systemImage) {
-            successMessage = nil
-            errorMessage = nil
-            illegalTransitionMessage = nil
-            confirmationOperation = operation
+            presentConfirmation(for: operation)
         }
         .disabled(isBusy || (operation == .retryFax && !hasSignedPdf))
+    }
+
+    private func presentConfirmation(for operation: SideEffect) {
+        successMessage = nil
+        warningMessages = []
+        errorMessage = nil
+        illegalTransitionMessage = nil
+        confirmationOperation = operation
+    }
+
+    /// The operator confirmed: reuse the pending key for this intent if an
+    /// earlier attempt's outcome is unknown, otherwise mint one.
+    private func confirm(_ operation: SideEffect) {
+        guard inFlightOperation == nil else { return }
+        let entry = keyStore.begin(filingID: filingID, action: operation.rawValue)
+        inFlightOperation = operation
+        Task { await perform(operation, entry: entry) }
+    }
+
+    /// A new, explicitly confirmed intent: re-fax with a written reason.
+    private func confirmForcedRefax() {
+        let reason = refaxReason.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard Self.isValidRefaxReason(reason), inFlightOperation == nil else { return }
+        refaxServerMessage = nil
+        let entry = keyStore.startNewIntent(
+            filingID: filingID,
+            action: SideEffect.retryFax.rawValue,
+            force: true,
+            reason: reason
+        )
+        inFlightOperation = .retryFax
+        Task { await perform(.retryFax, entry: entry) }
     }
 
     private func actionButton(
@@ -250,27 +351,43 @@ public struct FilingActionsView: View {
         .disabled(isBusy)
     }
 
-    private func perform(_ intent: ActionIntent) async {
-        inFlightIntent = intent
+    private func perform(_ operation: SideEffect, entry: PendingActionKeyStore.Entry) async {
+        inFlightOperation = operation
         errorMessage = nil
         successMessage = nil
+        warningMessages = []
         illegalTransitionMessage = nil
-        defer { inFlightIntent = nil }
+        defer { inFlightOperation = nil }
 
         do {
             let result = try await client.filingAction(
                 id: filingID,
-                action: intent.operation.rawValue,
-                idempotencyKey: intent.idempotencyKey
+                action: operation.rawValue,
+                idempotencyKey: entry.key,
+                force: entry.force,
+                reason: entry.reason
             )
-            failedIntent = nil
+            keyStore.clear(filingID: filingID, action: operation.rawValue, ifKey: entry.key)
             successMessage = result.replayed
-                ? "Completed (already completed)"
-                : "\(intent.operation.label) completed"
+                ? "\(operation.label) already completed earlier"
+                : "\(operation.label) completed"
+            warningMessages = result.warnings
             await onRefresh()
+        } catch let APIError.server(code, message, _)
+            where operation == .retryFax && code == "refax_reason_required" && entry.force != true {
+            // The server refused before sending anything. A forced re-send is a
+            // new intent, confirmed with a reason, and gets a new key.
+            keyStore.clear(filingID: filingID, action: operation.rawValue, ifKey: entry.key)
+            refaxReason = ""
+            refaxServerMessage = message
         } catch {
-            failedIntent = intent
-            errorMessage = actionErrorMessage(error)
+            if PendingActionKeyStore.isDefinitiveRejection(error) {
+                keyStore.clear(filingID: filingID, action: operation.rawValue, ifKey: entry.key)
+                errorMessage = actionErrorMessage(error)
+            } else {
+                errorMessage = actionErrorMessage(error)
+                    + " The outcome is unknown; retrying sends the same request, so it cannot run twice."
+            }
         }
     }
 

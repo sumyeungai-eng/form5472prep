@@ -61,6 +61,28 @@ public struct SignInView: View {
                                 .foregroundStyle(AdminTheme.onDark.opacity(0.68))
                         }
 
+                        if let notice = authManager.sessionNotice {
+                            Label {
+                                Text(notice)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            } icon: {
+                                Image(systemName: "clock.badge.exclamationmark")
+                            }
+                            .font(.footnote.weight(.medium))
+                            .foregroundStyle(AdminTheme.onDark)
+                            .padding(14)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(
+                                AdminTheme.seal.opacity(0.18),
+                                in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            )
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                    .stroke(AdminTheme.seal.opacity(0.45), lineWidth: 1)
+                            )
+                            .accessibilityLabel("Session expired: \(notice)")
+                        }
+
                         signInSection(
                             eyebrow: "SIGN IN",
                             description: "Sign in with your admin email and password."
@@ -253,6 +275,7 @@ public struct RootView: View {
     @ObservedObject private var authManager: AuthManager
     @State private var incomingLinkError: String?
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.scenePhase) private var scenePhase
 
     public init(authManager: AuthManager) {
         self.authManager = authManager
@@ -262,10 +285,19 @@ public struct RootView: View {
         Group {
             switch authManager.state {
             case .unknown:
-                ProgressView("Checking sign-in…")
-                    .foregroundStyle(AdminTheme.primaryText)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(AdminTheme.screenBackground)
+                if let failure = authManager.restoreFailure {
+                    SessionCheckFailedView(
+                        failure: failure,
+                        isRetrying: authManager.isRestoring,
+                        retry: { Task { await authManager.restore() } },
+                        signOut: { Task { await authManager.signOut() } }
+                    )
+                } else {
+                    ProgressView("Checking sign-in…")
+                        .foregroundStyle(AdminTheme.primaryText)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .background(AdminTheme.screenBackground)
+                }
             case .signedOut:
                 SignInView(authManager: authManager)
             case .signedIn:
@@ -311,6 +343,12 @@ public struct RootView: View {
         ) { _ in
             incomingLinkError = nil
         }
+        .onChange(of: scenePhase) { _, newPhase in
+            // Back in the foreground after an offline launch: try again.
+            if newPhase == .active, authManager.restoreFailure != nil, !authManager.isRestoring {
+                Task { await authManager.restore() }
+            }
+        }
         .onOpenURL { url in
             incomingLinkError = nil
             Task {
@@ -322,6 +360,55 @@ public struct RootView: View {
             }
         }
         .tint(AdminTheme.accent)
+    }
+}
+
+/// Launch could not confirm the stored session (offline or server trouble).
+/// The session is kept; only a real 401 signs the operator out.
+private struct SessionCheckFailedView: View {
+    let failure: AuthManager.RestoreFailure
+    let isRetrying: Bool
+    let retry: () -> Void
+    let signOut: () -> Void
+
+    var body: some View {
+        VStack(spacing: 14) {
+            Image(systemName: "wifi.exclamationmark")
+                .font(.largeTitle)
+                .foregroundStyle(AdminTheme.warning)
+                .accessibilityHidden(true)
+            Text("Can’t Reach Form 5472 Prep")
+                .font(.title2.weight(.semibold))
+                .multilineTextAlignment(.center)
+            Text("You are still signed in. \(failure.message)")
+                .multilineTextAlignment(.center)
+                .foregroundStyle(AdminTheme.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+            if let detail = failure.detail {
+                Text(detail)
+                    .font(.caption)
+                    .fontDesign(.monospaced)
+                    .foregroundStyle(AdminTheme.secondaryText)
+                    .multilineTextAlignment(.center)
+                    .textSelection(.enabled)
+            }
+            if isRetrying {
+                ProgressView()
+                    .frame(minHeight: 44)
+            } else {
+                Button("Retry", action: retry)
+                    .buttonStyle(AdminPrimaryButtonStyle())
+                    .fixedSize()
+            }
+            Button("Sign Out", role: .destructive, action: signOut)
+                .buttonStyle(.borderless)
+                .frame(minHeight: 44)
+                .disabled(isRetrying)
+        }
+        .padding(24)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(AdminTheme.screenBackground)
+        .foregroundStyle(AdminTheme.primaryText)
     }
 }
 

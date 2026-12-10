@@ -6,6 +6,7 @@ public struct ApplicationsView: View {
     @ObservedObject private var authManager: AuthManager
     @State private var selectedApplication: ApplicationSummary?
     @State private var isConfirmingSignOut = false
+    @Environment(\.scenePhase) private var scenePhase
     private let client: APIClient
 
     public init(client: APIClient, authManager: AuthManager) {
@@ -53,19 +54,19 @@ public struct ApplicationsView: View {
         .sheet(item: $selectedApplication) { application in
             ApplicationDetailSheet(
                 application: application,
-                type: viewModel.type,
+                type: viewModel.loadedType ?? viewModel.type,
                 client: client
-            ) {
+            ) { update in
+                let merged = viewModel.apply(update)
                 await viewModel.load()
+                return merged
             }
         }
-        .onSubmit(of: .search) {
-            Task { await viewModel.load() }
+        .onChange(of: viewModel.searchQuery) { _, _ in
+            viewModel.searchQueryDidChange()
         }
-        .onChange(of: viewModel.searchQuery) { oldQuery, newQuery in
-            let oldValue = oldQuery.trimmingCharacters(in: .whitespacesAndNewlines)
-            let newValue = newQuery.trimmingCharacters(in: .whitespacesAndNewlines)
-            if !oldValue.isEmpty, newValue.isEmpty {
+        .onChange(of: scenePhase) { _, newPhase in
+            if newPhase == .active, viewModel.hasLoaded, viewModel.needsRefresh() {
                 Task { await viewModel.load() }
             }
         }
@@ -100,6 +101,9 @@ public struct ApplicationsView: View {
             TextField("Applicant, email, or LLC", text: $viewModel.searchQuery)
                 .textFieldStyle(.plain)
                 .submitLabel(.search)
+                .onSubmit {
+                    Task { await viewModel.submitSearch() }
+                }
                 .accessibilityLabel("Search applications")
 
             if !viewModel.searchQuery.isEmpty {
@@ -189,8 +193,13 @@ public struct ApplicationsView: View {
             VStack(spacing: 0) {
                 if let errorMessage = viewModel.errorMessage {
                     AdminInlineErrorBanner(
-                        message: errorMessage,
+                        title: "Couldn’t refresh",
+                        message: AdminFormatting.staleBannerMessage(
+                            errorMessage,
+                            lastLoadedAt: viewModel.lastLoadedAt
+                        ),
                         detail: viewModel.errorDetail,
+                        onRetry: { Task { await viewModel.load() } },
                         onDismiss: viewModel.dismissError
                     )
                     .padding(.horizontal, 16)
@@ -201,7 +210,10 @@ public struct ApplicationsView: View {
                     Button {
                         selectedApplication = application
                     } label: {
-                        ApplicationRow(application: application, type: viewModel.type)
+                        ApplicationRow(
+                            application: application,
+                            type: viewModel.loadedType ?? viewModel.type
+                        )
                             .card(padding: 14)
                     }
                     .buttonStyle(.plain)
@@ -265,15 +277,16 @@ private struct ApplicationRow: View {
 
 @MainActor
 private struct ApplicationDetailSheet: View {
-    let application: ApplicationSummary
     let type: String
     let client: APIClient
-    let onSaved: @MainActor () async -> Void
+    /// Merges the PATCH response into the list, refreshes it, and returns the
+    /// merged row (nil if the row is no longer listed).
+    let onSaved: @MainActor (ApplicationUpdateResult) async -> ApplicationSummary?
     @Environment(\.dismiss) private var dismiss
-    @State private var status: String
-    @State private var adminNotes: String
-    @State private var identifier: String
+    @State private var application: ApplicationSummary
+    @State private var edit: ApplicationEditState
     @State private var isSaving = false
+    @State private var isConfirmingDiscard = false
     @State private var successMessage: String?
     @State private var errorMessage: String?
     @State private var errorDetail: String?
@@ -282,15 +295,17 @@ private struct ApplicationDetailSheet: View {
         application: ApplicationSummary,
         type: String,
         client: APIClient,
-        onSaved: @escaping @MainActor () async -> Void
+        onSaved: @escaping @MainActor (ApplicationUpdateResult) async -> ApplicationSummary?
     ) {
-        self.application = application
         self.type = type
         self.client = client
         self.onSaved = onSaved
-        _status = State(initialValue: application.status)
-        _adminNotes = State(initialValue: application.adminNotes ?? "")
-        _identifier = State(initialValue: type == "ein" ? application.ein ?? "" : application.itin ?? "")
+        _application = State(initialValue: application)
+        _edit = State(initialValue: ApplicationEditState(application: application, type: type))
+    }
+
+    private var hasUnsavedChanges: Bool {
+        edit.hasChanges
     }
 
     var body: some View {
@@ -336,7 +351,7 @@ private struct ApplicationDetailSheet: View {
                         VStack(alignment: .leading, spacing: 6) {
                             Text("Status")
                                 .font(.subheadline.weight(.semibold))
-                            Picker("Status", selection: $status) {
+                            Picker("Status", selection: $edit.status) {
                                 ForEach(statuses, id: \.self) { value in
                                     Text(value.replacingOccurrences(of: "_", with: " "))
                                         .tag(value)
@@ -349,15 +364,18 @@ private struct ApplicationDetailSheet: View {
                         VStack(alignment: .leading, spacing: 6) {
                             Text(type == "ein" ? "EIN" : "ITIN")
                                 .font(.subheadline.weight(.semibold))
-                            TextField(type == "ein" ? "XX-XXXXXXX" : "XXX-XX-XXXX", text: $identifier)
+                            TextField(type == "ein" ? "XX-XXXXXXX" : "9XX-XX-XXXX", text: $edit.identifier)
                                 .textFieldStyle(.roundedBorder)
+                                .autocorrectionDisabled()
                                 .frame(minHeight: 44)
+                                .accessibilityLabel(type == "ein" ? "EIN" : "ITIN")
+                            identifierHint
                         }
 
                         VStack(alignment: .leading, spacing: 6) {
                             Text("Admin notes")
                                 .font(.subheadline.weight(.semibold))
-                            TextEditor(text: $adminNotes)
+                            TextEditor(text: $edit.notes)
                                 .scrollContentBackground(.hidden)
                                 .padding(10)
                                 .frame(minHeight: 120)
@@ -367,6 +385,12 @@ private struct ApplicationDetailSheet: View {
                                         .stroke(AdminTheme.cardBorder, lineWidth: 1)
                                 )
                                 .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            if edit.originalNotes == nil {
+                                Text("Existing notes are not shown here. Notes are only sent if you type in this field, and then they replace what is stored.")
+                                    .font(.caption)
+                                    .foregroundStyle(AdminTheme.secondaryText)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
                         }
 
                         if isSaving {
@@ -405,7 +429,7 @@ private struct ApplicationDetailSheet: View {
                             Task { await save() }
                         }
                         .buttonStyle(AdminPrimaryButtonStyle())
-                        .disabled(isSaving)
+                        .disabled(isSaving || !edit.canSave)
                     }
                     .card()
                 }
@@ -419,47 +443,83 @@ private struct ApplicationDetailSheet: View {
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") {
-                        dismiss()
+                        if hasUnsavedChanges {
+                            isConfirmingDiscard = true
+                        } else {
+                            dismiss()
+                        }
                     }
+                    .disabled(isSaving)
                 }
+            }
+            .confirmationDialog(
+                "Discard changes?",
+                isPresented: $isConfirmingDiscard,
+                titleVisibility: .visible
+            ) {
+                Button("Discard Changes", role: .destructive) {
+                    dismiss()
+                }
+                Button("Keep Editing", role: .cancel) {}
+            } message: {
+                Text("Your edits to this application have not been saved.")
             }
         }
         .tint(AdminTheme.accent)
         .presentationDetents([.medium, .large])
+        .interactiveDismissDisabled(hasUnsavedChanges || isSaving)
+    }
+
+    @ViewBuilder
+    private var identifierHint: some View {
+        switch edit.identifierValidation {
+        case let .invalid(message):
+            Label(message, systemImage: "exclamationmark.triangle.fill")
+                .font(.caption)
+                .foregroundStyle(AdminTheme.danger)
+                .fixedSize(horizontal: false, vertical: true)
+        case let .valid(formatted):
+            Text("Saved as \(formatted)")
+                .font(.caption)
+                .fontDesign(.monospaced)
+                .foregroundStyle(AdminTheme.secondaryText)
+        case .empty:
+            if edit.originalIdentifier?.isEmpty == false {
+                Text("Saving with this empty clears the stored number.")
+                    .font(.caption)
+                    .foregroundStyle(AdminTheme.secondaryText)
+            }
+        }
     }
 
     private var statuses: [String] {
-        type == "ein"
+        let values = type == "ein"
             ? ["RECEIVED", "IN_REVIEW", "DOCS_REQUESTED", "PAYMENT_PENDING", "PROCESSING", "COMPLETED", "CANCELLED"]
             : ["RECEIVED", "IN_REVIEW", "DOCS_REQUESTED", "PAYMENT_PENDING", "CAA_SCHEDULED", "W7_SUBMITTED", "COMPLETED", "CANCELLED"]
+        // Never let the picker silently show (and save) a different status
+        // than the one the application has.
+        return values.contains(edit.originalStatus) ? values : [edit.originalStatus] + values
     }
 
     private func save() async {
+        let fields = edit.changedFields
+        guard edit.canSave, !fields.isEmpty else { return }
         isSaving = true
         errorMessage = nil
         errorDetail = nil
         successMessage = nil
         defer { isSaving = false }
 
-        let trimmedNotes = adminNotes.trimmingCharacters(in: .whitespacesAndNewlines)
-        let trimmedIdentifier = identifier.trimmingCharacters(in: .whitespacesAndNewlines)
-        var fields: [String: JSONValue] = [
-            "status": .string(status),
-            "adminNotes": trimmedNotes.isEmpty ? .null : .string(trimmedNotes),
-        ]
-        fields[type] = trimmedIdentifier.isEmpty ? .null : .string(trimmedIdentifier)
-
         do {
-            let updated = try await client.updateApplication(
+            let update = try await client.updateApplication(
                 type: type,
                 id: application.id,
                 fields: fields
             )
-            status = updated.status
-            adminNotes = updated.adminNotes ?? ""
-            identifier = type == "ein" ? updated.ein ?? "" : updated.itin ?? ""
+            let merged = await onSaved(update) ?? application.merging(update)
+            application = merged
+            edit = ApplicationEditState(application: merged, type: type)
             successMessage = "Application updated"
-            await onSaved()
         } catch {
             errorMessage = AdminFormatting.errorMessage(for: error)
             errorDetail = AdminFormatting.diagnosticDetail(for: error)

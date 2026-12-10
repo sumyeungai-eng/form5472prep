@@ -107,6 +107,38 @@ public extension APIError {
     }
 }
 
+/// The HTTP seam `APIClient` sends every request through. `URLSession` is the
+/// production transport; tests inject their own so they run without a network
+/// and without a process-wide URLProtocol stub.
+public protocol HTTPTransport: Sendable {
+    func send(_ request: URLRequest) async throws -> (Data, URLResponse)
+}
+
+extension URLSession: HTTPTransport {
+    public func send(_ request: URLRequest) async throws -> (Data, URLResponse) {
+        try await data(for: request)
+    }
+}
+
+/// Called when an authenticated request is answered with 401 (or could not be
+/// sent because no token is stored). The argument is the bearer token the
+/// request carried (`nil` when there was none), so the receiver can ignore a
+/// late 401 that belongs to an older session.
+public typealias UnauthorizedHandler = @Sendable (_ rejectedToken: String?) async -> Void
+
+private final class UnauthorizedHandlerBox: @unchecked Sendable {
+    private let lock = NSLock()
+    private var handler: UnauthorizedHandler?
+
+    func set(_ newHandler: UnauthorizedHandler?) {
+        lock.withLock { handler = newHandler }
+    }
+
+    func get() -> UnauthorizedHandler? {
+        lock.withLock { handler }
+    }
+}
+
 public actor APIClient {
     private struct DataEnvelope<Value: Decodable>: Decodable {
         let data: Value
@@ -153,6 +185,13 @@ public actor APIClient {
         let body: String
     }
 
+    private struct EmptyRequest: Encodable {}
+
+    /// POST /filings/[id]/messages answers `{ "data": { "message": {...} } }`.
+    private struct PostedMessage: Decodable {
+        let message: FilingMessage
+    }
+
     private struct ExchangeResponse: Decodable {
         struct Admin: Decodable {
             let id: String
@@ -191,16 +230,27 @@ public actor APIClient {
 
     private let baseURL: URL
     private let tokenStore: any TokenStore
-    private let session: URLSession
+    private let transport: any HTTPTransport
+    private nonisolated let unauthorizedHandler = UnauthorizedHandlerBox()
 
     public init(baseURL: URL, tokenStore: any TokenStore) {
-        self.init(baseURL: baseURL, tokenStore: tokenStore, session: .shared)
+        self.init(baseURL: baseURL, tokenStore: tokenStore, transport: URLSession.shared)
     }
 
     public init(baseURL: URL, tokenStore: any TokenStore, session: URLSession) {
+        self.init(baseURL: baseURL, tokenStore: tokenStore, transport: session)
+    }
+
+    public init(baseURL: URL, tokenStore: any TokenStore, transport: any HTTPTransport) {
         self.baseURL = baseURL
         self.tokenStore = tokenStore
-        self.session = session
+        self.transport = transport
+    }
+
+    /// Installs the single app-wide "session expired" path (B1). Every
+    /// authenticated call reports its 401 here, whatever screen made it.
+    public nonisolated func setUnauthorizedHandler(_ handler: UnauthorizedHandler?) {
+        unauthorizedHandler.set(handler)
     }
 
     public func requestLink(email: String) async throws {
@@ -261,6 +311,18 @@ public actor APIClient {
     public func unregisterAPNs() async throws {
         let request = try makeRequest(path: "/api/admin/v1/devices/apns", method: "DELETE")
         try await performNoContent(request, authenticated: true)
+    }
+
+    /// Revokes this device token on the server (best effort, used by sign-out).
+    /// A server that does not have the endpoint yet (404) counts as success.
+    public func logout() async throws {
+        var request = try makeRequest(path: "/api/admin/v1/auth/logout", method: "POST")
+        request.httpBody = try encode(EmptyRequest())
+        do {
+            _ = try await perform(request, authenticated: true, expectsBody: false)
+        } catch APIError.notFound {
+            return
+        }
     }
 
     public func baseURLHost() -> String {
@@ -360,7 +422,8 @@ public actor APIClient {
             method: "POST"
         )
         request.httpBody = try encode(MessageRequest(body: body))
-        return try await decodeResponse(request, authenticated: true)
+        let posted: PostedMessage = try await decodeResponse(request, authenticated: true)
+        return posted.message
     }
 
     public func applications(
@@ -394,7 +457,7 @@ public actor APIClient {
         type: String,
         id: String,
         fields: [String: JSONValue]
-    ) async throws -> ApplicationSummary {
+    ) async throws -> ApplicationUpdateResult {
         let typeURL = try makeURL(
             path: "/api/admin/v1/applications",
             appendingPathSegment: type
@@ -452,17 +515,20 @@ public actor APIClient {
         expectsBody: Bool
     ) async throws -> Data {
         var request = originalRequest
+        var usedToken: String?
         if authenticated {
             guard let token = try tokenStore.read(), !token.isEmpty else {
+                await unauthorizedHandler.get()?(nil)
                 throw APIError.unauthorized
             }
+            usedToken = token
             request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         }
 
         let data: Data
         let response: URLResponse
         do {
-            (data, response) = try await session.data(for: request)
+            (data, response) = try await transport.send(request)
         } catch let error as APIError {
             throw error
         } catch {
@@ -474,7 +540,14 @@ public actor APIClient {
         }
 
         if authenticated && httpResponse.statusCode == 401 {
-            try? tokenStore.clear()
+            // Only the token this request carried is known to be dead. If a
+            // newer session stored another token while the request was in
+            // flight, that token (and that session) must survive.
+            let currentToken = try? tokenStore.read()
+            if currentToken == usedToken {
+                try? tokenStore.clear()
+                await unauthorizedHandler.get()?(usedToken)
+            }
             throw APIError.unauthorized
         }
         if httpResponse.statusCode == 404 {
@@ -574,7 +647,7 @@ public actor APIClient {
         }
     }
 
-    private static var decoder: JSONDecoder {
+    static var decoder: JSONDecoder {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .custom { decoder in
             let container = try decoder.singleValueContainer()

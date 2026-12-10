@@ -5,6 +5,7 @@ public struct FilingsView: View {
     @StateObject private var viewModel: FilingsViewModel
     @ObservedObject private var authManager: AuthManager
     @State private var isConfirmingSignOut = false
+    @Environment(\.scenePhase) private var scenePhase
     private let client: APIClient
 
     private let statuses = [
@@ -54,18 +55,16 @@ public struct FilingsView: View {
         } message: {
             Text("You will need to sign in again to access admin data.")
         }
-        .onSubmit(of: .search) {
-            Task { await viewModel.load() }
-        }
-        .onChange(of: viewModel.searchQuery) { oldQuery, newQuery in
-            let oldValue = oldQuery.trimmingCharacters(in: .whitespacesAndNewlines)
-            let newValue = newQuery.trimmingCharacters(in: .whitespacesAndNewlines)
-            if !oldValue.isEmpty, newValue.isEmpty {
-                Task { await viewModel.load() }
-            }
+        .onChange(of: viewModel.searchQuery) { _, _ in
+            viewModel.searchQueryDidChange()
         }
         .onChange(of: viewModel.status) { _, _ in
             Task { await viewModel.load() }
+        }
+        .onChange(of: scenePhase) { _, newPhase in
+            if newPhase == .active, viewModel.hasLoaded, viewModel.needsRefresh() {
+                Task { await viewModel.load() }
+            }
         }
         .task {
             if !viewModel.hasLoaded {
@@ -88,6 +87,9 @@ public struct FilingsView: View {
             TextField("LLC or customer", text: $viewModel.searchQuery)
                 .textFieldStyle(.plain)
                 .submitLabel(.search)
+                .onSubmit {
+                    Task { await viewModel.submitSearch() }
+                }
                 .accessibilityLabel("Search filings")
 
             if !viewModel.searchQuery.isEmpty {
@@ -166,8 +168,13 @@ public struct FilingsView: View {
             VStack(spacing: 0) {
                 if let errorMessage = viewModel.errorMessage {
                     AdminInlineErrorBanner(
-                        message: errorMessage,
+                        title: "Couldn’t refresh",
+                        message: AdminFormatting.staleBannerMessage(
+                            errorMessage,
+                            lastLoadedAt: viewModel.lastLoadedAt
+                        ),
                         detail: viewModel.errorDetail,
+                        onRetry: { Task { await viewModel.load() } },
                         onDismiss: viewModel.dismissError
                     )
                     .padding(.horizontal, 16)
@@ -179,7 +186,10 @@ public struct FilingsView: View {
                         FilingDetailView(
                             filingID: filing.id,
                             client: client,
-                            authManager: authManager
+                            authManager: authManager,
+                            onFilingLoaded: { record in
+                                viewModel.applyDetail(record)
+                            }
                         )
                     } label: {
                         FilingRow(filing: filing)
@@ -273,21 +283,31 @@ public struct FilingDetailView: View {
     @StateObject private var viewModel: FilingDetailViewModel
     @State private var selectedDocument: FilingDocument?
     @State private var additionalMessages: [FilingMessage] = []
-    @State private var messageBody = ""
+    @State private var messageBody: String
     @State private var isSendingMessage = false
     @State private var messageError: String?
     @State private var messageErrorDetail: String?
+    @Environment(\.scenePhase) private var scenePhase
     private let filingID: String
     private let client: APIClient
+    private let authManager: AuthManager
 
-    public init(filingID: String, client: APIClient, authManager: AuthManager) {
+    public init(
+        filingID: String,
+        client: APIClient,
+        authManager: AuthManager,
+        onFilingLoaded: (@MainActor (FilingRecord) -> Void)? = nil
+    ) {
         self.filingID = filingID
         self.client = client
+        self.authManager = authManager
+        _messageBody = State(initialValue: authManager.messageDrafts.draft(for: filingID))
         _viewModel = StateObject(
             wrappedValue: FilingDetailViewModel(
                 filingID: filingID,
                 client: client,
-                authManager: authManager
+                authManager: authManager,
+                onLoaded: onFilingLoaded
             )
         )
     }
@@ -330,11 +350,31 @@ public struct FilingDetailView: View {
                 await viewModel.load()
             }
         }
+        .onChange(of: messageBody) { _, newValue in
+            authManager.messageDrafts.setDraft(newValue, for: filingID)
+        }
+        .onChange(of: scenePhase) { _, newPhase in
+            if newPhase == .active, viewModel.hasLoaded, viewModel.needsRefresh() {
+                Task { await viewModel.load() }
+            }
+        }
     }
 
     private func detailContent(_ detail: FilingDetail) -> some View {
         ScrollView {
             LazyVStack(spacing: 16) {
+                if let errorMessage = viewModel.errorMessage {
+                    AdminInlineErrorBanner(
+                        title: "Couldn’t refresh",
+                        message: AdminFormatting.staleBannerMessage(
+                            errorMessage,
+                            lastLoadedAt: viewModel.lastLoadedAt
+                        ),
+                        detail: viewModel.errorDetail,
+                        onRetry: { Task { await viewModel.load() } },
+                        onDismiss: viewModel.dismissError
+                    )
+                }
                 filingHeader(detail.filing)
                 documentsSection(detail.filing)
                 actionsSection(detail.filing)
@@ -432,7 +472,7 @@ public struct FilingDetailView: View {
             )
             DetailInfoRow(label: "EIN", value: filing.llcEin)
             DetailInfoRow(label: "Address", value: entityAddress(filing))
-            DetailInfoRow(label: "Incorporated", value: filing.llcDateIncorporated.map { formatted($0, dateOnly: true) })
+            DetailInfoRow(label: "Incorporated", value: filing.llcDateIncorporated.map { AdminFormatting.dateOnly($0) })
             DetailInfoRow(label: "Business activity", value: filing.llcBusinessActivity)
             DetailInfoRow(label: "Business code", value: filing.llcBusinessCode)
             DetailInfoRow(label: "Customer", value: filing.user?.email)
@@ -598,8 +638,13 @@ public struct FilingDetailView: View {
         defer { isSendingMessage = false }
         do {
             let message = try await client.postMessage(filingId: filingID, body: body)
-            additionalMessages.append(message)
+            // Sent (and the customer emailed): the draft must go, or a resend
+            // would email the customer twice.
+            if !additionalMessages.contains(where: { $0.id == message.id }) {
+                additionalMessages.append(message)
+            }
             messageBody = ""
+            authManager.messageDrafts.clear(filingID: filingID)
         } catch {
             messageError = AdminFormatting.errorMessage(for: error)
             messageErrorDetail = AdminFormatting.diagnosticDetail(for: error)
@@ -679,11 +724,8 @@ public struct FilingDetailView: View {
         return parts.isEmpty ? nil : parts.joined(separator: "\n")
     }
 
-    private func formatted(_ date: Date, dateOnly: Bool = false) -> String {
-        if dateOnly {
-            return date.formatted(date: .abbreviated, time: .omitted)
-        }
-        return date.formatted(date: .abbreviated, time: .shortened)
+    private func formatted(_ date: Date) -> String {
+        date.formatted(date: .abbreviated, time: .shortened)
     }
 }
 

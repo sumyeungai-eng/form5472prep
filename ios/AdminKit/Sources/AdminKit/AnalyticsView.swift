@@ -9,6 +9,7 @@ public struct AnalyticsView: View {
     @State private var isConfirmingSignOut = false
     @State private var appliedBucketNotice: String?
     @State private var isAutoCorrectingBucket = false
+    @Environment(\.scenePhase) private var scenePhase
 
     private let ranges = ["7d", "30d", "90d", "12m"]
     private let buckets = ["day", "week", "month"]
@@ -69,7 +70,7 @@ public struct AnalyticsView: View {
                 viewModel.bucket = correctedBucket
             } else {
                 appliedBucketNotice = nil
-                Task { await viewModel.load() }
+                Task { await viewModel.selectionDidChange() }
             }
         }
         .onChange(of: viewModel.bucket) { _, _ in
@@ -78,7 +79,12 @@ public struct AnalyticsView: View {
             } else {
                 appliedBucketNotice = nil
             }
-            Task { await viewModel.load() }
+            Task { await viewModel.selectionDidChange() }
+        }
+        .onChange(of: scenePhase) { _, newPhase in
+            if newPhase == .active, viewModel.bundle != nil, viewModel.needsRefresh() {
+                Task { await viewModel.load() }
+            }
         }
     }
 
@@ -127,6 +133,18 @@ public struct AnalyticsView: View {
             }
             .frame(minHeight: 360)
         } else if let bundle = viewModel.bundle {
+            if let errorMessage = viewModel.errorMessage {
+                AdminInlineErrorBanner(
+                    title: "Couldn’t refresh",
+                    message: AdminFormatting.staleBannerMessage(
+                        errorMessage,
+                        lastLoadedAt: viewModel.lastLoadedAt
+                    ),
+                    detail: viewModel.errorDetail,
+                    onRetry: { Task { await viewModel.load() } },
+                    onDismiss: viewModel.dismissError
+                )
+            }
             if bundle.revenueSeries.isEmpty
                 && bundle.sourceAttribution.isEmpty
                 && bundle.partnerPerformance.isEmpty
@@ -154,6 +172,10 @@ public struct AnalyticsView: View {
         VStack(spacing: 18) {
             VStack(alignment: .leading, spacing: 14) {
                 chartTitle("Revenue over time", icon: "chart.bar.xaxis")
+                Text(bucketCaption)
+                    .font(.caption)
+                    .foregroundStyle(AdminTheme.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
                 if bundle.revenueSeries.isEmpty {
                     Text("No revenue data")
                         .foregroundStyle(AdminTheme.secondaryText)
@@ -372,6 +394,16 @@ public struct AnalyticsView: View {
             .layoutPriority(1)
             .fixedSize(horizontal: false, vertical: true)
             .adminTabularNumbers()
+    }
+
+    /// The server buckets revenue by UTC calendar day/week/month
+    /// (bucketDate in src/lib/admin/reporting.ts); say so.
+    private var bucketCaption: String {
+        switch viewModel.loadedBucket ?? viewModel.bucket {
+        case "week": "Weeks start Monday 00:00 UTC."
+        case "month": "Months are UTC calendar months."
+        default: "Days are UTC days (00:00–24:00 UTC)."
+        }
     }
 
     private func isBucketAllowed(_ bucket: String, for range: String) -> Bool {

@@ -1,6 +1,21 @@
 import Combine
 import Foundation
 
+// Every list/detail view model below follows the same freshness rules:
+//
+// * A request generation: each reset load bumps `generation`, and a response
+//   (or error) is applied only if its generation is still current. A load-more
+//   for an old filter, an EIN page landing after a switch to ITIN, or a slow
+//   response for an earlier range can therefore never overwrite newer state.
+// * A 401 is handled centrally (`AuthManager`, via `APIClient`), so the view
+//   models only report it like any other failure.
+// * `lastLoadedAt` records the last successful load: screens refresh on
+//   return to the foreground when it is older than a minute, and a failed
+//   reload keeps the old data on screen under a "Couldn't refresh" banner.
+
+/// Foreground refresh threshold (D3).
+public let adminStaleDataInterval: TimeInterval = 60
+
 @MainActor
 public final class DashboardViewModel: ObservableObject {
     @Published public var range = "30d"
@@ -8,9 +23,13 @@ public final class DashboardViewModel: ObservableObject {
     @Published public private(set) var isLoading = false
     @Published public private(set) var errorMessage: String?
     @Published public private(set) var errorDetail: String?
+    @Published public private(set) var lastLoadedAt: Date?
+    /// The range the visible `summary` belongs to.
+    @Published public private(set) var loadedRange: String?
 
     private let client: APIClient
     private let authManager: AuthManager
+    private var generation = 0
 
     public init(client: APIClient, authManager: AuthManager) {
         self.client = client
@@ -18,21 +37,52 @@ public final class DashboardViewModel: ObservableObject {
     }
 
     public func load() async {
+        generation += 1
+        let requestGeneration = generation
+        let requestedRange = range
         isLoading = true
         errorMessage = nil
         errorDetail = nil
-        let requestedRange = range
-        defer { isLoading = false }
         do {
             let response = try await client.dashboard(range: requestedRange)
-            guard requestedRange == range else { return }
+            guard requestGeneration == generation else { return }
             summary = response
-        } catch APIError.unauthorized {
-            await authManager.signOut()
+            loadedRange = requestedRange
+            lastLoadedAt = Date()
+            isLoading = false
         } catch {
+            guard requestGeneration == generation else { return }
+            isLoading = false
             errorMessage = AdminFormatting.errorMessage(for: error)
             errorDetail = AdminFormatting.diagnosticDetail(for: error)
+            // The picker must describe the numbers on screen.
+            if summary != nil, let loadedRange, loadedRange != range {
+                range = loadedRange
+            }
         }
+    }
+
+    /// Called when the range picker changes. Selecting the range the visible
+    /// data already belongs to (including the automatic revert after a failed
+    /// switch) cancels any in-flight switch instead of reloading.
+    public func rangeDidChange() async {
+        if summary != nil, range == loadedRange {
+            generation += 1
+            isLoading = false
+            return
+        }
+        await load()
+    }
+
+    public func needsRefresh(now: Date = Date(), maxAge: TimeInterval = adminStaleDataInterval) -> Bool {
+        guard !isLoading else { return false }
+        guard let lastLoadedAt else { return true }
+        return now.timeIntervalSince(lastLoadedAt) > maxAge
+    }
+
+    public func dismissError() {
+        errorMessage = nil
+        errorDetail = nil
     }
 }
 
@@ -46,60 +96,124 @@ public final class FilingsViewModel: ObservableObject {
     @Published public private(set) var hasLoaded = false
     @Published public private(set) var errorMessage: String?
     @Published public private(set) var errorDetail: String?
+    @Published public private(set) var lastLoadedAt: Date?
 
     private let client: APIClient
     private let authManager: AuthManager
     private var pagination = CursorPagination<FilingSummary>()
     private let pageSize = 25
+    private var generation = 0
+    private var lastRequestedQuery: String?
+    private var searchTask: Task<Void, Never>?
+    private let searchDebounce: Duration
 
-    public init(client: APIClient, authManager: AuthManager) {
+    public init(
+        client: APIClient,
+        authManager: AuthManager,
+        searchDebounce: Duration = .milliseconds(450)
+    ) {
         self.client = client
         self.authManager = authManager
+        self.searchDebounce = searchDebounce
     }
 
     public var hasMorePages: Bool { pagination.hasMorePages }
 
     public func load(reset: Bool = true) async {
+        let cursor: String?
         if reset {
+            generation += 1
             isLoading = true
+            isLoadingMore = false
             errorMessage = nil
             errorDetail = nil
+            cursor = nil
         } else {
-            guard pagination.shouldRequestNextPage(isLoading: isLoadingMore) else { return }
+            guard !isLoading, pagination.shouldRequestNextPage(isLoading: isLoadingMore) else {
+                return
+            }
             isLoadingMore = true
+            cursor = pagination.nextCursor
         }
-        defer {
-            isLoading = false
-            isLoadingMore = false
-            hasLoaded = true
+        let requestGeneration = generation
+        let requestedStatus = status
+        let requestedQuery = searchQuery.trimmingCharacters(in: .whitespacesAndNewlines)
+        if reset {
+            lastRequestedQuery = requestedQuery
         }
 
         do {
             let page = try await client.filings(
-                status: status,
-                query: searchQuery.trimmingCharacters(in: .whitespacesAndNewlines),
-                cursor: reset ? nil : pagination.nextCursor,
+                status: requestedStatus,
+                query: requestedQuery,
+                cursor: cursor,
                 limit: pageSize
             )
+            guard requestGeneration == generation else { return }
             if reset {
-                pagination.replace(with: page.items, nextCursor: page.nextCursor)
+                pagination.replaceDeduplicated(with: page.items, nextCursor: page.nextCursor)
+                lastLoadedAt = Date()
             } else {
-                pagination.append(page.items, nextCursor: page.nextCursor)
+                pagination.appendDeduplicated(page.items, nextCursor: page.nextCursor)
             }
             items = pagination.items
             errorMessage = nil
             errorDetail = nil
-        } catch APIError.unauthorized {
-            await authManager.signOut()
         } catch {
+            guard requestGeneration == generation else { return }
             errorMessage = AdminFormatting.errorMessage(for: error)
             errorDetail = AdminFormatting.diagnosticDetail(for: error)
         }
+        isLoading = false
+        isLoadingMore = false
+        hasLoaded = true
     }
 
     public func loadMoreIfNeeded(currentID: String) async {
         guard items.suffix(5).contains(where: { $0.id == currentID }) else { return }
         await load(reset: false)
+    }
+
+    /// Typing: search after a short pause. Clearing the field reloads too.
+    public func searchQueryDidChange() {
+        searchTask?.cancel()
+        let query = searchQuery.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard query != lastRequestedQuery else { return }
+        let delay = searchDebounce
+        searchTask = Task { [weak self] in
+            try? await Task.sleep(for: delay)
+            guard !Task.isCancelled else { return }
+            await self?.load()
+        }
+    }
+
+    /// The keyboard's Search key: search now.
+    public func submitSearch() async {
+        searchTask?.cancel()
+        await load()
+    }
+
+    /// Mirrors a freshly loaded filing detail (for example after an action
+    /// changed its status) into the list row, so going back shows it.
+    public func applyDetail(_ filing: FilingRecord) {
+        guard let existing = items.first(where: { $0.id == filing.id }) else { return }
+        let updated = FilingSummary(
+            id: filing.id,
+            llcName: filing.llcName,
+            status: filing.status,
+            taxYears: filing.taxYears,
+            amountPaid: filing.amountPaid,
+            updatedAt: filing.updatedAt,
+            customerEmail: filing.user?.email ?? existing.customerEmail
+        )
+        pagination.update(updated)
+        items = pagination.items
+    }
+
+    public func needsRefresh(now: Date = Date(), maxAge: TimeInterval = adminStaleDataInterval) -> Bool {
+        guard !isLoading else { return false }
+        guard let lastLoadedAt else { return true }
+        return now.timeIntervalSince(lastLoadedAt) > maxAge
     }
 
     public func dismissError() {
@@ -115,33 +229,56 @@ public final class FilingDetailViewModel: ObservableObject {
     @Published public private(set) var hasLoaded = false
     @Published public private(set) var errorMessage: String?
     @Published public private(set) var errorDetail: String?
+    @Published public private(set) var lastLoadedAt: Date?
 
     private let filingID: String
     private let client: APIClient
     private let authManager: AuthManager
+    private let onLoaded: (@MainActor (FilingRecord) -> Void)?
+    private var generation = 0
 
-    public init(filingID: String, client: APIClient, authManager: AuthManager) {
+    public init(
+        filingID: String,
+        client: APIClient,
+        authManager: AuthManager,
+        onLoaded: (@MainActor (FilingRecord) -> Void)? = nil
+    ) {
         self.filingID = filingID
         self.client = client
         self.authManager = authManager
+        self.onLoaded = onLoaded
     }
 
     public func load() async {
+        generation += 1
+        let requestGeneration = generation
         isLoading = true
         errorMessage = nil
         errorDetail = nil
-        defer {
-            isLoading = false
-            hasLoaded = true
-        }
         do {
-            detail = try await client.filingDetail(id: filingID)
-        } catch APIError.unauthorized {
-            await authManager.signOut()
+            let response = try await client.filingDetail(id: filingID)
+            guard requestGeneration == generation else { return }
+            detail = response
+            lastLoadedAt = Date()
+            onLoaded?(response.filing)
         } catch {
+            guard requestGeneration == generation else { return }
             errorMessage = AdminFormatting.errorMessage(for: error)
             errorDetail = AdminFormatting.diagnosticDetail(for: error)
         }
+        isLoading = false
+        hasLoaded = true
+    }
+
+    public func needsRefresh(now: Date = Date(), maxAge: TimeInterval = adminStaleDataInterval) -> Bool {
+        guard !isLoading else { return false }
+        guard let lastLoadedAt else { return true }
+        return now.timeIntervalSince(lastLoadedAt) > maxAge
+    }
+
+    public func dismissError() {
+        errorMessage = nil
+        errorDetail = nil
     }
 }
 
@@ -156,56 +293,93 @@ public final class ApplicationsViewModel: ObservableObject {
     @Published public private(set) var hasLoaded = false
     @Published public private(set) var errorMessage: String?
     @Published public private(set) var errorDetail: String?
+    @Published public private(set) var lastLoadedAt: Date?
+    /// The application type the listed rows belong to.
+    @Published public private(set) var loadedType: String?
 
     private let client: APIClient
     private let authManager: AuthManager
     private var pagination = CursorPagination<ApplicationSummary>()
     private let pageSize = 25
+    private var generation = 0
+    private var lastRequestedQuery: String?
+    private var searchTask: Task<Void, Never>?
+    private let searchDebounce: Duration
+    /// Notes saved from this device in this session, keyed by application id.
+    /// The list endpoint does not return notes yet; without this a reload
+    /// would show a just-saved note as empty.
+    private var savedNotes: [String: ApplicationUpdateResult.Field] = [:]
 
-    public init(client: APIClient, authManager: AuthManager) {
+    public init(
+        client: APIClient,
+        authManager: AuthManager,
+        searchDebounce: Duration = .milliseconds(450)
+    ) {
         self.client = client
         self.authManager = authManager
+        self.searchDebounce = searchDebounce
     }
 
     public var hasMorePages: Bool { pagination.hasMorePages }
 
     public func load(reset: Bool = true) async {
+        let cursor: String?
         if reset {
+            generation += 1
             isLoading = true
+            isLoadingMore = false
             errorMessage = nil
             errorDetail = nil
+            cursor = nil
+            if let loadedType, loadedType != type {
+                // Never show EIN rows under the ITIN tab (or vice versa).
+                pagination = CursorPagination()
+                items = []
+                self.loadedType = nil
+            }
         } else {
-            guard pagination.shouldRequestNextPage(isLoading: isLoadingMore) else { return }
+            guard !isLoading, pagination.shouldRequestNextPage(isLoading: isLoadingMore) else {
+                return
+            }
             isLoadingMore = true
+            cursor = pagination.nextCursor
         }
-        defer {
-            isLoading = false
-            isLoadingMore = false
-            hasLoaded = true
+        let requestGeneration = generation
+        let requestedType = type
+        let requestedStatus = status
+        let requestedQuery = searchQuery.trimmingCharacters(in: .whitespacesAndNewlines)
+        if reset {
+            lastRequestedQuery = requestedQuery
         }
 
         do {
             let page = try await client.applications(
-                type: type,
-                status: status,
-                query: searchQuery.trimmingCharacters(in: .whitespacesAndNewlines),
-                cursor: reset ? nil : pagination.nextCursor,
+                type: requestedType,
+                status: requestedStatus,
+                query: requestedQuery,
+                cursor: cursor,
                 limit: pageSize
             )
+            guard requestGeneration == generation else { return }
+            let rows = page.items.map(withSavedNotes)
             if reset {
-                pagination.replace(with: page.items, nextCursor: page.nextCursor)
+                pagination.replaceDeduplicated(with: rows, nextCursor: page.nextCursor)
+                lastLoadedAt = Date()
             } else {
-                pagination.append(page.items, nextCursor: page.nextCursor)
+                pagination.appendDeduplicated(rows, nextCursor: page.nextCursor)
             }
+            loadedType = requestedType
             items = pagination.items
             errorMessage = nil
             errorDetail = nil
-        } catch APIError.unauthorized {
-            await authManager.signOut()
         } catch {
+            guard requestGeneration == generation else { return }
             errorMessage = AdminFormatting.errorMessage(for: error)
             errorDetail = AdminFormatting.diagnosticDetail(for: error)
         }
+        isLoading = false
+        isLoadingMore = false
+        hasLoaded = true
     }
 
     public func loadMoreIfNeeded(currentID: String) async {
@@ -213,9 +387,51 @@ public final class ApplicationsViewModel: ObservableObject {
         await load(reset: false)
     }
 
+    public func searchQueryDidChange() {
+        searchTask?.cancel()
+        let query = searchQuery.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard query != lastRequestedQuery else { return }
+        let delay = searchDebounce
+        searchTask = Task { [weak self] in
+            try? await Task.sleep(for: delay)
+            guard !Task.isCancelled else { return }
+            await self?.load()
+        }
+    }
+
+    public func submitSearch() async {
+        searchTask?.cancel()
+        await load()
+    }
+
+    /// Merges a PATCH response into the listed row and returns the merged row
+    /// (nil when the row is not listed).
+    @discardableResult
+    public func apply(_ update: ApplicationUpdateResult) -> ApplicationSummary? {
+        if update.adminNotes != .absent {
+            savedNotes[update.id] = update.adminNotes
+        }
+        guard let existing = items.first(where: { $0.id == update.id }) else { return nil }
+        let merged = existing.merging(update)
+        pagination.update(merged)
+        items = pagination.items
+        return merged
+    }
+
+    public func needsRefresh(now: Date = Date(), maxAge: TimeInterval = adminStaleDataInterval) -> Bool {
+        guard !isLoading else { return false }
+        guard let lastLoadedAt else { return true }
+        return now.timeIntervalSince(lastLoadedAt) > maxAge
+    }
+
     public func dismissError() {
         errorMessage = nil
         errorDetail = nil
+    }
+
+    private func withSavedNotes(_ row: ApplicationSummary) -> ApplicationSummary {
+        guard row.adminNotes == nil, let notes = savedNotes[row.id] else { return row }
+        return row.merging(ApplicationUpdateResult(id: row.id, adminNotes: notes))
     }
 }
 
@@ -228,9 +444,14 @@ public final class AnalyticsViewModel: ObservableObject {
     @Published public private(set) var isLoading = false
     @Published public private(set) var errorMessage: String?
     @Published public private(set) var errorDetail: String?
+    @Published public private(set) var lastLoadedAt: Date?
+    /// The range/bucket the visible `bundle` belongs to.
+    @Published public private(set) var loadedRange: String?
+    @Published public private(set) var loadedBucket: String?
 
     private let client: APIClient
     private let authManager: AuthManager
+    private var generation = 0
 
     public init(client: APIClient, authManager: AuthManager) {
         self.client = client
@@ -238,12 +459,13 @@ public final class AnalyticsViewModel: ObservableObject {
     }
 
     public func load() async {
+        generation += 1
+        let requestGeneration = generation
+        let requestedRange = range
+        let requestedBucket = bucket
         isLoading = true
         errorMessage = nil
         errorDetail = nil
-        let requestedRange = range
-        let requestedBucket = bucket
-        defer { isLoading = false }
         do {
             async let analyticsRequest = client.analytics(
                 range: requestedRange,
@@ -251,14 +473,45 @@ public final class AnalyticsViewModel: ObservableObject {
             )
             async let partnersRequest = client.partners()
             let (response, partnerRows) = try await (analyticsRequest, partnersRequest)
-            guard requestedRange == range, requestedBucket == bucket else { return }
+            guard requestGeneration == generation else { return }
             bundle = response
             partners = partnerRows
-        } catch APIError.unauthorized {
-            await authManager.signOut()
+            loadedRange = requestedRange
+            loadedBucket = requestedBucket
+            lastLoadedAt = Date()
+            isLoading = false
         } catch {
+            guard requestGeneration == generation else { return }
+            isLoading = false
             errorMessage = AdminFormatting.errorMessage(for: error)
             errorDetail = AdminFormatting.diagnosticDetail(for: error)
+            if bundle != nil, let loadedRange, let loadedBucket,
+               loadedRange != range || loadedBucket != bucket {
+                range = loadedRange
+                bucket = loadedBucket
+            }
         }
+    }
+
+    /// Called when the range or bucket picker changes; see
+    /// `DashboardViewModel.rangeDidChange()`.
+    public func selectionDidChange() async {
+        if bundle != nil, range == loadedRange, bucket == loadedBucket {
+            generation += 1
+            isLoading = false
+            return
+        }
+        await load()
+    }
+
+    public func needsRefresh(now: Date = Date(), maxAge: TimeInterval = adminStaleDataInterval) -> Bool {
+        guard !isLoading else { return false }
+        guard let lastLoadedAt else { return true }
+        return now.timeIntervalSince(lastLoadedAt) > maxAge
+    }
+
+    public func dismissError() {
+        errorMessage = nil
+        errorDetail = nil
     }
 }
