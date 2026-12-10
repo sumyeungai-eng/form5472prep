@@ -133,6 +133,30 @@ describe("/api/admin/v1/faxes/[id]", () => {
     expect(db.update).not.toHaveBeenCalled();
   });
 
+  it("refuses link/unlink while the PDF is web-only (SSN filing or EIN TIN); other actions stay allowed", async () => {
+    for (const locked of [
+      { filing: { id: "fil_1", llcName: "A", status: "FAXED", ownerSsnLast4: "6789", user: null } },
+      { einApplication: { id: "e1", fullName: "A", llcName: "A", email: "a@x.test", status: "RECEIVED", responsiblePartyTin: "123456789" } },
+    ]) {
+      db.findUnique.mockResolvedValue({ ...fax, ...locked });
+      db.update.mockClear();
+      for (const target of [null, { type: "filing", id: "fil_2" }]) {
+        const res = await patch({ action: "link", target });
+        expect(res.status).toBe(403);
+        expect((await res.json()).error.code).toBe("web_admin_only");
+      }
+      expect(db.update).not.toHaveBeenCalled();
+      expect((await patch({ action: "archive" })).status).toBe(200);
+      expect((await patch({ action: "note", note: "x" })).status).toBe(200);
+      expect(db.update).toHaveBeenCalledTimes(2);
+    }
+  });
+
+  it("allows relinking an ITIN-linked or unlinked fax", async () => {
+    db.findUnique.mockResolvedValue({ ...fax, itinApplication: { id: "i1", fullName: "A", email: "a@x.test", status: "RECEIVED" } });
+    expect((await patch({ action: "link", target: null })).status).toBe(200);
+  });
+
   it("rejects malformed bodies and unknown actions; DELETE is not exposed", async () => {
     expect((await (await patch("not json")).json()).error.code).toBe("invalid_action");
     expect((await (await patch({ action: "delete" })).json()).error.code).toBe("invalid_action");

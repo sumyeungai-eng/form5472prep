@@ -164,8 +164,10 @@ export async function getDashboardSummary(range: DateRange): Promise<DashboardSu
   for (const filing of filings) {
     const inCurrentPeriod = filing.createdAt.getTime() >= start.getTime();
     if (inCurrentPeriod) {
-      // Same rows the web filings list hides: admin-hidden and superseded.
-      if (!filing.adminHidden && !filing.supersededAt) {
+      // Superseded rows never count; admin-hidden rows are dropped only when
+      // they are DRAFTs (junk wizard sessions). Archived finished orders still
+      // count, matching the orders/revenue numbers in the same payload.
+      if (!filing.supersededAt && !(filing.adminHidden && filing.status === FilingStatus.DRAFT)) {
         statusCounts.set(filing.status, (statusCounts.get(filing.status) ?? 0) + 1);
       }
       if (PAID_STATUSES.has(filing.status)) {
@@ -328,7 +330,8 @@ async function getNeedsAttentionAt(now: Date, limit: number): Promise<AttentionI
   const filings = await prisma.filing.findMany({
     where: {
       tier: { not: TEST_TIER_VALUE },
-      // Never surface rows the web filings list hides.
+      // Never surface rows the web filings list hides: archiving means
+      // "stop showing me this", so archived orders stay out of attention.
       adminHidden: false,
       supersededAt: null,
       OR: [

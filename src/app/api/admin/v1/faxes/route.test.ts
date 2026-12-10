@@ -90,4 +90,19 @@ describe("GET /api/admin/v1/faxes", () => {
     expect(JSON.stringify(json)).not.toContain("6789");
     expect(typeof json.data.nextCursor).toBe("string");
   });
+
+  it("pdfAccess: EIN link with a responsible-party TIN is web_only; empty-TIN EIN, ITIN and unlinked are app", async () => {
+    const ein = (tin: string | null) => ({
+      einApplication: { id: "e1", fullName: "A", llcName: "A LLC", email: "a@x.test", status: "RECEIVED", responsiblePartyTin: tin },
+    });
+    db.findMany.mockResolvedValue([
+      fax("a", ein("123456789")),
+      fax("b", ein("")),
+      fax("c", { itinApplication: { id: "i1", fullName: "A", email: "a@x.test", status: "RECEIVED" } }),
+      fax("d"),
+    ]);
+    const json = await (await get("?limit=10")).json();
+    expect(json.data.items.map((r: { pdfAccess: string }) => r.pdfAccess)).toEqual(["web_only", "app", "app", "app"]);
+    expect(JSON.stringify(json)).not.toContain("123456789");
+  });
 });

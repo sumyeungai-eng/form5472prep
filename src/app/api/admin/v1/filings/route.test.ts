@@ -41,11 +41,11 @@ describe("GET /api/admin/v1/filings", () => {
     expect(where?.AND).toContainEqual({ adminHidden: false, supersededAt: null });
   });
 
-  it("hidden=1 includes them (no hidden filter)", async () => {
+  it("hidden=1 returns only the archive, mirroring the web where", async () => {
     await get("?hidden=1");
     const where = db.findMany.mock.calls[0][0].where;
-    expect(JSON.stringify(where ?? {})).not.toContain("adminHidden");
-    expect(JSON.stringify(where ?? {})).not.toContain("supersededAt");
+    expect(where?.AND).toContainEqual({ OR: [{ adminHidden: true }, { supersededAt: { not: null } }] });
+    expect(where?.AND).not.toContainEqual({ adminHidden: false, supersededAt: null });
   });
 
   it("keeps the hidden filter alongside status/q filters and the compound cursor", async () => {

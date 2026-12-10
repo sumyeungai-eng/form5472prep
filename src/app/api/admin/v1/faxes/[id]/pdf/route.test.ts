@@ -43,6 +43,15 @@ describe("GET /api/admin/v1/faxes/[id]/pdf", () => {
     expect(storage.get).not.toHaveBeenCalled();
   });
 
+  it("refuses a fax linked to an EIN application with a responsible-party TIN, allows empty TIN and ITIN", async () => {
+    state.row = { id: "fx_1", pdfKey: "fax.pdf", filing: null, einApplication: { responsiblePartyTin: "123456789" } };
+    expect((await get()).status).toBe(403);
+    state.row = { id: "fx_1", pdfKey: "fax.pdf", filing: null, einApplication: { responsiblePartyTin: "" } };
+    expect((await get()).status).toBe(200);
+    state.row = { id: "fx_1", pdfKey: "fax.pdf", filing: null, einApplication: null, itinApplication: {} };
+    expect((await get()).status).toBe(200);
+  });
+
   it("404s when the fax or its PDF is missing", async () => {
     state.row = null;
     expect((await (await get()).json()).error.code).toBe("not_found");

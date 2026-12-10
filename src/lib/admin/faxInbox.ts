@@ -25,7 +25,18 @@ export function faxViewWhere(view: FaxView): Prisma.ReceivedFaxWhereInput {
 
 export type FaxActionResult =
   | { ok: true }
-  | { ok: false; status: number; error: "not found" | "invalid action" | "note too long" | "record not found" };
+  | {
+      ok: false;
+      status: number;
+      error: "not found" | "invalid action" | "note too long" | "record not found" | "web admin only";
+    };
+
+export type ApplyFaxActionOptions = {
+  // v1 (bearer) only: refuse a `link` action while the fax PDF is currently
+  // web-admin-only, so the same session cannot lift the privacy gate by
+  // relinking. The cookie web route leaves this off.
+  refuseLinkWhenWebOnly?: boolean;
+};
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -60,8 +71,19 @@ async function targetExists(target: Exclude<FaxLinkTarget, null>): Promise<boole
 // read / unread / archive / unarchive / note { note } / link { target }
 // (target null = unlink). `readBody` is called only after the fax is found,
 // so a missing fax is a 404 even with a malformed body (web route order).
-export async function applyFaxAction(id: string, readBody: () => Promise<unknown>): Promise<FaxActionResult> {
-  const fax = await prisma.receivedFax.findUnique({ where: { id }, select: { id: true } });
+export async function applyFaxAction(
+  id: string,
+  readBody: () => Promise<unknown>,
+  options: ApplyFaxActionOptions = {},
+): Promise<FaxActionResult> {
+  const fax = await prisma.receivedFax.findUnique({
+    where: { id },
+    select: {
+      id: true,
+      filing: { select: { ownerSsnLast4: true } },
+      einApplication: { select: { responsiblePartyTin: true } },
+    },
+  });
   if (!fax) return { ok: false, status: 404, error: "not found" };
 
   let body: unknown;
@@ -98,6 +120,9 @@ export async function applyFaxAction(id: string, readBody: () => Promise<unknown
     return { ok: true };
   }
   if (body.action === "link") {
+    if (options.refuseLinkWhenWebOnly && faxPdfIsWebAdminOnly(fax)) {
+      return { ok: false, status: 403, error: "web admin only" };
+    }
     const target = parseTarget(body.target);
     if (target === undefined) return { ok: false, status: 400, error: "invalid action" };
     if (target !== null) {
@@ -191,7 +216,7 @@ export async function faxLinkSearch(rawQuery: string | null | undefined): Promis
 
 export const FAX_LINK_INCLUDE = {
   filing: { select: { id: true, llcName: true, status: true, ownerSsnLast4: true, user: { select: { email: true } } } },
-  einApplication: { select: { id: true, fullName: true, llcName: true, email: true, status: true } },
+  einApplication: { select: { id: true, fullName: true, llcName: true, email: true, status: true, responsiblePartyTin: true } },
   itinApplication: { select: { id: true, fullName: true, email: true, status: true } },
 } satisfies Prisma.ReceivedFaxInclude;
 
@@ -233,11 +258,17 @@ export function currentFaxLink(fax: {
 
 type FaxWithLinks = Prisma.ReceivedFaxGetPayload<{ include: typeof FAX_LINK_INCLUDE }>;
 
-// A received fax linked to a filing whose owner has an SSN on file is opened
-// on the admin website only (same predicate as the v1 filing PDFs): IRS
-// correspondence about that owner may print the number.
-export function faxPdfIsWebAdminOnly(fax: { filing: { ownerSsnLast4: string | null } | null }): boolean {
-  return !!fax.filing && pdfIsWebAdminOnly(fax.filing);
+// A received fax linked to a filing whose owner has an SSN on file, or to an
+// EIN application with a responsible-party TIN on file, is opened on the admin
+// website only (same predicate as the v1 filing PDFs): IRS correspondence
+// about that person may print the number. ITIN-linked and unlinked faxes are
+// available in the app.
+export function faxPdfIsWebAdminOnly(fax: {
+  filing: { ownerSsnLast4: string | null } | null;
+  einApplication?: { responsiblePartyTin: string | null } | null;
+}): boolean {
+  if (fax.filing && pdfIsWebAdminOnly(fax.filing)) return true;
+  return !!fax.einApplication?.responsiblePartyTin?.trim();
 }
 
 export function v1FaxRow(fax: FaxWithLinks) {

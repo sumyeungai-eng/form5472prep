@@ -37,9 +37,9 @@ export type AdminPush = {
 };
 
 // Hard cap per APNs request (connect + send + response).
-export const APNS_REQUEST_TIMEOUT_MS = 4000;
+export const APNS_REQUEST_TIMEOUT_MS = 2500;
 // Cap on how long a caller on a request path waits for a push.
-export const ADMIN_PUSH_WAIT_MS = 4000;
+export const ADMIN_PUSH_WAIT_MS = 3000;
 
 let loggedMissingConfiguration = false;
 

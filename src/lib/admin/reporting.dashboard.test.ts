@@ -27,6 +27,8 @@ const hiddenRows = [
   { status: "DRAFT", amountPaid: 14900, createdAt: recent, adminHidden: true, supersededAt: null },
   { status: "PAID", amountPaid: 9900, createdAt: recent, adminHidden: false, supersededAt: recent },
 ];
+// An archived FINISHED order: hidden by the admin but still a real order.
+const archivedConfirmed = { status: "CONFIRMED", amountPaid: 14900, createdAt: recent, adminHidden: true, supersededAt: null };
 
 function mockFilings(rows: unknown[]) {
   db.filingFindMany.mockImplementation(async (args: { select: Record<string, unknown> }) =>
@@ -37,8 +39,8 @@ function mockFilings(rows: unknown[]) {
 
 beforeEach(() => vi.clearAllMocks());
 
-describe("getDashboardSummary — hidden/superseded filings", () => {
-  it("drops them from filingsByStatus but leaves revenue and order numbers unchanged", async () => {
+describe("getDashboardSummary — hidden DRAFT / superseded filings", () => {
+  it("drops hidden drafts and superseded rows from filingsByStatus but leaves revenue and order numbers unchanged", async () => {
     mockFilings([...baseRows, ...hiddenRows]);
     const withHidden = await getDashboardSummary("30d");
 
@@ -52,6 +54,18 @@ describe("getDashboardSummary — hidden/superseded filings", () => {
     ]);
   });
 
+  it("still counts an archived CONFIRMED filing in filingsByStatus, orders and revenue", async () => {
+    mockFilings([...baseRows, archivedConfirmed]);
+    const summary = await getDashboardSummary("30d");
+    expect(summary.filingsByStatus).toEqual([
+      { status: "DRAFT", count: 1 },
+      { status: "PAID", count: 1 },
+      { status: "CONFIRMED", count: 2 },
+    ]);
+    expect(summary.orders.period).toBe(3);
+    expect(summary.revenueCents.period).toBe(14900 * 3);
+  });
+
   it("keeps the shared findMany where unchanged (no hidden filter there)", async () => {
     mockFilings(baseRows);
     await getDashboardSummary("30d");
@@ -61,7 +75,7 @@ describe("getDashboardSummary — hidden/superseded filings", () => {
     expect(JSON.stringify(summaryCall![0].where)).not.toContain("supersededAt");
   });
 
-  it("excludes them from needs-attention", async () => {
+  it("excludes every admin-hidden and superseded row from needs-attention (archived FAILED must not reappear)", async () => {
     mockFilings(baseRows);
     await getDashboardSummary("30d");
     const attentionCall = db.filingFindMany.mock.calls.find((c) => "id" in c[0].select);

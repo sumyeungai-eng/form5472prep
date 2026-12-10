@@ -11,8 +11,8 @@ export const dynamic = "force-dynamic";
 const querySchema = z.object({
   status: z.enum(FilingStatus).optional(),
   q: z.string().trim().optional(),
-  // hidden=1 includes rows the web list hides by default (admin-hidden and
-  // superseded drafts). Anything else = the default list without them.
+  // hidden=1 = the web archive view: ONLY the rows the default list hides
+  // (admin-hidden or superseded). Anything else = the default list.
   hidden: z.string().optional(),
   // queue=1: the web review queue (/admin/filings?queue=1) — awaiting-review
   // orders, most urgent first, max 100, one page (nextCursor always null).
@@ -139,7 +139,12 @@ export const GET = withAdminAuth(async (req) => {
 
   const filters: Prisma.FilingWhereInput[] = [];
   // Same default exclusion as the web list (src/app/admin/filings/page.tsx).
-  if (parsed.data.hidden !== "1") filters.push({ adminHidden: false, supersededAt: null });
+  // hidden=1 mirrors the web archive `where` exactly.
+  filters.push(
+    parsed.data.hidden === "1"
+      ? { OR: [{ adminHidden: true }, { supersededAt: { not: null } }] }
+      : { adminHidden: false, supersededAt: null },
+  );
   if (parsed.data.status) filters.push({ status: parsed.data.status });
   if (parsed.data.q) {
     filters.push({

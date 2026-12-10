@@ -12,6 +12,7 @@ const ERROR_CODES = {
   "invalid action": "invalid_action",
   "note too long": "note_too_long",
   "record not found": "link_target_not_found",
+  "web admin only": "web_admin_only",
 } as const;
 
 async function loadFax(id: string) {
@@ -28,9 +29,14 @@ export const GET = withAdminAuth(async (_req, { params }) => {
 
 // Same actions and validation as the web PATCH /api/admin/faxes/[id].
 export const PATCH = withAdminAuth(async (req, { params }) => {
-  const result = await applyFaxAction(params.id, () => req.json());
+  const result = await applyFaxAction(params.id, () => req.json(), { refuseLinkWhenWebOnly: true });
   if (!result.ok) {
-    const message = result.error === "note too long" ? "Note is longer than 1000 characters" : result.error;
+    const message =
+      result.error === "note too long"
+        ? "Note is longer than 1000 characters"
+        : result.error === "web admin only"
+          ? "This fax's PDF is restricted to the admin website because of its link. Change the link in the web admin."
+          : result.error;
     return fail(result.status, ERROR_CODES[result.error], message);
   }
   const fax = await loadFax(params.id);
