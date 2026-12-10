@@ -1,3 +1,4 @@
+import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { PAID_STATUSES } from "@/lib/admin/reporting";
 
@@ -43,4 +44,18 @@ export function questionsForEmail(email: string, take = 10) {
 
 export function isPaidStatus(status: Parameters<typeof PAID_STATUSES.has>[0]): boolean {
   return PAID_STATUSES.has(status);
+}
+
+// List tabs. "open" = "To answer" (not replied, not archived); it also drives
+// the sidebar badge (src/lib/admin/counters.ts).
+export const QUESTION_VIEWS = {
+  open: { label: "To answer", where: { repliedAt: null, archivedAt: null } },
+  answered: { label: "Answered", where: { repliedAt: { not: null }, archivedAt: null } },
+  all: { label: "All", where: {} },
+  archived: { label: "Archived", where: { archivedAt: { not: null } } },
+} satisfies Record<string, { label: string; where: Prisma.WebsiteQuestionWhereInput }>;
+export type QuestionView = keyof typeof QUESTION_VIEWS;
+
+export function isQuestionView(value: unknown): value is QuestionView {
+  return typeof value === "string" && Object.prototype.hasOwnProperty.call(QUESTION_VIEWS, value);
 }

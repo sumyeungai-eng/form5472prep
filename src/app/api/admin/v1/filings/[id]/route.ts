@@ -47,6 +47,7 @@ export const GET = withAdminAuth(async (_req, { params }) => {
         generatedPdfKey: true,
         signedPdfKey: true,
         faxedPdfKey: true,
+        faxConfirmationKey: true,
         signaturePngKey: true,
         faxService: true,
         faxStatus: true,
@@ -147,6 +148,8 @@ export const GET = withAdminAuth(async (_req, { params }) => {
     generatedPdfKey: filing.generatedPdfKey,
     hasSignedPdf: !!filing.signedPdfKey,
     hasFaxedPdf: !!filing.faxedPdfKey,
+    // IRS fax transmission receipt on file (GET .../pdf?kind=receipt).
+    hasFaxReceipt: !!filing.faxConfirmationKey,
     hasCustomerSignature: !!filing.signaturePngKey,
     faxService: filing.faxService,
     faxStatus: filing.faxStatus,

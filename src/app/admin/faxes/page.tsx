@@ -6,6 +6,7 @@ import { isAdmin } from "@/lib/admin/auth";
 import { env } from "@/lib/env";
 import { timeAgo } from "@/lib/admin/filingPresence";
 import { prisma } from "@/lib/prisma";
+import { faxViewWhere } from "@/lib/admin/faxInbox";
 import { AdminPageHeader } from "../_components/AdminPageHeader";
 
 export const dynamic = "force-dynamic";
@@ -23,12 +24,8 @@ export default async function AdminFaxesPage({ searchParams }: { searchParams: S
 
   const view = searchParams.view === "all" || searchParams.view === "archived" ? searchParams.view : "unread";
   const page = Math.max(1, Number.parseInt(searchParams.page ?? "1", 10) || 1);
-  const where: Prisma.ReceivedFaxWhereInput =
-    view === "archived"
-      ? { archivedAt: { not: null } }
-      : view === "unread"
-        ? { readAt: null, archivedAt: null }
-        : {};
+  // Shared with /api/admin/v1/faxes (src/lib/admin/faxInbox.ts).
+  const where: Prisma.ReceivedFaxWhereInput = faxViewWhere(view);
 
   const [faxes, total] = await Promise.all([
     prisma.receivedFax.findMany({

@@ -7,7 +7,9 @@ import { pdfIsWebAdminOnly } from "@/lib/admin/v1Filing";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const kindSchema = z.enum(["generated", "signed", "faxed"]).default("generated");
+// receipt = the IRS fax transmission receipt (faxConfirmationKey). It prints
+// return data (LLC, EIN, owner name), so the SSN rule below applies to it too.
+const kindSchema = z.enum(["generated", "signed", "faxed", "receipt"]).default("generated");
 
 export const GET = withAdminAuth(async (req, { params }) => {
   const url = new URL(req.url);
@@ -16,7 +18,7 @@ export const GET = withAdminAuth(async (req, { params }) => {
     return fail(
       400,
       "invalid_request",
-      "kind must be generated, signed, or faxed",
+      "kind must be generated, signed, faxed, or receipt",
     );
   }
 
@@ -26,6 +28,7 @@ export const GET = withAdminAuth(async (req, { params }) => {
       generatedPdfKey: true,
       signedPdfKey: true,
       faxedPdfKey: true,
+      faxConfirmationKey: true,
       ownerSsnLast4: true,
     },
   });
@@ -48,7 +51,9 @@ export const GET = withAdminAuth(async (req, { params }) => {
     ? filing.generatedPdfKey
     : kind === "signed"
       ? filing.signedPdfKey
-      : filing.faxedPdfKey;
+      : kind === "faxed"
+        ? filing.faxedPdfKey
+        : filing.faxConfirmationKey;
   if (!key) {
     return fail(
       404,

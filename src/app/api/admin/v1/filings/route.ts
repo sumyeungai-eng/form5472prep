@@ -2,6 +2,8 @@ import { FilingStatus, Prisma } from "@prisma/client";
 import { z } from "zod";
 import { fail, ok, withAdminAuth } from "@/lib/admin/api";
 import { prisma } from "@/lib/prisma";
+import { orderByIds, reviewQueueIds } from "@/lib/admin/reviewQueue";
+import { v1QueueFields } from "@/lib/admin/v1Queue";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -12,6 +14,9 @@ const querySchema = z.object({
   // hidden=1 includes rows the web list hides by default (admin-hidden and
   // superseded drafts). Anything else = the default list without them.
   hidden: z.string().optional(),
+  // queue=1: the web review queue (/admin/filings?queue=1) — awaiting-review
+  // orders, most urgent first, max 100, one page (nextCursor always null).
+  queue: z.string().optional(),
   cursor: z.string().trim().min(1).optional(),
   limit: z.coerce
     .number()
@@ -45,12 +50,45 @@ function decodeCursor(cursor: string): FilingCursor | null {
   }
 }
 
+const ROW_SELECT = {
+  id: true,
+  llcName: true,
+  status: true,
+  taxYears: true,
+  amountPaid: true,
+  updatedAt: true,
+  tier: true,
+  paidAt: true,
+  reviewApprovedAt: true,
+  inReview: true,
+  user: { select: { email: true } },
+} satisfies Prisma.FilingSelect;
+
+type Row = Prisma.FilingGetPayload<{ select: typeof ROW_SELECT }>;
+
+function toItem(row: Row) {
+  return {
+    id: row.id,
+    llcName: row.llcName,
+    status: row.status,
+    taxYears: row.taxYears,
+    amountPaid: row.amountPaid,
+    updatedAt: row.updatedAt.toISOString(),
+    customerEmail: row.user?.email ?? null,
+    tier: row.tier,
+    paidAt: row.paidAt?.toISOString() ?? null,
+    reviewApprovedAt: row.reviewApprovedAt?.toISOString() ?? null,
+    inReview: row.inReview === true,
+  };
+}
+
 export const GET = withAdminAuth(async (req) => {
   const url = new URL(req.url);
   const parsed = querySchema.safeParse({
     status: url.searchParams.get("status") ?? undefined,
     q: url.searchParams.get("q") ?? undefined,
     hidden: url.searchParams.get("hidden") ?? undefined,
+    queue: url.searchParams.get("queue") ?? undefined,
     cursor: url.searchParams.get("cursor") ?? undefined,
     limit: url.searchParams.get("limit") ?? undefined,
   });
@@ -67,6 +105,36 @@ export const GET = withAdminAuth(async (req) => {
     : null;
   if (parsed.data.cursor && !cursor) {
     return fail(400, "invalid_request", "Invalid filings cursor");
+  }
+
+  if (parsed.data.queue === "1") {
+    if (parsed.data.cursor) {
+      return fail(400, "invalid_request", "The review queue is a single page; cursor is not supported");
+    }
+    // Same SQL (order, scope, 100-row cap, status/q filters before the LIMIT)
+    // as the web queue in src/app/admin/filings/page.tsx.
+    const ids = await reviewQueueIds(prisma, {
+      q: parsed.data.q || undefined,
+      status: parsed.data.status,
+    });
+    const queueRows = ids.length === 0
+      ? []
+      : await prisma.filing.findMany({
+          where: { AND: [{ adminHidden: false, supersededAt: null }, { id: { in: ids } }] },
+          select: {
+            ...ROW_SELECT,
+            signedAt: true,
+            signedPdfKey: true,
+            faxJobId: true,
+            faxStatus: true,
+          },
+        });
+    const now = new Date();
+    const items = orderByIds(queueRows, ids).map((row) => ({
+      ...toItem(row),
+      ...v1QueueFields(row, now),
+    }));
+    return ok({ items, nextCursor: null });
   }
 
   const filters: Prisma.FilingWhereInput[] = [];
@@ -99,19 +167,7 @@ export const GET = withAdminAuth(async (req) => {
 
   const rows = await prisma.filing.findMany({
     where: filters.length > 0 ? { AND: filters } : undefined,
-    select: {
-      id: true,
-      llcName: true,
-      status: true,
-      taxYears: true,
-      amountPaid: true,
-      updatedAt: true,
-      tier: true,
-      paidAt: true,
-      reviewApprovedAt: true,
-      inReview: true,
-      user: { select: { email: true } },
-    },
+    select: ROW_SELECT,
     orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
     take: parsed.data.limit + 1,
   });
@@ -127,19 +183,7 @@ export const GET = withAdminAuth(async (req) => {
         })
       : null;
 
-  const items = pageRows.map((row) => ({
-    id: row.id,
-    llcName: row.llcName,
-    status: row.status,
-    taxYears: row.taxYears,
-    amountPaid: row.amountPaid,
-    updatedAt: row.updatedAt.toISOString(),
-    customerEmail: row.user?.email ?? null,
-    tier: row.tier,
-    paidAt: row.paidAt?.toISOString() ?? null,
-    reviewApprovedAt: row.reviewApprovedAt?.toISOString() ?? null,
-    inReview: row.inReview === true,
-  }));
+  const items = pageRows.map(toItem);
 
   return ok({ items, nextCursor });
 });

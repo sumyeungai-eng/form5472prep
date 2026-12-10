@@ -141,3 +141,10 @@ export function turnOf(
   if (["PAID", "PDF_GENERATED", "SIGNATURE_PENDING"].includes(f.status)) return "client";
   return "other";
 }
+
+// Group headings for each turn (admin Filings list, and v1 queueGroup).
+export const TURN_LABELS: Record<Turn, { title: string; hint: string }> = {
+  staff: { title: "Your turn", hint: "review and release, fax a signed package, or fix a failed fax" },
+  client: { title: "Waiting on the client", hint: "released, they need to check and sign" },
+  other: { title: "Everything else", hint: "drafts, faxing, delivered" },
+};

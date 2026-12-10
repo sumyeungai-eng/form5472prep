@@ -31,4 +31,32 @@ describe("GET /api/admin/v1/filings/[id]/pdf", () => {
     expect(res.status).toBe(200);
     expect(res.headers.get("content-type")).toBe("application/pdf");
   });
+
+  it("serves kind=receipt from faxConfirmationKey with no-store", async () => {
+    storage.getPdf.mockClear();
+    db.row = { generatedPdfKey: "k.pdf", signedPdfKey: null, faxedPdfKey: null, faxConfirmationKey: "filing_1_fax_receipt.pdf", ownerSsnLast4: null };
+    const res = await GET(new Request("http://localhost/api/admin/v1/filings/filing_1/pdf?kind=receipt"), { params: { id: "filing_1" } });
+    expect(res.status).toBe(200);
+    expect(res.headers.get("cache-control")).toBe("no-store");
+    expect(res.headers.get("content-disposition")).toBe('inline; filename="filing_1-receipt.pdf"');
+    expect(storage.getPdf).toHaveBeenCalledWith("filing_1_fax_receipt.pdf");
+  });
+
+  it("applies the SSN rule to the receipt and 404s when none is on file", async () => {
+    storage.getPdf.mockClear();
+    const receipt = () => GET(new Request("http://localhost/api/admin/v1/filings/filing_1/pdf?kind=receipt"), { params: { id: "filing_1" } });
+    db.row = { generatedPdfKey: null, signedPdfKey: null, faxedPdfKey: null, faxConfirmationKey: "r.pdf", ownerSsnLast4: "6789" };
+    expect((await (await receipt()).json()).error.code).toBe("web_admin_only");
+    db.row = { generatedPdfKey: null, signedPdfKey: null, faxedPdfKey: null, faxConfirmationKey: null, ownerSsnLast4: null };
+    expect((await (await receipt()).json()).error.code).toBe("pdf_not_found");
+    expect(storage.getPdf).not.toHaveBeenCalled();
+  });
+
+  it("401s without an admin principal and rejects unknown kinds", async () => {
+    const { getAdminPrincipal } = await import("@/lib/admin/auth");
+    vi.mocked(getAdminPrincipal).mockResolvedValueOnce(null);
+    expect((await get()).status).toBe(401);
+    const bad = await GET(new Request("http://localhost/api/admin/v1/filings/filing_1/pdf?kind=bogus"), { params: { id: "filing_1" } });
+    expect(bad.status).toBe(400);
+  });
 });

@@ -6,6 +6,7 @@ import { FaxActions, type CurrentFaxLink } from "./FaxActions";
 import { AdminPageHeader } from "../../_components/AdminPageHeader";
 import { isAdmin } from "@/lib/admin/auth";
 import { formatFaxNumber } from "@/lib/inboundFax";
+import { currentFaxLink } from "@/lib/admin/faxInbox";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -39,7 +40,7 @@ export default async function AdminFaxDetailPage({ params }: { params: { id: str
   }
 
   const pdfUrl = `/api/admin/faxes/${fax.id}/pdf`;
-  const currentLink = currentFaxLink(fax);
+  const currentLink: CurrentFaxLink = currentFaxLink(fax);
 
   return (
     <div className="max-w-6xl mx-auto px-6 py-10">
@@ -111,36 +112,4 @@ function Field({ label, value, mono = false }: { label: string; value: string | 
       </dd>
     </div>
   );
-}
-
-function currentFaxLink(fax: {
-  filing: { id: string; llcName: string | null; status: string; user: { email: string } | null } | null;
-  einApplication: { id: string; fullName: string; llcName: string; email: string; status: string } | null;
-  itinApplication: { id: string; fullName: string; email: string; status: string } | null;
-}): CurrentFaxLink {
-  if (fax.einApplication) {
-    return {
-      type: "ein",
-      id: fax.einApplication.id,
-      label: fax.einApplication.fullName || fax.einApplication.llcName,
-      sublabel: `EIN - ${fax.einApplication.email} - ${fax.einApplication.status}`,
-    };
-  }
-  if (fax.itinApplication) {
-    return {
-      type: "itin",
-      id: fax.itinApplication.id,
-      label: fax.itinApplication.fullName,
-      sublabel: `ITIN - ${fax.itinApplication.email} - ${fax.itinApplication.status}`,
-    };
-  }
-  if (fax.filing) {
-    return {
-      type: "filing",
-      id: fax.filing.id,
-      label: fax.filing.llcName ?? "(untitled filing)",
-      sublabel: `Form 5472 - ${fax.filing.user?.email ?? "no account"} - ${fax.filing.status}`,
-    };
-  }
-  return null;
 }

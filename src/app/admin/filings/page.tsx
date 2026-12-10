@@ -26,6 +26,7 @@ import {
   orderByIds,
   reviewQueueIds,
   showsDueChip,
+  TURN_LABELS,
   TURN_ORDER,
   turnOf,
   type Turn,
@@ -558,10 +559,11 @@ export default async function AdminFilingsPage({
   );
 }
 
+// Titles/hints shared with /api/admin/v1/filings?queue=1 (TURN_LABELS).
 const TURN_HEADERS: Record<Turn, { title: string; hint: string; className: string }> = {
-  staff: { title: "Your turn", hint: "review and release, fax a signed package, or fix a failed fax", className: "bg-orange-100 text-orange-900" },
-  client: { title: "Waiting on the client", hint: "released, they need to check and sign", className: "bg-sky-50 text-sky-900" },
-  other: { title: "Everything else", hint: "drafts, faxing, delivered", className: "bg-slate-100 text-slate-700" },
+  staff: { ...TURN_LABELS.staff, className: "bg-orange-100 text-orange-900" },
+  client: { ...TURN_LABELS.client, className: "bg-sky-50 text-sky-900" },
+  other: { ...TURN_LABELS.other, className: "bg-slate-100 text-slate-700" },
 };
 
 function TurnHeader({ turn, count }: { turn: Turn; count: number }) {

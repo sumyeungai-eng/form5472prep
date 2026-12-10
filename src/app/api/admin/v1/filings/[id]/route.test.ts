@@ -22,6 +22,7 @@ const db = vi.hoisted(() => ({
       ownerSsnRequestedAt: null,
       taxYears: [2025],
       generatedPdfKey: "filing_1_unsigned_100.pdf",
+      faxConfirmationKey: "filing_1_fax_receipt.pdf",
       faxedAt: null,
       signedAt: null,
       validationCheckedAt: null,
@@ -147,5 +148,14 @@ describe("GET /api/admin/v1/filings/[id] — additive keys (v1 server task S5)",
     expect((await res.json()).data.filing.preflight).toEqual({
       status: "passed", checkedAt: "2026-11-01T09:00:00.000Z", overriddenAt: null, overrideReason: null, failures: [],
     });
+  });
+});
+
+describe("GET /api/admin/v1/filings/[id] — fax receipt", () => {
+  it("reports hasFaxReceipt from faxConfirmationKey without exposing the key", async () => {
+    const res = await GET(new Request("http://localhost/api/admin/v1/filings/filing_1"), { params: { id: "filing_1" } });
+    const json = await res.json();
+    expect(json.data.filing.hasFaxReceipt).toBe(true);
+    expect(JSON.stringify(json)).not.toContain("fax_receipt.pdf");
   });
 });

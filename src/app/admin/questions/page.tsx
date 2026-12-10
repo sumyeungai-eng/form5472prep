@@ -1,10 +1,9 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import type { Prisma } from "@prisma/client";
 import { isAdmin } from "@/lib/admin/auth";
 import { timeAgo } from "@/lib/admin/filingPresence";
 import { prisma } from "@/lib/prisma";
-import { orderSummaryByEmail } from "@/lib/admin/websiteQuestions";
+import { orderSummaryByEmail, QUESTION_VIEWS, type QuestionView } from "@/lib/admin/websiteQuestions";
 import { AdminPageHeader } from "../_components/AdminPageHeader";
 import { supportImapConfig } from "@/lib/supportMail/imap";
 import { MailboxSync } from "./MailboxSync";
@@ -16,13 +15,9 @@ export const metadata = { title: "Questions - Admin" };
 // Questions from the "Ask a question" widget and /contact form (/api/ask).
 // "To answer" = not replied and not archived; it drives the sidebar badge.
 
-const VIEWS = {
-  open: { label: "To answer", where: { repliedAt: null, archivedAt: null } },
-  answered: { label: "Answered", where: { repliedAt: { not: null }, archivedAt: null } },
-  all: { label: "All", where: {} },
-  archived: { label: "Archived", where: { archivedAt: { not: null } } },
-} satisfies Record<string, { label: string; where: Prisma.WebsiteQuestionWhereInput }>;
-type View = keyof typeof VIEWS;
+// Shared with /api/admin/v1/questions (src/lib/admin/websiteQuestions.ts).
+const VIEWS = QUESTION_VIEWS;
+type View = QuestionView;
 
 const PAGE_SIZE = 50;
 
