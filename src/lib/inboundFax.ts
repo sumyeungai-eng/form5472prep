@@ -213,6 +213,8 @@ export async function ingestInboundFax(evt: InboundFaxEvent): Promise<{
           title: "Fax received",
           body: `${formatFaxNumber(row.fromNumber)} received`,
           threadId: row.id,
+          kind: "fax_received",
+          faxId: row.id,
         });
       } catch {}
     }

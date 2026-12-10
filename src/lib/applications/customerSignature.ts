@@ -13,6 +13,7 @@ import { getCurrentUser } from "@/lib/session";
 import { del, get as getStorageObject, put } from "@/lib/storage";
 import { sendAdminTelegram } from "@/lib/telegram";
 import { notifyAdminBestEffort } from "@/lib/adminNotify";
+import { sendAdminPush } from "@/lib/apns";
 
 export type SignableApplication = {
   id: string;
@@ -238,6 +239,18 @@ export async function handleSign(type: ApplicationType, id: string, req: Request
       `Ref: ${id.slice(0, 8)}`,
       `${env.appUrl}/admin/applications/${type}/${id}`,
     ]),
+    // Staff push: entity name (EIN only) + fixed phrase. Runs inside the same
+    // bounded wait as the email/Telegram above, so it adds no delay.
+    () => sendAdminPush({
+      title: `${type.toUpperCase()} application ${app.signaturePngKey ? "re-signed" : "signed"}`,
+      body: type === "ein" && app.llcName
+        ? `${app.llcName} — signed by the client`
+        : `${type.toUpperCase()} application signed by the client`,
+      threadId: id,
+      kind: "application_signed",
+      applicationType: type,
+      applicationId: id,
+    }),
   ], 4000);
 
   return NextResponse.json({ ok: true });

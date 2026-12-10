@@ -9,6 +9,9 @@ export const dynamic = "force-dynamic";
 const querySchema = z.object({
   status: z.enum(FilingStatus).optional(),
   q: z.string().trim().optional(),
+  // hidden=1 includes rows the web list hides by default (admin-hidden and
+  // superseded drafts). Anything else = the default list without them.
+  hidden: z.string().optional(),
   cursor: z.string().trim().min(1).optional(),
   limit: z.coerce
     .number()
@@ -47,6 +50,7 @@ export const GET = withAdminAuth(async (req) => {
   const parsed = querySchema.safeParse({
     status: url.searchParams.get("status") ?? undefined,
     q: url.searchParams.get("q") ?? undefined,
+    hidden: url.searchParams.get("hidden") ?? undefined,
     cursor: url.searchParams.get("cursor") ?? undefined,
     limit: url.searchParams.get("limit") ?? undefined,
   });
@@ -66,6 +70,8 @@ export const GET = withAdminAuth(async (req) => {
   }
 
   const filters: Prisma.FilingWhereInput[] = [];
+  // Same default exclusion as the web list (src/app/admin/filings/page.tsx).
+  if (parsed.data.hidden !== "1") filters.push({ adminHidden: false, supersededAt: null });
   if (parsed.data.status) filters.push({ status: parsed.data.status });
   if (parsed.data.q) {
     filters.push({
@@ -100,6 +106,10 @@ export const GET = withAdminAuth(async (req) => {
       taxYears: true,
       amountPaid: true,
       updatedAt: true,
+      tier: true,
+      paidAt: true,
+      reviewApprovedAt: true,
+      inReview: true,
       user: { select: { email: true } },
     },
     orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
@@ -125,6 +135,10 @@ export const GET = withAdminAuth(async (req) => {
     amountPaid: row.amountPaid,
     updatedAt: row.updatedAt.toISOString(),
     customerEmail: row.user?.email ?? null,
+    tier: row.tier,
+    paidAt: row.paidAt?.toISOString() ?? null,
+    reviewApprovedAt: row.reviewApprovedAt?.toISOString() ?? null,
+    inReview: row.inReview === true,
   }));
 
   return ok({ items, nextCursor });

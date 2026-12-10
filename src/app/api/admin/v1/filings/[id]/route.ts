@@ -1,6 +1,7 @@
 import { fail, ok, withAdminAuth } from "@/lib/admin/api";
 import { prisma } from "@/lib/prisma";
 import { maskSsn } from "@/lib/crypto/ssn";
+import { pdfIsWebAdminOnly, persistedPreflight } from "@/lib/admin/v1Filing";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -56,6 +57,14 @@ export const GET = withAdminAuth(async (_req, { params }) => {
         createdAt: true,
         updatedAt: true,
         partnerId: true,
+        reviewApprovedAt: true,
+        inReview: true,
+        preflightStatus: true,
+        preflightFailures: true,
+        preflightWarnings: true,
+        preflightCheckedAt: true,
+        preflightOverrideAt: true,
+        preflightOverrideReason: true,
         user: { select: { id: true, email: true } },
         yearData: {
           select: {
@@ -160,6 +169,13 @@ export const GET = withAdminAuth(async (_req, { params }) => {
       reportableTransactions: year.reportableTransactions,
       otherTransactionsNote: year.otherTransactionsNote,
     })),
+    // Additive (v1 server task S5).
+    reviewApprovedAt: filing.reviewApprovedAt?.toISOString() ?? null,
+    inReview: filing.inReview === true,
+    // "Released to the client" = review approved (same as filingActions).
+    released: !!filing.reviewApprovedAt,
+    pdfAccess: pdfIsWebAdminOnly(filing) ? ("web_only" as const) : ("app" as const),
+    preflight: persistedPreflight(filing),
   };
 
   const messages = messageRows.map((message) => ({

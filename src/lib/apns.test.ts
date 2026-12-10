@@ -67,6 +67,7 @@ describe("buildApsPayload", () => {
         body: "Acme LLC was delivered",
         threadId: "filing_123",
         payload: { filingId: "filing_123", attempts: 2 },
+        kind: "fax_delivered",
       }),
     ).toEqual({
       aps: {
@@ -79,6 +80,7 @@ describe("buildApsPayload", () => {
       },
       filingId: "filing_123",
       attempts: 2,
+      kind: "fax_delivered",
     });
   });
 });

@@ -1,12 +1,21 @@
 import { EinStatus, ItinStatus } from "@prisma/client";
 import { z } from "zod";
 import { fail, ok, withAdminAuth } from "@/lib/admin/api";
+import { isExtensionStatus } from "@/lib/form7004";
 import { prisma } from "@/lib/prisma";
+import {
+  einRow,
+  einRowSelect,
+  extensionRow,
+  extensionRowSelect,
+  itinRow,
+  itinRowSelect,
+} from "../../rows";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const typeSchema = z.enum(["ein", "itin"]);
+const typeSchema = z.enum(["ein", "itin", "extension"]);
 const bodySchema = z.object({
   status: z.string().optional(),
   adminNotes: z.string().optional(),
@@ -34,7 +43,7 @@ export const PATCH = withAdminAuth(async (req, { principal, params }) => {
 
   const parsedType = typeSchema.safeParse(params.type);
   if (!parsedType.success) {
-    return fail(400, "invalid_type", "Application type must be ein or itin");
+    return fail(400, "invalid_type", "Application type must be ein, itin or extension");
   }
 
   const body = await req.json().catch(() => null);
@@ -66,17 +75,46 @@ export const PATCH = withAdminAuth(async (req, { principal, params }) => {
             ? { ein: parsedBody.data.ein || null }
             : {}),
         },
-        select: {
-          id: true,
-          status: true,
-          adminNotes: true,
-          ein: true,
-        },
+        select: einRowSelect,
       });
-      return ok(application);
+      // Full list-row shape (a superset of the old {id,status,adminNotes,ein}).
+      return ok(einRow(application));
     } catch (error) {
       if (isNotFoundError(error)) {
         return fail(404, "not_found", "EIN application not found");
+      }
+      throw error;
+    }
+  }
+
+  if (parsedType.data === "extension") {
+    // Form 7004 orders: status + adminNotes only. Printed fields (ein, names,
+    // address, tax year) are edited on the web, which guards an in-flight fax
+    // and clears the generated form; this route never touches them.
+    if ("ein" in parsedBody.data || "itin" in parsedBody.data) {
+      return fail(400, "invalid_request", "Only status and adminNotes can be changed on an extension order");
+    }
+    const nextStatus = parsedBody.data.status;
+    if (nextStatus !== undefined && !isExtensionStatus(nextStatus)) {
+      return fail(400, "invalid_status", "Invalid extension order status");
+    }
+
+    try {
+      const application = await prisma.extensionApplication.update({
+        where: { id: params.id },
+        data: {
+          ...(nextStatus !== undefined ? { status: nextStatus } : {}),
+          // Same normalisation as the web route (/api/admin/applications/extension/[id]).
+          ...(parsedBody.data.adminNotes !== undefined
+            ? { adminNotes: parsedBody.data.adminNotes.trim().slice(0, 5000) || null }
+            : {}),
+        },
+        select: extensionRowSelect,
+      });
+      return ok(extensionRow(application));
+    } catch (error) {
+      if (isNotFoundError(error)) {
+        return fail(404, "not_found", "Extension order not found");
       }
       throw error;
     }
@@ -104,14 +142,10 @@ export const PATCH = withAdminAuth(async (req, { principal, params }) => {
           ? { itin: parsedBody.data.itin || null }
           : {}),
       },
-      select: {
-        id: true,
-        status: true,
-        adminNotes: true,
-        itin: true,
-      },
+      select: itinRowSelect,
     });
-    return ok(application);
+    // Full list-row shape (a superset of the old {id,status,adminNotes,itin}).
+    return ok(itinRow(application));
   } catch (error) {
     if (isNotFoundError(error)) {
       return fail(404, "not_found", "ITIN application not found");

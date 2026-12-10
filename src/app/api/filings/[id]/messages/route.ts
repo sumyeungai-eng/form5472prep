@@ -6,6 +6,7 @@ import { env } from "@/lib/env";
 import { sendNewMessageToAdminEmail } from "@/lib/email";
 import { FilingNotFoundError, postAdminMessage } from "@/lib/messages";
 import { makeKey, put } from "@/lib/storage";
+import { sendAdminPushBestEffort } from "@/lib/apns";
 
 export const runtime = "nodejs";
 
@@ -199,6 +200,17 @@ export async function POST(req: Request, { params }: { params: { id: string } })
     },
   });
 
+  // Staff push for every customer message, started now so it runs alongside
+  // the email below and awaited (bounded, never throws) before responding.
+  // Entity name + fixed phrase only: never the message text or the sender.
+  const push = sendAdminPushBestEffort({
+    title: "New customer message",
+    body: `${caller.filing.llcName || "A filing"} — new message from the client`,
+    threadId: caller.filing.id,
+    kind: "customer_message",
+    filingId: caller.filing.id,
+  });
+
   // AI conversation loop is retired — your accountant handles customer
   // replies directly now. The respond-to-customer endpoint file is left
   // in the codebase as dormant code (nothing fires it).
@@ -226,5 +238,6 @@ export async function POST(req: Request, { params }: { params: { id: string } })
     }
   }
 
+  await push;
   return NextResponse.json({ message });
 }

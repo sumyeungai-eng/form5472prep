@@ -10,6 +10,7 @@ import { env } from "@/lib/env";
 import { sendFilingSignedAdminEmail } from "@/lib/email";
 import { sendAdminTelegram } from "@/lib/telegram";
 import { notifyAdminBestEffort } from "@/lib/adminNotify";
+import { sendAdminPush } from "@/lib/apns";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -195,6 +196,14 @@ export async function POST(req: Request, { params }: { params: { id: string } })
       `Ref: ${filing.id.slice(0, 8)}`,
       adminLink,
     ]),
+    // Staff push inside the same bounded wait (adds no delay to signing).
+    () => sendAdminPush({
+      title: `Form 5472 ${reSign ? "re-signed" : "signed"}`,
+      body: `${filing.llcName || "A filing"} — signed by the client`,
+      threadId: filing.id,
+      kind: "client_signed",
+      filingId: filing.id,
+    }),
   ], 4000);
 
   return NextResponse.json({ ok: true, signatureKey });

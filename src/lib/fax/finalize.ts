@@ -269,6 +269,9 @@ export async function finalizeFaxDelivered(
             ? `${filing.llcName ?? filing.id} — delivered to IRS. Customer email failed: use Resend fax confirmation.`
             : `${filing.llcName ?? filing.id} — delivered to IRS`,
         threadId: filing.id,
+        kind: "fax_delivered",
+        filingId: filing.id,
+        faxId: facts.faxId,
       });
     } catch {}
   }
@@ -337,6 +340,9 @@ export async function finalizeFaxFailed(
         title: "Fax failed",
         body: `${filing.llcName ?? filing.id} — ${failure.failureReason ?? "unknown error"}`,
         threadId: filing.id,
+        kind: "fax_failed",
+        filingId: filing.id,
+        faxId: failure.faxId,
       });
     } catch {}
   }

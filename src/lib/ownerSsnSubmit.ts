@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { env } from "@/lib/env";
 import { rateLimit } from "@/lib/rateLimit";
 import { sendOwnerSsnAddedAdminEmail } from "@/lib/email";
+import { sendAdminPushBestEffort } from "@/lib/apns";
 import { rerunPreflightAfterOwnerSsnChange } from "@/lib/admin/filingActions";
 import { OWNER_SSN_CHANGE_FIELD, OwnerSsnError, saveOwnerSsn } from "@/lib/ownerSsn";
 
@@ -75,14 +76,27 @@ async function notifyAdmin(filingId: string, replaced: boolean): Promise<void> {
       where: { id: filingId },
       select: { llcName: true, taxYears: true },
     });
-    await sendOwnerSsnAddedAdminEmail({
-      adminEmail: env.adminEmail,
-      llcName: filing?.llcName ?? null,
-      taxYears: filing?.taxYears ?? [],
+    // Staff push runs alongside the email, capped by sendAdminPushBestEffort
+    // (never throws, never waits past its bound). No SSN digits, not even last 4.
+    const push = sendAdminPushBestEffort({
+      title: replaced ? "Owner SSN updated" : "Owner SSN added",
+      body: `${filing?.llcName || "A filing"} — owner SSN ${replaced ? "updated" : "submitted"} by the client`,
+      threadId: filingId,
+      kind: "ssn_submitted",
       filingId,
-      adminFilingUrl: `${env.appUrl}/admin/filings/${filingId}`,
-      replaced,
     });
+    try {
+      await sendOwnerSsnAddedAdminEmail({
+        adminEmail: env.adminEmail,
+        llcName: filing?.llcName ?? null,
+        taxYears: filing?.taxYears ?? [],
+        filingId,
+        adminFilingUrl: `${env.appUrl}/admin/filings/${filingId}`,
+        replaced,
+      });
+    } finally {
+      await push;
+    }
   } catch (err) {
     // The SSN is saved either way; the admin page shows it on file.
     console.error(`[ssn] admin notification for ${filingId} failed`, err instanceof Error ? err.message : err);

@@ -175,3 +175,28 @@ export async function revokeDeviceToken(rawToken: string): Promise<void> {
     data: { revokedAt: new Date() },
   })
 }
+
+// Sign-out for a bearer (iOS) session: revoke the presenting device token and
+// stop pushes to its phone. Re-logins create new rows that may still carry the
+// same APNs token, so the APNs token is cleared on EVERY row sharing it, not
+// only on the revoked one. Returns whether a row matched the token.
+export async function revokeDeviceSession(rawToken: string): Promise<{ revoked: boolean }> {
+  const tokenHash = hashDeviceToken(rawToken)
+  const row = await prisma.adminDeviceToken.findUnique({
+    where: { tokenHash },
+    select: { id: true, apnsToken: true },
+  })
+  if (!row) return { revoked: false }
+
+  await prisma.adminDeviceToken.update({
+    where: { id: row.id },
+    data: { revokedAt: new Date(), apnsToken: null, apnsEnvironment: null, apnsUpdatedAt: null },
+  })
+  if (row.apnsToken) {
+    await prisma.adminDeviceToken.updateMany({
+      where: { apnsToken: row.apnsToken },
+      data: { apnsToken: null, apnsEnvironment: null, apnsUpdatedAt: null },
+    })
+  }
+  return { revoked: true }
+}

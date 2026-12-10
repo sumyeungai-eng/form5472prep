@@ -423,6 +423,8 @@ export async function POST(req: Request) {
               title: "New order",
               body: `${filing.llcName ?? "New filing"} — ${dollars}`,
               threadId: "orders",
+              kind: "new_order",
+              filingId: filing.id,
             });
           } catch {}
         }

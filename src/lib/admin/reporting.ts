@@ -1,4 +1,5 @@
 import { EinStatus, FilingStatus, ItinStatus } from "@prisma/client";
+import { EXTENSION_STATUS_LABELS } from "@/lib/form7004";
 import { TEST_TIER_VALUE } from "@/lib/pricing";
 import { prisma } from "@/lib/prisma";
 
@@ -14,7 +15,8 @@ export type DashboardSummary = {
   revenueCents: { period: number; previousPeriod: number; changePct: number };
   orders: { period: number; previousPeriod: number; changePct: number };
   filingsByStatus: StatusBreakdown[];
-  applicationQueue: { ein: Record<string, number>; itin: Record<string, number> };
+  // extension = Form 7004 orders (ExtensionApplication), additive.
+  applicationQueue: { ein: Record<string, number>; itin: Record<string, number>; extension: Record<string, number> };
   needsAttention: AttentionItem[];
 };
 
@@ -135,7 +137,7 @@ export async function getDashboardSummary(range: DateRange): Promise<DashboardSu
   const now = new Date();
   const { start, end, previousStart } = rangeToDates(range, now);
 
-  const [filings, einCounts, itinCounts, needsAttention] = await Promise.all([
+  const [filings, einCounts, itinCounts, extensionCounts, needsAttention] = await Promise.all([
     prisma.filing.findMany({
       where: {
         tier: { not: TEST_TIER_VALUE },
@@ -143,10 +145,13 @@ export async function getDashboardSummary(range: DateRange): Promise<DashboardSu
         linkedToFilingId: null,
         createdAt: { gte: previousStart, lt: end },
       },
-      select: { status: true, amountPaid: true, createdAt: true },
+      // adminHidden/supersededAt only drive the filingsByStatus filter below;
+      // the where (and so revenue and order counts) is unchanged.
+      select: { status: true, amountPaid: true, createdAt: true, adminHidden: true, supersededAt: true },
     }),
     prisma.einApplication.groupBy({ by: ["status"], _count: { _all: true } }),
     prisma.itinApplication.groupBy({ by: ["status"], _count: { _all: true } }),
+    prisma.extensionApplication.groupBy({ by: ["status"], _count: { _all: true } }),
     getNeedsAttentionAt(now, DEFAULT_ATTENTION_LIMIT),
   ]);
 
@@ -159,7 +164,10 @@ export async function getDashboardSummary(range: DateRange): Promise<DashboardSu
   for (const filing of filings) {
     const inCurrentPeriod = filing.createdAt.getTime() >= start.getTime();
     if (inCurrentPeriod) {
-      statusCounts.set(filing.status, (statusCounts.get(filing.status) ?? 0) + 1);
+      // Same rows the web filings list hides: admin-hidden and superseded.
+      if (!filing.adminHidden && !filing.supersededAt) {
+        statusCounts.set(filing.status, (statusCounts.get(filing.status) ?? 0) + 1);
+      }
       if (PAID_STATUSES.has(filing.status)) {
         periodOrders++;
         periodRevenue += filing.amountPaid;
@@ -178,6 +186,10 @@ export async function getDashboardSummary(range: DateRange): Promise<DashboardSu
   for (const status of Object.values(ItinStatus)) itin[status] = 0;
   for (const row of itinCounts) itin[row.status] = row._count._all;
 
+  const extension: Record<string, number> = {};
+  for (const status of Object.keys(EXTENSION_STATUS_LABELS)) extension[status] = 0;
+  for (const row of extensionCounts) extension[row.status] = row._count._all;
+
   return {
     revenueCents: periodComparison(range, periodRevenue, previousRevenue),
     orders: periodComparison(range, periodOrders, previousOrders),
@@ -185,7 +197,7 @@ export async function getDashboardSummary(range: DateRange): Promise<DashboardSu
       const count = statusCounts.get(status) ?? 0;
       return count > 0 ? [{ status, count }] : [];
     }),
-    applicationQueue: { ein, itin },
+    applicationQueue: { ein, itin, extension },
     needsAttention,
   };
 }
@@ -316,6 +328,9 @@ async function getNeedsAttentionAt(now: Date, limit: number): Promise<AttentionI
   const filings = await prisma.filing.findMany({
     where: {
       tier: { not: TEST_TIER_VALUE },
+      // Never surface rows the web filings list hides.
+      adminHidden: false,
+      supersededAt: null,
       OR: [
         { status: FilingStatus.FAILED },
         { faxStatus: { contains: "fail", mode: "insensitive" } },

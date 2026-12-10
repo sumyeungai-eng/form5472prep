@@ -2,6 +2,7 @@ import { z } from "zod";
 import { fail, withAdminAuth } from "@/lib/admin/api";
 import { prisma } from "@/lib/prisma";
 import { getPdf } from "@/lib/storage";
+import { pdfIsWebAdminOnly } from "@/lib/admin/v1Filing";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -34,7 +35,7 @@ export const GET = withAdminAuth(async (req, { params }) => {
   // A package for an owner with an SSN on file prints the full number on
   // lines 4b(1)/8b(1). The v1 (iOS) API only ever sees the SSN masked (SSN
   // capture spec S3), so such PDFs are opened on the admin website instead.
-  if (filing.ownerSsnLast4) {
+  if (pdfIsWebAdminOnly(filing)) {
     return fail(
       403,
       "web_admin_only",

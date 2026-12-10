@@ -3,6 +3,7 @@ import { sendWebsiteQuestionAdminEmail } from "@/lib/email";
 import { env } from "@/lib/env";
 import { prisma } from "@/lib/prisma";
 import { safeHttpUrl } from "@/lib/safeHttpUrl";
+import { sendAdminPushBestEffort } from "@/lib/apns";
 import { rateLimit, clientIp, tooManyRequests } from "@/lib/rateLimit";
 
 export const runtime = "nodejs";
@@ -73,15 +74,30 @@ export async function POST(req: Request) {
   // Store it for the admin Questions page. Best-effort: a database hiccup must
   // never lose the question, which still reaches the inbox by email below.
   let adminLink: string | undefined;
+  let questionId: string | undefined;
   try {
     const saved = await prisma.websiteQuestion.create({
       data: { name: name || null, email, message, topic: topicLabel || null, pageUrl: pageUrl || null },
       select: { id: true },
     });
+    questionId = saved.id;
     adminLink = `${env.appUrl}/admin/questions/${saved.id}`;
   } catch (err) {
     console.error("[ask] could not store question; emailing only", err);
   }
+
+  // Staff push, started now so it runs alongside the email below and awaited
+  // (bounded, never throws) before any response. Fixed phrase + our own topic
+  // label only: never the question text, the visitor's name or email.
+  const push = questionId
+    ? sendAdminPushBestEffort({
+        title: "New website question",
+        body: topicLabel ? `Topic: ${topicLabel}` : "A visitor asked a question",
+        threadId: "questions",
+        kind: "website_question",
+        questionId,
+      })
+    : Promise.resolve();
 
   const question = { adminEmail: env.adminEmail, name, email, message, topicLabel, pageUrl, adminLink };
   try {
@@ -97,10 +113,12 @@ export async function POST(req: Request) {
       // Stored questions still show up in /admin/questions, so only fail the
       // visitor when the question exists nowhere.
       if (!adminLink) {
+        await push;
         return NextResponse.json({ error: "Could not send. Please email support@form5472prep.com." }, { status: 500 });
       }
     }
   }
 
+  await push;
   return NextResponse.json({ ok: true });
 }

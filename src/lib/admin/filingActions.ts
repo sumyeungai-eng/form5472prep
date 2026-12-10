@@ -1244,6 +1244,8 @@ export async function runFilingAction(
             title: "Filing updated",
             body: `${filing.llcName ?? filing.id} → ${nextStatus}`,
             threadId: filing.id,
+            kind: "status_change",
+            filingId: filing.id,
           });
         } catch {}
       }
