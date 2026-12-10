@@ -30,6 +30,7 @@ public struct FilingsView: View {
                         isConfirmingSignOut: $isConfirmingSignOut
                     )
                 }
+                modePicker
                 searchField
                 filterBar
             }
@@ -61,6 +62,9 @@ public struct FilingsView: View {
         .onChange(of: viewModel.status) { _, _ in
             Task { await viewModel.load() }
         }
+        .onChange(of: viewModel.mode) { _, _ in
+            Task { await viewModel.load() }
+        }
         .onChange(of: scenePhase) { _, newPhase in
             if newPhase == .active, viewModel.hasLoaded, viewModel.needsRefresh() {
                 Task { await viewModel.load() }
@@ -76,6 +80,17 @@ public struct FilingsView: View {
     private var signedInEmail: String? {
         guard case let .signedIn(profile) = authManager.state else { return nil }
         return profile.email
+    }
+
+    private var modePicker: some View {
+        Picker("List", selection: $viewModel.mode) {
+            ForEach(FilingsListMode.allCases) { mode in
+                Text(mode.title).tag(mode)
+            }
+        }
+        .pickerStyle(.segmented)
+        .accessibilityLabel("Filings list")
+        .accessibilityHint("Queue shows the review queue; All shows every filing")
     }
 
     private var searchField: some View {
@@ -156,9 +171,11 @@ public struct FilingsView: View {
         } else if viewModel.hasLoaded, viewModel.items.isEmpty {
             ScrollView {
                 EmptyStateView(
-                    title: "No Filings",
-                    message: "Try another search or status filter.",
-                    systemImage: "doc.text.magnifyingglass"
+                    title: viewModel.mode == .queue ? "Queue Is Clear" : "No Filings",
+                    message: viewModel.mode == .queue
+                        ? "Nothing is waiting for review. Try All, or another search or status filter."
+                        : "Try another search or status filter.",
+                    systemImage: viewModel.mode == .queue ? "checkmark.seal" : "doc.text.magnifyingglass"
                 )
                 .frame(maxWidth: .infinity, minHeight: 360)
             }
@@ -181,26 +198,33 @@ public struct FilingsView: View {
                     .padding(.vertical, 8)
                 }
 
-                List(viewModel.items) { filing in
-                    NavigationLink {
-                        FilingDetailView(
-                            filingID: filing.id,
-                            client: client,
-                            authManager: authManager,
-                            onFilingLoaded: { record in
-                                viewModel.applyDetail(record)
+                if viewModel.queueUnsupported {
+                    Label(
+                        "This server does not support the review queue yet, so the newest filings are shown.",
+                        systemImage: "info.circle"
+                    )
+                    .font(.footnote)
+                    .foregroundStyle(AdminTheme.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 6)
+                }
+
+                List {
+                    if viewModel.showsQueueGroups {
+                        ForEach(viewModel.queueSections) { section in
+                            Section {
+                                ForEach(section.items) { filing in
+                                    filingLink(filing)
+                                }
+                            } header: {
+                                queueSectionHeader(section)
                             }
-                        )
-                    } label: {
-                        FilingRow(filing: filing)
-                            .card(padding: 14)
-                    }
-                    .buttonStyle(.plain)
-                    .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
-                    .listRowSeparator(.hidden)
-                    .listRowBackground(Color.clear)
-                    .task {
-                        await viewModel.loadMoreIfNeeded(currentID: filing.id)
+                        }
+                    } else {
+                        ForEach(viewModel.items) { filing in
+                            filingLink(filing)
+                        }
                     }
                 }
                 .listStyle(.plain)
@@ -217,6 +241,52 @@ public struct FilingsView: View {
                 }
             }
         }
+    }
+}
+
+extension FilingsView {
+    fileprivate func filingLink(_ filing: FilingSummary) -> some View {
+        NavigationLink {
+            FilingDetailView(
+                filingID: filing.id,
+                client: client,
+                authManager: authManager,
+                onFilingLoaded: { record in
+                    viewModel.applyDetail(record)
+                }
+            )
+        } label: {
+            FilingRow(filing: filing)
+                .card(padding: 14)
+        }
+        .buttonStyle(.plain)
+        .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
+        .listRowSeparator(.hidden)
+        .listRowBackground(Color.clear)
+        .task {
+            await viewModel.loadMoreIfNeeded(currentID: filing.id)
+        }
+    }
+
+    fileprivate func queueSectionHeader(_ section: FilingQueueSection) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            HStack(spacing: 8) {
+                AdminEyebrow(section.label)
+                Text("\(section.items.count)")
+                    .font(.caption2.weight(.semibold))
+                    .fontDesign(.monospaced)
+                    .foregroundStyle(AdminTheme.secondaryText)
+            }
+            if let hint = section.hint, !hint.isEmpty {
+                Text(hint)
+                    .font(.caption)
+                    .foregroundStyle(AdminTheme.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .textCase(nil)
+        .padding(.top, 6)
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -247,8 +317,12 @@ private struct FilingRow: View {
             }
 
             let markers = FilingRowMarkers.markers(for: filing)
-            if !markers.isEmpty {
-                HStack(spacing: 6) {
+            let dueChip = FilingDueChip.chip(for: filing)
+            if !markers.isEmpty || dueChip != nil {
+                FlowingChips {
+                    if let dueChip {
+                        FilingDueChipView(chip: dueChip)
+                    }
                     ForEach(markers, id: \.self) { marker in
                         FilingRowMarkerView(marker: marker)
                     }
@@ -296,6 +370,7 @@ public struct FilingDetailView: View {
     @State private var isSendingMessage = false
     @State private var messageError: String?
     @State private var messageErrorDetail: String?
+    @State private var messageSentNotice: String?
     @Environment(\.scenePhase) private var scenePhase
     private let filingID: String
     private let client: APIClient
@@ -362,6 +437,7 @@ public struct FilingDetailView: View {
         }
         .onChange(of: messageBody) { _, newValue in
             authManager.messageDrafts.setDraft(newValue, for: filingID)
+            if !newValue.isEmpty { messageSentNotice = nil }
         }
         .onChange(of: scenePhase) { _, newPhase in
             if newPhase == .active, viewModel.hasLoaded, viewModel.needsRefresh() {
@@ -420,12 +496,20 @@ public struct FilingDetailView: View {
             documentButton(.generated, isAvailable: !webOnly && (filing.hasGeneratedPdf ?? false))
             documentButton(.signed, isAvailable: !webOnly && (filing.hasSignedPdf ?? false))
             documentButton(.faxed, isAvailable: !webOnly && (filing.hasFaxedPdf ?? false))
+            // The IRS fax transmission receipt (kind=receipt), same SSN rule.
+            if filing.hasFaxReceipt == true {
+                documentButton(.receipt, isAvailable: !webOnly)
+            }
         }
     }
 
     private func reviewSection(_ filing: FilingRecord) -> some View {
         detailCard(title: "Review & release", icon: "checkmark.seal") {
-            FilingReviewSection(filing: filing, client: client) {
+            FilingReviewSection(
+                filing: filing,
+                client: client,
+                onOpenGeneratedPdf: { open(.generated) }
+            ) {
                 await viewModel.load()
             }
         }
@@ -436,7 +520,7 @@ public struct FilingDetailView: View {
         isAvailable: Bool
     ) -> some View {
         Button {
-            selectedDocument = document
+            open(document)
         } label: {
             HStack(spacing: 10) {
                 Image(systemName: "doc.richtext")
@@ -454,6 +538,19 @@ public struct FilingDetailView: View {
         .disabled(!isAvailable)
         .opacity(isAvailable ? 1 : 0.48)
         .accessibilityHint(isAvailable ? "Opens PDF preview" : "Document is not available")
+    }
+
+    /// Opens a PDF preview. Opening the Prepared PDF records the package key
+    /// the operator is about to review: "Release to client" sends exactly
+    /// that key (S1).
+    private func open(_ document: FilingDocument) {
+        if document == .generated {
+            ReviewedPdfTracker.shared.recordOpened(
+                filingID: filingID,
+                pdfKey: viewModel.detail?.filing.generatedPdfKey
+            )
+        }
+        selectedDocument = document
     }
 
     private func actionsSection(_ filing: FilingRecord) -> some View {
@@ -632,6 +729,13 @@ public struct FilingDetailView: View {
                     .disabled(!canSendMessage || isSendingMessage)
                 }
 
+                if let messageSentNotice {
+                    Label(messageSentNotice, systemImage: "checkmark.circle.fill")
+                        .font(.subheadline)
+                        .foregroundStyle(AdminTheme.success)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
                 if let messageError {
                     Text(messageError)
                         .font(.subheadline)
@@ -662,12 +766,19 @@ public struct FilingDetailView: View {
     }
 
     private func sendMessage() async {
+        // S3: the messages route has no idempotency key, so never two sends
+        // at once.
+        guard !isSendingMessage else { return }
         let body = messageBody.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !body.isEmpty, body.count <= 5_000 else { return }
         isSendingMessage = true
         messageError = nil
         messageErrorDetail = nil
+        messageSentNotice = nil
         defer { isSendingMessage = false }
+        let knownMessageIDs = Set(
+            displayedMessages(serverMessages: viewModel.detail?.messages ?? []).map(\.id)
+        )
         do {
             let message = try await client.postMessage(filingId: filingID, body: body)
             // Sent (and the customer emailed): the draft must go, or a resend
@@ -675,12 +786,34 @@ public struct FilingDetailView: View {
             if !additionalMessages.contains(where: { $0.id == message.id }) {
                 additionalMessages.append(message)
             }
-            messageBody = ""
-            authManager.messageDrafts.clear(filingID: filingID)
+            clearSentDraft()
         } catch {
-            messageError = AdminFormatting.errorMessage(for: error)
-            messageErrorDetail = AdminFormatting.diagnosticDetail(for: error)
+            guard MessageSendRecovery.isOutcomeUnknown(error) else {
+                messageError = AdminFormatting.errorMessage(for: error)
+                messageErrorDetail = AdminFormatting.diagnosticDetail(for: error)
+                return
+            }
+            // The server may have stored (and emailed) it: look at the thread.
+            await viewModel.load()
+            let resolution = MessageSendRecovery.resolve(
+                draft: body,
+                reloadedMessages: viewModel.detail?.messages ?? [],
+                knownMessageIDs: knownMessageIDs
+            )
+            switch resolution {
+            case .sent:
+                clearSentDraft()
+            case .mayHaveBeenSent:
+                messageError = MessageSendRecovery.mayHaveBeenSentMessage
+                messageErrorDetail = AdminFormatting.diagnosticDetail(for: error)
+            }
         }
+    }
+
+    private func clearSentDraft() {
+        messageBody = ""
+        authManager.messageDrafts.clear(filingID: filingID)
+        messageSentNotice = "Sent"
     }
 
     private func changeLogSection(_ changes: [FilingChange]) -> some View {
@@ -788,6 +921,12 @@ public enum FilingRowMarkers {
         if filing.inReview == true {
             result.append(.inReview)
         }
+        // Review-queue rows carry the server's own chips (v1Queue.ts).
+        if let queue = filing.queue {
+            if queue.expressChip { result.append(.express) }
+            if queue.notReleased { result.append(.notReleased) }
+            return result
+        }
         // Without the reviewApprovedAt key (older server) release state is
         // unknown, so neither release-based marker is shown.
         guard filing.releaseInfoKnown else { return result }
@@ -801,6 +940,53 @@ public enum FilingRowMarkers {
     }
 }
 
+/// The review queue's due clock (`dueLabel`), shown only when `showDue`.
+public struct FilingDueChip: Equatable, Sendable {
+    public let text: String
+    public let overdue: Bool
+
+    public static func chip(for filing: FilingSummary) -> FilingDueChip? {
+        guard
+            let queue = filing.queue,
+            queue.showDue,
+            let label = queue.dueLabel?.trimmingCharacters(in: .whitespacesAndNewlines),
+            !label.isEmpty,
+            label != "—"
+        else { return nil }
+        return FilingDueChip(text: label, overdue: queue.overdue)
+    }
+}
+
+private struct FilingDueChipView: View {
+    let chip: FilingDueChip
+
+    var body: some View {
+        // L1: never truncated; the chip row wraps instead.
+        Label(chip.text, systemImage: chip.overdue ? "exclamationmark.circle.fill" : "clock")
+            .font(.caption2.weight(chip.overdue ? .bold : .semibold))
+            .fontDesign(.monospaced)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .foregroundStyle(chip.overdue ? AdminTheme.onAccent : AdminTheme.primaryText)
+            .background(
+                chip.overdue ? AdminTheme.danger : AdminTheme.cardBorder.opacity(0.6),
+                in: Capsule()
+            )
+            .accessibilityLabel(chip.overdue ? "Overdue: \(chip.text)" : chip.text)
+    }
+}
+
+/// Chips that wrap onto further lines instead of truncating (L1).
+private struct FlowingChips<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        AdminFlowLayout(spacing: 6, lineSpacing: 6) { content }
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
 private struct FilingRowMarkerView: View {
     let marker: FilingRowMarker
 
@@ -808,7 +994,7 @@ private struct FilingRowMarkerView: View {
         Text(marker.title)
             .font(.caption2.weight(.semibold))
             .fontDesign(.monospaced)
-            .lineLimit(1)
+            .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
             .foregroundStyle(color)
@@ -828,6 +1014,7 @@ private enum FilingDocument: String, Identifiable {
     case generated
     case signed
     case faxed
+    case receipt
 
     var id: String { rawValue }
     var kind: String { rawValue }
@@ -837,6 +1024,7 @@ private enum FilingDocument: String, Identifiable {
         case .generated: "Prepared PDF"
         case .signed: "Signed PDF"
         case .faxed: "Faxed PDF"
+        case .receipt: "Fax receipt"
         }
     }
 }

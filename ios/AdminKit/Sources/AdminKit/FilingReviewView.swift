@@ -50,8 +50,9 @@ public enum ReviewAction: String, CaseIterable, Sendable, Identifiable {
     public var effect: String {
         switch self {
         case .approveForSignature:
-            "Releases the current package to the client and emails them that it is ready to check and sign. "
-                + "Release only the PDF you reviewed; if the package changed meanwhile the server refuses."
+            "Releases the Prepared PDF you opened in this app to the client and emails them that it is ready "
+                + "to check and sign. If the package has changed on the server since, the server refuses and "
+                + "nothing is released or emailed."
         case .rerunPreflight:
             "Rebuilds the package from the current order data and re-runs the pre-flight checks. If the package "
                 + "is not released or signed yet, the rebuilt PDF becomes the current PDF. A recorded override is "
@@ -147,9 +148,11 @@ public enum ReviewActionRules {
                 && filing.hasSignedPdf != true
                 && !signedOrFiledStatuses.contains(filing.status)
         case .resendFaxConfirmation:
-            // Server rule: a fax receipt on file, or CONFIRMED with a fax job.
-            // Neither key is in the v1 detail; CONFIRMED is the visible proxy.
-            return filing.status == "CONFIRMED" && hasCustomer(filing)
+            // Server rule (canResendFaxConfirmation in filingActions.ts): a fax
+            // receipt on file, or CONFIRMED with a fax job. The v1 detail has
+            // `hasFaxReceipt` but no fax job id, so CONFIRMED stays the proxy
+            // for the second half (the server refuses if there is no job).
+            return hasCustomer(filing) && (filing.hasFaxReceipt == true || filing.status == "CONFIRMED")
         case .requestOwnerSsn:
             return hasCustomer(filing) && !ssnClosedStatuses.contains(filing.status)
         }
@@ -159,15 +162,63 @@ public enum ReviewActionRules {
         ReviewAction.allCases.filter { isAvailable($0, for: filing) }
     }
 
-    /// The action payload (`payload` in the request body).
+    /// Whether "Release to client" may run (S1): only for the package the
+    /// operator opened in this session, and only while it is still the
+    /// current one.
+    public enum ReleaseReadiness: Sendable, Equatable {
+        /// Release exactly this PDF key (the one the operator opened).
+        case ready(pdfKey: String)
+        /// The Prepared PDF has not been opened in this session.
+        case notOpened
+        /// The operator opened an earlier package; the current one differs.
+        case changedSinceOpened
+        /// The package can only be opened in the web admin (owner SSN).
+        case webOnly
+
+        public var pdfKey: String? {
+            if case let .ready(pdfKey) = self { return pdfKey }
+            return nil
+        }
+
+        /// What the release confirmation says.
+        public var message: String {
+            switch self {
+            case .ready:
+                ReviewAction.approveForSignature.effect
+            case .notOpened:
+                "You haven't opened this package. Open the Prepared PDF and check it before releasing."
+            case .changedSinceOpened:
+                "The package changed since you opened it — open it again before releasing."
+            case .webOnly:
+                "This package opens only in the web admin (an owner SSN is on file), so check and release it there."
+            }
+        }
+    }
+
+    public static func releaseReadiness(
+        reviewedPdfKey: String?,
+        filing: FilingRecord
+    ) -> ReleaseReadiness {
+        if filing.pdfAccess == "web_only" { return .webOnly }
+        guard let reviewedPdfKey, !reviewedPdfKey.isEmpty else { return .notOpened }
+        guard let current = filing.generatedPdfKey, current == reviewedPdfKey else {
+            return .changedSinceOpened
+        }
+        return .ready(pdfKey: reviewedPdfKey)
+    }
+
+    /// The action payload (`payload` in the request body). For a release,
+    /// `reviewedPdfKey` is the package the operator opened (S1); without one
+    /// the current key is sent.
     public static func payload(
         for action: ReviewAction,
         filing: FilingRecord,
-        overrideReason: String? = nil
+        overrideReason: String? = nil,
+        reviewedPdfKey: String? = nil
     ) -> [String: JSONValue]? {
         switch action {
         case .approveForSignature:
-            return ["expectedPdfKey": .string(filing.generatedPdfKey ?? "")]
+            return ["expectedPdfKey": .string(reviewedPdfKey ?? filing.generatedPdfKey ?? "")]
         case .approvePreflightOverride:
             let reason = (overrideReason ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
             return ["reason": .string(String(reason.prefix(maximumOverrideReasonLength)))]
@@ -186,6 +237,32 @@ public enum StatusChangeWarning {
     }
 }
 
+// MARK: - Reviewed package (S1)
+
+/// The Prepared PDF key each filing had when the operator last opened its
+/// preview in this session. Memory only; cleared at sign-out.
+@MainActor
+public final class ReviewedPdfTracker: ObservableObject {
+    public static let shared = ReviewedPdfTracker()
+
+    @Published public private(set) var keys: [String: String] = [:]
+
+    public init() {}
+
+    public func recordOpened(filingID: String, pdfKey: String?) {
+        guard let pdfKey, !pdfKey.isEmpty else { return }
+        keys[filingID] = pdfKey
+    }
+
+    public func reviewedKey(filingID: String) -> String? {
+        keys[filingID]
+    }
+
+    public func removeAll() {
+        keys = [:]
+    }
+}
+
 // MARK: - View
 
 @MainActor
@@ -193,8 +270,12 @@ struct FilingReviewSection: View {
     let filing: FilingRecord
     let client: APIClient
     let onRefresh: @MainActor () async -> Void
+    /// Opens the Prepared PDF preview (which records the key the operator
+    /// reviewed).
+    let onOpenGeneratedPdf: (@MainActor () -> Void)?
 
     @ObservedObject private var keyStore: PendingActionKeyStore
+    @ObservedObject private var reviewedPdfs: ReviewedPdfTracker
     @State private var confirmation: ReviewAction?
     @State private var inFlight: ReviewAction?
     @State private var isEnteringOverride = false
@@ -208,12 +289,62 @@ struct FilingReviewSection: View {
         filing: FilingRecord,
         client: APIClient,
         keyStore: PendingActionKeyStore = .shared,
+        reviewedPdfs: ReviewedPdfTracker = .shared,
+        onOpenGeneratedPdf: (@MainActor () -> Void)? = nil,
         onRefresh: @escaping @MainActor () async -> Void
     ) {
         self.filing = filing
         self.client = client
         self.onRefresh = onRefresh
+        self.onOpenGeneratedPdf = onOpenGeneratedPdf
         _keyStore = ObservedObject(wrappedValue: keyStore)
+        _reviewedPdfs = ObservedObject(wrappedValue: reviewedPdfs)
+    }
+
+    private var releaseReadiness: ReviewActionRules.ReleaseReadiness {
+        ReviewActionRules.releaseReadiness(
+            reviewedPdfKey: reviewedPdfs.reviewedKey(filingID: filing.id),
+            filing: filing
+        )
+    }
+
+    /// The stored request of an earlier attempt whose outcome is unknown.
+    private func pendingRequest(_ action: ReviewAction) -> PendingActionKeyStore.Entry? {
+        _ = keyStore.revision
+        guard action.needsIdempotencyKey,
+              let entry = keyStore.pending(filingID: filing.id, action: action.rawValue),
+              entry.payload != nil || action != .approveForSignature
+        else { return nil }
+        return entry
+    }
+
+    private func confirmationMessage(_ action: ReviewAction) -> String {
+        if action == .approveForSignature {
+            if pendingRequest(action) != nil {
+                return "The last release attempt's outcome is unknown. Retrying resends the identical request "
+                    + "(the same PDF you opened, the same key), so it cannot release twice."
+            }
+            return releaseReadiness.message
+        }
+        return action.effect
+    }
+
+    @ViewBuilder
+    private func confirmationButtons(_ action: ReviewAction) -> some View {
+        if action == .approveForSignature, pendingRequest(action) == nil {
+            switch releaseReadiness {
+            case .ready:
+                Button(action.label) { run(action) }
+            case .notOpened, .changedSinceOpened:
+                if let onOpenGeneratedPdf {
+                    Button("Open Prepared PDF") { onOpenGeneratedPdf() }
+                }
+            case .webOnly:
+                EmptyView()
+            }
+        } else {
+            Button(action.label) { run(action) }
+        }
     }
 
     var body: some View {
@@ -237,11 +368,11 @@ struct FilingReviewSection: View {
             titleVisibility: .visible
         ) {
             if let action = confirmation {
-                Button(action.label) { run(action) }
+                confirmationButtons(action)
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text(confirmation?.effect ?? "")
+            Text(confirmation.map(confirmationMessage) ?? "")
         }
         .sheet(isPresented: $isEnteringOverride) {
             overrideSheet
@@ -387,6 +518,12 @@ struct FilingReviewSection: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .buttonStyle(action == .approveForSignature ? AnyButtonStyle(AdminPrimaryButtonStyle()) : AnyButtonStyle(AdminSecondaryButtonStyle()))
+                if action == .approveForSignature, releaseReadiness.pdfKey == nil, pendingRequest(action) == nil {
+                    Label(releaseReadiness.message, systemImage: "doc.text.magnifyingglass")
+                        .font(.footnote)
+                        .foregroundStyle(AdminTheme.secondaryText)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             if available.isEmpty {
                 Text("No review actions apply to this filing right now.")
@@ -527,10 +664,22 @@ struct FilingReviewSection: View {
 
     private func run(_ action: ReviewAction) {
         guard inFlight == nil else { return }
+        // S1: a release sends the PDF key the operator opened, never the
+        // live detail's key; a retry resends the stored request unchanged.
+        let stored = pendingRequest(action)
+        if action == .approveForSignature, stored == nil, releaseReadiness.pdfKey == nil {
+            return
+        }
+        let computed = ReviewActionRules.payload(
+            for: action,
+            filing: filing,
+            overrideReason: overrideReason,
+            reviewedPdfKey: action == .approveForSignature ? releaseReadiness.pdfKey : nil
+        )
         let entry = action.needsIdempotencyKey
-            ? keyStore.begin(filingID: filing.id, action: action.rawValue)
+            ? keyStore.begin(filingID: filing.id, action: action.rawValue, payload: computed)
             : nil
-        let payload = ReviewActionRules.payload(for: action, filing: filing, overrideReason: overrideReason)
+        let payload = entry?.payload ?? computed
         inFlight = action
         Task { await perform(action, payload: payload, entry: entry) }
     }
@@ -565,8 +714,8 @@ struct FilingReviewSection: View {
                 return
             }
             var message = actionErrorMessage(error)
-            if entry != nil, !PendingActionKeyStore.isDefinitiveRejection(error) {
-                message += " The outcome is unknown; retrying sends the same request, so it cannot run twice."
+            if entry != nil, ActionOutcome.isUnknown(error) {
+                message += " " + ActionOutcome.unknownOutcomeSentence
             }
             errorMessage = message
             errorDetail = AdminFormatting.diagnosticDetail(for: error)

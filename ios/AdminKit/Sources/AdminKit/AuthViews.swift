@@ -311,6 +311,12 @@ public struct RootView: View {
         }
     }
 
+    /// Changes on the launch restore and on every completed sign-in (also a
+    /// magic link exchanged while already signed in); nil while signed out.
+    private var pushSessionKey: Int? {
+        sessionPhase == .signedIn ? authManager.signInGeneration : nil
+    }
+
     /// The lock covers everything while a session exists or may exist.
     private var showsLock: Bool {
         appLock.isLocked && sessionPhase != .signedOut
@@ -387,12 +393,16 @@ public struct RootView: View {
         ) { _ in
             incomingLinkError = nil
         }
-        .onChange(of: scenePhase) { _, newPhase in
+        .onChange(of: scenePhase) { oldPhase, newPhase in
+            // S7: the lock decision is made on background→inactive, while
+            // the privacy cover is still up.
+            appLock.scenePhaseChanged(from: Self.lockPhase(oldPhase), to: Self.lockPhase(newPhase))
             switch newPhase {
             case .background:
-                appLock.didEnterBackground()
+                // S6: no shareable PDF copy survives the app leaving the
+                // foreground.
+                PdfShareFile.removeAll()
             case .active:
-                appLock.didBecomeActive()
                 pushManager.clearBadge()
                 promptUnlockIfNeeded()
                 // Back in the foreground after an offline launch: try again.
@@ -406,9 +416,7 @@ public struct RootView: View {
         .onChange(of: sessionPhase, initial: true) { _, phase in
             switch phase {
             case .signedIn:
-                // C1: after every sign-in, an offline-launch retry that
-                // succeeded, and the launch restore.
-                Task { await pushManager.sessionDidChange(signedIn: true) }
+                // Push registration runs from `pushSessionKey` below.
                 promptUnlockIfNeeded()
             case .signedOut:
                 appLock.sessionEnded()
@@ -417,6 +425,17 @@ public struct RootView: View {
             case .checking:
                 break
             }
+        }
+        .task {
+            // S6: sweep share copies left behind by a crash or a kill.
+            PdfShareFile.removeAll()
+        }
+        .onChange(of: pushSessionKey, initial: true) { _, key in
+            // C1/S5: after every sign-in (password or magic link, also one
+            // that replaces a live session), an offline-launch retry that
+            // succeeded, and the launch restore.
+            guard key != nil else { return }
+            Task { await pushManager.sessionDidChange(signedIn: true) }
         }
         .onChange(of: sessionPhase == .signedIn && !appLock.isLocked, initial: true) { _, ready in
             router.setReady(ready)
@@ -441,11 +460,21 @@ public struct RootView: View {
         .tint(AdminTheme.accent)
     }
 
+    /// S4: the automatic prompt runs at most once per lock event; after a
+    /// cancel or failure only the Unlock button asks again.
     private func promptUnlockIfNeeded() {
-        guard scenePhase == .active, showsLock, sessionPhase == .signedIn, !appLock.isAuthenticating else {
+        guard scenePhase == .active, showsLock, sessionPhase == .signedIn else {
             return
         }
-        Task { await appLock.unlock() }
+        Task { await appLock.autoUnlockIfNeeded() }
+    }
+
+    private static func lockPhase(_ phase: ScenePhase) -> AppLockScenePhase {
+        switch phase {
+        case .active: .active
+        case .background: .background
+        default: .inactive
+        }
     }
 }
 
@@ -504,11 +533,21 @@ private struct AdminTabView: View {
     @ObservedObject var authManager: AuthManager
     @ObservedObject var router: PushRouter
     let appLock: AppLockManager
+    @StateObject private var inboxBadge: InboxBadgeModel
+    @Environment(\.scenePhase) private var scenePhase
+
+    init(client: APIClient, authManager: AuthManager, router: PushRouter, appLock: AppLockManager) {
+        self.client = client
+        self.authManager = authManager
+        self.router = router
+        self.appLock = appLock
+        _inboxBadge = StateObject(wrappedValue: InboxBadgeModel(client: client))
+    }
 
     var body: some View {
         TabView(selection: $router.selectedTab) {
             NavigationStack {
-                DashboardView(client: client, authManager: authManager)
+                DashboardView(client: client, authManager: authManager, inboxBadge: inboxBadge)
             }
             .tabItem {
                 Label("Dashboard", systemImage: "chart.bar.fill")
@@ -531,6 +570,20 @@ private struct AdminTabView: View {
             .tag(AdminTab.filings)
 
             NavigationStack {
+                InboxView(
+                    client: client,
+                    authManager: authManager,
+                    router: router,
+                    badge: inboxBadge
+                )
+            }
+            .tabItem {
+                Label("Inbox", systemImage: "tray.full.fill")
+            }
+            .badge(inboxBadge.count ?? 0)
+            .tag(AdminTab.inbox)
+
+            NavigationStack {
                 ApplicationsView(
                     client: client,
                     authManager: authManager,
@@ -549,15 +602,34 @@ private struct AdminTabView: View {
                 Label("Analytics", systemImage: "chart.xyaxis.line")
             }
             .tag(AdminTab.analytics)
-
-            NavigationStack {
-                SettingsView(client: client, authManager: authManager, appLock: appLock)
-            }
-            .tabItem {
-                Label("Settings", systemImage: "gearshape.fill")
-            }
-            .tag(AdminTab.settings)
         }
+        .environment(\.adminOpenSettings, AdminOpenSettingsAction { router.isShowingSettings = true })
+        .sheet(isPresented: $router.isShowingSettings) {
+            NavigationStack {
+                SettingsView(
+                    client: client,
+                    authManager: authManager,
+                    appLock: appLock,
+                    onClose: { router.isShowingSettings = false }
+                )
+            }
+            // Settings is already open: its own account menu must not offer it.
+            .environment(\.adminOpenSettings, nil)
+            .tint(AdminTheme.accent)
+        }
+        .onChange(of: router.selectedTab, initial: true) { _, tab in
+            // Settings is no longer a tab; an old selection opens the sheet.
+            if tab == .settings {
+                router.selectedTab = .dashboard
+                router.isShowingSettings = true
+            }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active {
+                Task { await inboxBadge.refresh() }
+            }
+        }
+        .task { await inboxBadge.refresh() }
         .tint(AdminTheme.accent)
     }
 }

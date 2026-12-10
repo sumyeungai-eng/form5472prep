@@ -39,6 +39,75 @@ public struct AppLockPolicy: Sendable, Equatable {
     }
 }
 
+/// The scene phases the lock cares about (mirrors SwiftUI's `ScenePhase`,
+/// kept separate so the lifecycle stays a pure, testable value).
+public enum AppLockScenePhase: Sendable, Equatable {
+    case active
+    case inactive
+    case background
+}
+
+/// The lock's state machine. Pure, so the ordering rules are tested without
+/// a device:
+/// - S7: returning from the background is decided on the first transition
+///   out of `.background` (normally background→inactive), while the privacy
+///   cover is still up, so the lock is already engaged when the cover drops.
+/// - S4: the automatic Face ID prompt is shown at most once per lock event.
+///   Face ID's own sheet makes the scene inactive→active again, so without
+///   this a cancel or failure would immediately re-prompt in a loop. The
+///   flag resets when the app goes to the background; after a cancel or a
+///   failure only the visible Unlock button prompts again.
+public struct AppLockLifecycle: Sendable, Equatable {
+    public private(set) var isLocked: Bool
+    public private(set) var backgroundedAt: Date?
+    public private(set) var hasAutoPrompted = false
+
+    public init(isLocked: Bool) {
+        self.isLocked = isLocked
+    }
+
+    public mutating func phaseChanged(
+        from oldPhase: AppLockScenePhase,
+        to newPhase: AppLockScenePhase,
+        policy: AppLockPolicy,
+        now: Date
+    ) {
+        if newPhase == .background {
+            if backgroundedAt == nil { backgroundedAt = now }
+            hasAutoPrompted = false
+            return
+        }
+        if !policy.isActive {
+            // No passcode any more (or lock turned off): nothing can unlock.
+            isLocked = false
+            backgroundedAt = nil
+            return
+        }
+        if oldPhase == .background || backgroundedAt != nil {
+            if policy.locksOnReturn(backgroundedAt: backgroundedAt, now: now) {
+                lock()
+            }
+            backgroundedAt = nil
+        }
+    }
+
+    /// True once per lock event: the caller shows the Face ID prompt.
+    public mutating func consumeAutoPrompt() -> Bool {
+        guard isLocked, !hasAutoPrompted else { return false }
+        hasAutoPrompted = true
+        return true
+    }
+
+    public mutating func lock() {
+        if !isLocked { hasAutoPrompted = false }
+        isLocked = true
+    }
+
+    public mutating func unlock() {
+        isLocked = false
+    }
+}
+
 // MARK: - Device authentication seam
 
 public enum DeviceAuthenticationResult: Sendable, Equatable {
@@ -116,7 +185,8 @@ public final class SystemDeviceAuthenticator: DeviceAuthenticator {
 public final class AppLockManager: ObservableObject {
     public static let shared = AppLockManager()
 
-    @Published public private(set) var isLocked: Bool
+    @Published public private(set) var lifecycle: AppLockLifecycle
+    public var isLocked: Bool { lifecycle.isLocked }
     @Published public private(set) var isAuthenticating = false
     @Published public private(set) var lastError: String?
     @Published public private(set) var enabled: Bool
@@ -126,7 +196,6 @@ public final class AppLockManager: ObservableObject {
     private let defaults: UserDefaults
     private let enabledKey: String
     private let now: () -> Date
-    private var backgroundedAt: Date?
 
     public init(
         authenticator: DeviceAuthenticator? = nil,
@@ -143,7 +212,9 @@ public final class AppLockManager: ObservableObject {
         let hasPasscode = authenticator.canAuthenticate()
         self.enabled = enabled
         deviceHasPasscode = hasPasscode
-        isLocked = AppLockPolicy(enabled: enabled, deviceHasPasscode: hasPasscode).locksOnColdLaunch()
+        lifecycle = AppLockLifecycle(
+            isLocked: AppLockPolicy(enabled: enabled, deviceHasPasscode: hasPasscode).locksOnColdLaunch()
+        )
     }
 
     public var policy: AppLockPolicy {
@@ -155,35 +226,46 @@ public final class AppLockManager: ObservableObject {
     public func setEnabled(_ newValue: Bool) {
         enabled = newValue
         defaults.set(newValue, forKey: enabledKey)
-        if !newValue { isLocked = false }
+        if !newValue { lifecycle.unlock() }
+    }
+
+    /// Every scene phase change. Leaving the background re-checks the
+    /// passcode (it may have been removed or added in iOS Settings) and locks
+    /// if the grace period passed — on background→inactive, while the
+    /// privacy cover is still showing (S7).
+    public func scenePhaseChanged(from oldPhase: AppLockScenePhase, to newPhase: AppLockScenePhase) {
+        if newPhase != .background {
+            deviceHasPasscode = authenticator.canAuthenticate()
+        }
+        lifecycle.phaseChanged(from: oldPhase, to: newPhase, policy: policy, now: now())
     }
 
     public func didEnterBackground() {
-        backgroundedAt = now()
+        scenePhaseChanged(from: .inactive, to: .background)
     }
 
-    /// Back to `.active`. Re-checks the passcode (it may have been removed or
-    /// added in iOS Settings meanwhile) and locks if the grace period passed.
+    /// Back to `.active` (kept for callers that only see `.active`).
     public func didBecomeActive() {
-        deviceHasPasscode = authenticator.canAuthenticate()
-        if !policy.isActive {
-            isLocked = false
-        } else if policy.locksOnReturn(backgroundedAt: backgroundedAt, now: now()) {
-            isLocked = true
-        }
-        backgroundedAt = nil
+        scenePhaseChanged(from: .inactive, to: .active)
     }
 
     /// No session (signed out): there is nothing to protect, and the operator
     /// proves who they are with their password anyway.
     public func sessionEnded() {
-        isLocked = false
+        lifecycle.unlock()
+    }
+
+    /// The automatic prompt on launch / return: at most once per lock event
+    /// (S4). The Unlock button calls `unlock()` directly.
+    public func autoUnlockIfNeeded() async {
+        guard !isAuthenticating, lifecycle.consumeAutoPrompt() else { return }
+        await unlock()
     }
 
     public func unlock() async {
         guard isLocked, !isAuthenticating else { return }
         guard policy.isActive else {
-            isLocked = false
+            lifecycle.unlock()
             return
         }
         isAuthenticating = true
@@ -191,7 +273,7 @@ public final class AppLockManager: ObservableObject {
         defer { isAuthenticating = false }
         switch await authenticator.authenticate(reason: "Unlock Form 5472 Prep admin to see customer data.") {
         case .success:
-            isLocked = false
+            lifecycle.unlock()
         case .cancelled:
             break
         case let .failed(message):

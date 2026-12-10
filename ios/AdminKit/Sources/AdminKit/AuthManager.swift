@@ -81,6 +81,11 @@ public final class AuthManager: ObservableObject {
     /// the server never said (for example a session from an older build):
     /// nothing is shown then, an expiry is never invented.
     @Published public private(set) var sessionExpiresAt: Date?
+    /// Bumped by every completed sign-in (password or magic link), including
+    /// one that replaces a session while the app is already signed in, so the
+    /// UI runs the post-sign-in work (push registration) even when the
+    /// signed-in/out phase itself did not change (S5).
+    @Published public private(set) var signInGeneration = 0
 
     public let client: APIClient
     /// Unsent customer-message drafts (memory only), kept across a
@@ -210,6 +215,7 @@ public final class AuthManager: ObservableObject {
         try? tokenStore.clear()
         setExpiry(nil)
         messageDrafts.removeAll()
+        ReviewedPdfTracker.shared.removeAll()
         sessionNotice = nil
         restoreFailure = nil
         state = .signedOut
@@ -244,6 +250,7 @@ public final class AuthManager: ObservableObject {
         restoreFailure = nil
         setExpiry(session.expiresAt)
         state = .signedIn(session.profile)
+        signInGeneration += 1
     }
 
     private func setExpiry(_ date: Date?) {

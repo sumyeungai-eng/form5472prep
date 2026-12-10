@@ -12,12 +12,27 @@ public struct DashboardView: View {
 
     private let ranges = ["7d", "30d", "90d", "12m"]
 
-    public init(client: APIClient, authManager: AuthManager) {
+    public init(client: APIClient, authManager: AuthManager, inboxBadge: InboxBadgeModel? = nil) {
         self.client = client
         self.authManager = authManager
         _viewModel = StateObject(
-            wrappedValue: DashboardViewModel(client: client, authManager: authManager)
+            wrappedValue: Self.makeViewModel(client: client, authManager: authManager, inboxBadge: inboxBadge)
         )
+    }
+
+    private static func makeViewModel(
+        client: APIClient,
+        authManager: AuthManager,
+        inboxBadge: InboxBadgeModel?
+    ) -> DashboardViewModel {
+        let viewModel = DashboardViewModel(client: client, authManager: authManager)
+        if let inboxBadge {
+            // The Inbox badge refreshes with the dashboard counters.
+            viewModel.onCountersResult = { [weak inboxBadge] result in
+                inboxBadge?.apply(result)
+            }
+        }
+        return viewModel
     }
 
     public var body: some View {

@@ -139,6 +139,9 @@ public struct FilingRecord: Codable, Sendable, Identifiable {
     public let released: Bool?
     public let pdfAccess: String?
     public let preflight: FilingPreflight?
+    /// An IRS fax transmission receipt is on file (`pdf?kind=receipt`).
+    /// nil on an older server.
+    public let hasFaxReceipt: Bool?
 
     public init(
         id: String,
@@ -190,7 +193,8 @@ public struct FilingRecord: Codable, Sendable, Identifiable {
         inReview: Bool? = nil,
         released: Bool? = nil,
         pdfAccess: String? = nil,
-        preflight: FilingPreflight? = nil
+        preflight: FilingPreflight? = nil,
+        hasFaxReceipt: Bool? = nil
     ) {
         self.id = id
         self.status = status
@@ -242,6 +246,7 @@ public struct FilingRecord: Codable, Sendable, Identifiable {
         self.released = released
         self.pdfAccess = pdfAccess
         self.preflight = preflight
+        self.hasFaxReceipt = hasFaxReceipt
     }
 
     private enum CodingKeys: String, CodingKey {
@@ -295,6 +300,7 @@ public struct FilingRecord: Codable, Sendable, Identifiable {
         case released
         case pdfAccess
         case preflight
+        case hasFaxReceipt
     }
 
     public init(from decoder: Decoder) throws {
@@ -349,6 +355,7 @@ public struct FilingRecord: Codable, Sendable, Identifiable {
         released = try? container.decodeIfPresent(Bool.self, forKey: .released)
         pdfAccess = try? container.decodeIfPresent(String.self, forKey: .pdfAccess)
         preflight = try? container.decodeIfPresent(FilingPreflight.self, forKey: .preflight)
+        hasFaxReceipt = try? container.decodeIfPresent(Bool.self, forKey: .hasFaxReceipt)
     }
 }
 

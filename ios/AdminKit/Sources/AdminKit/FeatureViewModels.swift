@@ -30,6 +30,9 @@ public final class DashboardViewModel: ObservableObject {
     /// endpoint (404), or no successful load yet.
     @Published public private(set) var counters: AdminCounters?
 
+    /// Every counters outcome (the Inbox badge listens; it hides on error).
+    public var onCountersResult: (@MainActor (Result<AdminCounters?, Error>) -> Void)?
+
     private let client: APIClient
     private let authManager: AuthManager
     private var generation = 0
@@ -49,8 +52,10 @@ public final class DashboardViewModel: ObservableObject {
             let response = try await client.counters()
             guard requestGeneration == countersGeneration else { return }
             counters = response
+            onCountersResult?(.success(response))
         } catch {
-            return
+            guard requestGeneration == countersGeneration else { return }
+            onCountersResult?(.failure(error))
         }
     }
 
@@ -111,10 +116,37 @@ public final class DashboardViewModel: ObservableObject {
     }
 }
 
+/// The Filings tab's two lists.
+public enum FilingsListMode: String, CaseIterable, Sendable, Identifiable {
+    /// `GET /filings?queue=1`: the web review queue, one page, server order.
+    case queue
+    /// The paged list of every filing (newest change first).
+    case all
+
+    public var id: String { rawValue }
+
+    public var title: String {
+        switch self {
+        case .queue: "Queue"
+        case .all: "All"
+        }
+    }
+}
+
 @MainActor
 public final class FilingsViewModel: ObservableObject {
+    public static let modeDefaultsKey = "AdminKit.filings.listMode"
+
     @Published public var searchQuery = ""
     @Published public var status = ""
+    /// Queue or All; remembered across launches.
+    @Published public var mode: FilingsListMode {
+        didSet { defaults.set(mode.rawValue, forKey: Self.modeDefaultsKey) }
+    }
+    /// The mode the listed rows belong to.
+    @Published public private(set) var loadedMode: FilingsListMode?
+    /// Queue mode on a server that ignored `queue=1` (rows without queue keys).
+    @Published public private(set) var queueUnsupported = false
     @Published public private(set) var items: [FilingSummary] = []
     @Published public private(set) var isLoading = false
     @Published public private(set) var isLoadingMore = false
@@ -131,18 +163,32 @@ public final class FilingsViewModel: ObservableObject {
     private var lastRequestedQuery: String?
     private var searchTask: Task<Void, Never>?
     private let searchDebounce: Duration
+    private let defaults: UserDefaults
 
     public init(
         client: APIClient,
         authManager: AuthManager,
-        searchDebounce: Duration = .milliseconds(450)
+        searchDebounce: Duration = .milliseconds(450),
+        defaults: UserDefaults = .standard
     ) {
         self.client = client
         self.authManager = authManager
         self.searchDebounce = searchDebounce
+        self.defaults = defaults
+        mode = defaults.string(forKey: Self.modeDefaultsKey).flatMap(FilingsListMode.init(rawValue:)) ?? .all
     }
 
     public var hasMorePages: Bool { pagination.hasMorePages }
+
+    /// Queue groups in server order (one unlabelled group in All mode).
+    public var queueSections: [FilingQueueSection] {
+        FilingQueueGrouping.sections(for: items)
+    }
+
+    /// Group headers only in Queue mode with more than one group.
+    public var showsQueueGroups: Bool {
+        loadedMode == .queue && FilingQueueGrouping.showsGroups(for: items)
+    }
 
     public func load(reset: Bool = true) async {
         let cursor: String?
@@ -153,7 +199,16 @@ public final class FilingsViewModel: ObservableObject {
             errorMessage = nil
             errorDetail = nil
             cursor = nil
+            if let loadedMode, loadedMode != mode {
+                // Never show All rows under Queue (or the reverse).
+                pagination = CursorPagination()
+                items = []
+                self.loadedMode = nil
+                queueUnsupported = false
+            }
         } else {
+            // The queue is a single page.
+            guard mode == .all, loadedMode == .all else { return }
             guard !isLoading, pagination.shouldRequestNextPage(isLoading: isLoadingMore) else {
                 return
             }
@@ -161,6 +216,7 @@ public final class FilingsViewModel: ObservableObject {
             cursor = pagination.nextCursor
         }
         let requestGeneration = generation
+        let requestedMode = mode
         let requestedStatus = status
         let requestedQuery = searchQuery.trimmingCharacters(in: .whitespacesAndNewlines)
         if reset {
@@ -168,12 +224,19 @@ public final class FilingsViewModel: ObservableObject {
         }
 
         do {
-            let page = try await client.filings(
-                status: requestedStatus,
-                query: requestedQuery,
-                cursor: cursor,
-                limit: pageSize
-            )
+            let page: (items: [FilingSummary], nextCursor: String?)
+            switch requestedMode {
+            case .queue:
+                let rows = try await client.filingQueue(status: requestedStatus, query: requestedQuery)
+                page = (rows, nil)
+            case .all:
+                page = try await client.filings(
+                    status: requestedStatus,
+                    query: requestedQuery,
+                    cursor: cursor,
+                    limit: pageSize
+                )
+            }
             guard requestGeneration == generation else { return }
             if reset {
                 pagination.replaceDeduplicated(with: page.items, nextCursor: page.nextCursor)
@@ -181,6 +244,10 @@ public final class FilingsViewModel: ObservableObject {
             } else {
                 pagination.appendDeduplicated(page.items, nextCursor: page.nextCursor)
             }
+            loadedMode = requestedMode
+            queueUnsupported = requestedMode == .queue
+                && !page.items.isEmpty
+                && page.items.allSatisfy { $0.queue == nil }
             items = pagination.items
             errorMessage = nil
             errorDetail = nil
@@ -236,7 +303,8 @@ public final class FilingsViewModel: ObservableObject {
             inReview: filing.inReview ?? existing.inReview,
             // The detail's `released` key says whether the server reports
             // release state at all.
-            releaseInfoKnown: existing.releaseInfoKnown || filing.released != nil
+            releaseInfoKnown: existing.releaseInfoKnown || filing.released != nil,
+            queue: existing.queue
         )
         pagination.update(updated)
         items = pagination.items

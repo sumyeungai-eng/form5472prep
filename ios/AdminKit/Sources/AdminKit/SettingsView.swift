@@ -1,5 +1,9 @@
 import SwiftUI
 
+#if canImport(UIKit)
+import UIKit
+#endif
+
 @MainActor
 public struct SettingsView: View {
     private let client: APIClient
@@ -9,29 +13,42 @@ public struct SettingsView: View {
 
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.openURL) private var openURL
     @State private var isConfirmingSignOut = false
     @State private var serverHost = "—"
+    /// Set when Settings is presented as a sheet: shows a Done button.
+    private let onClose: (() -> Void)?
 
     public init(
         client: APIClient,
         authManager: AuthManager,
         pushManager: PushManager = .shared,
-        appLock: AppLockManager = .shared
+        appLock: AppLockManager = .shared,
+        onClose: (() -> Void)? = nil
     ) {
         self.client = client
         self.authManager = authManager
         self.pushManager = pushManager
         self.appLock = appLock
+        self.onClose = onClose
     }
 
     public var body: some View {
         ScrollView {
             VStack(spacing: 18) {
                 AdminScreenHeader("Settings", eyebrow: "ACCOUNT") {
-                    AdminAccountMenu(
-                        email: profile?.email,
-                        isConfirmingSignOut: $isConfirmingSignOut
-                    )
+                    HStack(spacing: 4) {
+                        AdminAccountMenu(
+                            email: profile?.email,
+                            isConfirmingSignOut: $isConfirmingSignOut
+                        )
+                        if let onClose {
+                            Button("Done", action: onClose)
+                                .font(.body.weight(.semibold))
+                                .frame(minWidth: 44, minHeight: 44)
+                                .accessibilityHint("Closes Settings")
+                        }
+                    }
                 }
 
                 accountCard
@@ -124,6 +141,25 @@ public struct SettingsView: View {
                 value: pushManager.permission.label,
                 systemImage: "bell.badge"
             )
+            if pushManager.alertsEnabled, pushManager.permission == .notDetermined {
+                // B1: iOS has not been asked yet (for example a fresh
+                // install before the first sign-in finished).
+                Label(
+                    "iOS has not been asked to allow alerts on this iPhone yet, so nothing will arrive until you allow them.",
+                    systemImage: "bell.slash"
+                )
+                .font(.footnote)
+                .foregroundStyle(AdminTheme.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+                Button {
+                    Task { await pushManager.requestPermissionNow() }
+                } label: {
+                    Label("Allow notifications", systemImage: "bell.badge")
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .buttonStyle(AdminSecondaryButtonStyle())
+                .disabled(pushManager.isWorking)
+            }
             if pushManager.alertsEnabled, pushManager.permission == .denied {
                 Label(
                     "Alerts are on here but off in iOS Settings, so nothing will arrive. Turn them on in Settings › Notifications.",
@@ -132,6 +168,16 @@ public struct SettingsView: View {
                 .font(.footnote)
                 .foregroundStyle(dangerColor)
                 .fixedSize(horizontal: false, vertical: true)
+                if let settingsURL = Self.notificationSettingsURL {
+                    Button {
+                        openURL(settingsURL)
+                    } label: {
+                        Label("Open iOS Settings", systemImage: "gear")
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .buttonStyle(AdminSecondaryButtonStyle())
+                    .accessibilityHint("Opens this app's notification settings in iOS Settings")
+                }
             }
 
             Divider().overlay(AdminTheme.cardBorder)
@@ -159,6 +205,16 @@ public struct SettingsView: View {
             }
         }
         .card()
+    }
+
+    /// This app's page in iOS Settings (notifications), where a denied
+    /// permission can be turned back on.
+    private static var notificationSettingsURL: URL? {
+#if canImport(UIKit)
+        URL(string: UIApplication.openNotificationSettingsURLString)
+#else
+        nil
+#endif
     }
 
     private var registrationSummary: String {

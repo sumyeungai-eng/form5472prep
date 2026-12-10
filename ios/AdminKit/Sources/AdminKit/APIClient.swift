@@ -229,6 +229,32 @@ public actor APIClient {
         let items: [PartnerRow]
     }
 
+    private struct QuestionPage: Decodable {
+        let items: [WebsiteQuestionSummary]
+        let nextCursor: String?
+    }
+
+    private struct QuestionEnvelope: Decodable {
+        let question: WebsiteQuestionDetail
+    }
+
+    private struct FaxPage: Decodable {
+        let items: [ReceivedFax]
+        let nextCursor: String?
+    }
+
+    private struct FaxEnvelope: Decodable {
+        let fax: ReceivedFax
+    }
+
+    private struct FaxLinkResults: Decodable {
+        let results: [FaxLink]
+    }
+
+    private struct ActionRequest: Encodable {
+        let action: String
+    }
+
     private let baseURL: URL
     private let tokenStore: any TokenStore
     private let transport: any HTTPTransport
@@ -549,11 +575,196 @@ public actor APIClient {
         return try await decodeResponse(request, authenticated: true)
     }
 
+    // MARK: Inbox: website questions
+
+    /// `GET /api/admin/v1/questions` (src/app/api/admin/v1/questions/route.ts).
+    /// An older server without the route answers 404 (`APIError.notFound`).
+    public func questions(
+        filter: String,
+        cursor: String?,
+        limit: Int
+    ) async throws -> (items: [WebsiteQuestionSummary], nextCursor: String?) {
+        var queryItems = [
+            URLQueryItem(name: "filter", value: filter),
+            URLQueryItem(name: "limit", value: String(limit)),
+        ]
+        if let cursor, !cursor.isEmpty {
+            queryItems.append(URLQueryItem(name: "cursor", value: cursor))
+        }
+        let url = try makeURL(path: "/api/admin/v1/questions", queryItems: queryItems)
+        let page: QuestionPage = try await decodeResponse(
+            makeRequest(url: url, method: "GET"),
+            authenticated: true
+        )
+        return (page.items, page.nextCursor)
+    }
+
+    /// `GET /api/admin/v1/questions/[id]` → `{ question }`. Does not mark it read.
+    public func questionDetail(id: String) async throws -> WebsiteQuestionDetail {
+        let url = try makeURL(path: "/api/admin/v1/questions", appendingPathSegment: id)
+        let envelope: QuestionEnvelope = try await decodeResponse(
+            makeRequest(url: url, method: "GET"),
+            authenticated: true
+        )
+        return envelope.question
+    }
+
+    /// `PATCH /api/admin/v1/questions/[id]` `{ action }` → `{ question }`.
+    public func updateQuestion(id: String, action: String) async throws -> WebsiteQuestionDetail {
+        let url = try makeURL(path: "/api/admin/v1/questions", appendingPathSegment: id)
+        var request = makeRequest(url: url, method: "PATCH")
+        request.httpBody = try encode(ActionRequest(action: action))
+        let envelope: QuestionEnvelope = try await decodeResponse(
+            request,
+            authenticated: true,
+            notFoundAsServerError: true
+        )
+        return envelope.question
+    }
+
+    /// `POST /api/admin/v1/questions/[id]/reply` `{ body }` with an
+    /// `Idempotency-Key` header. Emails the visitor; a replayed key never
+    /// sends twice.
+    public func replyToQuestion(
+        id: String,
+        body: String,
+        idempotencyKey: String
+    ) async throws -> QuestionReplyResult {
+        let questionURL = try makeURL(path: "/api/admin/v1/questions", appendingPathSegment: id)
+        var request = makeRequest(url: questionURL.appendingPathComponent("reply"), method: "POST")
+        request.setValue(idempotencyKey, forHTTPHeaderField: "Idempotency-Key")
+        request.httpBody = try encode(MessageRequest(body: body))
+        return try await decodeResponse(request, authenticated: true, notFoundAsServerError: true)
+    }
+
+    // MARK: Inbox: received faxes
+
+    /// `GET /api/admin/v1/faxes` (src/app/api/admin/v1/faxes/route.ts).
+    public func faxes(
+        filter: String,
+        cursor: String?,
+        limit: Int
+    ) async throws -> (items: [ReceivedFax], nextCursor: String?) {
+        var queryItems = [
+            URLQueryItem(name: "filter", value: filter),
+            URLQueryItem(name: "limit", value: String(limit)),
+        ]
+        if let cursor, !cursor.isEmpty {
+            queryItems.append(URLQueryItem(name: "cursor", value: cursor))
+        }
+        let url = try makeURL(path: "/api/admin/v1/faxes", queryItems: queryItems)
+        let page: FaxPage = try await decodeResponse(
+            makeRequest(url: url, method: "GET"),
+            authenticated: true
+        )
+        return (page.items, page.nextCursor)
+    }
+
+    /// `GET /api/admin/v1/faxes/[id]` → `{ fax }`. Does not mark it read.
+    public func faxDetail(id: String) async throws -> ReceivedFax {
+        let url = try makeURL(path: "/api/admin/v1/faxes", appendingPathSegment: id)
+        let envelope: FaxEnvelope = try await decodeResponse(
+            makeRequest(url: url, method: "GET"),
+            authenticated: true
+        )
+        return envelope.fax
+    }
+
+    /// `PATCH /api/admin/v1/faxes/[id]` `{ action: read|unread|archive|unarchive }`.
+    public func updateFax(id: String, action: String) async throws -> ReceivedFax {
+        try await patchFax(id: id, body: ["action": .string(action)])
+    }
+
+    /// `PATCH /api/admin/v1/faxes/[id]` `{ action: "note", note }`. An empty
+    /// note clears it; over 1000 characters is `400 note_too_long`.
+    public func saveFaxNote(id: String, note: String) async throws -> ReceivedFax {
+        try await patchFax(id: id, body: ["action": .string("note"), "note": .string(note)])
+    }
+
+    /// `PATCH /api/admin/v1/faxes/[id]` `{ action: "link", target }`; a nil
+    /// target unlinks (`target: null`).
+    public func linkFax(id: String, target: FaxLinkTarget?) async throws -> ReceivedFax {
+        let targetValue: JSONValue = target.map {
+            .object(["type": .string($0.type), "id": .string($0.id)])
+        } ?? .null
+        return try await patchFax(id: id, body: ["action": .string("link"), "target": targetValue])
+    }
+
+    /// `GET /api/admin/v1/faxes/link-search?q=`. Queries under 2 characters
+    /// are answered locally (the server returns [] for them too).
+    public func faxLinkSearch(query: String) async throws -> [FaxLink] {
+        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard trimmed.count >= 2 else { return [] }
+        let url = try makeURL(
+            path: "/api/admin/v1/faxes/link-search",
+            queryItems: [URLQueryItem(name: "q", value: trimmed)]
+        )
+        let results: FaxLinkResults = try await decodeResponse(
+            makeRequest(url: url, method: "GET"),
+            authenticated: true
+        )
+        return results.results
+    }
+
+    /// `GET /api/admin/v1/faxes/[id]/pdf`: the PDF bytes, or
+    /// `403 web_admin_only` / `404 pdf_not_found`.
+    public func faxPdf(id: String) async throws -> Data {
+        let faxURL = try makeURL(path: "/api/admin/v1/faxes", appendingPathSegment: id)
+        var request = makeRequest(url: faxURL.appendingPathComponent("pdf"), method: "GET")
+        request.setValue("application/pdf", forHTTPHeaderField: "Accept")
+        return try await perform(
+            request,
+            authenticated: true,
+            expectsBody: true,
+            notFoundAsServerError: true
+        )
+    }
+
+    private func patchFax(id: String, body: [String: JSONValue]) async throws -> ReceivedFax {
+        let url = try makeURL(path: "/api/admin/v1/faxes", appendingPathSegment: id)
+        var request = makeRequest(url: url, method: "PATCH")
+        request.httpBody = try encode(body)
+        // 404 has two meanings here (not_found, link_target_not_found).
+        let envelope: FaxEnvelope = try await decodeResponse(
+            request,
+            authenticated: true,
+            notFoundAsServerError: true
+        )
+        return envelope.fax
+    }
+
+    // MARK: Review queue
+
+    /// `GET /api/admin/v1/filings?queue=1`: the web review queue, one page in
+    /// server order (no cursor). An older server ignores `queue` and answers
+    /// the normal list, whose rows then carry no queue keys.
+    public func filingQueue(status: String?, query: String?) async throws -> [FilingSummary] {
+        var queryItems = [URLQueryItem(name: "queue", value: "1")]
+        if let status, !status.isEmpty {
+            queryItems.append(URLQueryItem(name: "status", value: status))
+        }
+        if let query, !query.isEmpty {
+            queryItems.append(URLQueryItem(name: "q", value: query))
+        }
+        let url = try makeURL(path: "/api/admin/v1/filings", queryItems: queryItems)
+        let page: FilingPage = try await decodeResponse(
+            makeRequest(url: url, method: "GET"),
+            authenticated: true
+        )
+        return page.items
+    }
+
     private func decodeResponse<Value: Decodable>(
         _ request: URLRequest,
-        authenticated: Bool
+        authenticated: Bool,
+        notFoundAsServerError: Bool = false
     ) async throws -> Value {
-        let data = try await perform(request, authenticated: authenticated, expectsBody: true)
+        let data = try await perform(
+            request,
+            authenticated: authenticated,
+            expectsBody: true,
+            notFoundAsServerError: notFoundAsServerError
+        )
         do {
             return try Self.decoder.decode(DataEnvelope<Value>.self, from: data).data
         } catch {

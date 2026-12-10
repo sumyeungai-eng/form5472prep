@@ -11,13 +11,21 @@ public enum PushRoute: Equatable, Sendable {
     case dashboard
     case filing(id: String)
     case applications(type: String, applicationID: String?)
+    /// Inbox → Faxes; with an id, that received fax (`ReceivedFax` row id).
+    case fax(id: String?)
+    /// Inbox → Questions; with an id, that website question.
+    case question(id: String?)
 
     public static let applicationTypes: Set<String> = ["ein", "itin", "extension"]
 
-    /// Kinds whose screens do not exist in the app yet (received-fax inbox,
-    /// website-questions inbox): they open the Dashboard. When those screens
-    /// land, this is the one place to change.
-    public static let dashboardOnlyKinds: Set<String> = ["fax_received", "website_question"]
+    /// Kinds that open the Dashboard whatever their keys say. Empty since the
+    /// Inbox exists (round 3); kept so callers stay source-compatible.
+    public static let dashboardOnlyKinds: Set<String> = []
+
+    /// Inbound kinds routed to the Inbox. For these `faxId` is the
+    /// ReceivedFax row id. OUTBOUND fax kinds (`fax_delivered`, `fax_failed`)
+    /// carry a provider job id in `faxId` and keep routing by `filingId`.
+    public static let inboxKinds: Set<String> = ["fax_received", "website_question"]
 
     /// Pure mapping from the notification's `userInfo`. Unknown kinds and
     /// missing or malformed keys fall back to the Dashboard.
@@ -25,6 +33,14 @@ public enum PushRoute: Equatable, Sendable {
         let kind = string(userInfo["kind"])
         if let kind, dashboardOnlyKinds.contains(kind) {
             return .dashboard
+        }
+        switch kind {
+        case "fax_received":
+            return .fax(id: string(userInfo["faxId"]))
+        case "website_question":
+            return .question(id: string(userInfo["questionId"]))
+        default:
+            break
         }
         if let filingID = string(userInfo["filingId"]) {
             return .filing(id: filingID)
@@ -48,7 +64,39 @@ public enum AdminTab: Hashable, Sendable {
     case filings
     case applications
     case analytics
+    /// No longer a tab (Settings opens from the account menu); kept for
+    /// source compatibility.
     case settings
+    case inbox
+}
+
+/// The two Inbox lists.
+public enum InboxSection: String, Hashable, Sendable, CaseIterable, Identifiable {
+    case questions
+    case faxes
+
+    public var id: String { rawValue }
+
+    public var title: String {
+        switch self {
+        case .questions: "Questions"
+        case .faxes: "Faxes"
+        }
+    }
+}
+
+/// An Inbox request from a notification: select the section, and open the
+/// item when an id is known.
+public struct InboxDeepLink: Hashable, Identifiable, Sendable {
+    public let id: UUID
+    public let section: InboxSection
+    public let itemID: String?
+
+    public init(section: InboxSection, itemID: String?, id: UUID = UUID()) {
+        self.section = section
+        self.itemID = itemID
+        self.id = id
+    }
 }
 
 /// A filing to push onto the Filings stack from a notification.
@@ -86,6 +134,9 @@ public final class PushRouter: ObservableObject {
     @Published public var selectedTab: AdminTab = .dashboard
     @Published public var filingDeepLink: FilingDeepLink?
     @Published public var applicationDeepLink: ApplicationDeepLink?
+    @Published public var inboxDeepLink: InboxDeepLink?
+    /// Settings is a sheet opened from the account menu on every root tab.
+    @Published public var isShowingSettings = false
     @Published public private(set) var pendingRoute: PushRoute?
     public private(set) var isReady = false
 
@@ -111,10 +162,14 @@ public final class PushRouter: ObservableObject {
     public func resetNavigation() {
         filingDeepLink = nil
         applicationDeepLink = nil
+        inboxDeepLink = nil
+        isShowingSettings = false
         selectedTab = .dashboard
     }
 
     private func apply(_ route: PushRoute) {
+        // A tapped alert always lands on its screen, not under the sheet.
+        isShowingSettings = false
         switch route {
         case .dashboard:
             selectedTab = .dashboard
@@ -124,6 +179,12 @@ public final class PushRouter: ObservableObject {
         case let .applications(type, applicationID):
             selectedTab = .applications
             applicationDeepLink = ApplicationDeepLink(type: type, applicationID: applicationID)
+        case let .fax(id):
+            selectedTab = .inbox
+            inboxDeepLink = InboxDeepLink(section: .faxes, itemID: id)
+        case let .question(id):
+            selectedTab = .inbox
+            inboxDeepLink = InboxDeepLink(section: .questions, itemID: id)
         }
     }
 }
@@ -156,6 +217,17 @@ public enum PushRegistrationPolicy {
         signedIn: Bool
     ) -> Bool {
         alertsEnabled && permission == .authorized && signedIn
+    }
+
+    /// B1: ask iOS for permission when the operator wants alerts, is signed
+    /// in, and iOS has never been asked (a fresh install, where the toggle is
+    /// already ON by default).
+    public static func shouldRequestPermission(
+        alertsEnabled: Bool,
+        permission: PushPermission,
+        signedIn: Bool
+    ) -> Bool {
+        alertsEnabled && permission == .notDetermined && signedIn
     }
 }
 

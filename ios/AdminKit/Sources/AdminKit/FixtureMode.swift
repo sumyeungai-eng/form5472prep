@@ -58,6 +58,9 @@ final class FixtureURLProtocol: URLProtocol, @unchecked Sendable {
         let path = request.url?.path ?? ""
         let query = URLComponents(url: request.url ?? URL(fileURLWithPath: "/"), resolvingAgainstBaseURL: false)?
             .queryItems ?? []
+        if let inbox = inboxFixtureResponse(method: method, path: path, query: query, request: request) {
+            return inbox
+        }
         switch (method, path) {
         // src/app/api/admin/v1/me/route.ts
         case ("GET", "/api/admin/v1/me"):
@@ -76,6 +79,9 @@ final class FixtureURLProtocol: URLProtocol, @unchecked Sendable {
             return json(countersJSON)
         // src/app/api/admin/v1/filings/route.ts
         case ("GET", "/api/admin/v1/filings"):
+            if query.contains(where: { $0.name == "queue" && $0.value == "1" }) {
+                return json(filingQueueJSON)
+            }
             return json(filingsJSON)
         // src/app/api/admin/v1/filings/[id]/pdf/route.ts
         case ("GET", let pdfPath)
@@ -132,16 +138,16 @@ final class FixtureURLProtocol: URLProtocol, @unchecked Sendable {
         }
     }
 
-    private static func json(_ value: String) -> (status: Int, contentType: String, body: Data) {
+    static func json(_ value: String) -> (status: Int, contentType: String, body: Data) {
         (200, "application/json", Data(value.utf8))
     }
 
-    private static func jsonString(_ value: String) -> String {
+    static func jsonString(_ value: String) -> String {
         let data = try! JSONEncoder().encode(value)
         return String(decoding: data, as: UTF8.self)
     }
 
-    private static func requestJSONObject(_ request: URLRequest) -> [String: Any] {
+    static func requestJSONObject(_ request: URLRequest) -> [String: Any] {
         guard let body = requestData(request),
               let object = try? JSONSerialization.jsonObject(with: body) as? [String: Any] else {
             return [:]
@@ -149,7 +155,7 @@ final class FixtureURLProtocol: URLProtocol, @unchecked Sendable {
         return object
     }
 
-    private static func requestData(_ request: URLRequest) -> Data? {
+    static func requestData(_ request: URLRequest) -> Data? {
         if let body = request.httpBody {
             return body
         }
@@ -218,7 +224,7 @@ final class FixtureURLProtocol: URLProtocol, @unchecked Sendable {
         FixtureApplicationRow(id: "fixture_application_itin_004", status: "IN_REVIEW", identifier: nil, adminNotes: nil),
     ]
 
-    private static func tinyPDFData() -> Data {
+    static func tinyPDFData() -> Data {
         let stream = "BT /F1 18 Tf 36 100 Td (Fixture PDF) Tj ET\n"
         let objects = [
             "1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n",
@@ -678,8 +684,8 @@ final class FixtureURLProtocol: URLProtocol, @unchecked Sendable {
         "unfinishedDrafts": 9,
         "applicationsAwaiting": 9,
         "unreadMessages": 3,
-        "unreadFaxes": 1,
-        "openQuestions": 4
+        "unreadFaxes": 2,
+        "openQuestions": 2
       }
     }
     """#
@@ -800,6 +806,7 @@ final class FixtureURLProtocol: URLProtocol, @unchecked Sendable {
         var ownerSsnSubmittedAt = "null"
         var hasSignedPdf = true
         var hasCustomerSignature = true
+        var hasFaxReceipt = false
 
         var released: Bool { reviewApprovedAt != "null" }
         var pdfAccess: String { ownerSsnMasked == "null" ? "app" : "web_only" }
@@ -827,6 +834,7 @@ final class FixtureURLProtocol: URLProtocol, @unchecked Sendable {
             variant.hasCustomerSignature = false
         case "fixture_filing_006", "fixture_filing_010":
             variant.status = "CONFIRMED"
+            variant.hasFaxReceipt = true
         case "fixture_filing_007":
             variant.status = "FAXED"
             variant.tier = "express"
@@ -885,7 +893,8 @@ final class FixtureURLProtocol: URLProtocol, @unchecked Sendable {
               "hasGeneratedPdf": true,
               "generatedPdfKey": "filings/fixture/unsigned_v3.pdf",
               "hasSignedPdf": \#(variant.hasSignedPdf),
-              "hasFaxedPdf": false,
+              "hasFaxedPdf": \#(variant.hasFaxReceipt),
+              "hasFaxReceipt": \#(variant.hasFaxReceipt),
               "hasCustomerSignature": \#(variant.hasCustomerSignature),
               "reviewApprovedAt": \#(variant.reviewApprovedAt),
               "inReview": \#(variant.inReview),

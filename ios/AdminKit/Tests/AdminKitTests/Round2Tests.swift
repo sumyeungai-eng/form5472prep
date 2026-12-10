@@ -32,13 +32,14 @@ struct PushRouteTests {
         #expect(route == .applications(type: "extension", applicationID: nil))
     }
 
+    // Round 3: the inbound kinds open the Inbox (see Round3Tests for the rest).
     @Test(arguments: [
-        ["kind": "fax_received", "faxId": "rf_1"],
-        ["kind": "website_question", "questionId": "q_1"],
-        ["kind": "fax_received", "faxId": "rf_1", "filingId": "f_9"],
-    ] as [[String: String]])
-    func outOfScopeKindsOpenTheDashboard(_ info: [String: String]) {
-        #expect(PushRoute.from(userInfo: info) == .dashboard)
+        (["kind": "fax_received", "faxId": "rf_1"], PushRoute.fax(id: "rf_1")),
+        (["kind": "website_question", "questionId": "q_1"], PushRoute.question(id: "q_1")),
+        (["kind": "fax_received", "faxId": "rf_1", "filingId": "f_9"], PushRoute.fax(id: "rf_1")),
+    ] as [([String: String], PushRoute)])
+    func inboxKindsOpenTheInbox(_ info: [String: String], _ expected: PushRoute) {
+        #expect(PushRoute.from(userInfo: info) == expected)
     }
 
     @Test func missingOrMalformedKeysFallBackToDashboard() {

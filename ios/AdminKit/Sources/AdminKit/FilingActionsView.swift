@@ -397,11 +397,12 @@ public struct FilingActionsView: View {
         } catch {
             if PendingActionKeyStore.isDefinitiveRejection(error) {
                 keyStore.clear(filingID: filingID, action: operation.rawValue, ifKey: entry.key)
-                errorMessage = actionErrorMessage(error)
-            } else {
-                errorMessage = actionErrorMessage(error)
-                    + " The outcome is unknown; retrying sends the same request, so it cannot run twice."
             }
+            // N1: only a genuinely non-definitive failure is "unknown"; a
+            // server message that already says nothing was sent stands alone.
+            errorMessage = ActionOutcome.isUnknown(error)
+                ? actionErrorMessage(error) + " " + ActionOutcome.unknownOutcomeSentence
+                : actionErrorMessage(error)
         }
     }
 

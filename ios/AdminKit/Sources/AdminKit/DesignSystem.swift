@@ -292,16 +292,51 @@ public extension AdminScreenHeader where Trailing == EmptyView {
     }
 }
 
+/// Opens Settings (a sheet owned by the tab view). nil where Settings is
+/// already showing, so the menu never offers it twice.
+public struct AdminOpenSettingsAction: Sendable {
+    private let handler: @MainActor @Sendable () -> Void
+
+    public init(_ handler: @escaping @MainActor @Sendable () -> Void) {
+        self.handler = handler
+    }
+
+    @MainActor
+    public func callAsFunction() {
+        handler()
+    }
+}
+
+private struct AdminOpenSettingsKey: EnvironmentKey {
+    static let defaultValue: AdminOpenSettingsAction? = nil
+}
+
+public extension EnvironmentValues {
+    var adminOpenSettings: AdminOpenSettingsAction? {
+        get { self[AdminOpenSettingsKey.self] }
+        set { self[AdminOpenSettingsKey.self] = newValue }
+    }
+}
+
 @MainActor
 struct AdminAccountMenu: View {
     let email: String?
     @Binding var isConfirmingSignOut: Bool
+    @Environment(\.adminOpenSettings) private var openSettings
 
     var body: some View {
         Menu {
             if let email, !email.isEmpty {
                 Label(email, systemImage: "person.crop.circle")
                     .disabled(true)
+            }
+
+            if let openSettings {
+                Button {
+                    openSettings()
+                } label: {
+                    Label("Settings", systemImage: "gearshape")
+                }
             }
 
             Divider()
@@ -538,5 +573,73 @@ private enum StatusPalette {
             background: Color(hex: isDark ? darkBackground : lightBackground),
             foreground: Color(hex: isDark ? darkForeground : lightForeground)
         )
+    }
+}
+
+// MARK: - Wrapping chip layout (L1)
+
+/// Lays chips out left to right and wraps onto further lines instead of
+/// truncating them. Each chip gets its own text width; only a chip wider than
+/// the whole row is narrowed (its text then wraps inside the chip).
+public struct AdminFlowLayout: Layout {
+    public var spacing: CGFloat
+    public var lineSpacing: CGFloat
+
+    public init(spacing: CGFloat = 6, lineSpacing: CGFloat = 6) {
+        self.spacing = spacing
+        self.lineSpacing = lineSpacing
+    }
+
+    public func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let maxWidth = proposal.width ?? .infinity
+        return Self.arrange(sizes: sizes(of: subviews, maxWidth: maxWidth), maxWidth: maxWidth, spacing: spacing, lineSpacing: lineSpacing).size
+    }
+
+    public func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let sizes = sizes(of: subviews, maxWidth: bounds.width)
+        let frames = Self.arrange(sizes: sizes, maxWidth: bounds.width, spacing: spacing, lineSpacing: lineSpacing).frames
+        for (subview, frame) in zip(subviews, frames) {
+            subview.place(
+                at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY),
+                anchor: .topLeading,
+                proposal: ProposedViewSize(frame.size)
+            )
+        }
+    }
+
+    private func sizes(of subviews: Subviews, maxWidth: CGFloat) -> [CGSize] {
+        subviews.map { subview in
+            let ideal = subview.sizeThatFits(.unspecified)
+            guard ideal.width > maxWidth else { return ideal }
+            let narrowed = subview.sizeThatFits(ProposedViewSize(width: maxWidth, height: nil))
+            return CGSize(width: min(narrowed.width, maxWidth), height: narrowed.height)
+        }
+    }
+
+    /// Pure line breaking: frames for items of the given sizes, and the
+    /// total size they take.
+    public static func arrange(
+        sizes: [CGSize],
+        maxWidth: CGFloat,
+        spacing: CGFloat,
+        lineSpacing: CGFloat
+    ) -> (frames: [CGRect], size: CGSize) {
+        var frames: [CGRect] = []
+        var x: CGFloat = 0
+        var y: CGFloat = 0
+        var lineHeight: CGFloat = 0
+        var widest: CGFloat = 0
+        for size in sizes {
+            if x > 0, x + size.width > maxWidth {
+                x = 0
+                y += lineHeight + lineSpacing
+                lineHeight = 0
+            }
+            frames.append(CGRect(origin: CGPoint(x: x, y: y), size: size))
+            widest = max(widest, x + size.width)
+            x += size.width + spacing
+            lineHeight = max(lineHeight, size.height)
+        }
+        return (frames, CGSize(width: widest, height: frames.isEmpty ? 0 : y + lineHeight))
     }
 }

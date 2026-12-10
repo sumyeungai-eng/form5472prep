@@ -174,6 +174,24 @@ public final class PendingActionKeyStore: ObservableObject {
         public let createdAt: Date
         public let force: Bool?
         public let reason: String?
+        /// The exact action payload of the first attempt (for a release, the
+        /// PDF key the operator opened), so a retry resends the identical
+        /// request (S1). nil for entries written by older builds.
+        public let payload: [String: JSONValue]?
+
+        public init(
+            key: String,
+            createdAt: Date,
+            force: Bool? = nil,
+            reason: String? = nil,
+            payload: [String: JSONValue]? = nil
+        ) {
+            self.key = key
+            self.createdAt = createdAt
+            self.force = force
+            self.reason = reason
+            self.payload = payload
+        }
     }
 
     public static let shared = PendingActionKeyStore()
@@ -211,12 +229,13 @@ public final class PendingActionKeyStore: ObservableObject {
         filingID: String,
         action: String,
         force: Bool? = nil,
-        reason: String? = nil
+        reason: String? = nil,
+        payload: [String: JSONValue]? = nil
     ) -> Entry {
         if let existing = pending(filingID: filingID, action: action) {
             return existing
         }
-        return startNewIntent(filingID: filingID, action: action, force: force, reason: reason)
+        return startNewIntent(filingID: filingID, action: action, force: force, reason: reason, payload: payload)
     }
 
     /// Always mints a new key: for a new, explicitly re-confirmed intent (for
@@ -226,10 +245,11 @@ public final class PendingActionKeyStore: ObservableObject {
         filingID: String,
         action: String,
         force: Bool? = nil,
-        reason: String? = nil
+        reason: String? = nil,
+        payload: [String: JSONValue]? = nil
     ) -> Entry {
         var entries = load()
-        let entry = Entry(key: makeKey(), createdAt: now(), force: force, reason: reason)
+        let entry = Entry(key: makeKey(), createdAt: now(), force: force, reason: reason, payload: payload)
         entries[Self.slot(filingID, action)] = entry
         save(entries)
         return entry
@@ -292,6 +312,82 @@ public final class PendingActionKeyStore: ObservableObject {
             defaults.set(data, forKey: storageKey)
         }
         revision += 1
+    }
+}
+
+// MARK: - Failure outcome wording (N1)
+
+public enum ActionOutcome {
+    /// True only when nothing tells us whether the action ran: the request
+    /// may or may not have reached the server (network error, timeout), the
+    /// server failed without saying why (5xx with no server error code),
+    /// the same operation is still running (`operation_in_progress`), or a
+    /// 2xx reply could not be read. A server error code on any other failure
+    /// (for example `fax_submit_rejected`, `receipt_unavailable`) states what
+    /// happened, so "the outcome is unknown" must not be appended to it.
+    public static func isUnknown(_ error: Error) -> Bool {
+        guard let apiError = error as? APIError else { return true }
+        switch apiError {
+        case .transport, .decoding:
+            return true
+        case .unauthorized, .notFound:
+            return false
+        case let .server(code, _, status):
+            if code == "operation_in_progress" { return true }
+            return status >= 500 && code.hasPrefix("http_")
+        }
+    }
+
+    public static let unknownOutcomeSentence =
+        "The outcome is unknown; retrying sends the same request, so it cannot run twice."
+}
+
+// MARK: - Customer message after an unknown outcome (S3)
+
+/// `POST /filings/[id]/messages` has no idempotency key. When sending fails
+/// without a definite answer, the filing is reloaded and the thread decides
+/// whether the message went out.
+public enum MessageSendRecovery {
+    public enum Resolution: Sendable, Equatable {
+        /// The thread now holds this message: treat it as sent.
+        case sent
+        /// It cannot be confirmed: keep the draft and warn before a resend.
+        case mayHaveBeenSent
+    }
+
+    public static let mayHaveBeenSentMessage =
+        "This message may already have been sent — check the thread before sending again."
+
+    /// Timeout, network loss, 5xx, or an unreadable 2xx: the server may have
+    /// stored (and emailed) the message.
+    public static func isOutcomeUnknown(_ error: Error) -> Bool {
+        guard let apiError = error as? APIError else { return true }
+        switch apiError {
+        case .transport, .decoding:
+            return true
+        case .unauthorized, .notFound:
+            return false
+        case let .server(_, _, status):
+            return status >= 500
+        }
+    }
+
+    /// Sent when the newest admin-authored message in the reloaded thread
+    /// was not there before this attempt and its body equals the draft
+    /// (both trimmed).
+    public static func resolve(
+        draft: String,
+        reloadedMessages: [FilingMessage],
+        knownMessageIDs: Set<String>
+    ) -> Resolution {
+        let trimmedDraft = draft.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard
+            !trimmedDraft.isEmpty,
+            let newest = reloadedMessages.filter(\.fromAdmin).max(by: { $0.createdAt < $1.createdAt }),
+            !knownMessageIDs.contains(newest.id),
+            newest.body.trimmingCharacters(in: .whitespacesAndNewlines) == trimmedDraft
+        else { return .mayHaveBeenSent }
+        return .sent
     }
 }
 

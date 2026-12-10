@@ -100,6 +100,9 @@ public final class PushManager: ObservableObject {
     private let preferences: PushPreferences
     private let now: () -> Date
     private var signedIn = false
+    /// Guards against two overlapping iOS permission prompts (launch restore
+    /// and the Settings toggle can both get here).
+    private var isRequestingPermission = false
 
     public init(
         client: APIClient? = nil,
@@ -143,6 +146,10 @@ public final class PushManager: ObservableObject {
     public func sessionDidChange(signedIn: Bool) async {
         self.signedIn = signedIn
         guard signedIn else {
+            // S5: always stop APNs delivery on this phone at sign-out, even
+            // when the server DELETE/logout failed or timed out. The next
+            // sign-in registers again.
+            platform.unregisterForRemoteNotifications()
             if state == .registered { state = .notRegistered }
             return
         }
@@ -161,6 +168,16 @@ public final class PushManager: ObservableObject {
                 await unregisterOnServer()
             }
             return
+        }
+        // B1: alerts default to ON, so a fresh install never passes through
+        // `setAlertsEnabled(true)`. Ask iOS here the first time a signed-in
+        // operator reaches this point, then apply the normal policy.
+        if PushRegistrationPolicy.shouldRequestPermission(
+            alertsEnabled: alertsEnabled,
+            permission: permission,
+            signedIn: signedIn
+        ) {
+            await requestPermissionIfNotDetermined()
         }
         guard PushRegistrationPolicy.shouldRegister(
             alertsEnabled: alertsEnabled,
@@ -182,16 +199,7 @@ public final class PushManager: ObservableObject {
         preferences.alertsEnabled = enabled
         if enabled {
             preferences.unregisterPending = false
-            var current = await platform.permission()
-            if current == .notDetermined {
-                do {
-                    _ = try await platform.requestPermission()
-                } catch {
-                    lastErrorMessage = AdminFormatting.errorMessage(for: error)
-                }
-                current = await platform.permission()
-            }
-            permission = current
+            await requestPermissionIfNotDetermined()
             await syncRegistration()
         } else {
             preferences.unregisterPending = true
@@ -201,6 +209,30 @@ public final class PushManager: ObservableObject {
                 await unregisterOnServer()
             }
         }
+    }
+
+    /// "Allow notifications" in Settings while iOS has not been asked yet.
+    public func requestPermissionNow() async {
+        await setAlertsEnabled(true)
+    }
+
+    /// Shows the iOS prompt once when the answer is still `.notDetermined`,
+    /// then re-reads the real answer.
+    private func requestPermissionIfNotDetermined() async {
+        guard !isRequestingPermission else { return }
+        isRequestingPermission = true
+        defer { isRequestingPermission = false }
+        let current = await platform.permission()
+        guard current == .notDetermined else {
+            permission = current
+            return
+        }
+        do {
+            _ = try await platform.requestPermission()
+        } catch {
+            lastErrorMessage = AdminFormatting.errorMessage(for: error)
+        }
+        await refreshAuthorizationStatus()
     }
 
     /// Backwards-compatible wrappers.

@@ -116,6 +116,8 @@ public struct FilingSummary: Codable, Sendable, Identifiable {
     /// True when the server sent the `reviewApprovedAt` key at all. Without it
     /// a nil `reviewApprovedAt` means "unknown", not "not released".
     public let releaseInfoKnown: Bool
+    /// Review-queue keys (`GET /filings?queue=1`); nil on a normal list row.
+    public let queue: FilingQueueFields?
 
     public init(
         id: String,
@@ -129,7 +131,8 @@ public struct FilingSummary: Codable, Sendable, Identifiable {
         paidAt: Date? = nil,
         reviewApprovedAt: Date? = nil,
         inReview: Bool? = nil,
-        releaseInfoKnown: Bool = false
+        releaseInfoKnown: Bool = false,
+        queue: FilingQueueFields? = nil
     ) {
         self.id = id
         self.llcName = llcName
@@ -143,6 +146,7 @@ public struct FilingSummary: Codable, Sendable, Identifiable {
         self.reviewApprovedAt = reviewApprovedAt
         self.inReview = inReview
         self.releaseInfoKnown = releaseInfoKnown
+        self.queue = queue
     }
 
     private enum CodingKeys: String, CodingKey {
@@ -164,5 +168,6 @@ public struct FilingSummary: Codable, Sendable, Identifiable {
         reviewApprovedAt = try? container.decodeIfPresent(Date.self, forKey: .reviewApprovedAt)
         inReview = try? container.decodeIfPresent(Bool.self, forKey: .inReview)
         releaseInfoKnown = container.contains(.reviewApprovedAt)
+        queue = FilingQueueFields.decode(from: decoder)
     }
 }

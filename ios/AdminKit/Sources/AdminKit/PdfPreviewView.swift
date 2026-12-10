@@ -4,12 +4,19 @@ import SwiftUI
 import PDFKit
 #endif
 
+#if canImport(UIKit)
+import UIKit
+#endif
+
 // MARK: - Share file (G1)
 
 /// A shareable copy of a filing PDF: written with complete file protection
-/// into its own temporary directory, which is deleted when the preview
-/// closes (and swept on the next preview if the app died first).
-public struct PdfShareFile: Sendable, Equatable {
+/// into its own temporary directory, only when the operator taps Share (S6).
+/// Every share directory is deleted when the share sheet or the preview
+/// closes, when the app goes to the background, and at launch.
+public struct PdfShareFile: Sendable, Equatable, Identifiable {
+    public var id: URL { url }
+
     public static let directoryPrefix = "AdminPDFShare-"
 
     public let url: URL
@@ -106,6 +113,14 @@ public enum PdfValidation {
 
 // MARK: - View
 
+/// Which PDF a preview loads.
+public enum PdfDocumentSource: Hashable, Sendable {
+    /// `GET /filings/[id]/pdf?kind=` (generated, signed, faxed, receipt).
+    case filing(id: String, kind: String)
+    /// `GET /faxes/[id]/pdf`: a received fax.
+    case receivedFax(id: String)
+}
+
 @MainActor
 public struct PdfPreviewView: View {
     private enum LoadState {
@@ -117,17 +132,22 @@ public struct PdfPreviewView: View {
         case failed(String, String?)
     }
 
-    private let filingID: String
-    private let kind: String
+    private let source: PdfDocumentSource
     private let title: String
     private let llcName: String?
     private let client: APIClient
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.colorScheme) private var colorScheme
     @State private var loadState: LoadState = .loading
 #if canImport(PDFKit)
     @State private var document: PDFDocument?
 #endif
+    /// The loaded bytes, kept in memory only. Nothing is written to disk
+    /// until the operator taps Share (S6).
+    @State private var pdfData: Data?
+    /// The file being shared while the share sheet is up.
     @State private var shareFile: PdfShareFile?
     @State private var shareError: String?
 
@@ -138,10 +158,20 @@ public struct PdfPreviewView: View {
         client: APIClient,
         llcName: String? = nil
     ) {
-        self.filingID = filingID
-        self.kind = kind
+        self.init(source: .filing(id: filingID, kind: kind), title: title, client: client, shareName: llcName)
+    }
+
+    /// `shareName` starts the shared file's name (the LLC name for a filing;
+    /// never a fax number or an email address).
+    public init(
+        source: PdfDocumentSource,
+        title: String,
+        client: APIClient,
+        shareName: String? = nil
+    ) {
+        self.source = source
         self.title = title
-        self.llcName = llcName
+        self.llcName = shareName
         self.client = client
     }
 
@@ -153,8 +183,10 @@ public struct PdfPreviewView: View {
                 .adminInlineNavigationTitle()
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        if let shareFile {
-                            ShareLink(item: shareFile.url) {
+                        if pdfData != nil {
+                            Button {
+                                share()
+                            } label: {
                                 Label("Share", systemImage: "square.and.arrow.up")
                             }
                             .accessibilityHint("Shares this PDF")
@@ -164,10 +196,61 @@ public struct PdfPreviewView: View {
                         Button("Done") { dismiss() }
                     }
                 }
+                .safeAreaInset(edge: .bottom) {
+                    if let shareError {
+                        HStack(spacing: 10) {
+                            Label(shareError, systemImage: "exclamationmark.triangle.fill")
+                                .font(.footnote.weight(.medium))
+                                .foregroundStyle(colorScheme == .dark ? AdminTheme.dangerOnDark : AdminTheme.danger)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            Button {
+                                self.shareError = nil
+                            } label: {
+                                Image(systemName: "xmark")
+                                    .font(.caption.weight(.semibold))
+                                    .frame(width: 44, height: 44)
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("Dismiss share error")
+                        }
+                        .padding(.leading, 16)
+                        .padding(.trailing, 4)
+                        .background(AdminTheme.cardSurface)
+                    }
+                }
         }
         .tint(AdminTheme.accent)
-        .task(id: "\(filingID)-\(kind)") { await load() }
+        .task(id: source) { await load() }
+#if canImport(UIKit)
+        .sheet(item: $shareFile, onDismiss: { PdfShareFile.removeAll() }) { file in
+            AdminActivityShareSheet(url: file.url) {
+                shareFile = nil
+            }
+            .presentationDetents([.medium, .large])
+        }
+#endif
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .background {
+                // The share copy never outlives the app being in front.
+                shareFile = nil
+                PdfShareFile.removeAll()
+            }
+        }
         .onDisappear { removeShareFile() }
+    }
+
+    /// Writes the share copy now (and only now) and opens the share sheet.
+    private func share() {
+        guard let pdfData else { return }
+        shareError = nil
+        removeShareFile()
+        do {
+            shareFile = try PdfShareFile.make(data: pdfData, llcName: llcName, kindTitle: title)
+        } catch {
+            shareError = "Could not prepare the PDF for sharing: \(error.localizedDescription)"
+        }
     }
 
     @ViewBuilder
@@ -204,10 +287,15 @@ public struct PdfPreviewView: View {
     private func load() async {
         loadState = .loading
         shareError = nil
+        pdfData = nil
         removeShareFile()
-        PdfShareFile.removeAll()
         do {
-            let data = try await client.filingPdf(id: filingID, kind: kind)
+            let data: Data = switch source {
+            case let .filing(id, kind):
+                try await client.filingPdf(id: id, kind: kind)
+            case let .receivedFax(id):
+                try await client.faxPdf(id: id)
+            }
             guard PdfValidation.isValidPDF(data) else {
                 loadState = .failed(
                     "The server sent a file that is not a readable PDF.",
@@ -218,12 +306,8 @@ public struct PdfPreviewView: View {
 #if canImport(PDFKit)
             document = PDFDocument(data: data)
 #endif
+            pdfData = data
             loadState = .loaded
-            do {
-                shareFile = try PdfShareFile.make(data: data, llcName: llcName, kindTitle: title)
-            } catch {
-                shareError = error.localizedDescription
-            }
         } catch let APIError.server(code, message, _)
             where code == "web_admin_only" || code == "pdf_not_found" {
             loadState = .unavailable(message)
@@ -238,8 +322,28 @@ public struct PdfPreviewView: View {
     private func removeShareFile() {
         shareFile?.remove()
         shareFile = nil
+        PdfShareFile.removeAll()
     }
 }
+
+#if canImport(UIKit)
+/// The system share sheet for one file. `onFinish` runs when the operator
+/// completes or cancels, so the copy is deleted straight away.
+private struct AdminActivityShareSheet: UIViewControllerRepresentable {
+    let url: URL
+    let onFinish: @MainActor () -> Void
+
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        let controller = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+        controller.completionWithItemsHandler = { _, _, _, _ in
+            Task { @MainActor in onFinish() }
+        }
+        return controller
+    }
+
+    func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
+}
+#endif
 
 #if canImport(PDFKit) && canImport(UIKit)
 private struct AdminPDFView: UIViewRepresentable {
