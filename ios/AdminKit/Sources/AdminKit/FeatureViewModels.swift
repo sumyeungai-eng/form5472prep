@@ -26,17 +26,42 @@ public final class DashboardViewModel: ObservableObject {
     @Published public private(set) var lastLoadedAt: Date?
     /// The range the visible `summary` belongs to.
     @Published public private(set) var loadedRange: String?
+    /// `GET /counters` (N5). nil hides the card: an older server without the
+    /// endpoint (404), or no successful load yet.
+    @Published public private(set) var counters: AdminCounters?
 
     private let client: APIClient
     private let authManager: AuthManager
     private var generation = 0
+    private var countersGeneration = 0
 
     public init(client: APIClient, authManager: AuthManager) {
         self.client = client
         self.authManager = authManager
     }
 
+    /// Counters never fail the dashboard: 404 hides the card, any other
+    /// error keeps the last counts.
+    public func loadCounters() async {
+        countersGeneration += 1
+        let requestGeneration = countersGeneration
+        do {
+            let response = try await client.counters()
+            guard requestGeneration == countersGeneration else { return }
+            counters = response
+        } catch {
+            return
+        }
+    }
+
+    /// The dashboard summary and the counters, in parallel.
     public func load() async {
+        async let countersLoad: Void = loadCounters()
+        await loadSummary()
+        await countersLoad
+    }
+
+    private func loadSummary() async {
         generation += 1
         let requestGeneration = generation
         let requestedRange = range
@@ -71,7 +96,7 @@ public final class DashboardViewModel: ObservableObject {
             isLoading = false
             return
         }
-        await load()
+        await loadSummary()
     }
 
     public func needsRefresh(now: Date = Date(), maxAge: TimeInterval = adminStaleDataInterval) -> Bool {
@@ -204,7 +229,14 @@ public final class FilingsViewModel: ObservableObject {
             taxYears: filing.taxYears,
             amountPaid: filing.amountPaid,
             updatedAt: filing.updatedAt,
-            customerEmail: filing.user?.email ?? existing.customerEmail
+            customerEmail: filing.user?.email ?? existing.customerEmail,
+            tier: filing.tier,
+            paidAt: existing.paidAt,
+            reviewApprovedAt: filing.reviewApprovedAt,
+            inReview: filing.inReview ?? existing.inReview,
+            // The detail's `released` key says whether the server reports
+            // release state at all.
+            releaseInfoKnown: existing.releaseInfoKnown || filing.released != nil
         )
         pagination.update(updated)
         items = pagination.items

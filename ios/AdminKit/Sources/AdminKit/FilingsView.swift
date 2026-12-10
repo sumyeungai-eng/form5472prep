@@ -246,6 +246,15 @@ private struct FilingRow: View {
                     .lineLimit(1)
             }
 
+            let markers = FilingRowMarkers.markers(for: filing)
+            if !markers.isEmpty {
+                HStack(spacing: 6) {
+                    ForEach(markers, id: \.self) { marker in
+                        FilingRowMarkerView(marker: marker)
+                    }
+                }
+            }
+
             HStack(alignment: .center, spacing: 10) {
                 if !filing.taxYears.isEmpty {
                     Label(
@@ -342,7 +351,8 @@ public struct FilingDetailView: View {
                 filingID: filingID,
                 kind: document.kind,
                 title: document.title,
-                client: client
+                client: client,
+                llcName: viewModel.detail?.filing.llcName
             )
         }
         .task {
@@ -377,6 +387,7 @@ public struct FilingDetailView: View {
                 }
                 filingHeader(detail.filing)
                 documentsSection(detail.filing)
+                reviewSection(detail.filing)
                 actionsSection(detail.filing)
                 entitySection(detail.filing)
                 ownerSection(detail.filing)
@@ -393,10 +404,30 @@ public struct FilingDetailView: View {
     }
 
     private func documentsSection(_ filing: FilingRecord) -> some View {
-        detailCard(title: "Documents", icon: "doc.on.doc") {
-            documentButton(.generated, isAvailable: filing.hasGeneratedPdf ?? false)
-            documentButton(.signed, isAvailable: filing.hasSignedPdf ?? false)
-            documentButton(.faxed, isAvailable: filing.hasFaxedPdf ?? false)
+        // G2: a package for an owner with an SSN on file prints the full
+        // number, so the v1 API refuses it (403 web_admin_only).
+        let webOnly = filing.pdfAccess == "web_only"
+        return detailCard(title: "Documents", icon: "doc.on.doc") {
+            if webOnly {
+                Label(
+                    "This filing has an owner SSN on file, so its PDFs open only in the web admin.",
+                    systemImage: "lock.doc"
+                )
+                .font(.footnote)
+                .foregroundStyle(AdminTheme.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+            }
+            documentButton(.generated, isAvailable: !webOnly && (filing.hasGeneratedPdf ?? false))
+            documentButton(.signed, isAvailable: !webOnly && (filing.hasSignedPdf ?? false))
+            documentButton(.faxed, isAvailable: !webOnly && (filing.hasFaxedPdf ?? false))
+        }
+    }
+
+    private func reviewSection(_ filing: FilingRecord) -> some View {
+        detailCard(title: "Review & release", icon: "checkmark.seal") {
+            FilingReviewSection(filing: filing, client: client) {
+                await viewModel.load()
+            }
         }
     }
 
@@ -431,6 +462,7 @@ public struct FilingDetailView: View {
                 filingID: filing.id,
                 currentStatus: filing.status,
                 hasSignedPdf: filing.hasSignedPdf ?? false,
+                isReleased: filing.released ?? filing.reviewApprovedAt.map { _ in true },
                 client: client
             ) {
                 await viewModel.load()
@@ -726,6 +758,69 @@ public struct FilingDetailView: View {
 
     private func formatted(_ date: Date) -> String {
         date.formatted(date: .abbreviated, time: .shortened)
+    }
+}
+
+/// N4: the list markers the web list shows (src/app/admin/filings/page.tsx),
+/// as far as the row fields allow.
+public enum FilingRowMarker: String, Hashable, Sendable {
+    case express
+    case notReleased
+    case inReview
+
+    var title: String {
+        switch self {
+        case .express: "Express · under 3 days"
+        case .notReleased: "Not released"
+        case .inReview: "In review"
+        }
+    }
+}
+
+public enum FilingRowMarkers {
+    /// isNotReleased in src/lib/admin/reviewQueue.ts.
+    static let atOrPastPdf: Set<String> = [
+        "PDF_GENERATED", "SIGNATURE_PENDING", "SIGNED_UPLOADED", "FAXED", "CONFIRMED", "FAILED",
+    ]
+
+    public static func markers(for filing: FilingSummary) -> [FilingRowMarker] {
+        var result: [FilingRowMarker] = []
+        if filing.inReview == true {
+            result.append(.inReview)
+        }
+        // Without the reviewApprovedAt key (older server) release state is
+        // unknown, so neither release-based marker is shown.
+        guard filing.releaseInfoKnown else { return result }
+        if filing.tier?.lowercased() == "express", filing.status != "DRAFT", filing.reviewApprovedAt == nil {
+            result.append(.express)
+        }
+        if atOrPastPdf.contains(filing.status), filing.reviewApprovedAt == nil {
+            result.append(.notReleased)
+        }
+        return result
+    }
+}
+
+private struct FilingRowMarkerView: View {
+    let marker: FilingRowMarker
+
+    var body: some View {
+        Text(marker.title)
+            .font(.caption2.weight(.semibold))
+            .fontDesign(.monospaced)
+            .lineLimit(1)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .foregroundStyle(color)
+            .background(color.opacity(0.12), in: Capsule())
+    }
+
+    private var color: Color {
+        switch marker {
+        case .express: AdminTheme.danger
+        case .notReleased: AdminTheme.secondaryText
+        case .inReview: AdminTheme.warning
+        }
     }
 }
 

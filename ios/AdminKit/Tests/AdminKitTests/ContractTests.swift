@@ -309,8 +309,9 @@ struct FixtureParityTests {
         let client = fixtureClient()
         let ein = try await client.applications(type: "ein", status: nil, cursor: nil, limit: 25)
         let itin = try await client.applications(type: "itin", status: nil, cursor: nil, limit: 25)
-        #expect(ein.items.allSatisfy { $0.id.contains("_ein_") && $0.itinReason == nil && $0.adminNotes == nil })
-        #expect(itin.items.allSatisfy { $0.id.contains("_itin_") && $0.llcName == nil && $0.adminNotes == nil })
+        // rows.ts: every row carries adminNotes (string|null) now.
+        #expect(ein.items.allSatisfy { $0.id.contains("_ein_") && $0.itinReason == nil && $0.adminNotesKnown })
+        #expect(itin.items.allSatisfy { $0.id.contains("_itin_") && $0.llcName == nil && $0.adminNotesKnown })
         let einStatuses: Set = ["RECEIVED", "IN_REVIEW", "DOCS_REQUESTED", "PAYMENT_PENDING", "PROCESSING", "COMPLETED", "CANCELLED"]
         let itinStatuses: Set = ["RECEIVED", "IN_REVIEW", "DOCS_REQUESTED", "PAYMENT_PENDING", "CAA_SCHEDULED", "W7_SUBMITTED", "COMPLETED", "CANCELLED"]
         #expect(ein.items.allSatisfy { einStatuses.contains($0.status) })

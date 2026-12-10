@@ -77,6 +77,10 @@ public final class AuthManager: ObservableObject {
     @Published public private(set) var sessionNotice: String?
     @Published public private(set) var restoreFailure: RestoreFailure?
     @Published public private(set) var isRestoring = false
+    /// The device token's expiry as reported by login/exchange (C6). nil when
+    /// the server never said (for example a session from an older build):
+    /// nothing is shown then, an expiry is never invented.
+    @Published public private(set) var sessionExpiresAt: Date?
 
     public let client: APIClient
     /// Unsent customer-message drafts (memory only), kept across a
@@ -86,18 +90,21 @@ public final class AuthManager: ObservableObject {
     private let tokenStore: any TokenStore
     private let deviceName: String
     private let signOutNetworkBudget: Duration
+    private let expiryStore: any SessionExpiryStore
     private var isSigningOut = false
 
     public init(
         client: APIClient,
         tokenStore: any TokenStore,
         deviceName: String = "iPhone",
-        signOutNetworkBudget: Duration = .seconds(2)
+        signOutNetworkBudget: Duration = .seconds(2),
+        expiryStore: any SessionExpiryStore = UserDefaultsSessionExpiryStore()
     ) {
         self.client = client
         self.tokenStore = tokenStore
         self.deviceName = deviceName
         self.signOutNetworkBudget = signOutNetworkBudget
+        self.expiryStore = expiryStore
         state = .unknown
         client.setUnauthorizedHandler { [weak self] rejectedToken in
             await self?.sessionRejected(token: rejectedToken)
@@ -124,12 +131,14 @@ public final class AuthManager: ObservableObject {
         }
         guard let storedToken, !storedToken.isEmpty else {
             restoreFailure = nil
+            setExpiry(nil)
             state = .signedOut
             return
         }
         do {
             let profile = try await client.me()
             restoreFailure = nil
+            sessionExpiresAt = expiryStore.read()
             state = .signedIn(profile)
         } catch APIError.unauthorized {
             restoreFailure = nil
@@ -138,6 +147,7 @@ public final class AuthManager: ObservableObject {
                 return
             }
             try? tokenStore.clear()
+            setExpiry(nil)
             sessionNotice = Self.sessionExpiredNotice
             state = .signedOut
         } catch {
@@ -155,12 +165,12 @@ public final class AuthManager: ObservableObject {
     }
 
     public func signIn(email: String, password: String) async throws {
-        let profile = try await client.login(
+        let session = try await client.loginSession(
             email: email,
             password: password,
             deviceName: deviceName
         )
-        didSignIn(profile)
+        didSignIn(session)
     }
 
     public func handle(url: URL) async throws {
@@ -198,6 +208,7 @@ public final class AuthManager: ObservableObject {
         }
 
         try? tokenStore.clear()
+        setExpiry(nil)
         messageDrafts.removeAll()
         sessionNotice = nil
         restoreFailure = nil
@@ -217,20 +228,27 @@ public final class AuthManager: ObservableObject {
             return
         }
         try? tokenStore.clear()
+        setExpiry(nil)
         restoreFailure = nil
         sessionNotice = Self.sessionExpiredNotice
         state = .signedOut
     }
 
     private func exchange(token: String) async throws {
-        let profile = try await client.exchange(token: token, deviceName: deviceName)
-        didSignIn(profile)
+        let session = try await client.exchangeSession(token: token, deviceName: deviceName)
+        didSignIn(session)
     }
 
-    private func didSignIn(_ profile: AdminProfile) {
+    private func didSignIn(_ session: APIClient.SignedInSession) {
         sessionNotice = nil
         restoreFailure = nil
-        state = .signedIn(profile)
+        setExpiry(session.expiresAt)
+        state = .signedIn(session.profile)
+    }
+
+    private func setExpiry(_ date: Date?) {
+        expiryStore.write(date)
+        sessionExpiresAt = date
     }
 }
 

@@ -57,6 +57,8 @@ public struct FilingActionsView: View {
     private let filingID: String
     private let currentStatus: String
     private let hasSignedPdf: Bool
+    /// nil when the server does not report release state.
+    private let isReleased: Bool?
     private let client: APIClient
     private let onRefresh: @MainActor () async -> Void
 
@@ -92,6 +94,7 @@ public struct FilingActionsView: View {
         filingID: String,
         currentStatus: String,
         hasSignedPdf: Bool,
+        isReleased: Bool? = nil,
         client: APIClient,
         keyStore: PendingActionKeyStore = .shared,
         onRefresh: @escaping @MainActor () async -> Void
@@ -99,6 +102,7 @@ public struct FilingActionsView: View {
         self.filingID = filingID
         self.currentStatus = currentStatus
         self.hasSignedPdf = hasSignedPdf
+        self.isReleased = isReleased
         self.client = client
         self.onRefresh = onRefresh
         _keyStore = ObservedObject(wrappedValue: keyStore)
@@ -274,6 +278,16 @@ public struct FilingActionsView: View {
                 }
                 .pickerStyle(.menu)
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+
+                if let warning = StatusChangeWarning.message(
+                    targetStatus: selectedStatus,
+                    released: isReleased
+                ) {
+                    Label(warning, systemImage: "exclamationmark.triangle.fill")
+                        .font(.footnote)
+                        .foregroundStyle(AdminTheme.warning)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
 
                 Button("Apply status") {
                     isChangingStatus = false

@@ -273,12 +273,51 @@ public struct SignInView: View {
 
 public struct RootView: View {
     @ObservedObject private var authManager: AuthManager
+    @ObservedObject private var pushManager: PushManager
+    @ObservedObject private var router: PushRouter
+    @ObservedObject private var appLock: AppLockManager
     @State private var incomingLinkError: String?
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.scenePhase) private var scenePhase
 
-    public init(authManager: AuthManager) {
+    public init(
+        authManager: AuthManager,
+        pushManager: PushManager = .shared,
+        router: PushRouter = .shared,
+        appLock: AppLockManager = .shared
+    ) {
         self.authManager = authManager
+        self.pushManager = pushManager
+        self.router = router
+        self.appLock = appLock
+    }
+
+    private enum SessionPhase: Equatable {
+        case checking
+        case signedOut
+        case signedIn
+    }
+
+    private struct ShieldState: Equatable {
+        let cover: Bool
+        let lock: Bool
+    }
+
+    private var sessionPhase: SessionPhase {
+        switch authManager.state {
+        case .unknown: .checking
+        case .signedOut: .signedOut
+        case .signedIn: .signedIn
+        }
+    }
+
+    /// The lock covers everything while a session exists or may exist.
+    private var showsLock: Bool {
+        appLock.isLocked && sessionPhase != .signedOut
+    }
+
+    private var shieldState: ShieldState {
+        ShieldState(cover: scenePhase != .active, lock: showsLock)
     }
 
     public var body: some View {
@@ -301,7 +340,12 @@ public struct RootView: View {
             case .signedOut:
                 SignInView(authManager: authManager)
             case .signedIn:
-                AdminTabView(client: authManager.client, authManager: authManager)
+                AdminTabView(
+                    client: authManager.client,
+                    authManager: authManager,
+                    router: router,
+                    appLock: appLock
+                )
             }
         }
         .safeAreaInset(edge: .bottom) {
@@ -344,10 +388,45 @@ public struct RootView: View {
             incomingLinkError = nil
         }
         .onChange(of: scenePhase) { _, newPhase in
-            // Back in the foreground after an offline launch: try again.
-            if newPhase == .active, authManager.restoreFailure != nil, !authManager.isRestoring {
-                Task { await authManager.restore() }
+            switch newPhase {
+            case .background:
+                appLock.didEnterBackground()
+            case .active:
+                appLock.didBecomeActive()
+                pushManager.clearBadge()
+                promptUnlockIfNeeded()
+                // Back in the foreground after an offline launch: try again.
+                if authManager.restoreFailure != nil, !authManager.isRestoring {
+                    Task { await authManager.restore() }
+                }
+            default:
+                break
             }
+        }
+        .onChange(of: sessionPhase, initial: true) { _, phase in
+            switch phase {
+            case .signedIn:
+                // C1: after every sign-in, an offline-launch retry that
+                // succeeded, and the launch restore.
+                Task { await pushManager.sessionDidChange(signedIn: true) }
+                promptUnlockIfNeeded()
+            case .signedOut:
+                appLock.sessionEnded()
+                router.resetNavigation()
+                Task { await pushManager.sessionDidChange(signedIn: false) }
+            case .checking:
+                break
+            }
+        }
+        .onChange(of: sessionPhase == .signedIn && !appLock.isLocked, initial: true) { _, ready in
+            router.setReady(ready)
+        }
+        .onChange(of: shieldState, initial: true) { _, state in
+            SecurityShieldController.shared.update(
+                lock: appLock,
+                showLock: state.lock,
+                showCover: state.cover
+            )
         }
         .onOpenURL { url in
             incomingLinkError = nil
@@ -360,6 +439,13 @@ public struct RootView: View {
             }
         }
         .tint(AdminTheme.accent)
+    }
+
+    private func promptUnlockIfNeeded() {
+        guard scenePhase == .active, showsLock, sessionPhase == .signedIn, !appLock.isAuthenticating else {
+            return
+        }
+        Task { await appLock.unlock() }
     }
 }
 
@@ -416,29 +502,45 @@ private struct SessionCheckFailedView: View {
 private struct AdminTabView: View {
     let client: APIClient
     @ObservedObject var authManager: AuthManager
+    @ObservedObject var router: PushRouter
+    let appLock: AppLockManager
 
     var body: some View {
-        TabView {
+        TabView(selection: $router.selectedTab) {
             NavigationStack {
                 DashboardView(client: client, authManager: authManager)
             }
             .tabItem {
                 Label("Dashboard", systemImage: "chart.bar.fill")
             }
+            .tag(AdminTab.dashboard)
 
             NavigationStack {
                 FilingsView(client: client, authManager: authManager)
+                    .navigationDestination(item: $router.filingDeepLink) { link in
+                        FilingDetailView(
+                            filingID: link.filingID,
+                            client: client,
+                            authManager: authManager
+                        )
+                    }
             }
             .tabItem {
                 Label("Filings", systemImage: "doc.text.fill")
             }
+            .tag(AdminTab.filings)
 
             NavigationStack {
-                ApplicationsView(client: client, authManager: authManager)
+                ApplicationsView(
+                    client: client,
+                    authManager: authManager,
+                    deepLink: $router.applicationDeepLink
+                )
             }
             .tabItem {
                 Label("Applications", systemImage: "person.text.rectangle.fill")
             }
+            .tag(AdminTab.applications)
 
             NavigationStack {
                 AnalyticsView(client: client, authManager: authManager)
@@ -446,13 +548,15 @@ private struct AdminTabView: View {
             .tabItem {
                 Label("Analytics", systemImage: "chart.xyaxis.line")
             }
+            .tag(AdminTab.analytics)
 
             NavigationStack {
-                SettingsView(client: client, authManager: authManager)
+                SettingsView(client: client, authManager: authManager, appLock: appLock)
             }
             .tabItem {
                 Label("Settings", systemImage: "gearshape.fill")
             }
+            .tag(AdminTab.settings)
         }
         .tint(AdminTheme.accent)
     }

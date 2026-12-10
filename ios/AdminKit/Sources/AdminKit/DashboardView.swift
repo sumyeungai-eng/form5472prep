@@ -5,6 +5,8 @@ public struct DashboardView: View {
     @ObservedObject private var authManager: AuthManager
     @StateObject private var viewModel: DashboardViewModel
     @State private var isConfirmingSignOut = false
+    /// The expiry whose notice the operator dismissed (in memory only).
+    @State private var dismissedExpiry: Date?
     @Environment(\.scenePhase) private var scenePhase
     private let client: APIClient
 
@@ -36,6 +38,8 @@ public struct DashboardView: View {
                 .pickerStyle(.segmented)
                 .accessibilityLabel("Dashboard period")
 
+                expiryNotice
+                countersCard
                 content
             }
             .padding(.horizontal, 16)
@@ -181,6 +185,11 @@ public struct DashboardView: View {
                 Divider()
                     .overlay(AdminTheme.cardBorder)
                 applicationQueue(title: "ITIN", counts: summary.applicationQueue.itin)
+                if let extensionQueue = summary.applicationQueue.extensionQueue {
+                    Divider()
+                        .overlay(AdminTheme.cardBorder)
+                    applicationQueue(title: "Form 7004", counts: extensionQueue)
+                }
             }
             .card()
 
@@ -206,6 +215,79 @@ public struct DashboardView: View {
                         }
                         .buttonStyle(.plain)
                         .accessibilityHint("Opens the filing")
+                    }
+                }
+            }
+            .card()
+        }
+    }
+
+    @ViewBuilder
+    private var expiryNotice: some View {
+        if let expiresAt = authManager.sessionExpiresAt,
+           expiresAt != dismissedExpiry,
+           SessionExpiryNotice.shouldWarn(expiresAt: expiresAt) {
+            HStack(alignment: .top, spacing: 10) {
+                Image(systemName: "clock.badge.exclamationmark")
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Session expires soon")
+                        .font(.footnote.weight(.semibold))
+                    Text("This device's session expires \(expiresAt.formatted(date: .abbreviated, time: .shortened)). Sign out and sign in again to renew it.")
+                        .font(.footnote)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Button {
+                    dismissedExpiry = expiresAt
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.caption.weight(.semibold))
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Dismiss session notice")
+            }
+            .foregroundStyle(AdminTheme.warning)
+            .padding(.leading, 14)
+            .padding(.trailing, 4)
+            .padding(.vertical, 4)
+            .background(
+                AdminTheme.warning.opacity(0.10),
+                in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .stroke(AdminTheme.warning.opacity(0.30), lineWidth: 1)
+            )
+        }
+    }
+
+    @ViewBuilder
+    private var countersCard: some View {
+        if let counters = viewModel.counters, !counters.rows.isEmpty {
+            VStack(alignment: .leading, spacing: 12) {
+                sectionTitle("Inbox", icon: "tray.full")
+                LazyVGrid(
+                    columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)],
+                    alignment: .leading,
+                    spacing: 12
+                ) {
+                    ForEach(counters.rows, id: \.label) { row in
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(row.count.formatted())
+                                .font(.title2.weight(.semibold))
+                                .fontDesign(.serif)
+                                .foregroundStyle(row.count > 0 ? AdminTheme.primaryText : AdminTheme.secondaryText)
+                                .adminTabularNumbers()
+                            Text(row.label)
+                                .font(.caption)
+                                .foregroundStyle(AdminTheme.secondaryText)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .accessibilityElement(children: .combine)
                     }
                 }
             }
@@ -368,6 +450,7 @@ public struct DashboardView: View {
             && summary.filingsByStatus.isEmpty
             && summary.applicationQueue.ein.values.reduce(0, +) == 0
             && summary.applicationQueue.itin.values.reduce(0, +) == 0
+            && (summary.applicationQueue.extensionQueue?.values.reduce(0, +) ?? 0) == 0
             && summary.needsAttention.isEmpty
     }
 }

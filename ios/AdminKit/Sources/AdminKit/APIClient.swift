@@ -199,6 +199,7 @@ public actor APIClient {
         }
 
         let deviceToken: String
+        let expiresAt: String?
         let admin: Admin
     }
 
@@ -210,7 +211,7 @@ public actor APIClient {
         }
 
         let deviceToken: String
-        let expiresAt: String
+        let expiresAt: String?
         let admin: Admin
     }
 
@@ -233,8 +234,26 @@ public actor APIClient {
     private let transport: any HTTPTransport
     private nonisolated let unauthorizedHandler = UnauthorizedHandlerBox()
 
+    /// Production client: an ephemeral session (F3), so no response, cookie
+    /// or credential is ever written to disk.
     public init(baseURL: URL, tokenStore: any TokenStore) {
-        self.init(baseURL: baseURL, tokenStore: tokenStore, transport: URLSession.shared)
+        self.init(baseURL: baseURL, tokenStore: tokenStore, transport: Self.makeEphemeralSession())
+    }
+
+    /// No URLCache, no cookie storage, no credential storage.
+    public nonisolated static func makeEphemeralConfiguration() -> URLSessionConfiguration {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.urlCache = nil
+        configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
+        configuration.httpCookieStorage = nil
+        configuration.httpShouldSetCookies = false
+        configuration.httpCookieAcceptPolicy = .never
+        configuration.urlCredentialStorage = nil
+        return configuration
+    }
+
+    public nonisolated static func makeEphemeralSession() -> URLSession {
+        URLSession(configuration: makeEphemeralConfiguration())
     }
 
     public init(baseURL: URL, tokenStore: any TokenStore, session: URLSession) {
@@ -259,7 +278,18 @@ public actor APIClient {
         _ = try await perform(request, authenticated: false, expectsBody: false)
     }
 
+    /// A new device session: the profile plus the token's expiry when the
+    /// server reported one (`expiresAt`; nil means unknown, never invented).
+    public struct SignedInSession: Sendable {
+        public let profile: AdminProfile
+        public let expiresAt: Date?
+    }
+
     public func exchange(token: String, deviceName: String) async throws -> AdminProfile {
+        try await exchangeSession(token: token, deviceName: deviceName).profile
+    }
+
+    public func exchangeSession(token: String, deviceName: String) async throws -> SignedInSession {
         var request = try makeRequest(path: "/api/admin/v1/auth/exchange", method: "POST")
         request.httpBody = try encode(ExchangeRequest(token: token, deviceName: deviceName))
         let response: ExchangeResponse = try await decodeResponse(
@@ -267,10 +297,13 @@ public actor APIClient {
             authenticated: false
         )
         try tokenStore.write(response.deviceToken)
-        return AdminProfile(
-            adminId: response.admin.id,
-            email: response.admin.email,
-            via: "bearer"
+        return SignedInSession(
+            profile: AdminProfile(
+                adminId: response.admin.id,
+                email: response.admin.email,
+                via: "bearer"
+            ),
+            expiresAt: Self.parseISODate(response.expiresAt)
         )
     }
 
@@ -279,6 +312,14 @@ public actor APIClient {
         password: String,
         deviceName: String
     ) async throws -> AdminProfile {
+        try await loginSession(email: email, password: password, deviceName: deviceName).profile
+    }
+
+    public func loginSession(
+        email: String,
+        password: String,
+        deviceName: String
+    ) async throws -> SignedInSession {
         var request = try makeRequest(path: "/api/admin/v1/auth/login", method: "POST")
         request.httpBody = try encode(
             LoginRequest(email: email, password: password, deviceName: deviceName)
@@ -288,11 +329,26 @@ public actor APIClient {
             authenticated: false
         )
         try tokenStore.write(response.deviceToken)
-        return AdminProfile(
-            adminId: response.admin.id,
-            email: response.admin.email,
-            via: "bearer"
+        return SignedInSession(
+            profile: AdminProfile(
+                adminId: response.admin.id,
+                email: response.admin.email,
+                via: "bearer"
+            ),
+            expiresAt: Self.parseISODate(response.expiresAt)
         )
+    }
+
+    /// `GET /api/admin/v1/counters`. nil when the server does not have the
+    /// endpoint yet (404), so the caller can hide the card.
+    public func counters() async throws -> AdminCounters? {
+        let request = try makeRequest(path: "/api/admin/v1/counters", method: "GET")
+        do {
+            let counters: AdminCounters = try await decodeResponse(request, authenticated: true)
+            return counters
+        } catch APIError.notFound {
+            return nil
+        }
     }
 
     public func me() async throws -> AdminProfile {
@@ -409,7 +465,14 @@ public actor APIClient {
         )
         var request = makeRequest(url: url, method: "GET")
         request.setValue("application/pdf", forHTTPHeaderField: "Accept")
-        return try await perform(request, authenticated: true, expectsBody: true)
+        // 404 here carries a real reason (`pdf_not_found`: "No signed PDF on
+        // file…"), so it is surfaced as a server error with that message.
+        return try await perform(
+            request,
+            authenticated: true,
+            expectsBody: true,
+            notFoundAsServerError: true
+        )
     }
 
     public func postMessage(filingId: String, body: String) async throws -> FilingMessage {
@@ -512,7 +575,8 @@ public actor APIClient {
     private func perform(
         _ originalRequest: URLRequest,
         authenticated: Bool,
-        expectsBody: Bool
+        expectsBody: Bool,
+        notFoundAsServerError: Bool = false
     ) async throws -> Data {
         var request = originalRequest
         var usedToken: String?
@@ -551,6 +615,14 @@ public actor APIClient {
             throw APIError.unauthorized
         }
         if httpResponse.statusCode == 404 {
+            if notFoundAsServerError,
+               let envelope = try? JSONDecoder().decode(ErrorEnvelope.self, from: data) {
+                throw APIError.server(
+                    code: envelope.error.code,
+                    message: envelope.error.message,
+                    status: 404
+                )
+            }
             throw APIError.notFound
         }
         guard (200..<300).contains(httpResponse.statusCode) else {
@@ -645,6 +717,16 @@ public actor APIClient {
         } catch {
             throw APIError.transport(error)
         }
+    }
+
+    static func parseISODate(_ value: String?) -> Date? {
+        guard let value, !value.isEmpty else { return nil }
+        let withFractionalSeconds = ISO8601DateFormatter()
+        withFractionalSeconds.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        if let date = withFractionalSeconds.date(from: value) { return date }
+        let standard = ISO8601DateFormatter()
+        standard.formatOptions = [.withInternetDateTime]
+        return standard.date(from: value)
     }
 
     static var decoder: JSONDecoder {

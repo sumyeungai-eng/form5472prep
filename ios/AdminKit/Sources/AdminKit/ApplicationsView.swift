@@ -1,17 +1,48 @@
 import SwiftUI
 
+/// Status values per application type (EinStatus / ItinStatus in
+/// prisma/schema.prisma; EXTENSION_STATUS_LABELS in src/lib/form7004.ts).
+public enum ApplicationStatuses {
+    public static func statuses(for type: String) -> [String] {
+        switch type {
+        case "itin":
+            ["RECEIVED", "IN_REVIEW", "DOCS_REQUESTED", "PAYMENT_PENDING", "CAA_SCHEDULED", "W7_SUBMITTED", "COMPLETED", "CANCELLED"]
+        case "extension":
+            ["PAYMENT_PENDING", "IN_REVIEW", "PROCESSING", "COMPLETED", "CANCELLED"]
+        default:
+            ["RECEIVED", "IN_REVIEW", "DOCS_REQUESTED", "PAYMENT_PENDING", "PROCESSING", "COMPLETED", "CANCELLED"]
+        }
+    }
+
+    public static func title(for type: String) -> String {
+        switch type {
+        case "itin": "ITIN"
+        case "extension": "7004"
+        default: "EIN"
+        }
+    }
+}
+
 @MainActor
 public struct ApplicationsView: View {
     @StateObject private var viewModel: ApplicationsViewModel
     @ObservedObject private var authManager: AuthManager
     @State private var selectedApplication: ApplicationSummary?
     @State private var isConfirmingSignOut = false
+    /// A notification asked to open this application once it is listed.
+    @State private var pendingOpenID: String?
+    @Binding private var deepLink: ApplicationDeepLink?
     @Environment(\.scenePhase) private var scenePhase
     private let client: APIClient
 
-    public init(client: APIClient, authManager: AuthManager) {
+    public init(
+        client: APIClient,
+        authManager: AuthManager,
+        deepLink: Binding<ApplicationDeepLink?> = .constant(nil)
+    ) {
         self.client = client
         self.authManager = authManager
+        _deepLink = deepLink
         _viewModel = StateObject(
             wrappedValue: ApplicationsViewModel(client: client, authManager: authManager)
         )
@@ -20,7 +51,7 @@ public struct ApplicationsView: View {
     public var body: some View {
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 14) {
-                AdminScreenHeader("Applications", eyebrow: "EIN & ITIN") {
+                AdminScreenHeader("Applications", eyebrow: "EIN · ITIN · 7004") {
                     AdminAccountMenu(
                         email: signedInEmail,
                         isConfirmingSignOut: $isConfirmingSignOut
@@ -81,9 +112,31 @@ public struct ApplicationsView: View {
             Task { await viewModel.load() }
         }
         .task {
-            if !viewModel.hasLoaded {
+            if !viewModel.hasLoaded, deepLink == nil {
                 await viewModel.load()
             }
+        }
+        .onChange(of: deepLink, initial: true) { _, link in
+            guard let link else { return }
+            deepLink = nil
+            selectedApplication = nil
+            if viewModel.type != link.type {
+                pendingOpenID = link.applicationID
+                // onChange(of: type) resets the filter and reloads.
+                viewModel.type = link.type
+            } else if let id = link.applicationID,
+                      let row = viewModel.items.first(where: { $0.id == id }) {
+                selectedApplication = row
+            } else {
+                pendingOpenID = link.applicationID
+                Task { await viewModel.load() }
+            }
+        }
+        .onChange(of: viewModel.isLoading) { _, isLoading in
+            guard !isLoading, let pendingOpenID, viewModel.loadedType == viewModel.type else { return }
+            // Open the sheet only if the row is in the loaded list.
+            selectedApplication = viewModel.items.first { $0.id == pendingOpenID }
+            self.pendingOpenID = nil
         }
     }
 
@@ -135,6 +188,7 @@ public struct ApplicationsView: View {
             Picker("Application type", selection: $viewModel.type) {
                 Text("EIN").tag("ein")
                 Text("ITIN").tag("itin")
+                Text("7004").tag("extension")
             }
             .pickerStyle(.segmented)
 
@@ -156,9 +210,7 @@ public struct ApplicationsView: View {
     }
 
     private func applicationStatuses(for type: String, includesAll: Bool) -> [String] {
-        var values = type == "ein"
-            ? ["RECEIVED", "IN_REVIEW", "DOCS_REQUESTED", "PAYMENT_PENDING", "PROCESSING", "COMPLETED", "CANCELLED"]
-            : ["RECEIVED", "IN_REVIEW", "DOCS_REQUESTED", "PAYMENT_PENDING", "CAA_SCHEDULED", "W7_SUBMITTED", "COMPLETED", "CANCELLED"]
+        var values = ApplicationStatuses.statuses(for: type)
         if includesAll {
             values.insert("", at: 0)
         }
@@ -258,12 +310,18 @@ private struct ApplicationRow: View {
                 .font(.subheadline)
                 .foregroundStyle(AdminTheme.secondaryText)
                 .textSelection(.enabled)
-            if type == "ein" {
+            if type == "ein" || type == "extension" {
                 Label(
                     application.llcName.flatMap { $0.isEmpty ? nil : $0 } ?? "—",
                     systemImage: "building.2"
                 )
                     .font(.caption)
+                    .foregroundStyle(AdminTheme.secondaryText)
+            }
+            if type == "extension", let taxYear = application.taxYear {
+                Label("Tax year \(String(taxYear))", systemImage: "calendar")
+                    .font(.caption)
+                    .fontDesign(.monospaced)
                     .foregroundStyle(AdminTheme.secondaryText)
             }
             if type == "itin", let reason = application.itinReason, !reason.isEmpty {
@@ -314,7 +372,7 @@ private struct ApplicationDetailSheet: View {
                 VStack(alignment: .leading, spacing: 16) {
                     AdminScreenHeader(
                         application.fullName,
-                        eyebrow: "\(type.uppercased()) APPLICATION"
+                        eyebrow: type == "extension" ? "FORM 7004 ORDER" : "\(type.uppercased()) APPLICATION"
                     )
 
                     VStack(alignment: .leading, spacing: 10) {
@@ -333,7 +391,19 @@ private struct ApplicationDetailSheet: View {
                         ApplicationDetailRow(label: "Phone", value: application.phone)
                         ApplicationDetailRow(label: "LLC name", value: application.llcName)
                         ApplicationDetailRow(label: "LLC state", value: application.llcState)
-                        ApplicationDetailRow(label: "ITIN reason", value: application.itinReason)
+                        if type == "extension" {
+                            ApplicationDetailRow(label: "EIN", value: application.ein)
+                            ApplicationDetailRow(
+                                label: "Tax year",
+                                value: application.taxYear.map { String($0) }
+                            )
+                            ApplicationDetailRow(
+                                label: "Paid",
+                                value: application.paidAt.map(formatted)
+                            )
+                        } else {
+                            ApplicationDetailRow(label: "ITIN reason", value: application.itinReason)
+                        }
                         ApplicationDetailRow(
                             label: "Created",
                             value: formatted(application.createdAt)
@@ -361,15 +431,22 @@ private struct ApplicationDetailSheet: View {
                             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                         }
 
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text(type == "ein" ? "EIN" : "ITIN")
-                                .font(.subheadline.weight(.semibold))
-                            TextField(type == "ein" ? "XX-XXXXXXX" : "9XX-XX-XXXX", text: $edit.identifier)
-                                .textFieldStyle(.roundedBorder)
-                                .autocorrectionDisabled()
-                                .frame(minHeight: 44)
-                                .accessibilityLabel(type == "ein" ? "EIN" : "ITIN")
-                            identifierHint
+                        if edit.editsIdentifier {
+                            VStack(alignment: .leading, spacing: 6) {
+                                Text(type == "ein" ? "EIN" : "ITIN")
+                                    .font(.subheadline.weight(.semibold))
+                                TextField(type == "ein" ? "XX-XXXXXXX" : "9XX-XX-XXXX", text: $edit.identifier)
+                                    .textFieldStyle(.roundedBorder)
+                                    .autocorrectionDisabled()
+                                    .frame(minHeight: 44)
+                                    .accessibilityLabel(type == "ein" ? "EIN" : "ITIN")
+                                identifierHint
+                            }
+                        } else {
+                            Text("Printed fields (EIN, names, address, tax year) are edited on the web admin.")
+                                .font(.caption)
+                                .foregroundStyle(AdminTheme.secondaryText)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
 
                         VStack(alignment: .leading, spacing: 6) {
@@ -385,7 +462,7 @@ private struct ApplicationDetailSheet: View {
                                         .stroke(AdminTheme.cardBorder, lineWidth: 1)
                                 )
                                 .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                            if edit.originalNotes == nil {
+                            if !application.adminNotesKnown {
                                 Text("Existing notes are not shown here. Notes are only sent if you type in this field, and then they replace what is stored.")
                                     .font(.caption)
                                     .foregroundStyle(AdminTheme.secondaryText)
@@ -493,9 +570,7 @@ private struct ApplicationDetailSheet: View {
     }
 
     private var statuses: [String] {
-        let values = type == "ein"
-            ? ["RECEIVED", "IN_REVIEW", "DOCS_REQUESTED", "PAYMENT_PENDING", "PROCESSING", "COMPLETED", "CANCELLED"]
-            : ["RECEIVED", "IN_REVIEW", "DOCS_REQUESTED", "PAYMENT_PENDING", "CAA_SCHEDULED", "W7_SUBMITTED", "COMPLETED", "CANCELLED"]
+        let values = ApplicationStatuses.statuses(for: type)
         // Never let the picker silently show (and save) a different status
         // than the one the application has.
         return values.contains(edit.originalStatus) ? values : [edit.originalStatus] + values

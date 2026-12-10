@@ -126,6 +126,19 @@ public struct FilingRecord: Codable, Sendable, Identifiable {
     public let hasSignedPdf: Bool?
     public let hasFaxedPdf: Bool?
     public let hasCustomerSignature: Bool?
+    // Additive keys (src/app/api/admin/v1/filings/[id]/route.ts). All optional and
+    // decoded leniently: an older or newer server never fails the screen.
+    /// Masked exactly as the server sends it (display only; never copied or shared).
+    public let llcFormationState: String?
+    public let generatedPdfKey: String?
+    public let ownerSsnMasked: String?
+    public let ownerSsnSubmittedAt: Date?
+    public let ownerSsnRequestedAt: Date?
+    public let reviewApprovedAt: Date?
+    public let inReview: Bool?
+    public let released: Bool?
+    public let pdfAccess: String?
+    public let preflight: FilingPreflight?
 
     public init(
         id: String,
@@ -167,7 +180,17 @@ public struct FilingRecord: Codable, Sendable, Identifiable {
         hasGeneratedPdf: Bool? = nil,
         hasSignedPdf: Bool? = nil,
         hasFaxedPdf: Bool? = nil,
-        hasCustomerSignature: Bool? = nil
+        hasCustomerSignature: Bool? = nil,
+        llcFormationState: String? = nil,
+        generatedPdfKey: String? = nil,
+        ownerSsnMasked: String? = nil,
+        ownerSsnSubmittedAt: Date? = nil,
+        ownerSsnRequestedAt: Date? = nil,
+        reviewApprovedAt: Date? = nil,
+        inReview: Bool? = nil,
+        released: Bool? = nil,
+        pdfAccess: String? = nil,
+        preflight: FilingPreflight? = nil
     ) {
         self.id = id
         self.status = status
@@ -209,6 +232,257 @@ public struct FilingRecord: Codable, Sendable, Identifiable {
         self.hasSignedPdf = hasSignedPdf
         self.hasFaxedPdf = hasFaxedPdf
         self.hasCustomerSignature = hasCustomerSignature
+        self.llcFormationState = llcFormationState
+        self.generatedPdfKey = generatedPdfKey
+        self.ownerSsnMasked = ownerSsnMasked
+        self.ownerSsnSubmittedAt = ownerSsnSubmittedAt
+        self.ownerSsnRequestedAt = ownerSsnRequestedAt
+        self.reviewApprovedAt = reviewApprovedAt
+        self.inReview = inReview
+        self.released = released
+        self.pdfAccess = pdfAccess
+        self.preflight = preflight
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case id
+        case status
+        case tier
+        case amountPaid
+        case llcName
+        case llcEin
+        case llcAddress
+        case llcCity
+        case llcState
+        case llcZip
+        case llcCountry
+        case llcDateIncorporated
+        case llcBusinessActivity
+        case llcBusinessCode
+        case ownerName
+        case ownerAddress
+        case ownerCountryCitizenship
+        case ownerCountryTaxResidence
+        case ownerCountryBusiness
+        case ownerFtin
+        case ownerItin
+        case ownerReferenceId
+        case taxYears
+        case isDiirsp
+        case reasonableCauseNarrative
+        case faxService
+        case faxStatus
+        case faxedAt
+        case signedAt
+        case validationStatus
+        case validationCheckedAt
+        case createdAt
+        case updatedAt
+        case partnerId
+        case user
+        case yearData
+        case hasGeneratedPdf
+        case hasSignedPdf
+        case hasFaxedPdf
+        case hasCustomerSignature
+        case llcFormationState
+        case generatedPdfKey
+        case ownerSsnMasked
+        case ownerSsnSubmittedAt
+        case ownerSsnRequestedAt
+        case reviewApprovedAt
+        case inReview
+        case released
+        case pdfAccess
+        case preflight
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(String.self, forKey: .id)
+        status = try container.decode(String.self, forKey: .status)
+        tier = try container.decode(String.self, forKey: .tier)
+        amountPaid = try container.decode(Int.self, forKey: .amountPaid)
+        llcName = try container.decodeIfPresent(String.self, forKey: .llcName)
+        llcEin = try container.decodeIfPresent(String.self, forKey: .llcEin)
+        llcAddress = try container.decodeIfPresent(String.self, forKey: .llcAddress)
+        llcCity = try container.decodeIfPresent(String.self, forKey: .llcCity)
+        llcState = try container.decodeIfPresent(String.self, forKey: .llcState)
+        llcZip = try container.decodeIfPresent(String.self, forKey: .llcZip)
+        llcCountry = try container.decode(String.self, forKey: .llcCountry)
+        llcDateIncorporated = try container.decodeIfPresent(Date.self, forKey: .llcDateIncorporated)
+        llcBusinessActivity = try container.decodeIfPresent(String.self, forKey: .llcBusinessActivity)
+        llcBusinessCode = try container.decodeIfPresent(String.self, forKey: .llcBusinessCode)
+        ownerName = try container.decodeIfPresent(String.self, forKey: .ownerName)
+        ownerAddress = try container.decodeIfPresent(String.self, forKey: .ownerAddress)
+        ownerCountryCitizenship = try container.decodeIfPresent(String.self, forKey: .ownerCountryCitizenship)
+        ownerCountryTaxResidence = try container.decodeIfPresent(String.self, forKey: .ownerCountryTaxResidence)
+        ownerCountryBusiness = try container.decodeIfPresent(String.self, forKey: .ownerCountryBusiness)
+        ownerFtin = try container.decodeIfPresent(String.self, forKey: .ownerFtin)
+        ownerItin = try container.decodeIfPresent(String.self, forKey: .ownerItin)
+        ownerReferenceId = try container.decodeIfPresent(String.self, forKey: .ownerReferenceId)
+        taxYears = try container.decode([Int].self, forKey: .taxYears)
+        isDiirsp = try container.decode(Bool.self, forKey: .isDiirsp)
+        reasonableCauseNarrative = try container.decodeIfPresent(String.self, forKey: .reasonableCauseNarrative)
+        faxService = try container.decode(Bool.self, forKey: .faxService)
+        faxStatus = try container.decodeIfPresent(String.self, forKey: .faxStatus)
+        faxedAt = try container.decodeIfPresent(Date.self, forKey: .faxedAt)
+        signedAt = try container.decodeIfPresent(Date.self, forKey: .signedAt)
+        validationStatus = try container.decodeIfPresent(String.self, forKey: .validationStatus)
+        validationCheckedAt = try container.decodeIfPresent(Date.self, forKey: .validationCheckedAt)
+        createdAt = try container.decode(Date.self, forKey: .createdAt)
+        updatedAt = try container.decode(Date.self, forKey: .updatedAt)
+        partnerId = try container.decodeIfPresent(String.self, forKey: .partnerId)
+        user = try container.decodeIfPresent(FilingUser.self, forKey: .user)
+        yearData = try container.decode([FilingYearData].self, forKey: .yearData)
+        hasGeneratedPdf = try container.decodeIfPresent(Bool.self, forKey: .hasGeneratedPdf)
+        hasSignedPdf = try container.decodeIfPresent(Bool.self, forKey: .hasSignedPdf)
+        hasFaxedPdf = try container.decodeIfPresent(Bool.self, forKey: .hasFaxedPdf)
+        hasCustomerSignature = try container.decodeIfPresent(Bool.self, forKey: .hasCustomerSignature)
+        llcFormationState = try? container.decodeIfPresent(String.self, forKey: .llcFormationState)
+        generatedPdfKey = try? container.decodeIfPresent(String.self, forKey: .generatedPdfKey)
+        ownerSsnMasked = try? container.decodeIfPresent(String.self, forKey: .ownerSsnMasked)
+        ownerSsnSubmittedAt = try? container.decodeIfPresent(Date.self, forKey: .ownerSsnSubmittedAt)
+        ownerSsnRequestedAt = try? container.decodeIfPresent(Date.self, forKey: .ownerSsnRequestedAt)
+        reviewApprovedAt = try? container.decodeIfPresent(Date.self, forKey: .reviewApprovedAt)
+        inReview = try? container.decodeIfPresent(Bool.self, forKey: .inReview)
+        released = try? container.decodeIfPresent(Bool.self, forKey: .released)
+        pdfAccess = try? container.decodeIfPresent(String.self, forKey: .pdfAccess)
+        preflight = try? container.decodeIfPresent(FilingPreflight.self, forKey: .preflight)
+    }
+}
+
+/// `filing.preflight` (src/lib/admin/v1Filing.ts `persistedPreflight`): null when
+/// the filing was never checked. Failures and warnings arrive in one list,
+/// told apart by `severity`. Every key is decoded leniently.
+public struct FilingPreflight: Codable, Sendable, Equatable {
+    public let status: String?
+    public let checkedAt: Date?
+    public let overriddenAt: Date?
+    public let overrideReason: String?
+    public let issues: [PreflightIssue]
+
+    public init(
+        status: String?,
+        checkedAt: Date? = nil,
+        overriddenAt: Date? = nil,
+        overrideReason: String? = nil,
+        issues: [PreflightIssue] = []
+    ) {
+        self.status = status
+        self.checkedAt = checkedAt
+        self.overriddenAt = overriddenAt
+        self.overrideReason = overrideReason
+        self.issues = issues
+    }
+
+    public var failures: [PreflightIssue] { issues.filter { $0.severity != "warning" } }
+    public var warnings: [PreflightIssue] { issues.filter { $0.severity == "warning" } }
+    public var isFailed: Bool { status == "failed" }
+    public var isPassed: Bool { status == "passed" }
+    public var isOverridden: Bool {
+        overriddenAt != nil && !(overrideReason ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case status, checkedAt, overriddenAt, overrideReason
+        case issues = "failures"
+    }
+
+    private struct LossyIssue: Decodable {
+        let value: PreflightIssue?
+        init(from decoder: Decoder) throws {
+            value = try? PreflightIssue(from: decoder)
+        }
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        status = try? container.decodeIfPresent(String.self, forKey: .status)
+        checkedAt = try? container.decodeIfPresent(Date.self, forKey: .checkedAt)
+        overriddenAt = try? container.decodeIfPresent(Date.self, forKey: .overriddenAt)
+        overrideReason = try? container.decodeIfPresent(String.self, forKey: .overrideReason)
+        let lossy = (try? container.decodeIfPresent([LossyIssue].self, forKey: .issues)) ?? nil
+        issues = (lossy ?? []).compactMap(\.value)
+    }
+}
+
+public struct PreflightIssue: Codable, Sendable, Equatable, Identifiable {
+    public var id: String { "\(severity):\(code):\(message)" }
+    public let code: String
+    /// "failure" or "warning".
+    public let severity: String
+    public let message: String
+
+    public init(code: String, severity: String, message: String) {
+        self.code = code
+        self.severity = severity
+        self.message = message
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case code, severity, message
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        message = try container.decode(String.self, forKey: .message)
+        code = (try? container.decodeIfPresent(String.self, forKey: .code)) ?? "unknown"
+        severity = (try? container.decodeIfPresent(String.self, forKey: .severity)) ?? "failure"
+    }
+}
+
+/// `GET /api/admin/v1/counters` (src/lib/admin/counters.ts). Every count is
+/// optional so a renamed or missing key hides one line, not the card.
+public struct AdminCounters: Codable, Sendable, Equatable {
+    public let filingsInReview: Int?
+    public let unfinishedDrafts: Int?
+    public let applicationsAwaiting: Int?
+    public let unreadMessages: Int?
+    public let unreadFaxes: Int?
+    public let openQuestions: Int?
+
+    public init(
+        filingsInReview: Int? = nil,
+        unfinishedDrafts: Int? = nil,
+        applicationsAwaiting: Int? = nil,
+        unreadMessages: Int? = nil,
+        unreadFaxes: Int? = nil,
+        openQuestions: Int? = nil
+    ) {
+        self.filingsInReview = filingsInReview
+        self.unfinishedDrafts = unfinishedDrafts
+        self.applicationsAwaiting = applicationsAwaiting
+        self.unreadMessages = unreadMessages
+        self.unreadFaxes = unreadFaxes
+        self.openQuestions = openQuestions
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case filingsInReview, unfinishedDrafts, applicationsAwaiting
+        case unreadMessages, unreadFaxes, openQuestions
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        filingsInReview = try? container.decodeIfPresent(Int.self, forKey: .filingsInReview)
+        unfinishedDrafts = try? container.decodeIfPresent(Int.self, forKey: .unfinishedDrafts)
+        applicationsAwaiting = try? container.decodeIfPresent(Int.self, forKey: .applicationsAwaiting)
+        unreadMessages = try? container.decodeIfPresent(Int.self, forKey: .unreadMessages)
+        unreadFaxes = try? container.decodeIfPresent(Int.self, forKey: .unreadFaxes)
+        openQuestions = try? container.decodeIfPresent(Int.self, forKey: .openQuestions)
+    }
+
+    /// (label, count) for every count the server sent, in display order.
+    public var rows: [(label: String, count: Int)] {
+        [
+            ("In review", filingsInReview),
+            ("Unfinished drafts", unfinishedDrafts),
+            ("Applications awaiting", applicationsAwaiting),
+            ("Unread messages", unreadMessages),
+            ("Unread faxes", unreadFaxes),
+            ("Open questions", openQuestions),
+        ].compactMap { label, count in count.map { (label, $0) } }
     }
 }
 
@@ -311,6 +585,12 @@ public struct ApplicationSummary: Codable, Sendable, Identifiable {
     public let itinReason: String?
     public let itin: String?
     public let adminNotes: String?
+    /// Form 7004 (extension) rows only (src/app/api/admin/v1/applications/rows.ts).
+    public let taxYear: Int?
+    public let paidAt: Date?
+    /// True when the server sent the `adminNotes` key, so a nil value really
+    /// means "no notes" (an older list endpoint did not return notes at all).
+    public let adminNotesKnown: Bool
 
     public init(
         id: String,
@@ -325,7 +605,10 @@ public struct ApplicationSummary: Codable, Sendable, Identifiable {
         ein: String?,
         itinReason: String?,
         itin: String?,
-        adminNotes: String?
+        adminNotes: String?,
+        taxYear: Int? = nil,
+        paidAt: Date? = nil,
+        adminNotesKnown: Bool? = nil
     ) {
         self.id = id
         self.createdAt = createdAt
@@ -340,6 +623,34 @@ public struct ApplicationSummary: Codable, Sendable, Identifiable {
         self.itinReason = itinReason
         self.itin = itin
         self.adminNotes = adminNotes
+        self.taxYear = taxYear
+        self.paidAt = paidAt
+        self.adminNotesKnown = adminNotesKnown ?? (adminNotes != nil)
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case id, createdAt, updatedAt, fullName, email, phone, status
+        case llcName, llcState, ein, itinReason, itin, adminNotes, taxYear, paidAt
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(String.self, forKey: .id)
+        createdAt = try container.decode(Date.self, forKey: .createdAt)
+        updatedAt = try container.decode(Date.self, forKey: .updatedAt)
+        fullName = try container.decode(String.self, forKey: .fullName)
+        email = try container.decode(String.self, forKey: .email)
+        phone = try container.decodeIfPresent(String.self, forKey: .phone)
+        status = try container.decode(String.self, forKey: .status)
+        llcName = try container.decodeIfPresent(String.self, forKey: .llcName)
+        llcState = try container.decodeIfPresent(String.self, forKey: .llcState)
+        ein = try container.decodeIfPresent(String.self, forKey: .ein)
+        itinReason = try container.decodeIfPresent(String.self, forKey: .itinReason)
+        itin = try container.decodeIfPresent(String.self, forKey: .itin)
+        adminNotes = try? container.decodeIfPresent(String.self, forKey: .adminNotes)
+        taxYear = try? container.decodeIfPresent(Int.self, forKey: .taxYear)
+        paidAt = try? container.decodeIfPresent(Date.self, forKey: .paidAt)
+        adminNotesKnown = container.contains(.adminNotes)
     }
 }
 
@@ -359,6 +670,10 @@ public struct FilingActionResult: Codable, Sendable {
     public let releaseWarning: String?
     public let note: String?
     public let faxJobId: String?
+    /// approveForSignature: why the ready-to-sign email failed.
+    public let emailError: String?
+    /// rerunPreflight: "passed" or "failed".
+    public let status: String?
 
     public init(
         replayed: Bool,
@@ -371,7 +686,9 @@ public struct FilingActionResult: Codable, Sendable {
         overrideCleared: Bool? = nil,
         releaseWarning: String? = nil,
         note: String? = nil,
-        faxJobId: String? = nil
+        faxJobId: String? = nil,
+        emailError: String? = nil,
+        status: String? = nil
     ) {
         self.replayed = replayed
         self.ok = ok
@@ -384,11 +701,14 @@ public struct FilingActionResult: Codable, Sendable {
         self.releaseWarning = releaseWarning
         self.note = note
         self.faxJobId = faxJobId
+        self.emailError = emailError
+        self.status = status
     }
 
     private enum CodingKeys: String, CodingKey {
         case replayed, ok, emailSent, emailSkipped, pdfAttached, preflightStatus
         case draftOnly, overrideCleared, releaseWarning, note, faxJobId
+        case emailError, status
     }
 
     public init(from decoder: Decoder) throws {
@@ -404,6 +724,8 @@ public struct FilingActionResult: Codable, Sendable {
         releaseWarning = try? container.decodeIfPresent(String.self, forKey: .releaseWarning)
         note = try? container.decodeIfPresent(String.self, forKey: .note)
         faxJobId = try? container.decodeIfPresent(String.self, forKey: .faxJobId)
+        emailError = try? container.decodeIfPresent(String.self, forKey: .emailError)
+        status = try? container.decodeIfPresent(String.self, forKey: .status)
     }
 
     /// Partial outcomes the server reported alongside success. A non-empty list
@@ -414,16 +736,18 @@ public struct FilingActionResult: Codable, Sendable {
             result.append("The server did not confirm the action completed.")
         }
         if emailSent == false {
-            result.append(
-                emailSkipped == true
-                    ? "No email was sent to the customer."
-                    : "The customer email was not sent."
-            )
+            if emailSkipped == true {
+                result.append("No email was sent to the customer.")
+            } else if let emailError, !emailError.isEmpty {
+                result.append("The customer email was not sent: \(emailError)")
+            } else {
+                result.append("The customer email was not sent.")
+            }
         }
         if pdfAttached == false {
             result.append("The email went out without the PDF attached.")
         }
-        if preflightStatus == "failed" {
+        if preflightStatus == "failed" || status == "failed" {
             result.append("Pre-flight checks failed on the new package. Review it before releasing.")
         }
         if overrideCleared == true {
@@ -525,7 +849,10 @@ public extension ApplicationSummary {
             ein: apply(update.ein, to: ein),
             itinReason: itinReason,
             itin: apply(update.itin, to: itin),
-            adminNotes: apply(update.adminNotes, to: adminNotes)
+            adminNotes: apply(update.adminNotes, to: adminNotes),
+            taxYear: taxYear,
+            paidAt: paidAt,
+            adminNotesKnown: adminNotesKnown || update.adminNotes != .absent
         )
     }
 }

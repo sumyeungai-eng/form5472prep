@@ -106,22 +106,25 @@ extension APIClientTests {
         #expect(data == expected)
     }
 
-    @Test func filingPdfMaps404ToNotFound() async {
+    @Test func filingPdfKeepsThe404Reason() async {
         let client = makeOperationsClient()
         StubURLProtocol.install { request in
             stubResponse(
                 url: request.url!,
                 status: 404,
-                body: #"{"error":{"code":"not_found","message":"PDF not found"}}"#
+                body: #"{"error":{"code":"pdf_not_found","message":"No faxed PDF on file for this filing"}}"#
             )
         }
         defer { StubURLProtocol.reset() }
 
+        // G2: the PDF route's 404 carries the real reason; it is kept.
         do {
             _ = try await client.filingPdf(id: "filing_1", kind: "faxed")
-            Issue.record("Expected notFound")
-        } catch APIError.notFound {
-            // Expected.
+            Issue.record("Expected pdf_not_found")
+        } catch let APIError.server(code, message, status) {
+            #expect(code == "pdf_not_found")
+            #expect(message == "No faxed PDF on file for this filing")
+            #expect(status == 404)
         } catch {
             Issue.record("Unexpected error: \(error)")
         }

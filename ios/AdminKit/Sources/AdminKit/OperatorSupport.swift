@@ -92,7 +92,7 @@ public struct ApplicationEditState: Equatable, Sendable {
 
     /// True once the operator touched the notes field. Notes are only sent
     /// when edited, so saving a status change can never wipe existing notes
-    /// (the list endpoint does not return them).
+    /// (an older list endpoint did not return them).
     public private(set) var notesEdited = false
 
     public init(application: ApplicationSummary, type: String) {
@@ -106,8 +106,14 @@ public struct ApplicationEditState: Equatable, Sendable {
         notesEdited = false
     }
 
+    /// Form 7004 orders: status and notes only (the PATCH route refuses ein).
+    public var editsIdentifier: Bool {
+        type == "ein" || type == "itin"
+    }
+
     public var identifierValidation: IdentifierValidation.Result {
-        IdentifierValidation.validate(identifier, type: type)
+        guard editsIdentifier else { return .empty }
+        return IdentifierValidation.validate(identifier, type: type)
     }
 
     public var changedFields: [String: JSONValue] {
@@ -117,7 +123,9 @@ public struct ApplicationEditState: Equatable, Sendable {
         }
 
         let original = (originalIdentifier ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        switch identifierValidation {
+        // Form 7004 orders never send an identifier (`.invalid` sends nothing).
+        let validation: IdentifierValidation.Result = editsIdentifier ? identifierValidation : .invalid("")
+        switch validation {
         case .empty:
             if !original.isEmpty {
                 fields[type] = .string("")

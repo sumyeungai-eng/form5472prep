@@ -5,23 +5,23 @@ public struct SettingsView: View {
     private let client: APIClient
     @ObservedObject private var authManager: AuthManager
     @ObservedObject private var pushManager: PushManager
+    @ObservedObject private var appLock: AppLockManager
 
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.scenePhase) private var scenePhase
     @State private var isConfirmingSignOut = false
-    @State private var isUpdatingNotifications = false
-    @State private var notificationsEnabled = false
-    @State private var feedbackMessage: String?
-    @State private var feedbackIsError = false
     @State private var serverHost = "—"
 
     public init(
         client: APIClient,
         authManager: AuthManager,
-        pushManager: PushManager = .shared
+        pushManager: PushManager = .shared,
+        appLock: AppLockManager = .shared
     ) {
         self.client = client
         self.authManager = authManager
         self.pushManager = pushManager
+        self.appLock = appLock
     }
 
     public var body: some View {
@@ -36,6 +36,7 @@ public struct SettingsView: View {
 
                 accountCard
                 notificationsCard
+                securityCard
                 aboutCard
             }
             .padding(.horizontal, 16)
@@ -60,25 +61,12 @@ public struct SettingsView: View {
         .task {
             serverHost = await client.baseURLHost()
             await pushManager.refreshAuthorizationStatus()
-            notificationsEnabled = pushManager.state == .registered
         }
-        .onChange(of: pushManager.state) { _, newState in
-            switch newState {
-            case .registered:
-                notificationsEnabled = true
-                feedbackMessage = "Notifications are enabled."
-                feedbackIsError = false
-            case .denied:
-                notificationsEnabled = false
-            case .unknown, .notRegistered:
-                break
+        .onChange(of: scenePhase) { _, newPhase in
+            // The operator may have changed permission in iOS Settings.
+            if newPhase == .active {
+                Task { await pushManager.refreshAuthorizationStatus() }
             }
-        }
-        .onChange(of: pushManager.lastErrorMessage) { _, message in
-            guard let message else { return }
-            notificationsEnabled = false
-            feedbackMessage = message
-            feedbackIsError = true
         }
     }
 
@@ -101,6 +89,14 @@ public struct SettingsView: View {
                 value: "Signed in via \(profile?.via.capitalized ?? "Unknown")",
                 systemImage: "checkmark.shield"
             )
+            if let expiresAt = authManager.sessionExpiresAt {
+                Divider().overlay(AdminTheme.cardBorder)
+                infoRow(
+                    label: "Session",
+                    value: "Session expires \(expiresAt.formatted(date: .abbreviated, time: .shortened))",
+                    systemImage: "clock"
+                )
+            }
         }
         .card()
     }
@@ -112,41 +108,105 @@ public struct SettingsView: View {
             Toggle(
                 "Order & status alerts",
                 isOn: Binding(
-                    get: { notificationsEnabled },
+                    get: { pushManager.alertsEnabled },
                     set: { enabled in
-                        updateNotifications(enabled)
+                        Task { await pushManager.setAlertsEnabled(enabled) }
                     }
                 )
             )
             .font(.body.weight(.semibold))
-            .disabled(isUpdatingNotifications || pushManager.state == .denied)
-            .accessibilityHint("Controls alerts for order and filing status changes")
+            .disabled(pushManager.isWorking)
+            .accessibilityHint("Controls alerts for orders, signatures, faxes and messages")
 
-            if isUpdatingNotifications {
+            Divider().overlay(AdminTheme.cardBorder)
+            infoRow(
+                label: "iOS permission",
+                value: pushManager.permission.label,
+                systemImage: "bell.badge"
+            )
+            if pushManager.alertsEnabled, pushManager.permission == .denied {
+                Label(
+                    "Alerts are on here but off in iOS Settings, so nothing will arrive. Turn them on in Settings › Notifications.",
+                    systemImage: "exclamationmark.triangle.fill"
+                )
+                .font(.footnote)
+                .foregroundStyle(dangerColor)
+                .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Divider().overlay(AdminTheme.cardBorder)
+            infoRow(
+                label: "Last server registration",
+                value: registrationSummary,
+                systemImage: registrationIcon
+            )
+            Divider().overlay(AdminTheme.cardBorder)
+            infoRow(
+                label: "APNs environment",
+                value: pushManager.environment.label,
+                systemImage: "antenna.radiowaves.left.and.right"
+            )
+
+            if pushManager.isWorking {
                 Label("Updating notification settings…", systemImage: "arrow.triangle.2.circlepath")
                     .font(.footnote)
                     .foregroundStyle(AdminTheme.secondaryText)
-            } else if pushManager.state == .denied {
-                Label(
-                    "Enable notifications in iOS Settings",
-                    systemImage: "gearshape"
-                )
-                .font(.footnote)
-                .foregroundStyle(AdminTheme.secondaryText)
-                .fixedSize(horizontal: false, vertical: true)
-            } else if let feedbackMessage {
-                Label(
-                    feedbackMessage,
-                    systemImage: feedbackIsError
-                        ? "exclamationmark.triangle.fill"
-                        : "checkmark.circle.fill"
-                )
-                .font(.footnote)
-                .foregroundStyle(feedbackColor)
-                .fixedSize(horizontal: false, vertical: true)
+            } else if let message = pushManager.lastErrorMessage {
+                Label(message, systemImage: "exclamationmark.triangle.fill")
+                    .font(.footnote)
+                    .foregroundStyle(dangerColor)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .card()
+    }
+
+    private var registrationSummary: String {
+        guard let record = pushManager.lastRegistration else {
+            return pushManager.alertsEnabled ? "Not registered yet" : "Never registered"
+        }
+        let when = record.date.formatted(date: .abbreviated, time: .shortened)
+        return record.succeeded
+            ? "\(record.message) · \(when)"
+            : "Failed · \(when)\n\(record.message)"
+    }
+
+    private var registrationIcon: String {
+        guard let record = pushManager.lastRegistration else { return "icloud.slash" }
+        return record.succeeded ? "checkmark.icloud" : "exclamationmark.icloud"
+    }
+
+    private var securityCard: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            cardHeading("App lock", eyebrow: "SECURITY")
+            Toggle(
+                "Require \(appLock.methodName)",
+                isOn: Binding(
+                    get: { appLock.enabled },
+                    set: { appLock.setEnabled($0) }
+                )
+            )
+            .font(.body.weight(.semibold))
+            .disabled(!appLock.deviceHasPasscode)
+            Text(lockExplanation)
+                .font(.footnote)
+                .foregroundStyle(appLock.deviceHasPasscode ? AdminTheme.secondaryText : dangerColor)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .card()
+    }
+
+    private var lockExplanation: String {
+        if !appLock.deviceHasPasscode {
+            return "This device has no passcode, so the app cannot lock. Set a passcode in iOS Settings to protect customer data."
+        }
+        return appLock.enabled
+            ? "Asked when the app opens and after more than 2 minutes in the background."
+            : "Off: anyone holding this unlocked phone can open the app."
+    }
+
+    private var dangerColor: Color {
+        colorScheme == .dark ? AdminTheme.dangerOnDark : AdminTheme.danger
     }
 
     private var aboutCard: some View {
@@ -161,8 +221,8 @@ public struct SettingsView: View {
             )
             Divider().overlay(AdminTheme.cardBorder)
             infoRow(
-                label: "Environment",
-                value: "\(PushManager.apnsEnvironment.capitalized) · \(serverHost)",
+                label: "Server",
+                value: serverHost,
                 systemImage: "network"
             )
         }
@@ -198,42 +258,6 @@ public struct SettingsView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .accessibilityElement(children: .combine)
-    }
-
-    private func updateNotifications(_ enabled: Bool) {
-        notificationsEnabled = enabled
-        feedbackMessage = nil
-        feedbackIsError = false
-        isUpdatingNotifications = true
-
-        Task {
-            defer { isUpdatingNotifications = false }
-            do {
-                if enabled {
-                    try await pushManager.enable()
-                    if pushManager.state == .denied {
-                        notificationsEnabled = false
-                    } else if pushManager.state != .registered {
-                        feedbackMessage = "Waiting for iOS to finish registration…"
-                    }
-                } else {
-                    try await pushManager.disable()
-                    notificationsEnabled = false
-                    feedbackMessage = "Notifications are off."
-                }
-            } catch {
-                notificationsEnabled = !enabled
-                feedbackMessage = AdminFormatting.errorMessage(for: error)
-                feedbackIsError = true
-            }
-        }
-    }
-
-    private var feedbackColor: Color {
-        if feedbackIsError {
-            return colorScheme == .dark ? AdminTheme.dangerOnDark : AdminTheme.danger
-        }
-        return colorScheme == .dark ? AdminTheme.successOnDark : AdminTheme.success
     }
 
     private var appName: String {

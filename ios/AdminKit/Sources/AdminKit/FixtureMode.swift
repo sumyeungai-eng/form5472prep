@@ -71,6 +71,9 @@ final class FixtureURLProtocol: URLProtocol, @unchecked Sendable {
         // src/app/api/admin/v1/dashboard/route.ts -> lib/admin/reporting.ts
         case ("GET", "/api/admin/v1/dashboard"):
             return json(dashboardJSON)
+        // src/app/api/admin/v1/counters/route.ts -> lib/admin/counters.ts
+        case ("GET", "/api/admin/v1/counters"):
+            return json(countersJSON)
         // src/app/api/admin/v1/filings/route.ts
         case ("GET", "/api/admin/v1/filings"):
             return json(filingsJSON)
@@ -78,6 +81,14 @@ final class FixtureURLProtocol: URLProtocol, @unchecked Sendable {
         case ("GET", let pdfPath)
             where pdfPath.hasPrefix("/api/admin/v1/filings/")
                 && pdfPath.hasSuffix("/pdf"):
+            // An owner SSN on file: the v1 route refuses the PDF (403).
+            if pdfPath.contains("fixture_filing_003") {
+                return (
+                    403,
+                    "application/json",
+                    Data(#"{"error":{"code":"web_admin_only","message":"This package shows the owner's SSN. Open it on the admin website."}}"#.utf8)
+                )
+            }
             return (200, "application/pdf", tinyPDFData())
         // src/app/api/admin/v1/filings/[id]/actions/route.ts: { ...result, replayed }
         case ("POST", let actionPath)
@@ -101,7 +112,11 @@ final class FixtureURLProtocol: URLProtocol, @unchecked Sendable {
         // src/app/api/admin/v1/applications/route.ts: the row keys differ by type.
         case ("GET", "/api/admin/v1/applications"):
             let type = query.first(where: { $0.name == "type" })?.value
-            return json(type == "itin" ? itinApplicationsJSON : einApplicationsJSON)
+            switch type {
+            case "itin": return json(itinApplicationsJSON)
+            case "extension": return json(extensionApplicationsJSON)
+            default: return json(einApplicationsJSON)
+            }
         // src/app/api/admin/v1/applications/[type]/[id]/route.ts
         case ("PATCH", let applicationPath)
             where applicationPath.hasPrefix("/api/admin/v1/applications/"):
@@ -160,7 +175,12 @@ final class FixtureURLProtocol: URLProtocol, @unchecked Sendable {
         let components = path.split(separator: "/")
         let type = components.dropLast().last.map(String.init) ?? "ein"
         let id = components.last.map(String.init) ?? "fixture_application"
-        let row = (type == "itin" ? itinFixtureRows : einFixtureRows).first { $0.id == id }
+        let rows = switch type {
+        case "itin": itinFixtureRows
+        case "extension": extensionFixtureRows
+        default: einFixtureRows
+        }
+        let row = rows.first { $0.id == id }
         let status = fields["status"] as? String ?? row?.status ?? "IN_REVIEW"
         func stored(_ key: String, current: String?) -> String {
             if let sent = fields[key] as? String {
@@ -184,6 +204,11 @@ final class FixtureURLProtocol: URLProtocol, @unchecked Sendable {
         FixtureApplicationRow(id: "fixture_application_ein_002", status: "IN_REVIEW", identifier: nil, adminNotes: "Waiting for state confirmation."),
         FixtureApplicationRow(id: "fixture_application_ein_003", status: "COMPLETED", identifier: "88-7654321", adminNotes: "EIN issued and delivered."),
         FixtureApplicationRow(id: "fixture_application_ein_004", status: "CANCELLED", identifier: nil, adminNotes: nil),
+    ]
+
+    private static let extensionFixtureRows = [
+        FixtureApplicationRow(id: "fixture_application_ext_001", status: "IN_REVIEW", identifier: "88-1234567", adminNotes: nil),
+        FixtureApplicationRow(id: "fixture_application_ext_002", status: "COMPLETED", identifier: "85-7654321", adminNotes: "Faxed 3 Mar; confirmation emailed."),
     ]
 
     private static let itinFixtureRows = [
@@ -268,6 +293,13 @@ final class FixtureURLProtocol: URLProtocol, @unchecked Sendable {
             "W7_SUBMITTED": 5,
             "COMPLETED": 11,
             "CANCELLED": 0
+          },
+          "extension": {
+            "PAYMENT_PENDING": 1,
+            "IN_REVIEW": 3,
+            "PROCESSING": 1,
+            "COMPLETED": 14,
+            "CANCELLED": 0
           }
         },
         "needsAttention": [
@@ -317,7 +349,11 @@ final class FixtureURLProtocol: URLProtocol, @unchecked Sendable {
             "taxYears": [2024],
             "amountPaid": 0,
             "updatedAt": "2026-07-20T10:20:30.123Z",
-            "customerEmail": null
+            "customerEmail": null,
+            "tier": "standard",
+            "paidAt": null,
+            "reviewApprovedAt": null,
+            "inReview": false
           },
           {
             "id": "fixture_filing_002",
@@ -326,7 +362,11 @@ final class FixtureURLProtocol: URLProtocol, @unchecked Sendable {
             "taxYears": [2024],
             "amountPaid": 14900,
             "updatedAt": "2026-07-20T09:15:14.123Z",
-            "customerEmail": "marina.chen@example.com"
+            "customerEmail": "marina.chen@example.com",
+            "tier": "express",
+            "paidAt": "2026-07-20T09:10:00.000Z",
+            "reviewApprovedAt": null,
+            "inReview": true
           },
           {
             "id": "fixture_filing_003",
@@ -335,7 +375,11 @@ final class FixtureURLProtocol: URLProtocol, @unchecked Sendable {
             "taxYears": [2023],
             "amountPaid": 19900,
             "updatedAt": "2026-07-19T18:42:08.123Z",
-            "customerEmail": "diego@northstar-imports.example.com"
+            "customerEmail": "diego@northstar-imports.example.com",
+            "tier": "standard",
+            "paidAt": "2026-07-18T08:00:00.000Z",
+            "reviewApprovedAt": null,
+            "inReview": true
           },
           {
             "id": "fixture_filing_004",
@@ -344,7 +388,11 @@ final class FixtureURLProtocol: URLProtocol, @unchecked Sendable {
             "taxYears": [2022, 2023, 2024],
             "amountPaid": 29900,
             "updatedAt": "2026-07-19T15:33:21.123Z",
-            "customerEmail": "an.extremely.long.customer.email.address.for.testing.layout@some-long-domain-name.example.com"
+            "customerEmail": "an.extremely.long.customer.email.address.for.testing.layout@some-long-domain-name.example.com",
+            "tier": "standard",
+            "paidAt": "2026-07-02T08:30:00.000Z",
+            "reviewApprovedAt": "2026-07-19T14:30:00.000Z",
+            "inReview": false
           },
           {
             "id": "fixture_filing_005",
@@ -353,7 +401,11 @@ final class FixtureURLProtocol: URLProtocol, @unchecked Sendable {
             "taxYears": [2024],
             "amountPaid": 17900,
             "updatedAt": "2026-07-18T12:07:44.123Z",
-            "customerEmail": "owner@cedarpeak.example.com"
+            "customerEmail": "owner@cedarpeak.example.com",
+            "tier": "standard",
+            "paidAt": "2026-07-01T10:00:00.000Z",
+            "reviewApprovedAt": "2026-07-10T10:00:00.000Z",
+            "inReview": false
           },
           {
             "id": "fixture_filing_006",
@@ -362,7 +414,11 @@ final class FixtureURLProtocol: URLProtocol, @unchecked Sendable {
             "taxYears": [2023],
             "amountPaid": 24900,
             "updatedAt": "2026-07-17T16:55:02.123Z",
-            "customerEmail": "aisha.khan@example.com"
+            "customerEmail": "aisha.khan@example.com",
+            "tier": "standard",
+            "paidAt": "2026-06-20T10:00:00.000Z",
+            "reviewApprovedAt": "2026-06-25T10:00:00.000Z",
+            "inReview": false
           },
           {
             "id": "fixture_filing_007",
@@ -371,7 +427,11 @@ final class FixtureURLProtocol: URLProtocol, @unchecked Sendable {
             "taxYears": [2024],
             "amountPaid": 22800,
             "updatedAt": "2026-07-16T11:28:39.123Z",
-            "customerEmail": "finance@redwoodglobal.example.com"
+            "customerEmail": "finance@redwoodglobal.example.com",
+            "tier": "express",
+            "paidAt": "2026-07-05T10:00:00.000Z",
+            "reviewApprovedAt": "2026-07-06T10:00:00.000Z",
+            "inReview": false
           },
           {
             "id": "fixture_filing_008",
@@ -380,7 +440,11 @@ final class FixtureURLProtocol: URLProtocol, @unchecked Sendable {
             "taxYears": [2024],
             "amountPaid": 16900,
             "updatedAt": "2026-07-15T08:19:53.123Z",
-            "customerEmail": "operations@ellcname.example.com"
+            "customerEmail": "operations@ellcname.example.com",
+            "tier": "standard",
+            "paidAt": "2026-07-01T10:00:00.000Z",
+            "reviewApprovedAt": null,
+            "inReview": false
           },
           {
             "id": "fixture_filing_009",
@@ -389,7 +453,11 @@ final class FixtureURLProtocol: URLProtocol, @unchecked Sendable {
             "taxYears": [2022],
             "amountPaid": 14900,
             "updatedAt": "2026-07-14T20:41:17.123Z",
-            "customerEmail": "lucas@junipercoast.example.com"
+            "customerEmail": "lucas@junipercoast.example.com",
+            "tier": "express",
+            "paidAt": "2026-07-14T20:30:00.000Z",
+            "reviewApprovedAt": null,
+            "inReview": false
           },
           {
             "id": "fixture_filing_010",
@@ -398,7 +466,11 @@ final class FixtureURLProtocol: URLProtocol, @unchecked Sendable {
             "taxYears": [2023, 2024],
             "amountPaid": 27800,
             "updatedAt": "2026-07-13T14:12:36.123Z",
-            "customerEmail": "mei.lin@example.com"
+            "customerEmail": "mei.lin@example.com",
+            "tier": "standard",
+            "paidAt": "2026-06-01T10:00:00.000Z",
+            "reviewApprovedAt": "2026-06-03T10:00:00.000Z",
+            "inReview": false
           },
           {
             "id": "fixture_filing_011",
@@ -407,7 +479,11 @@ final class FixtureURLProtocol: URLProtocol, @unchecked Sendable {
             "taxYears": [2024],
             "amountPaid": 0,
             "updatedAt": "2026-07-12T10:05:05.123Z",
-            "customerEmail": "nora@silverfern.example.com"
+            "customerEmail": "nora@silverfern.example.com",
+            "tier": "standard",
+            "paidAt": null,
+            "reviewApprovedAt": null,
+            "inReview": false
           },
           {
             "id": "fixture_filing_012",
@@ -416,7 +492,11 @@ final class FixtureURLProtocol: URLProtocol, @unchecked Sendable {
             "taxYears": [2024],
             "amountPaid": 18900,
             "updatedAt": "2026-07-11T17:24:48.123Z",
-            "customerEmail": "samir@mosaicridge.example.com"
+            "customerEmail": "samir@mosaicridge.example.com",
+            "tier": "standard",
+            "paidAt": "2026-07-09T10:00:00.000Z",
+            "reviewApprovedAt": null,
+            "inReview": false
           }
         ],
         "nextCursor": null
@@ -424,8 +504,8 @@ final class FixtureURLProtocol: URLProtocol, @unchecked Sendable {
     }
     """#
 
-    // GET /applications?type=ein: id, createdAt, updatedAt, fullName, email,
-    // llcName, status, ein, phone, llcState (no notes, no ITIN keys).
+    // GET /applications?type=ein (applications/rows.ts einRow): id, createdAt,
+    // updatedAt, fullName, email, llcName, status, ein, phone, llcState, adminNotes.
     static let einApplicationsJSON = #"""
     {
       "data": {
@@ -440,7 +520,8 @@ final class FixtureURLProtocol: URLProtocol, @unchecked Sendable {
             "status": "CANCELLED",
             "ein": null,
             "phone": "+420 777 123 456",
-            "llcState": null
+            "llcState": null,
+            "adminNotes": null
           },
           {
             "id": "fixture_application_ein_003",
@@ -452,7 +533,8 @@ final class FixtureURLProtocol: URLProtocol, @unchecked Sendable {
             "status": "COMPLETED",
             "ein": "88-7654321",
             "phone": "+91 98765 43210",
-            "llcState": "NM"
+            "llcState": "NM",
+            "adminNotes": "EIN issued and delivered."
           },
           {
             "id": "fixture_application_ein_002",
@@ -464,7 +546,8 @@ final class FixtureURLProtocol: URLProtocol, @unchecked Sendable {
             "status": "IN_REVIEW",
             "ein": null,
             "phone": null,
-            "llcState": "DE"
+            "llcState": "DE",
+            "adminNotes": "Waiting for state confirmation."
           },
           {
             "id": "fixture_application_ein_001",
@@ -476,7 +559,8 @@ final class FixtureURLProtocol: URLProtocol, @unchecked Sendable {
             "status": "RECEIVED",
             "ein": null,
             "phone": "+34 612 345 678",
-            "llcState": "WY"
+            "llcState": "WY",
+            "adminNotes": null
           }
         ],
         "nextCursor": null
@@ -484,8 +568,8 @@ final class FixtureURLProtocol: URLProtocol, @unchecked Sendable {
     }
     """#
 
-    // GET /applications?type=itin: id, createdAt, updatedAt, fullName, email,
-    // phone, itinReason, status, itin (no notes, no LLC/EIN keys).
+    // GET /applications?type=itin (applications/rows.ts itinRow): id, createdAt,
+    // updatedAt, fullName, email, phone, itinReason, status, itin, adminNotes.
     static let itinApplicationsJSON = #"""
     {
       "data": {
@@ -499,7 +583,8 @@ final class FixtureURLProtocol: URLProtocol, @unchecked Sendable {
             "phone": "+33 6 12 34 56 78",
             "itinReason": "Receiving U.S.-source partnership income",
             "status": "IN_REVIEW",
-            "itin": null
+            "itin": null,
+            "adminNotes": null
           },
           {
             "id": "fixture_application_itin_003",
@@ -510,7 +595,8 @@ final class FixtureURLProtocol: URLProtocol, @unchecked Sendable {
             "phone": "+234 803 555 0198",
             "itinReason": "U.S. federal tax return filing",
             "status": "COMPLETED",
-            "itin": "912-70-4567"
+            "itin": "912-70-4567",
+            "adminNotes": "ITIN issued."
           },
           {
             "id": "fixture_application_itin_002",
@@ -521,7 +607,8 @@ final class FixtureURLProtocol: URLProtocol, @unchecked Sendable {
             "phone": null,
             "itinReason": "Claiming a tax treaty benefit",
             "status": "W7_SUBMITTED",
-            "itin": null
+            "itin": null,
+            "adminNotes": null
           },
           {
             "id": "fixture_application_itin_001",
@@ -532,10 +619,67 @@ final class FixtureURLProtocol: URLProtocol, @unchecked Sendable {
             "phone": "+52 55 1234 5678",
             "itinReason": "Federal tax reporting for a U.S. single-member LLC",
             "status": "DOCS_REQUESTED",
-            "itin": null
+            "itin": null,
+            "adminNotes": "Customer documents requested."
           }
         ],
         "nextCursor": null
+      }
+    }
+    """#
+
+    // GET /applications?type=extension (applications/rows.ts extensionRow):
+    // the EIN row keys plus taxYear (int|null) and paidAt (string|null).
+    static let extensionApplicationsJSON = #"""
+    {
+      "data": {
+        "items": [
+          {
+            "id": "fixture_application_ext_002",
+            "createdAt": "2027-02-27T09:12:00.000Z",
+            "updatedAt": "2027-03-03T16:40:00.000Z",
+            "fullName": "Hana Kobayashi",
+            "email": "hana@sakura-trading.example.com",
+            "llcName": "Sakura Trading LLC",
+            "status": "COMPLETED",
+            "ein": "85-7654321",
+            "phone": null,
+            "llcState": "WY",
+            "adminNotes": "Faxed 3 Mar; confirmation emailed.",
+            "taxYear": 2026,
+            "paidAt": "2027-02-27T09:15:00.000Z"
+          },
+          {
+            "id": "fixture_application_ext_001",
+            "createdAt": "2027-03-10T07:30:00.000Z",
+            "updatedAt": "2027-03-10T07:31:00.000Z",
+            "fullName": "Harbor & Pine Consulting LLC",
+            "email": "nadia.rahman@example.com",
+            "llcName": "Harbor & Pine Consulting LLC",
+            "status": "IN_REVIEW",
+            "ein": "88-1234567",
+            "phone": "+65 8123 4567",
+            "llcState": "DE",
+            "adminNotes": null,
+            "taxYear": 2026,
+            "paidAt": "2027-03-10T07:31:00.000Z"
+          }
+        ],
+        "nextCursor": null
+      }
+    }
+    """#
+
+    // src/lib/admin/counters.ts getAdminCounters
+    static let countersJSON = #"""
+    {
+      "data": {
+        "filingsInReview": 2,
+        "unfinishedDrafts": 9,
+        "applicationsAwaiting": 9,
+        "unreadMessages": 3,
+        "unreadFaxes": 1,
+        "openQuestions": 4
       }
     }
     """#
@@ -640,16 +784,69 @@ final class FixtureURLProtocol: URLProtocol, @unchecked Sendable {
     }
     """#
 
+    /// Per-filing differences in the detail fixture, so `-AdminFixtures`
+    /// shows each Review & release state: 002 ready to release (express, in
+    /// review), 003 pre-flight failed with an owner SSN on file (PDFs web
+    /// only), CONFIRMED filings offer the fax confirmation resend, the rest
+    /// are released and awaiting signature.
+    private struct DetailVariant {
+        var status = "SIGNATURE_PENDING"
+        var tier = "standard"
+        var reviewApprovedAt = #""2026-07-19T14:30:00.000Z""#
+        var inReview = false
+        var preflight = #"{"status":"passed","checkedAt":"2026-07-19T14:20:10.000Z","overriddenAt":null,"overrideReason":null,"failures":[{"code":"W46","severity":"warning","message":"Business activity text is shorter than the IRS usually expects."}]}"#
+        var ownerSsnMasked = "null"
+        var ownerSsnRequestedAt = "null"
+        var ownerSsnSubmittedAt = "null"
+        var hasSignedPdf = true
+        var hasCustomerSignature = true
+
+        var released: Bool { reviewApprovedAt != "null" }
+        var pdfAccess: String { ownerSsnMasked == "null" ? "app" : "web_only" }
+    }
+
+    private static func detailVariant(id: String) -> DetailVariant {
+        var variant = DetailVariant()
+        switch id {
+        case "fixture_filing_002":
+            variant.status = "PAID"
+            variant.tier = "express"
+            variant.reviewApprovedAt = "null"
+            variant.inReview = true
+            variant.preflight = #"{"status":"passed","checkedAt":"2026-07-20T09:12:00.000Z","overriddenAt":null,"overrideReason":null,"failures":[]}"#
+            variant.hasSignedPdf = false
+            variant.hasCustomerSignature = false
+        case "fixture_filing_003":
+            variant.status = "PDF_GENERATED"
+            variant.reviewApprovedAt = "null"
+            variant.preflight = #"{"status":"failed","checkedAt":"2026-07-19T14:20:10.000Z","overriddenAt":null,"overrideReason":null,"failures":[{"code":"A38","severity":"failure","message":"2023 Part V line item has no amount."},{"code":"A12","severity":"failure","message":"Owner address has no postal code."},{"code":"W42","severity":"warning","message":"Reasonable cause text is long; check it fits the attachment."}]}"#
+            variant.ownerSsnMasked = #""•••-••-6789""#
+            variant.ownerSsnRequestedAt = #""2026-07-18T09:00:00.000Z""#
+            variant.ownerSsnSubmittedAt = #""2026-07-18T21:14:00.000Z""#
+            variant.hasSignedPdf = false
+            variant.hasCustomerSignature = false
+        case "fixture_filing_006", "fixture_filing_010":
+            variant.status = "CONFIRMED"
+        case "fixture_filing_007":
+            variant.status = "FAXED"
+            variant.tier = "express"
+        default:
+            break
+        }
+        return variant
+    }
+
     private static func filingDetailJSON(id: String) -> String {
         let encodedIDData = try! JSONEncoder().encode(id)
         let encodedID = String(decoding: encodedIDData, as: UTF8.self)
+        let variant = detailVariant(id: id)
         return #"""
         {
           "data": {
             "filing": {
               "id": \#(encodedID),
-              "status": "SIGNATURE_PENDING",
-              "tier": "PREMIUM",
+              "status": "\#(variant.status)",
+              "tier": "\#(variant.tier)",
               "amountPaid": 29900,
               "llcName": "Harbor & Pine Consulting LLC",
               "llcEin": "88-1234567",
@@ -669,9 +866,9 @@ final class FixtureURLProtocol: URLProtocol, @unchecked Sendable {
               "ownerCountryBusiness": "SG",
               "ownerFtin": "S1234567D",
               "ownerItin": null,
-              "ownerSsnMasked": null,
-              "ownerSsnSubmittedAt": null,
-              "ownerSsnRequestedAt": null,
+              "ownerSsnMasked": \#(variant.ownerSsnMasked),
+              "ownerSsnSubmittedAt": \#(variant.ownerSsnSubmittedAt),
+              "ownerSsnRequestedAt": \#(variant.ownerSsnRequestedAt),
               "ownerReferenceId": "OWNER-NR-2024",
               "taxYears": [2023, 2024],
               "isDiirsp": false,
@@ -687,9 +884,14 @@ final class FixtureURLProtocol: URLProtocol, @unchecked Sendable {
               "partnerId": "fixture_partner_001",
               "hasGeneratedPdf": true,
               "generatedPdfKey": "filings/fixture/unsigned_v3.pdf",
-              "hasSignedPdf": true,
+              "hasSignedPdf": \#(variant.hasSignedPdf),
               "hasFaxedPdf": false,
-              "hasCustomerSignature": true,
+              "hasCustomerSignature": \#(variant.hasCustomerSignature),
+              "reviewApprovedAt": \#(variant.reviewApprovedAt),
+              "inReview": \#(variant.inReview),
+              "released": \#(variant.released),
+              "pdfAccess": "\#(variant.pdfAccess)",
+              "preflight": \#(variant.preflight),
               "user": {
                 "id": "fixture_user_004",
                 "email": "nadia.rahman@example.com"
