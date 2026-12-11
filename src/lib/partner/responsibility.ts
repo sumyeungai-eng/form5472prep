@@ -4,6 +4,8 @@
 // filing's status (plus the one bit of extra context, whether the client has
 // already been invited, that splits DRAFT two ways).
 
+import { clientFaxStatus, FAX_IN_PROGRESS_STATUSES } from "@/lib/fax/clientStatus";
+
 export type Court = "you" | "client" | "irs" | "done";
 
 export type Responsibility = { court: Court; label: string; hint: string };
@@ -13,9 +15,9 @@ export type Responsibility = { court: Court; label: string; hint: string };
 // "you" and "client" because responsibilityFor further splits it by whether
 // the client has been invited to fill it in.
 export const COURT_STATUSES: Record<Exclude<Court, "done"> | "done", string[]> = {
-  you: ["DRAFT", "PAID", "PDF_GENERATED", "FAILED"],
+  you: ["DRAFT", "PAID", "PDF_GENERATED"],
   client: ["DRAFT", "SIGNATURE_PENDING"],
-  irs: ["SIGNED_UPLOADED", "FAXED"],
+  irs: ["SIGNED_UPLOADED", ...FAX_IN_PROGRESS_STATUSES],
   done: ["CONFIRMED"],
 };
 
@@ -24,6 +26,18 @@ export function responsibilityFor(f: {
   clientInviteSentAt: Date | null;
   signedPdfKey: string | null;
 }): Responsibility {
+  const delivery = clientFaxStatus(f.status);
+  if (delivery === "in_progress") {
+    return {
+      court: "irs",
+      label: "Filing with the IRS",
+      hint: "Faxed, waiting on confirmation",
+    };
+  }
+  if (delivery === "delivered") {
+    return { court: "done", label: "Confirmed", hint: "Filed and confirmed" };
+  }
+
   switch (f.status) {
     case "DRAFT":
       return f.clientInviteSentAt
@@ -36,12 +50,6 @@ export function responsibilityFor(f: {
       return { court: "client", label: "With your client", hint: "Waiting for their signature" };
     case "SIGNED_UPLOADED":
       return { court: "irs", label: "Filing with the IRS", hint: "Ready to fax" };
-    case "FAXED":
-      return { court: "irs", label: "Filing with the IRS", hint: "Faxed, waiting on confirmation" };
-    case "CONFIRMED":
-      return { court: "done", label: "Confirmed", hint: "Filed and confirmed" };
-    case "FAILED":
-      return { court: "you", label: "Needs you", hint: "Filing failed, needs attention" };
     default:
       return { court: "you", label: "Needs you", hint: "Check this filing" };
   }

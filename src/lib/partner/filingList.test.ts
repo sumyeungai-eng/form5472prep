@@ -118,13 +118,23 @@ describe("partnerFilingWhere", () => {
     });
   });
 
-  it("court=you matches PAID/PDF_GENERATED/FAILED plus DRAFT-without-invite", () => {
+  it.each(["FAXED", "FAILED"])("merges the %s filter into Faxed", (status) => {
+    const query = parsePartnerQuery({ status });
+    expect(query.status).toBe("FAXED");
+    expect(partnerFilingWhere("p1", query)).toEqual({
+      partnerId: "p1",
+      partnerHidden: false,
+      status: { in: ["FAXED", "FAILED"] },
+    });
+  });
+
+  it("court=you matches PAID/PDF_GENERATED plus DRAFT-without-invite", () => {
     const query = parsePartnerQuery({ court: "you" });
     expect(partnerFilingWhere("p1", query)).toEqual({
       partnerId: "p1",
       partnerHidden: false,
       OR: [
-        { status: { in: ["PAID", "PDF_GENERATED", "FAILED"] } },
+        { status: { in: ["PAID", "PDF_GENERATED"] } },
         { status: "DRAFT", clientInviteSentAt: null },
       ],
     });
@@ -142,12 +152,12 @@ describe("partnerFilingWhere", () => {
     });
   });
 
-  it("court=irs matches SIGNED_UPLOADED/FAXED with a plain status-in filter", () => {
+  it("court=irs matches SIGNED_UPLOADED/FAXED/FAILED with a plain status-in filter", () => {
     const query = parsePartnerQuery({ court: "irs" });
     expect(partnerFilingWhere("p1", query)).toEqual({
       partnerId: "p1",
       partnerHidden: false,
-      status: { in: ["SIGNED_UPLOADED", "FAXED"] },
+      status: { in: ["SIGNED_UPLOADED", "FAXED", "FAILED"] },
     });
   });
 
@@ -177,7 +187,7 @@ describe("partnerFilingWhere", () => {
       AND: [
         {
           OR: [
-            { status: { in: ["PAID", "PDF_GENERATED", "FAILED"] } },
+            { status: { in: ["PAID", "PDF_GENERATED"] } },
             { status: "DRAFT", clientInviteSentAt: null },
           ],
         },
@@ -196,7 +206,7 @@ describe("partnerFilingWhere", () => {
     expect(partnerFilingWhere("p1", query)).toEqual({
       partnerId: "p1",
       partnerHidden: false,
-      status: { in: ["SIGNED_UPLOADED", "FAXED"] },
+      status: { in: ["SIGNED_UPLOADED", "FAXED", "FAILED"] },
       OR: [
         { llcName: { contains: "acme", mode: "insensitive" } },
         { user: { email: { contains: "acme", mode: "insensitive" } } },

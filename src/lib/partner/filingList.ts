@@ -1,4 +1,5 @@
 import { FilingStatus, Prisma } from "@prisma/client";
+import { clientFaxStatus, clientFilingStatus, FAX_IN_PROGRESS_STATUSES } from "@/lib/fax/clientStatus";
 import { COURT_STATUSES, type Court } from "./responsibility";
 
 export const PARTNER_PAGE_SIZE = 25;
@@ -44,7 +45,7 @@ export function parsePartnerQuery(
 } {
   const qRaw = firstValue(searchParams.q)?.trim() ?? "";
   const statusRaw = firstValue(searchParams.status)?.trim() ?? "";
-  const status = statusRaw && isFilingStatus(statusRaw) ? statusRaw : null;
+  const status = isFilingStatus(statusRaw) ? clientFilingStatus(statusRaw) : null;
   const archivedRaw = firstValue(searchParams.archived);
   const archived = archivedRaw === "1" || archivedRaw === "true";
   const page = parsePage(firstValue(searchParams.page));
@@ -74,7 +75,7 @@ export function partnerFilingWhere(
     // "you" and "client" both fold DRAFT in, split by whether the client has
     // been invited. Scope that split to DRAFT rows only (via OR), rather
     // than a flat top-level `clientInviteSentAt` filter — that field is set
-    // once and never cleared, so a PAID/PDF_GENERATED/FAILED filing that
+    // once and never cleared, so a PAID/PDF_GENERATED filing that
     // went through the client-intake flow while it was still a DRAFT still
     // has it set, and a flat filter would wrongly hide (or wrongly keep) it.
     if (query.court === "you") {
@@ -91,7 +92,9 @@ export function partnerFilingWhere(
       where.status = { in: statuses };
     }
   } else if (query.status && isFilingStatus(query.status)) {
-    where.status = query.status;
+    where.status = clientFaxStatus(query.status) === "in_progress"
+      ? { in: [...FAX_IN_PROGRESS_STATUSES] }
+      : query.status;
   }
 
   const q = query.q.trim();

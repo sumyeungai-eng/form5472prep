@@ -81,7 +81,6 @@
     "weWillFaxItToTheIRSOgdenPIN": "Wir faxen die Unterlagen in Kürze an die IRS Ogden PIN Unit. Sobald sie versandt sind, erhalten Sie eine E-Mail.",
     "weFaxToTheIRS": "Wir faxen an den IRS",
     "deliveredToTheIRS": "Dem IRS zugestellt ✓",
-    "theLastFaxAttemptDidnTGoThroughOur": "Der letzte Faxversuch war nicht erfolgreich. Unser Team wurde benachrichtigt und kümmert sich darum.",
     "sendingToTheIRSWeLlEmailYouAs": "Versand an den IRS — wir informieren Sie per E-Mail, sobald das Fax zugestellt ist.",
     "faxReference": "Fax-Referenz: {reference}",
     "downloadIRSFaxReceiptPDF": "IRS-Faxbeleg herunterladen (PDF)",
@@ -191,9 +190,7 @@
     "faxedDetail": "Die Übertragung läuft. Sobald das Fax zugestellt ist, erhalten Sie eine E-Mail.",
     "download": "Ihre eingereichten Unterlagen herunterladen",
     "confirmedTitle": "Dem IRS zugestellt ✓",
-    "confirmedDetail": "Ihre Einreichung wurde erfolgreich gefaxt. Der IRS bestätigt gefaxte 5472-Einreichungen nicht. Sie müssen daher nichts weiter unternehmen.",
-    "failedTitle": "Es ist ein Problem aufgetreten",
-    "failedDetail": "Das Fax wurde nicht erfolgreich übertragen. Unser Team wurde benachrichtigt und wird sich innerhalb eines Werktages bei Ihnen melden."
+    "confirmedDetail": "Ihre Einreichung wurde erfolgreich gefaxt. Der IRS bestätigt gefaxte 5472-Einreichungen nicht. Sie müssen daher nichts weiter unternehmen."
   },
   "documents": {
     "yourFiledDocuments": "Ihre eingereichten Unterlagen",

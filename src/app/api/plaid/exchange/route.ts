@@ -108,7 +108,7 @@ export async function POST(req: Request) {
       await alertServerError({
         path: "/api/plaid/exchange",
         digest: "plaid-item-remove-failed",
-        message: `Plaid item removal failed: itemId=${itemId}, error_code=${code ?? "unknown"}`,
+        identifiers: { itemId },
       }).catch(() => {});
     }
   }
@@ -127,7 +127,7 @@ export async function POST(req: Request) {
     await alertServerError({
       path: "/api/plaid/exchange",
       digest: "plaid-connection-persist-failed",
-      message: `Plaid import metadata save failed: filingId=${filing.id}, itemId=${itemId}`,
+      identifiers: { filingId: filing.id, itemId },
     }).catch(() => {});
   }
   return response;

@@ -11,7 +11,8 @@ import { PartnerFilingRow } from "./PartnerFilingRow";
 import { PartnerBrandCard } from "./PartnerBrandCard";
 import { portalOrigin } from "@/lib/partner/portalHost";
 import { PARTNER_PAGE_SIZE, pageCount, parsePartnerQuery, partnerFilingWhere } from "@/lib/partner/filingList";
-import { responsibilityFor, type Court } from "@/lib/partner/responsibility";
+import { COURT_STATUSES, responsibilityFor, type Court } from "@/lib/partner/responsibility";
+import { clientFilingStatus } from "@/lib/fax/clientStatus";
 
 export const dynamic = "force-dynamic";
 
@@ -27,7 +28,6 @@ const STATUS: Record<string, { label: string }> = {
   SIGNED_UPLOADED: { label: "Ready to fax" },
   FAXED: { label: "Faxed" },
   CONFIRMED: { label: "Confirmed" },
-  FAILED: { label: "Failed" },
 };
 
 function buildHref(base: Record<string, string | undefined>, overrides: Record<string, string | undefined>) {
@@ -83,9 +83,9 @@ export default async function PartnerDashboard({
   const draftAwaitingYou = Math.max(0, draftTotal - draftInvitedCount);
 
   const courtCounts: Record<Court, number> = {
-    you: draftAwaitingYou + statusCount("PAID") + statusCount("PDF_GENERATED") + statusCount("FAILED"),
+    you: draftAwaitingYou + statusCount("PAID") + statusCount("PDF_GENERATED"),
     client: draftInvitedCount + statusCount("SIGNATURE_PENDING"),
-    irs: statusCount("SIGNED_UPLOADED") + statusCount("FAXED"),
+    irs: COURT_STATUSES.irs.reduce((sum, status) => sum + statusCount(status), 0),
     done: statusCount("CONFIRMED"),
   };
   const wholeBookTotal = statusGroups.reduce((sum, g) => sum + g._count, 0);
@@ -237,7 +237,7 @@ export default async function PartnerDashboard({
                     court={responsibility.court}
                     responsibilityLabel={responsibility.label}
                     responsibilityHint={responsibility.hint}
-                    status={f.status}
+                    status={clientFilingStatus(f.status)}
                     hasSignature={!!f.signaturePngKey || !!f.signedPdfKey}
                     signedPdfKey={f.signedPdfKey}
                     archived={f.partnerHidden}

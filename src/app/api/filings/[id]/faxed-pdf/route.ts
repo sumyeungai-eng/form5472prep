@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getFilingAccess } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import { getPdf } from "@/lib/storage";
+import { clientFaxStatus } from "@/lib/fax/clientStatus";
 
 export const runtime = "nodejs";
 
@@ -12,12 +13,12 @@ export async function GET(_: Request, { params }: { params: { id: string } }) {
   }
   const filing = await prisma.filing.findUnique({
     where: { id: access.filing.id },
-    select: { llcName: true, taxYears: true, faxedAt: true, faxedPdfKey: true, signedPdfKey: true },
+    select: { llcName: true, taxYears: true, status: true, faxedAt: true, faxedPdfKey: true, signedPdfKey: true },
   });
   // A signed or reviewed package alone is never evidence that it was faxed.
   // Older orders lack the frozen snapshot; only those use the signed copy.
   const key = filing?.faxedPdfKey ?? filing?.signedPdfKey;
-  if (!filing?.faxedAt || !key) {
+  if (!filing?.faxedAt || clientFaxStatus(filing.status) !== "delivered" || !key) {
     return NextResponse.json({ error: "Filed PDF not available yet" }, { status: 404 });
   }
 

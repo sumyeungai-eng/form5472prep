@@ -1,6 +1,7 @@
 import { useTranslations, useLocale } from "next-intl";
 import Link from "next/link";
-import { CheckCircle2, Clock, AlertCircle, FileCheck2 } from "lucide-react";
+import { CheckCircle2, Clock, FileCheck2 } from "lucide-react";
+import { clientFaxStatus } from "@/lib/fax/clientStatus";
 
 type Props = {
   filingId: string;
@@ -69,7 +70,7 @@ const IN_REVIEW_VIEW: View = {
 };
 
 function viewFor(status: string): View {
-  switch (status) {
+  switch (clientFaxStatus(status) ?? status) {
     case "DRAFT":
       return {
         bg: "bg-slate-50",
@@ -130,7 +131,7 @@ function viewFor(status: string): View {
         headline: "portal.banners.signedTitle",
         detail: "portal.banners.signedDetail",
       };
-    case "FAXED":
+    case "in_progress":
       return {
         bg: "bg-cyan-50",
         border: "border-cyan-200",
@@ -140,9 +141,8 @@ function viewFor(status: string): View {
         iconNode: <Clock className="h-5 w-5" />,
         headline: "portal.banners.faxedTitle",
         detail: "portal.banners.faxedDetail",
-        action: { label: "portal.banners.download", href: "/filings/:id#documents" },
       };
-    case "CONFIRMED":
+    case "delivered":
       return {
         bg: "bg-emerald-50",
         border: "border-emerald-200",
@@ -154,17 +154,6 @@ function viewFor(status: string): View {
         detail: "portal.banners.confirmedDetail",
         action: { label: "portal.banners.download", href: "/filings/:id#documents" },
         actionStyle: "text-emerald-700",
-      };
-    case "FAILED":
-      return {
-        bg: "bg-red-50",
-        border: "border-red-200",
-        title: "text-red-900",
-        body: "text-red-800",
-        icon: "text-red-600",
-        iconNode: <AlertCircle className="h-5 w-5" />,
-        headline: "portal.banners.failedTitle",
-        detail: "portal.banners.failedDetail",
       };
     default:
       return {

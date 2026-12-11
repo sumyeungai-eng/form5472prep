@@ -81,7 +81,6 @@
     "weWillFaxItToTheIRSOgdenPIN": "我们将尽快把文件传真至 IRS Ogden PIN Unit，发送后会立即通过电子邮件通知您。",
     "weFaxToTheIRS": "我们代您传真至 IRS",
     "deliveredToTheIRS": "已送达 IRS ✓",
-    "theLastFaxAttemptDidnTGoThroughOur": "上次传真未成功。我们的团队已收到通知，并会跟进处理。",
     "sendingToTheIRSWeLlEmailYouAs": "正在发送至 IRS — 送达后我们会立即通过电子邮件通知您。",
     "faxReference": "传真参考编号：{reference}",
     "downloadIRSFaxReceiptPDF": "下载 IRS 传真回执（PDF）",
@@ -191,9 +190,7 @@
     "faxedDetail": "正在传输中。送达后，您会立即收到电子邮件通知。",
     "download": "下载您的已申报文件",
     "confirmedTitle": "已送达 IRS ✓",
-    "confirmedDetail": "您的申报已成功通过传真发送。IRS 不会对传真提交的 5472 申报发出确认通知，因此您无需采取进一步行动。",
-    "failedTitle": "发送遇到问题",
-    "failedDetail": "传真发送未成功。我们的团队已收到通知，将在一个工作日内与您联系。"
+    "confirmedDetail": "您的申报已成功通过传真发送。IRS 不会对传真提交的 5472 申报发出确认通知，因此您无需采取进一步行动。"
   },
   "documents": {
     "yourFiledDocuments": "您的已申报文件",

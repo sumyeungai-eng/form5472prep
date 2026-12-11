@@ -105,7 +105,7 @@ describe("Plaid one-time import", () => {
     expect(mocks.alert).toHaveBeenCalledExactlyOnceWith({
       path: "/api/plaid/exchange",
       digest: "plaid-item-remove-failed",
-      message: "Plaid item removal failed: itemId=item-1, error_code=INTERNAL_SERVER_ERROR",
+      identifiers: { itemId: "item-1" },
     });
     expect(JSON.stringify(mocks.alert.mock.calls)).not.toContain(accessToken);
     expect(JSON.stringify(vi.mocked(console.warn).mock.calls)).not.toContain(accessToken);
@@ -238,7 +238,7 @@ describe("Plaid one-time import", () => {
     expect(mocks.alert).toHaveBeenCalledExactlyOnceWith({
       path: "/api/plaid/exchange",
       digest: "plaid-connection-persist-failed",
-      message: "Plaid import metadata save failed: filingId=filing-1, itemId=item-1",
+      identifiers: { filingId: "filing-1", itemId: "item-1" },
     });
     expect(JSON.stringify(mocks.alert.mock.calls)).not.toContain(accessToken);
   });
@@ -265,8 +265,8 @@ describe("Plaid one-time import", () => {
     expect(mocks.alert).toHaveBeenCalledTimes(2);
     expect(mocks.alert.mock.calls.map(([alert]) => alert.digest)).toEqual([digest, digest]);
     mocks.alert.mock.calls.forEach(([alert], index) => {
-      expect(alert.message).toContain(`itemId=item-${index + 1}`);
-      if (stage === "persistence") expect(alert.message).toContain(`filingId=filing-${index + 1}`);
+      expect(alert.identifiers.itemId).toBe(`item-${index + 1}`);
+      if (stage === "persistence") expect(alert.identifiers.filingId).toBe(`filing-${index + 1}`);
     });
   });
 });

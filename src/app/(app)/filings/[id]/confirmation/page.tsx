@@ -7,6 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { PrintButton } from "./PrintButton";
 import { PartnerFilingBar } from "@/components/PartnerFilingBar";
 import { requiresReasonableCause } from "@/lib/completeness";
+import { clientFaxStatus } from "@/lib/fax/clientStatus";
 
 export const dynamic = "force-dynamic";
 
@@ -20,7 +21,8 @@ export default async function FilingConfirmationPage({ params }: { params: { id:
   const filing = await prisma.filing.findUnique({ where: { id: owned.id } });
   if (!filing) notFound();
 
-  const isDelivered = filing.status === "CONFIRMED";
+  const isDelivered = clientFaxStatus(filing.status) === "delivered";
+  const statusText = isDelivered ? t("portal.filing.filingDelivered") : t("portal.filing.filingProgress");
   const owningPartner = await partnerOwnsFiling(filing.id);
   const needsReasonableCause = requiresReasonableCause(
     {
@@ -54,11 +56,11 @@ export default async function FilingConfirmationPage({ params }: { params: { id:
       <div className="print:hidden mb-6">
         <FiledDocumentsCard
           filingId={filing.id}
-          isFiled={filing.status === "FAXED" || filing.status === "CONFIRMED"}
-          hasFiledForms={!!filing.faxedAt && !!(filing.faxedPdfKey || filing.signedPdfKey)}
-          hasFaxedPdf={!!filing.faxedPdfKey}
-          hasFaxReceipt={!!filing.faxedAt && !!filing.faxConfirmationKey}
-          hasDistinctSignedCopy={!!filing.faxedAt && !!filing.faxedPdfKey && !!filing.signedPdfKey && filing.faxedPdfKey !== filing.signedPdfKey}
+          isFiled={isDelivered}
+          hasFiledForms={isDelivered && !!filing.faxedAt && !!(filing.faxedPdfKey || filing.signedPdfKey)}
+          hasFaxedPdf={isDelivered && !!filing.faxedPdfKey}
+          hasFaxReceipt={isDelivered && !!filing.faxedAt && !!filing.faxConfirmationKey}
+          hasDistinctSignedCopy={isDelivered && !!filing.faxedAt && !!filing.faxedPdfKey && !!filing.signedPdfKey && filing.faxedPdfKey !== filing.signedPdfKey}
         />
       </div>
 
@@ -76,7 +78,7 @@ export default async function FilingConfirmationPage({ params }: { params: { id:
         </div>
 
         <h1 className="text-2xl font-semibold text-slate-900 mb-2">
-          {isDelivered ? t("portal.filing.filingDelivered") : t("portal.filing.filingProgress")}
+          {statusText}
         </h1>
         <p className="text-slate-600 mb-8">
           {isDelivered
@@ -101,8 +103,7 @@ export default async function FilingConfirmationPage({ params }: { params: { id:
           <Row label={t("portal.filing.ownerCountry")} value={filing.ownerCountryTaxResidence} />
           <Row label={t("portal.filing.faxedTo")} value="IRS Ogden PIN Unit · +1 855-887-7737" />
           <Row label={t("portal.filing.faxJobID")} value={filing.faxJobId} mono />
-          <Row label={t("portal.filing.status")} value={t.has(`domain.filingStatus.${filing.status}`) ? t(`domain.filingStatus.${filing.status}`) : filing.status} />
-          {isDelivered && <Row label={t("portal.filing.delivered")} value={filing.updatedAt.toLocaleString(locale, { timeZone: "UTC" })} />}
+          <Row label={t("portal.filing.status")} value={statusText} />
         </dl>
 
         <div className="mt-8 pt-6 border-t border-slate-200 text-xs text-slate-500 leading-relaxed">

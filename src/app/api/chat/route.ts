@@ -5,6 +5,7 @@ import { getOwnedFiling } from "@/lib/session";
 import { rateLimit, clientIp, tooManyRequests } from "@/lib/rateLimit";
 import { EXTENSION_PRICE_CENTS, getTiersForSource } from "@/lib/pricing";
 import { formatPrice } from "@/lib/utils";
+import { clientFaxStatus } from "@/lib/fax/clientStatus";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -325,19 +326,19 @@ async function loadFilingContext(filingId: string): Promise<string | null> {
 
   const activeTiers = getTiersForSource(filing.funnelSource);
   const tier = activeTiers[filing.tier as keyof typeof activeTiers]?.label ?? filing.tier;
+  const delivery = clientFaxStatus(filing.status);
   return [
     `CURRENT FILING CONTEXT (caller owns this filing — answer their questions about it):`,
     `- Filing ID (last 6): ${filing.id.slice(-6)}`,
     `- LLC: ${filing.llcName ?? "(not set)"}`,
     `- Tier: ${tier}`,
     `- Tax years: ${filing.taxYears.join(", ") || "(none)"}`,
-    `- Status: ${filing.status}`,
+    `- Status: ${delivery ?? filing.status}`,
     `- Late filing with a reasonable-cause statement: ${filing.isDiirsp ? "yes" : "no"}`,
     `- Fax service purchased: ${filing.faxService ? "yes" : "no"}`,
     `- PDF generated: ${filing.generatedPdfKey ? "yes" : "no"}`,
     `- Signed in portal: ${filing.signedPdfKey ? "yes" : "no"}`,
-    `- Fax job: ${filing.faxJobId ? `submitted (status: ${filing.faxStatus ?? "unknown"})` : "not yet submitted"}`,
-    `- Fax receipt PDF available to download: ${filing.faxConfirmationKey ? "yes" : "no"}`,
+    `- Fax receipt PDF available to download: ${delivery === "delivered" && filing.faxConfirmationKey ? "yes" : "no"}`,
     `- Missing required fields: ${missing.length ? missing.join(", ") : "none"}`,
     `- Year-data rows: ${filing.yearData.map((y) => y.taxYear).join(", ") || "(none)"}`,
     ``,

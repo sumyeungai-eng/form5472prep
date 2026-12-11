@@ -10,8 +10,8 @@ vi.mock("@/lib/env", () => ({ env: { appUrl: "https://www.form5472prep.com" } })
 import { deliverOrderAlert, notifyPaidOrderTelegram, orderAlertText, sendAdminTelegram, type OrderAlert } from "./telegram";
 import type Stripe from "stripe";
 const order: OrderAlert = {
-  id: "filing:123", service: "Form 5472", customer: "Example LLC", email: "test@example.com",
-  amountCents: 14900, currency: "usd", adminPath: "/admin/filings/123", details: "Tax years: 2025",
+  id: "filing:123", service: "Form 5472",
+  amountCents: 14900, currency: "usd", adminPath: "/admin/filings/123",
 };
 const session = (overrides = {}) => ({
   id: "cs_live", payment_intent: "pi_live", payment_status: "paid", livemode: true,
@@ -69,16 +69,22 @@ describe("Telegram delivery", () => {
     expect(await deliverOrderAlert(order)).toBe(false);
     expect(JSON.stringify(vi.mocked(console.error).mock.calls)).not.toContain("secret-token");
   });
-  it("bounds user input and removes newlines", () => {
-    const text = orderAlertText({ ...order, customer: "A\nB" + "x".repeat(5000) });
-    expect(text).toContain("Customer / company: A B"); expect(text.length).toBeLessThan(1500);
+  it("only formats approved order fields even if the object carries personal data", () => {
+    const extra = { customer: "Example LLC", email: "test@example.com", details: "private details" };
+    expect(orderAlertText({ ...order, ...extra })).toBe([
+      "New paid order — Form5472 Prep", "Service: Form 5472", "Paid: $149.00", "Order: filing:123",
+      "https://www.form5472prep.com/admin/filings/123",
+    ].join("\n"));
   });
 });
 describe("paid-order routing", () => {
-  it("uses Stripe's actual paid amount and includes filing years", async () => {
+  it("uses Stripe's actual paid amount and filing identifiers", async () => {
     expect(await notifyPaidOrderTelegram(session())).toBe(true);
     const body = JSON.parse(vi.mocked(fetch).mock.calls[0][1]!.body as string);
-    expect(body.text).toContain("Express filing"); expect(body.text).toContain("$298.00"); expect(body.text).toContain("2024, 2025");
+    expect(body.text).toContain("Express filing");
+    expect(body.text).toContain("$298.00");
+    expect(body.text).toContain("Order: filing:123");
+    expect(body.text).not.toMatch(/Example LLC|test@example\.com|2024|2025/);
   });
   it.each(["ein", "itin"])("covers %s paid applications without exporting tax identity data", async (type) => {
     const app = { id: "app1", fullName: "Alex", email: "alex@example.com", stripePaymentId: "pi_live", ...(type === "ein" ? { llcName: "Example LLC" } : {}) };
@@ -87,8 +93,10 @@ describe("paid-order routing", () => {
     const body = JSON.parse(vi.mocked(fetch).mock.calls[0][1]!.body as string);
     expect(body.text).toContain(`/admin/applications/${type}/app1`);
     expect(body.text).toContain(`${type.toUpperCase()} application`);
+    expect(body.text).toContain(`Order: ${type}:app1`);
+    expect(body.text).not.toMatch(/Alex|Example LLC|alex@example\.com/);
   });
-  it("alerts a paid Form 7004 extension order with its tax year and IRS due date", async () => {
+  it("alerts a paid Form 7004 extension order using identifiers and amount", async () => {
     db.extensionApplication.findUnique.mockResolvedValue({
       id: "ext1", fullName: "Alex", email: "alex@example.com", llcName: "Example LLC", taxYear: 2026, stripePaymentId: "pi_live",
     });
@@ -96,7 +104,8 @@ describe("paid-order routing", () => {
     const body = JSON.parse(vi.mocked(fetch).mock.calls[0][1]!.body as string);
     expect(body.text).toContain("Service: Form 7004 extension");
     expect(body.text).toContain("Paid: $79.00");
-    expect(body.text).toContain("Tax year: 2026 · IRS due date: April 15, 2027");
+    expect(body.text).toContain("Order: extension:ext1");
+    expect(body.text).not.toMatch(/Alex|Example LLC|alex@example\.com|2026|2027/);
     expect(body.text).toContain("/admin/applications/extension/ext1");
     expect(db.telegramOrderNotification.upsert).toHaveBeenCalledWith(expect.objectContaining({ where: { id: "extension:ext1" } }));
   });
@@ -122,10 +131,11 @@ describe("paid-order routing", () => {
   });
 });
 describe("sendAdminTelegram", () => {
-  it("sends plain, line-bounded text and never throws", async () => {
-    expect(await sendAdminTelegram(["Form 7004 fax FAILED", "LLC: Example\nLLC"])).toBe(true);
+  it("includes the signing alert's tax years in the payload and never throws", async () => {
+    const link = "https://www.form5472prep.com/admin/filings/123";
+    expect(await sendAdminTelegram(["✍️ Form 5472 signed", "Tax years: 2025", "Ref: 123", link])).toBe(true);
     const body = JSON.parse(vi.mocked(fetch).mock.calls[0][1]!.body as string);
-    expect(body).toMatchObject({ chat_id: "12345", text: "Form 7004 fax FAILED\nLLC: Example LLC" });
+    expect(body).toMatchObject({ chat_id: "12345", text: `✍️ Form 5472 signed\nTax years: 2025\nRef: 123\n${link}` });
     vi.mocked(fetch).mockRejectedValue(new Error("network secret-token"));
     expect(await sendAdminTelegram(["x"])).toBe(false);
     expect(vi.mocked(console.error).mock.calls.flat().join(" ")).not.toContain("secret-token");

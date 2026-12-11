@@ -14,15 +14,19 @@ function safeText(value: string): string {
     .slice(0, 250);
 }
 
-export async function alertServerError({ path, digest, message, deploymentId }: {
+export async function alertServerError({ path, digest, message, identifiers }: {
   path: string;
   digest?: string;
-  message: string;
-  deploymentId?: string;
+  message?: string;
+  identifiers?: { itemId?: string; filingId?: string };
 }): Promise<void> {
   try {
-    const pathname = safeText(new URL(path, "https://internal.invalid").pathname);
-    const safeMessage = safeText(message);
+    const pathname = new URL(path, "https://internal.invalid").pathname
+      .split("/")
+      .map(safeText)
+      .join("/")
+      .slice(0, 250);
+    const safeMessage = safeText(message ?? "");
     const key = digest ? `digest:${digest}` : `path:${pathname}:${safeMessage.slice(0, 80)}`;
     const now = Date.now();
     lastAlerts.forEach((sentAt, oldKey) => {
@@ -31,14 +35,18 @@ export async function alertServerError({ path, digest, message, deploymentId }: 
     if (lastAlerts.has(key)) return;
     // Claim before awaiting so simultaneous errors cannot flood Telegram.
     lastAlerts.set(key, now);
-    const deployment = deploymentId ?? process.env.VERCEL_DEPLOYMENT_ID ?? process.env.VERCEL_GIT_COMMIT_SHA;
-    await sendAdminTelegram([
-      "Server error — Form5472 Prep",
+    const lines = [
+      "Application error — Form5472 Prep",
       `Path: ${pathname}`,
       ...(digest ? [`Reference: ${safeText(digest)}`] : []),
-      `Message: ${safeMessage}`,
-      ...(deployment ? [`Deployment: ${safeText(deployment)}`] : []),
-    ]);
+      "Message: Check server logs for details.",
+    ];
+    // Accept only known identifier fields and token-shaped values.
+    for (const label of ["filingId", "itemId"] as const) {
+      const id = identifiers?.[label];
+      if (id && /^[A-Za-z0-9_-]{1,128}$/.test(id)) lines.push(`${label}: ${id}`);
+    }
+    await sendAdminTelegram(lines);
   } catch {
     // Monitoring must never turn an application error into another failure.
   }

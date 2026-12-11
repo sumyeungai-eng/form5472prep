@@ -71,6 +71,26 @@ describe("customer filing API never exposes staff identities", () => {
     expect(body).toMatchObject({ id: "filing_1", llcName: "Synthetic Test LLC", reviewApprovedAt: "2026-10-07T22:49:00.000Z" });
   });
 
+  it.each([
+    ["FAILED", "FAXED"],
+    ["CONFIRMED", "CONFIRMED"],
+  ])("GET returns %s as %s and strips internal fax fields", async (status, publicStatus) => {
+    session.getOwnedFiling.mockResolvedValue({ id: "filing_1" });
+    findUnique.mockResolvedValue({
+      ...stored,
+      status,
+      faxStatus: "internal-provider-status",
+      faxedPdfKey: "private-faxed-package.pdf",
+      faxConfirmationKey: "private-fax-receipt.pdf",
+    });
+    const res = await GET(new Request("https://example.test/api/filings/filing_1"), { params: { id: "filing_1" } });
+    const body = await res.json();
+    expect(body.status).toBe(publicStatus);
+    expect(body).not.toHaveProperty("faxStatus");
+    expect(body).not.toHaveProperty("faxedPdfKey");
+    expect(body).not.toHaveProperty("faxConfirmationKey");
+  });
+
   it("GET strips staff-only year-row fields (admin RCS narrative) and preparer settings", async () => {
     session.getOwnedFiling.mockResolvedValue({ id: "filing_1" });
     findUnique.mockResolvedValue({

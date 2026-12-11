@@ -54,8 +54,8 @@ describe("responsibilityFor", () => {
     });
   });
 
-  it("FAXED is filing-with-the-IRS, waiting on confirmation", () => {
-    expect(responsibilityFor({ ...base, status: "FAXED" })).toEqual({
+  it.each(["FAXED", "FAILED"])("%s shows filing-with-the-IRS, waiting on confirmation", (status) => {
+    expect(responsibilityFor({ ...base, status })).toEqual({
       court: "irs",
       label: "Filing with the IRS",
       hint: "Faxed, waiting on confirmation",
@@ -67,14 +67,6 @@ describe("responsibilityFor", () => {
       court: "done",
       label: "Confirmed",
       hint: "Filed and confirmed",
-    });
-  });
-
-  it("FAILED is needs-you, flagged for attention", () => {
-    expect(responsibilityFor({ ...base, status: "FAILED" })).toEqual({
-      court: "you",
-      label: "Needs you",
-      hint: "Filing failed, needs attention",
     });
   });
 
@@ -97,9 +89,9 @@ describe("responsibilityFor", () => {
 
 describe("COURT_STATUSES", () => {
   it("covers you/client/irs/done with the statuses used in responsibilityFor", () => {
-    expect(COURT_STATUSES.you).toEqual(["DRAFT", "PAID", "PDF_GENERATED", "FAILED"]);
+    expect(COURT_STATUSES.you).toEqual(["DRAFT", "PAID", "PDF_GENERATED"]);
     expect(COURT_STATUSES.client).toEqual(["DRAFT", "SIGNATURE_PENDING"]);
-    expect(COURT_STATUSES.irs).toEqual(["SIGNED_UPLOADED", "FAXED"]);
+    expect(COURT_STATUSES.irs).toEqual(["SIGNED_UPLOADED", "FAXED", "FAILED"]);
     expect(COURT_STATUSES.done).toEqual(["CONFIRMED"]);
   });
 });

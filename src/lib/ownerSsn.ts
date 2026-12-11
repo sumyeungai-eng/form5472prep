@@ -28,6 +28,8 @@ export const OWNER_SSN_REQUEST_FIELD = "ownerSsnRequest";
 
 // S4: once the package has gone to the IRS the number can no longer change.
 export const SSN_LOCKED_STATUSES: readonly FilingStatus[] = ["FAXED", "CONFIRMED"];
+// Staff can correct a failed filing before re-faxing it.
+const CLIENT_SSN_LOCKED_STATUSES: readonly FilingStatus[] = [...SSN_LOCKED_STATUSES, "FAILED"];
 // Unpaid drafts have no order page yet (the box lives there). Refusing them
 // also keeps the SSN out of the package that is built — and emailed as an
 // attachment — at payment. Never touches the pay path: nothing here runs in it.
@@ -56,9 +58,14 @@ export class OwnerSsnError extends Error {
 }
 
 export type SsnEntryState = "open" | "locked" | "not_paid";
+type SsnEntrySource = "customer" | "admin";
 
-export function ssnEntryState(status: FilingStatus | string): SsnEntryState {
-  if ((SSN_LOCKED_STATUSES as readonly string[]).includes(status)) return "locked";
+function ssnLockedStatuses(source: SsnEntrySource): readonly FilingStatus[] {
+  return source === "customer" ? CLIENT_SSN_LOCKED_STATUSES : SSN_LOCKED_STATUSES;
+}
+
+export function ssnEntryState(status: string, source: SsnEntrySource = "admin"): SsnEntryState {
+  if ((ssnLockedStatuses(source) as readonly string[]).includes(status)) return "locked";
   if ((SSN_NOT_YET_STATUSES as readonly string[]).includes(status)) return "not_paid";
   return "open";
 }
@@ -80,7 +87,7 @@ export async function saveOwnerSsn(opts: {
   confirm: unknown;
   submittedBy: string;
   adminId: string | null;
-  source: "customer" | "admin";
+  source: SsnEntrySource;
 }): Promise<SaveOwnerSsnResult> {
   if (!isPiiCryptoConfigured()) {
     throw new OwnerSsnError(
@@ -103,7 +110,9 @@ export async function saveOwnerSsn(opts: {
     select: { id: true, status: true, ownerSsnLast4: true, ownerSsnCiphertext: true, ownerSsnSubmittedAt: true },
   });
   if (!filing) throw new OwnerSsnError(404, "not_found", "Not found");
-  assertEntryOpen(filing.status);
+  const entryState = ssnEntryState(filing.status, opts.source);
+  if (entryState === "locked") throw new OwnerSsnError(409, "ssn_locked", SSN_LOCKED_MESSAGE);
+  if (entryState === "not_paid") throw new OwnerSsnError(409, "not_paid", SSN_NOT_PAID_MESSAGE);
 
   // Re-entering the number already on file is a no-op: keeping its timestamp
   // means a package built after the first entry is not wrongly held by the
@@ -124,7 +133,7 @@ export async function saveOwnerSsn(opts: {
     // Conditional on the status so a fax that went out between the check and
     // this write can never get a new number under it.
     const { count } = await tx.filing.updateMany({
-      where: { id: filing.id, status: { notIn: [...SSN_LOCKED_STATUSES, ...SSN_NOT_YET_STATUSES] } },
+      where: { id: filing.id, status: { notIn: [...ssnLockedStatuses(opts.source), ...SSN_NOT_YET_STATUSES] } },
       data: {
         ownerSsnCiphertext: ciphertext,
         ownerSsnLast4: checked.last4,
@@ -213,12 +222,6 @@ export const SSN_NEWER_THAN_PACKAGE_MESSAGE =
   "4b(1)/8b(1). Regenerate the package with the SSN, then either upload it as the reviewed PDF (the client checks " +
   "and signs again) or, if the client has already signed the rebuilt package, upload that signed PDF. If the " +
   "package you are faxing does show the SSN, confirm that below with a reason to send it anyway.";
-
-function assertEntryOpen(status: FilingStatus) {
-  const state = ssnEntryState(status);
-  if (state === "locked") throw new OwnerSsnError(409, "ssn_locked", SSN_LOCKED_MESSAGE);
-  if (state === "not_paid") throw new OwnerSsnError(409, "not_paid", SSN_NOT_PAID_MESSAGE);
-}
 
 // Admin website only (S3). The reveal is change-logged (who, when) BEFORE the
 // number is returned: no audit row, no reveal.

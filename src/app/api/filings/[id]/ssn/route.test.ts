@@ -136,14 +136,28 @@ describe("POST /api/filings/[id]/ssn", () => {
     expect(state.filings.get("filing_1")?.ownerSsnCiphertext).toBeNull();
   });
 
-  it.each(["FAXED", "CONFIRMED"])("refuses once the filing is %s", async (status) => {
+  it.each(["FAXED", "FAILED", "CONFIRMED"])("refuses once the filing is %s", async (status) => {
     seed(status);
     const res = await post({ ssn: SSN, confirm: SSN });
     expect(res.status).toBe(409);
     expect(await res.json()).toEqual({
       error: "This filing has already been sent to the IRS — please contact support.",
     });
+    expect(prismaMock.filing.updateMany).not.toHaveBeenCalled();
     expect(state.filings.get("filing_1")?.ownerSsnCiphertext).toBeNull();
+  });
+
+  it("refuses the write if the fax fails between the read and the update", async () => {
+    const row = seed("SIGNED_UPLOADED");
+    prismaMock.$transaction.mockImplementationOnce(async (fn) => {
+      row.status = "FAILED";
+      return fn(prismaMock);
+    });
+
+    const res = await post({ ssn: SSN, confirm: SSN });
+    expect(res.status).toBe(409);
+    expect(row.ownerSsnCiphertext).toBeNull();
+    expect(state.changeLog).toHaveLength(0);
   });
 
   it("refuses an unpaid draft (the box lives on the order page)", async () => {

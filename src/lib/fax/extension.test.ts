@@ -375,7 +375,10 @@ describe("Telnyx webhook + poll for an extension fax job", () => {
       expect.objectContaining({ email: "alex@example.test", receiptPdfBytes: new Uint8Array([82]), formPdfBytes: new Uint8Array([9, 9]) }),
     );
     expect(email.sendExtensionFaxDeliveredAdminEmail).toHaveBeenCalledWith(expect.objectContaining({ customerEmailStatus: "sent" }));
-    expect(telegram.sendAdminTelegram).toHaveBeenCalledTimes(1);
+    expect(telegram.sendAdminTelegram).toHaveBeenCalledExactlyOnceWith([
+      "Form 7004 fax delivered to the IRS", `Order: extension:${ID}`,
+      `https://example.test/admin/applications/extension/${ID}`,
+    ]);
 
     // Redelivered webhook and the hourly poll: no second email, receipt or alert.
     expect(await (await telnyxWebhook(webhook("fax.delivered"))).json()).toEqual({ ok: true, deduplicated: true });
@@ -400,7 +403,10 @@ describe("Telnyx webhook + poll for an extension fax job", () => {
     expect(row()).toMatchObject({ status: "IN_REVIEW", faxStatus: "failed:busy", faxDeliveredAt: null });
     expect(row().adminNotes).toContain(`Fax ${FAX_ID} FAILED (busy`);
     expect(email.sendExtensionFaxFailedAdminEmail).toHaveBeenCalledWith(expect.objectContaining({ failureReason: "busy" }));
-    expect(telegram.sendAdminTelegram).toHaveBeenCalledTimes(1);
+    expect(telegram.sendAdminTelegram).toHaveBeenCalledExactlyOnceWith([
+      "Form 7004 fax FAILED — fax it again from the admin page", `Order: extension:${ID}`,
+      `https://example.test/admin/applications/extension/${ID}`,
+    ]);
     expect(email.sendExtensionFaxedEmail).not.toHaveBeenCalled();
     expect(fax.submitFax).not.toHaveBeenCalled(); // no automatic retry
 

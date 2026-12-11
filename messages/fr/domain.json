@@ -7,7 +7,6 @@
     "readyToFax": "Prêt à être faxé",
     "faxed": "Fax envoyé",
     "confirmed": "Confirmé",
-    "failed": "Échec",
     "received": "Reçu",
     "inReview": "En cours de vérification",
     "documentsRequested": "Documents demandés",
@@ -28,8 +27,7 @@
     "SIGNATURE_PENDING": "En attente de signature",
     "SIGNED_UPLOADED": "Prêt à être faxé",
     "FAXED": "Fax envoyé",
-    "CONFIRMED": "Confirmé",
-    "FAILED": "Échec"
+    "CONFIRMED": "Confirmé"
   },
   "tier": {
     "single_year": "Une année (ancienne offre)",

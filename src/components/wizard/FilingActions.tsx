@@ -4,6 +4,7 @@ import { useTranslations, useLocale } from "next-intl";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { clientFaxStatus } from "@/lib/fax/clientStatus";
 
 type Filing = {
   id: string;
@@ -24,11 +25,8 @@ type Filing = {
   signaturePngKey: string | null;
   signedPdfKey: string | null;
   faxJobId: string | null;
-  faxStatus: string | null;
   faxService: boolean;
-  // R2 key for the generated IRS Fax Transmission Receipt PDF. Populated
-  // once the fax delivers (set by telnyx-webhook / fax-status-poll cron).
-  faxConfirmationKey: string | null;
+  hasFaxReceipt: boolean;
 };
 
 export function FilingActions({ filing }: { filing: Filing }) {
@@ -39,6 +37,8 @@ export function FilingActions({ filing }: { filing: Filing }) {
   const reviewApproved = filing.released;
   const canSign = filing.hasGeneratedPdf && filing.released;
   const signed = !!filing.signaturePngKey || !!filing.signedPdfKey;
+  const delivery = clientFaxStatus(filing.status);
+  const faxDelivered = delivery === "delivered";
   const approvedDate = filing.reviewApprovedAt
     ? new Date(filing.reviewApprovedAt).toLocaleDateString(locale, {
         month: "short",
@@ -175,27 +175,25 @@ export function FilingActions({ filing }: { filing: Filing }) {
         <Step
           n={4}
           title={t("portal.filing.weFaxToTheIRS")}
-          done={!!filing.faxJobId}
-          active={!!filing.signedPdfKey && !filing.faxJobId}
+          done={faxDelivered}
+          active={!!filing.signedPdfKey || !!filing.faxJobId || delivery === "in_progress"}
         >
-          {filing.faxJobId ? (
+          {delivery || filing.faxJobId ? (
             <>
               {/* Plain-language fax status; the job id stays as a small reference. */}
               <p className="text-sm">
-                {filing.faxStatus === "delivered" ? (
+                {faxDelivered ? (
                   <span className="font-medium text-emerald-700">{t("portal.filing.deliveredToTheIRS")}</span>
-                ) : filing.faxStatus?.startsWith("failed") ? (
-                  <span className="text-slate-700">
-                    {t("portal.filing.theLastFaxAttemptDidnTGoThroughOur")}
-                  </span>
                 ) : (
                   <span className="text-slate-700">
                     {t("portal.filing.sendingToTheIRSWeLlEmailYouAs")}
                   </span>
                 )}
               </p>
-              <p className="mt-1 text-xs text-slate-400 break-all">{t("portal.filing.faxReference", { reference: filing.faxJobId })}</p>
-              {filing.faxConfirmationKey && (
+              {filing.faxJobId && (
+                <p className="mt-1 text-xs text-slate-400 break-all">{t("portal.filing.faxReference", { reference: filing.faxJobId })}</p>
+              )}
+              {filing.hasFaxReceipt && (
                 <a
                   href={`/api/filings/${filing.id}/fax-receipt`}
                   target="_blank"

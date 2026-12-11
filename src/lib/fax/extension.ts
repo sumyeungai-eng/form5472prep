@@ -413,7 +413,7 @@ export async function finalizeExtensionFaxDelivered(
 
   await sendAdminTelegram([
     result.customerEmailed ? "Form 7004 fax delivered to the IRS" : "Form 7004 fax delivered — customer email FAILED",
-    `LLC: ${llc}${app.taxYear ? ` (tax year ${app.taxYear})` : ""}`,
+    `Order: extension:${app.id}`,
     `${env.appUrl}/admin/applications/extension/${app.id}`,
   ]);
   return result;
@@ -459,8 +459,7 @@ export async function finalizeExtensionFaxFailed(
   }
   await sendAdminTelegram([
     "Form 7004 fax FAILED — fax it again from the admin page",
-    `LLC: ${app.llcName || "(unnamed LLC)"}${app.taxYear ? ` (tax year ${app.taxYear})` : ""}`,
-    `Reason: ${reason ?? "not given"}`,
+    `Order: extension:${app.id}`,
     `${env.appUrl}/admin/applications/extension/${app.id}`,
   ]);
   return result;

@@ -32,4 +32,23 @@ describe("GET /api/filings release gate", () => {
     expect(body[1].generatedPdfKey).toBe("f2_unsigned_2.pdf");
     expect(body.every((row) => !("sessionId" in row))).toBe(true);
   });
+
+  it("returns the same public status for submitted and failed faxes", async () => {
+    findMany.mockResolvedValue([
+      { id: "submitted", status: "FAXED", faxStatus: "queued" },
+      { id: "failed", status: "FAILED", faxStatus: "failed:private-provider-reason" },
+      {
+        id: "delivered",
+        status: "CONFIRMED",
+        faxStatus: "delivered",
+        faxedPdfKey: "private-faxed-package.pdf",
+        faxConfirmationKey: "private-fax-receipt.pdf",
+      },
+    ]);
+    expect(await (await GET()).json()).toEqual([
+      { id: "submitted", status: "FAXED" },
+      { id: "failed", status: "FAXED" },
+      { id: "delivered", status: "CONFIRMED" },
+    ]);
+  });
 });

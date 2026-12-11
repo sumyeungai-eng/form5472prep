@@ -7,7 +7,6 @@
     "readyToFax": "Bereit zum Faxversand",
     "faxed": "Per Fax versandt",
     "confirmed": "Bestätigt",
-    "failed": "Fehlgeschlagen",
     "received": "Eingegangen",
     "inReview": "In Prüfung",
     "documentsRequested": "Unterlagen angefordert",
@@ -28,8 +27,7 @@
     "SIGNATURE_PENDING": "Unterschrift ausstehend",
     "SIGNED_UPLOADED": "Bereit zum Faxversand",
     "FAXED": "Per Fax versandt",
-    "CONFIRMED": "Bestätigt",
-    "FAILED": "Fehlgeschlagen"
+    "CONFIRMED": "Bestätigt"
   },
   "tier": {
     "single_year": "Einzeljahr (früherer Tarif)",

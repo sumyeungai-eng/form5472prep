@@ -21,7 +21,7 @@ export async function POST(request: Request) {
     if (!body || typeof body !== "object" || Array.isArray(body)) {
       return new Response(null, { status: 204 });
     }
-    const { path, digest } = body as { path?: unknown; digest?: unknown };
+    const { path } = body as { path?: unknown };
     if (typeof path !== "string" || !path.startsWith("/") || path.startsWith("//") || path.length > 200) {
       return new Response(null, { status: 204 });
     }
@@ -35,11 +35,8 @@ export async function POST(request: Request) {
     // Claim before awaiting so concurrent requests share the same cap.
     alertsInWindow += 1;
     await alertServerError({
-      path: path.split(/[?#]/, 1)[0],
-      digest: typeof digest === "string" && digest.length <= 64 && /^[A-Za-z0-9_-]+$/.test(digest)
-        ? digest : undefined,
-      message: "client error boundary shown",
-      deploymentId: process.env.VERCEL_DEPLOYMENT_ID ?? process.env.VERCEL_GIT_COMMIT_SHA,
+      path: "/api/client-error",
+      digest: "client-error",
     });
   } catch {
     // Invalid reports and monitoring failures must never cause another error.

@@ -214,6 +214,14 @@ describe("setOwnerSsn (admin entry, S6)", () => {
     expect(JSON.stringify(state.logs)).not.toContain(DIGITS);
   });
 
+  it("lets staff correct the SSN on a failed filing", async () => {
+    seed({ status: "FAILED" });
+    await expect(
+      runFilingAction("filing_1", "setOwnerSsn", { ssn: "123-45-6789", confirm: "123456789" }, { adminId: "admin_1" }),
+    ).resolves.toMatchObject({ ok: true, last4: "6789" });
+    expect(decryptPii(String(state.row!.ownerSsnCiphertext))).toBe(DIGITS);
+  });
+
   it("rejects a mismatched confirm", async () => {
     seed();
     await expect(

@@ -7,18 +7,18 @@ import { prisma } from "@/lib/prisma";
 import { Button } from "@/components/ui/button";
 import { getTiersForSource } from "@/lib/pricing";
 import { taxYearForSend } from "@/lib/reminders";
+import { clientFaxStatus, clientFilingStatus } from "@/lib/fax/clientStatus";
 import { DashboardRow } from "./DashboardRow";
 import type { EinStatus, ItinStatus } from "@prisma/client";
 
-const STATUS: Record<string, { label: string; tone: "slate" | "amber" | "blue" | "emerald" | "red" }> = {
+const STATUS: Record<string, { label: string; tone: "slate" | "amber" | "blue" | "emerald" }> = {
   DRAFT: { label: "domain.status.draft", tone: "slate" },
   PAID: { label: "domain.status.paid", tone: "amber" },
   PDF_GENERATED: { label: "domain.status.readyToSign", tone: "amber" },
   SIGNATURE_PENDING: { label: "domain.status.awaitingSignature", tone: "amber" },
   SIGNED_UPLOADED: { label: "domain.status.readyToFax", tone: "blue" },
-  FAXED: { label: "domain.status.faxed", tone: "blue" },
-  CONFIRMED: { label: "domain.status.confirmed", tone: "emerald" },
-  FAILED: { label: "domain.status.failed", tone: "red" },
+  in_progress: { label: "portal.banners.faxedTitle", tone: "blue" },
+  delivered: { label: "domain.status.confirmed", tone: "emerald" },
 };
 
 const EIN_STATUS_CONFIG: Record<EinStatus, { label: string; classes: string }> = {
@@ -81,7 +81,7 @@ export default async function DashboardPage() {
   });
   const taxYear = taxYearForSend();
   const showRenewalBanner =
-    filings.some((f) => RENEWAL_ELIGIBLE_STATUSES.includes(f.status)) &&
+    filings.some((f) => RENEWAL_ELIGIBLE_STATUSES.includes(clientFilingStatus(f.status))) &&
     !filings.some((f) => f.taxYears.includes(taxYear));
 
   const [einApps, itinApps] = await Promise.all([
@@ -153,7 +153,8 @@ export default async function DashboardPage() {
       ) : (
         <div className="bg-white border border-slate-200 rounded-lg divide-y divide-slate-200">
           {filings.map((f) => {
-            const s = STATUS[f.status] ?? { label: f.status, tone: "slate" as const };
+            const delivery = clientFaxStatus(f.status);
+            const s = STATUS[delivery ?? f.status] ?? { label: f.status, tone: "slate" as const };
             return (
               <DashboardRow
                 key={f.id}
@@ -173,7 +174,7 @@ export default async function DashboardPage() {
                 statusTone={s.tone}
                 canDelete={f.status === "DRAFT"}
                 unreadMessages={unreadByFiling.get(f.id) ?? 0}
-                hasFiledDocuments={f.status === "FAXED" || f.status === "CONFIRMED"}
+                hasFiledDocuments={delivery === "delivered"}
               />
             );
           })}

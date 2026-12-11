@@ -21,7 +21,7 @@ export type OwnerSsnBoxProps = {
   submittedAt: string | null;
   // An admin asked for it (ownerSsnRequestedAt) — highlight while none is on file.
   requested: boolean;
-  // FAXED / CONFIRMED: the package has gone to the IRS.
+  // Customer entry locks once faxing has been attempted.
   locked: boolean;
   // PII_ENCRYPTION_KEY is set on the server.
   configured: boolean;

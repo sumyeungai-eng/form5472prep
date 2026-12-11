@@ -121,6 +121,21 @@ describe("GET /api/filings/[id]/faxed-pdf — same viewers as the filing page", 
     expect(storage.getPdf).toHaveBeenCalledTimes(1);
   });
 
+  it.each([{ user: "user_owner" }, { partner: "partner_owner" }])(
+    "holds the filed copy until delivery is confirmed for %j", async (cookies) => {
+      browser(cookies);
+      const filing = db.state.filings[0];
+      Object.assign(filing, { status: "FAXED", faxStatus: "queued" });
+      expect((await download()).status).toBe(404);
+      Object.assign(filing, { status: "FAILED", faxStatus: "failed:busy" });
+      expect((await download()).status).toBe(404);
+      expect(storage.getPdf).not.toHaveBeenCalled();
+      Object.assign(filing, { status: "CONFIRMED", faxStatus: "delivered" });
+      expect((await download()).status).toBe(200);
+      expect(storage.getPdf).toHaveBeenCalledExactlyOnceWith(`${FILING}_frozen.pdf`);
+    },
+  );
+
   it.each([
     ["another partner", { partner: "partner_other" }],
     ["another signed-in user", { user: "user_other" }],

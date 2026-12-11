@@ -81,7 +81,6 @@
     "weWillFaxItToTheIRSOgdenPIN": "We will fax it to the IRS Ogden PIN Unit shortly. You'll get an email the moment it's sent.",
     "weFaxToTheIRS": "We fax to the IRS",
     "deliveredToTheIRS": "Delivered to the IRS ✓",
-    "theLastFaxAttemptDidnTGoThroughOur": "The last fax attempt didn't go through. Our team has been notified and will follow up.",
     "sendingToTheIRSWeLlEmailYouAs": "Sending to the IRS — we'll email you as soon as it's delivered.",
     "faxReference": "Fax reference: {reference}",
     "downloadIRSFaxReceiptPDF": "Download IRS fax receipt (PDF)",
@@ -191,9 +190,7 @@
     "faxedDetail": "Transmission in progress. You'll get an email the moment it's delivered.",
     "download": "Download your filed documents",
     "confirmedTitle": "Delivered to the IRS ✓",
-    "confirmedDetail": "Your filing was successfully faxed. The IRS doesn't acknowledge faxed 5472 filings, so no further action is needed.",
-    "failedTitle": "We hit a snag",
-    "failedDetail": "The fax didn't go through. Our team has been notified and will reach out within one business day."
+    "confirmedDetail": "Your filing was successfully faxed. The IRS doesn't acknowledge faxed 5472 filings, so no further action is needed."
   },
   "documents": {
     "yourFiledDocuments": "Your filed documents",

@@ -24,11 +24,11 @@ import { clientMaySeeSignedPdf, releasedPdfKey } from "@/lib/pdf/packageKeys";
 import { FilingReviewSummary } from "@/components/FilingReviewSummary";
 import { SendCorrection } from "@/components/SendCorrection";
 import { stampPaidAt } from "@/lib/paidAt";
+import { clientFaxStatus, clientFilingStatus } from "@/lib/fax/clientStatus";
 
 // Statuses where the filing is paid but not yet acknowledged as complete —
 // the window in which the customer still cares "will this land before my
-// deadline?". DRAFT (unpaid), CONFIRMED (done) and FAILED (different
-// conversation entirely) deliberately show nothing.
+// deadline?". Unpaid drafts and delivered filings omit the deadline.
 const DEADLINE_VISIBLE_STATUSES = new Set([
   "PAID",
   "PDF_GENERATED",
@@ -103,6 +103,9 @@ export default async function FilingDetailPage({
     redirect(`/filings/${owned.id}/edit`);
   }
 
+  const status = clientFilingStatus(filing.status);
+  const delivered = clientFaxStatus(filing.status) === "delivered";
+  const hasFaxReceipt = delivered && !!filing.faxConfirmationKey;
   const owningPartner = await partnerOwnsFiling(filing.id);
   const unreadTeamMessages = await prisma.message.count({
     where: {
@@ -120,7 +123,7 @@ export default async function FilingDetailPage({
   // alarming. Omitted entirely when there are no tax years.
   const maxTaxYear = filing.taxYears.length > 0 ? Math.max(...filing.taxYears) : null;
   const deadlineText =
-    maxTaxYear != null && DEADLINE_VISIBLE_STATUSES.has(filing.status)
+    maxTaxYear != null && DEADLINE_VISIBLE_STATUSES.has(status)
       ? format.dateTime(
           effectiveDueDateUtc(maxTaxYear, filing.isFinalReturn ? filing.dissolvedAt : null, {
             filed: filing.extensionFiled,
@@ -174,7 +177,7 @@ export default async function FilingDetailPage({
       <div className="space-y-3">
         <FilingStatusBanner
           filingId={filing.id}
-          status={filing.status}
+          status={status}
           updatedAt={filing.updatedAt}
           released={released}
         />
@@ -189,11 +192,11 @@ export default async function FilingDetailPage({
 
       <FiledDocumentsCard
         filingId={filing.id}
-        isFiled={filing.status === "FAXED" || filing.status === "CONFIRMED"}
-        hasFiledForms={!!filing.faxedAt && !!(filing.faxedPdfKey || filing.signedPdfKey)}
-        hasFaxedPdf={!!filing.faxedPdfKey}
-        hasFaxReceipt={!!filing.faxedAt && !!filing.faxConfirmationKey}
-        hasDistinctSignedCopy={!!filing.faxedAt && !!filing.faxedPdfKey && !!filing.signedPdfKey && filing.faxedPdfKey !== filing.signedPdfKey}
+        isFiled={delivered}
+        hasFiledForms={delivered && !!filing.faxedAt && !!(filing.faxedPdfKey || filing.signedPdfKey)}
+        hasFaxedPdf={delivered && !!filing.faxedPdfKey}
+        hasFaxReceipt={hasFaxReceipt && !!filing.faxedAt}
+        hasDistinctSignedCopy={delivered && !!filing.faxedAt && !!filing.faxedPdfKey && !!filing.signedPdfKey && filing.faxedPdfKey !== filing.signedPdfKey}
       />
 
       {inReview ? (
@@ -205,7 +208,7 @@ export default async function FilingDetailPage({
       <FilingActions
         filing={{
           id: filing.id,
-          status: filing.status,
+          status,
           hasGeneratedPdf: !!filing.generatedPdfKey,
           released,
           reviewApprovedAt: filing.reviewApprovedAt?.toISOString() ?? null,
@@ -213,9 +216,8 @@ export default async function FilingDetailPage({
           signaturePngKey: filing.signaturePngKey,
           signedPdfKey: clientMaySeeSignedPdf(filing) ? filing.signedPdfKey : null,
           faxJobId: filing.faxJobId,
-          faxStatus: filing.faxStatus,
           faxService: filing.faxService,
-          faxConfirmationKey: filing.faxConfirmationKey,
+          hasFaxReceipt,
         }}
       />
       )}
@@ -227,7 +229,7 @@ export default async function FilingDetailPage({
         last4={filing.ownerSsnLast4}
         submittedAt={filing.ownerSsnSubmittedAt?.toISOString() ?? null}
         requested={!!filing.ownerSsnRequestedAt}
-        locked={ssnEntryState(filing.status) === "locked"}
+        locked={ssnEntryState(filing.status, "customer") === "locked"}
         configured={isPiiCryptoConfigured()}
       />
 
@@ -240,7 +242,7 @@ export default async function FilingDetailPage({
       {/* Ask for a Trustpilot review at the happiest moment — once the filing
           has actually been delivered to the IRS. Review Collector is the one
           TrustBox that's free on every plan. */}
-      {filing.status === "CONFIRMED" && (
+      {delivered && (
         <div className="rounded-xl border border-slate-200 bg-white p-5 text-center">
           <p className="text-sm font-semibold text-slate-900">{t("portal.filing.filedWithTheIRSNicelyDone")}</p>
           <p className="mx-auto mt-1 max-w-sm text-sm text-slate-600">

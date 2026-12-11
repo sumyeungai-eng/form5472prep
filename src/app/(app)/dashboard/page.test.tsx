@@ -18,7 +18,7 @@ vi.mock("@/lib/prisma", () => ({
     filing: { findMany: async () => ["PDF_GENERATED", "SIGNED_UPLOADED", "FAXED", "CONFIRMED", "FAILED"].map((status) => ({
       id: status, status, llcName: `${status} LLC`, taxYears: [2025], tier: "standard", funnelSource: null,
       updatedAt: new Date("2026-11-20"), amountPaid: 14900, linkedToFilingId: null,
-      // Both eligible filings must offer documents even without a receipt.
+      // A delivered filing can offer its filed package before the receipt exists.
       faxConfirmationKey: null,
     })) },
     einApplication: { findMany: async () => [] },
@@ -28,12 +28,19 @@ vi.mock("@/lib/prisma", () => ({
 }));
 
 describe("dashboard filed documents", () => {
-  it("offers the documents card only on FAXED and CONFIRMED rows, without waiting for a receipt", async () => {
+  it("offers filed documents only after delivery, without waiting for a receipt", async () => {
     const html = renderToStaticMarkup(await DashboardPage());
-    expect(html.match(/#documents/g)).toHaveLength(2);
-    expect(html).toContain('href="/filings/FAXED#documents"');
+    expect(html.match(/#documents/g)).toHaveLength(1);
     expect(html).toContain('href="/filings/CONFIRMED#documents"');
     expect(html).not.toContain("/fax-receipt");
+  });
+
+  it("renders both fax attempts with the same in-progress badge", async () => {
+    const html = renderToStaticMarkup(await DashboardPage());
+    const badges = html.match(/<span[^>]*>Faxing to the IRS<\/span>/g);
+    expect(badges).toHaveLength(2);
+    expect(badges?.[0]).toBe(badges?.[1]);
+    expect(html).not.toContain(">Failed<");
   });
 });
 

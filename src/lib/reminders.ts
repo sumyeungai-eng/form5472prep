@@ -64,19 +64,16 @@ export async function findEligibleUsers(
       locale: true,
       filings: {
         where: { status: { in: PAID_STATUSES } },
-        select: { llcName: true, taxYears: true, status: true },
+        select: { llcName: true, taxYears: true },
       },
     },
   });
 
   return users
     .filter((u) => {
-      // Skip if they already have an in-progress/completed filing for this tax
-      // year. A FAILED filing does NOT count — the fax didn't go through, so
-      // they still need to file and are exactly who the reminder should reach.
-      const alreadyFiled = u.filings.some(
-        (f) => f.status !== FilingStatus.FAILED && f.taxYears.includes(taxYear),
-      );
+      // A paid filing for this tax year already covers the customer. Staff
+      // handle re-faxing if delivery fails.
+      const alreadyFiled = u.filings.some((f) => f.taxYears.includes(taxYear));
       return !alreadyFiled;
     })
     .map((u) => ({

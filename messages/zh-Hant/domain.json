@@ -7,7 +7,6 @@
     "readyToFax": "可傳送傳真",
     "faxed": "已傳送傳真",
     "confirmed": "已確認",
-    "failed": "未成功",
     "received": "已收到",
     "inReview": "審核中",
     "documentsRequested": "需要補充文件",
@@ -28,8 +27,7 @@
     "SIGNATURE_PENDING": "等待簽署",
     "SIGNED_UPLOADED": "可傳送傳真",
     "FAXED": "已傳送傳真",
-    "CONFIRMED": "已確認",
-    "FAILED": "未成功"
+    "CONFIRMED": "已確認"
   },
   "tier": {
     "single_year": "單一年度（舊版方案）",

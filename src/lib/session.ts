@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { clientMaySeeSignedPdf, releasedPdfKey } from "@/lib/pdf/packageKeys";
+import { clientFilingStatus } from "@/lib/fax/clientStatus";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { Prisma } from "@prisma/client";
@@ -177,8 +178,15 @@ export const STAFF_ONLY_FILING_FIELDS = [
 // S3): only ownerSsnLast4 + timestamps are client-visible; admins see the
 // number only through the change-logged Reveal action.
 // preflightPdfKey names the (possibly unreleased) bytes pre-flight checked:
-// a package key, so it never reaches a client, released or not.
-export const SERVER_ONLY_FILING_FIELDS = ["ownerSsnCiphertext", "preflightPdfKey"] as const;
+// a package key, so it never reaches a client, released or not. Fax document
+// keys also stay on the server and are resolved by the download routes.
+export const SERVER_ONLY_FILING_FIELDS = [
+  "ownerSsnCiphertext",
+  "preflightPdfKey",
+  "faxStatus",
+  "faxedPdfKey",
+  "faxConfirmationKey",
+] as const;
 type StaffOnlyFilingField =
   | (typeof STAFF_ONLY_FILING_FIELDS)[number]
   | (typeof SERVER_ONLY_FILING_FIELDS)[number];
@@ -213,6 +221,7 @@ export function toClientFiling<T extends { sessionId?: unknown }>(
   const out = { ...rest } as Record<string, unknown>;
   for (const field of STAFF_ONLY_FILING_FIELDS) delete out[field];
   for (const field of SERVER_ONLY_FILING_FIELDS) delete out[field];
+  if (typeof out.status === "string") out.status = clientFilingStatus(out.status);
   if (Array.isArray(out.yearData)) out.yearData = out.yearData.map(withoutStaffYearFields);
   // Release gate: no package key reaches a client before staff release it.
   if (!releasedPdfKey(out as Parameters<typeof releasedPdfKey>[0])) {

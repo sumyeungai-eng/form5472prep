@@ -7,7 +7,6 @@
     "readyToFax": "Ready to fax",
     "faxed": "Faxed",
     "confirmed": "Confirmed",
-    "failed": "Failed",
     "received": "Received",
     "inReview": "In review",
     "documentsRequested": "Documents requested",
@@ -28,8 +27,7 @@
     "SIGNATURE_PENDING": "Awaiting signature",
     "SIGNED_UPLOADED": "Ready to fax",
     "FAXED": "Faxed",
-    "CONFIRMED": "Confirmed",
-    "FAILED": "Failed"
+    "CONFIRMED": "Confirmed"
   },
   "tier": {
     "single_year": "Single year (legacy plan)",

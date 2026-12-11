@@ -2,20 +2,15 @@ import type Stripe from "stripe";
 import { prisma } from "@/lib/prisma";
 import { env } from "@/lib/env";
 import { tierLabel } from "@/lib/pricing";
-import { filingDueDateUtc, formatDueDate } from "@/lib/schemas";
 
 export type OrderAlert = {
   id: string;
   service: string;
-  customer: string;
-  email: string;
   amountCents: number;
   currency: string;
   adminPath: string;
-  details?: string;
 };
 
-// Plain text prevents customer-supplied names from injecting Telegram markup.
 const line = (value: string) => value.replace(/[\r\n\t]/g, " ").slice(0, 300);
 export function orderAlertText(order: OrderAlert): string {
   const amount = new Intl.NumberFormat("en-US", {
@@ -24,13 +19,10 @@ export function orderAlertText(order: OrderAlert): string {
   return [
     "New paid order — Form5472 Prep",
     `Service: ${line(order.service)}`,
-    `Customer / company: ${line(order.customer)}`,
-    `Email: ${line(order.email)}`,
     `Paid: ${amount}`,
-    order.details ? line(order.details) : null,
     `Order: ${line(order.id)}`,
     `${env.appUrl}${order.adminPath}`,
-  ].filter(Boolean).join("\n");
+  ].join("\n");
 }
 
 // false tells the webhook to request a Stripe retry AFTER normal fulfillment.
@@ -87,10 +79,11 @@ export async function sendAdminTelegram(lines: string[]): Promise<boolean> {
   const chatId = process.env.TELEGRAM_CHAT_ID;
   if (!token || !chatId) return false;
   try {
+    const text = lines.map(line).join("\n");
     const response = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ chat_id: chatId, text: lines.map(line).join("\n"), link_preview_options: { is_disabled: true } }),
+      body: JSON.stringify({ chat_id: chatId, text, link_preview_options: { is_disabled: true } }),
       signal: AbortSignal.timeout(8_000),
       cache: "no-store",
     });
@@ -114,29 +107,24 @@ export async function notifyPaidOrderTelegram(session: Stripe.Checkout.Session):
     if (type === "extension" && applicationId) {
       const app = await prisma.extensionApplication.findUnique({
         where: { id: applicationId },
-        select: { id: true, fullName: true, email: true, llcName: true, taxYear: true, stripePaymentId: true },
+        select: { id: true, stripePaymentId: true },
       });
       if (!app || app.stripePaymentId !== paymentId) return true;
       return deliverOrderAlert({
         id: `extension:${app.id}`, service: "Form 7004 extension",
-        customer: app.llcName || app.fullName || app.email,
-        email: app.email, amountCents, currency,
-        details: app.taxYear
-          ? `Tax year: ${app.taxYear} · IRS due date: ${formatDueDate(filingDueDateUtc(app.taxYear))}`
-          : "Tax year: not provided",
+        amountCents, currency,
         adminPath: `/admin/applications/extension/${app.id}`,
       });
     }
     if ((type === "ein" || type === "itin") && applicationId) {
-      const select = { id: true, fullName: true, email: true, stripePaymentId: true };
+      const select = { id: true, stripePaymentId: true };
       const app = type === "ein"
-        ? await prisma.einApplication.findUnique({ where: { id: applicationId }, select: { ...select, llcName: true } })
+        ? await prisma.einApplication.findUnique({ where: { id: applicationId }, select })
         : await prisma.itinApplication.findUnique({ where: { id: applicationId }, select });
       if (!app || app.stripePaymentId !== paymentId) return true;
       return deliverOrderAlert({
         id: `${type}:${app.id}`, service: `${type.toUpperCase()} application`,
-        customer: "llcName" in app ? String(app.llcName) : app.fullName,
-        email: app.email, amountCents, currency,
+        amountCents, currency,
         adminPath: `/admin/applications/${type}/${app.id}`,
       });
     }
@@ -144,13 +132,12 @@ export async function notifyPaidOrderTelegram(session: Stripe.Checkout.Session):
     if (!filingId) return true;
     const filing = await prisma.filing.findUnique({
       where: { id: filingId },
-      select: { id: true, stripePaymentId: true, stripeSessionId: true, llcName: true, tier: true, taxYears: true, user: { select: { email: true } } },
+      select: { id: true, stripePaymentId: true, stripeSessionId: true, tier: true },
     });
     if (!filing || filing.stripePaymentId !== paymentId || filing.stripeSessionId !== session.id) return true;
     return deliverOrderAlert({
       id: `filing:${filing.id}`, service: `Form 5472 — ${tierLabel(filing.tier)}`,
-      customer: filing.llcName ?? "New filing", email: filing.user?.email ?? "Not available",
-      amountCents, currency, details: `Tax years: ${filing.taxYears.join(", ")}`,
+      amountCents, currency,
       adminPath: `/admin/filings/${filing.id}`,
     });
   } catch {
