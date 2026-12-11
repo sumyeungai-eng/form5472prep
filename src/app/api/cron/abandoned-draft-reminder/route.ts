@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
+import { withCronAuth, type CronIssues } from "@/lib/cronAuth";
 import { prisma } from "@/lib/prisma";
 import { sendAbandonedDraftReminderEmail } from "@/lib/email";
 import { abandonedDraftAudience } from "@/lib/reminders";
@@ -16,22 +17,18 @@ export const maxDuration = 300;
 //   • final  — draft idle ~1 month, 30–45 days (abandonedReminderSent2At)
 // Each cohort requires a captured email and an opted-in user, and has an upper
 // idle bound so we never blast very old drafts (e.g. on first deploy).
-export async function GET(req: Request) {
-  if (!isAuthorized(req)) {
-    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-  }
-
+export const GET = withCronAuth("abandoned-draft-reminder", async (issues) => {
   const now = Date.now();
   const day = 24 * 60 * 60 * 1000;
 
-  const first = await processCohort({
+  const first = await processCohort(issues, {
     claimField: "abandonedReminderSentAt",
     idleAtLeast: new Date(now - 1 * day), // untouched ≥ 1 day
     notOlderThan: new Date(now - 14 * day), // but ≤ 14 days old
     variant: "first",
   });
 
-  const final = await processCohort({
+  const final = await processCohort(issues, {
     claimField: "abandonedReminderSent2At",
     idleAtLeast: new Date(now - 30 * day), // untouched ≥ ~1 month
     notOlderThan: new Date(now - 45 * day), // but ≤ 45 days old
@@ -39,7 +36,7 @@ export async function GET(req: Request) {
   });
 
   return NextResponse.json({ first, final });
-}
+});
 
 type ClaimField = "abandonedReminderSentAt" | "abandonedReminderSent2At";
 
@@ -63,7 +60,7 @@ function stamp(field: ClaimField, value: Date | null): Prisma.FilingUpdateManyMu
     : { abandonedReminderSent2At: value };
 }
 
-async function processCohort(opts: CohortOpts) {
+async function processCohort(issues: CronIssues, opts: CohortOpts) {
   const { claimField, idleAtLeast, notOlderThan, variant } = opts;
 
   const drafts = await prisma.filing.findMany({
@@ -119,14 +116,10 @@ async function processCohort(opts: CohortOpts) {
         .catch(() => {});
       results.errors++;
       results.errorDetails.push(`${f.id}: ${err instanceof Error ? err.message : "unknown"}`);
+      issues.errors++;
+      issues.filingIds.add(f.id);
     }
   }
 
   return results;
-}
-
-function isAuthorized(req: Request): boolean {
-  const secret = process.env.CRON_SECRET;
-  if (!secret) return true; // dev fallback
-  return (req.headers.get("authorization") ?? "") === `Bearer ${secret}`;
 }

@@ -13,6 +13,7 @@
 import { randomUUID } from "node:crypto";
 import type { Prisma } from "@prisma/client";
 import { IRS_FAX_NUMBER } from "@/config/filingPackage";
+import { withDbRetry } from "@/lib/dbRetry";
 import { env } from "@/lib/env";
 import {
   sendExtensionFaxDeliveredAdminEmail,
@@ -495,12 +496,12 @@ export type ExtensionPollSummary = {
 };
 
 export async function pollExtensionFaxes(opts: { apiKey: string; now: Date; deadlineMs: number }): Promise<ExtensionPollSummary> {
-  const rows = await prisma.extensionApplication.findMany({
+  const rows = await withDbRetry(() => prisma.extensionApplication.findMany({
     where: extensionPollWhere(opts.now),
     select: EXTENSION_FAX_SELECT,
     orderBy: { updatedAt: "asc" },
     take: POLL_MAX_ROWS,
-  });
+  }));
   const pollable = rows.filter(isExtensionPollable);
   const summary: ExtensionPollSummary = { candidates: pollable.length, delivered: 0, failed: 0, alreadyFinalized: 0, stillSending: 0, deferred: 0, errors: [] };
   for (let i = 0; i < pollable.length; i++) {

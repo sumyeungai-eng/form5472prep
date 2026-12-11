@@ -18,6 +18,7 @@
 //    is also kept and the new fax id is logged/alerted (UNTRACKED_FAX_JOB).
 
 import { prisma } from "@/lib/prisma";
+import { withDbRetry } from "@/lib/dbRetry";
 import { env } from "@/lib/env";
 import { submitFax, TelnyxSubmitRejectedError } from "@/lib/fax";
 import { publicUrl } from "@/lib/storage";
@@ -194,14 +195,14 @@ export async function alertStuckRetryClaim(
   now: Date,
 ): Promise<"alerted" | "recently_alerted" | "failed"> {
   try {
-    const recent = await prisma.filingChangeLog.findFirst({
+    const recent = await withDbRetry(() => prisma.filingChangeLog.findFirst({
       where: {
         filingId: filing.id,
         field: STUCK_ALERT_FIELD,
         changedAt: { gte: new Date(now.getTime() - STUCK_ALERT_EVERY_MS) },
       },
       select: { id: true },
-    });
+    }));
     if (recent) return "recently_alerted";
     await sendFaxAttentionAdminEmail({
       adminEmail: env.adminEmail,

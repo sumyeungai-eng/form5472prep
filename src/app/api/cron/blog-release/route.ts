@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { withCronAuth } from "@/lib/cronAuth";
 import { revalidatePath } from "next/cache";
 import { revalidateBlogIndex } from "@/lib/blog-revalidate";
 import { getAllPosts } from "@/lib/blog";
@@ -15,11 +16,7 @@ export const dynamic = "force-dynamic";
 // 2h overlap tolerates a late or retried run; resubmitting is harmless).
 const WINDOW_MS = 26 * 60 * 60 * 1000;
 
-export async function GET(req: Request) {
-  if (!isAuthorized(req)) {
-    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-  }
-
+export const GET = withCronAuth("blog-release", async (issues) => {
   const now = Date.now();
   const posts = await getAllPosts(); // public posts only
   const released = posts.filter((p) => {
@@ -41,13 +38,10 @@ export async function GET(req: Request) {
     ...released.map((p) => `${INDEXNOW_SITE}/blog/${p.slug}`),
     `${INDEXNOW_SITE}/blog`,
   ]);
-  if (!indexnow.ok) console.error("[cron blog-release] IndexNow submit failed", indexnow);
+  if (!indexnow.ok) {
+    issues.errors++;
+    console.error("[cron blog-release] IndexNow submit failed", indexnow);
+  }
 
   return NextResponse.json({ released: released.map((p) => p.slug), indexnow });
-}
-
-function isAuthorized(req: Request): boolean {
-  const secret = process.env.CRON_SECRET;
-  if (!secret) return true; // dev fallback
-  return (req.headers.get("authorization") ?? "") === `Bearer ${secret}`;
-}
+});

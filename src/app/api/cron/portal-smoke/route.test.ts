@@ -2,12 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   findFirst: vi.fn(),
-  alertServerError: vi.fn(),
+  sendAdminTelegram: vi.fn(),
   cookieJar: new Map<string, string>(),
   env: { appUrl: "https://www.form5472prep.com" },
 }));
 vi.mock("@/lib/prisma", () => ({ prisma: { filing: { findFirst: mocks.findFirst } } }));
-vi.mock("@/lib/errorAlert", () => ({ alertServerError: mocks.alertServerError }));
+vi.mock("@/lib/telegram", () => ({ sendAdminTelegram: mocks.sendAdminTelegram }));
 vi.mock("@/lib/env", () => ({ env: mocks.env }));
 vi.mock("next/headers", () => ({
   cookies: () => ({ get: (name: string) => {
@@ -19,14 +19,17 @@ vi.mock("next/headers", () => ({
 // Keep the real session issuer AND verifier so the test proves the HTTP
 // check authenticates using the same signed cookie the customer portal reads.
 import { getCurrentUserId, getSessionId } from "@/lib/session";
-import { GET } from "./route";
 import { renderFailureReason } from "./renderFailure";
 
+let GET: typeof import("./route").GET;
 const statuses = ["PDF_GENERATED", "SIGNATURE_PENDING", "SIGNED_UPLOADED", "FAXED", "CONFIRMED", "FAILED"];
 const request = (authorization = "Bearer cron-secret") => new Request(
   "https://www.form5472prep.com/api/cron/portal-smoke", { headers: { authorization } },
 );
 const filing = { id: "filing-one", userId: "user-one", sessionId: "existing-anonymous-session" };
+const filingAlert = (reason: string) => [
+  "Cron: portal-smoke", "Errors: 1", "Attention: 0", `PDF_GENERATED: ${reason}`, "Filing IDs:", "filing-one",
+];
 const renderFailures = [
   ['<html id="__next_error__"></html>', "__next_error__"],
   ['<html><script>self.__next_f.push([1,"9:E{\\"digest\\":\\"123\\"}\\n"])</script></html>', "rsc-error"],
@@ -36,14 +39,16 @@ const renderFailures = [
 ] as const;
 const healthyRscHtml = String.raw`<html><body>ok</body><script>self.__next_f.push([1,"{\"locked\":{\"heading\":\"Sign in to continue your filing\"},\"x\":\"Something went wrong loading this page.\",\"p\":{\"data-smoke\":\"filing-locked\"}}"])</script></html>`;
 
-beforeEach(() => {
+beforeEach(async () => {
+  vi.resetModules();
   vi.resetAllMocks();
   vi.stubEnv("CRON_SECRET", "cron-secret");
   mocks.cookieJar.clear();
   mocks.env.appUrl = "https://www.form5472prep.com";
   mocks.findFirst.mockResolvedValue(null);
-  mocks.alertServerError.mockResolvedValue(undefined);
+  mocks.sendAdminTelegram.mockResolvedValue(true);
   vi.stubGlobal("fetch", vi.fn().mockImplementation(async () => new Response("<html><body>Filing page</body></html>")));
+  ({ GET } = await import("./route"));
 });
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
 
@@ -109,7 +114,7 @@ describe("GET /api/cron/portal-smoke", () => {
       expect(query).toMatchObject({ orderBy: { updatedAt: "desc" }, select: { id: true, userId: true, sessionId: true } });
     }
     expect(fetch).toHaveBeenCalledTimes(6);
-    expect(mocks.alertServerError).not.toHaveBeenCalled();
+    expect(mocks.sendAdminTelegram).not.toHaveBeenCalled();
   });
 
   it.each([500, 404, 302])("alerts on HTTP %s without exposing the response body or credentials", async (httpStatus) => {
@@ -118,10 +123,7 @@ describe("GET /api/cron/portal-smoke", () => {
     const response = await GET(request());
     expect(response.status).toBe(500);
     expect(await response.json()).toEqual({ checked: 1, failures: [{ status: "PDF_GENERATED", reason: `HTTP ${httpStatus}` }] });
-    expect(mocks.alertServerError).toHaveBeenCalledExactlyOnceWith({
-      path: "/filings/filing-one", message: `Portal smoke PDF_GENERATED: HTTP ${httpStatus}`,
-    });
-    expect(JSON.stringify(mocks.alertServerError.mock.calls)).not.toMatch(/private|Customer|fs_user|fs_session|user-one/);
+    expect(mocks.sendAdminTelegram).toHaveBeenCalledExactlyOnceWith(filingAlert(`HTTP ${httpStatus}`));
   });
 
   it.each(renderFailures)("alerts when HTTP 200 contains a failed or locked render: %s", async (html, reason) => {
@@ -132,9 +134,7 @@ describe("GET /api/cron/portal-smoke", () => {
     const message = `Customer page did not finish rendering successfully (marker: ${reason})`;
     expect(response.status).toBe(500);
     expect(await response.json()).toEqual({ checked: 1, failures: [{ status: "PDF_GENERATED", reason: message }] });
-    expect(mocks.alertServerError).toHaveBeenCalledExactlyOnceWith({
-      path: "/filings/filing-one", message: `Portal smoke PDF_GENERATED: ${message}`,
-    });
+    expect(mocks.sendAdminTelegram).toHaveBeenCalledExactlyOnceWith(filingAlert(message));
     expect(warn).toHaveBeenCalledExactlyOnceWith(`[portal-smoke] PDF_GENERATED: ${reason}`);
   });
 
@@ -145,16 +145,24 @@ describe("GET /api/cron/portal-smoke", () => {
     const response = await GET(request());
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ checked: 1, failures: [] });
-    expect(mocks.alertServerError).not.toHaveBeenCalled();
+    expect(mocks.sendAdminTelegram).not.toHaveBeenCalled();
     expect(warn).not.toHaveBeenCalled();
   });
 
-  it("alerts on network errors with a fixed diagnostic and continues other checks", async () => {
+  it("combines failures into one alert without network errors or credentials", async () => {
     mocks.findFirst.mockResolvedValueOnce(filing).mockResolvedValueOnce({ ...filing, id: "filing-two", sessionId: null });
-    vi.mocked(fetch).mockRejectedValueOnce(new Error("Private Name private@example.com cookie=secret"));
+    vi.mocked(fetch).mockRejectedValueOnce(new Error("Private Name private@example.com cookie=secret"))
+      .mockResolvedValueOnce(new Response(null, { status: 502 }));
     const response = await GET(request());
-    expect(await response.json()).toEqual({ checked: 2, failures: [{ status: "PDF_GENERATED", reason: "Status lookup or page request failed" }] });
-    expect(JSON.stringify(mocks.alertServerError.mock.calls)).not.toMatch(/Private|private|secret/);
+    expect(await response.json()).toEqual({ checked: 2, failures: [
+      { status: "PDF_GENERATED", reason: "Status lookup or page request failed" },
+      { status: "SIGNATURE_PENDING", reason: "HTTP 502" },
+    ] });
+    expect(mocks.sendAdminTelegram).toHaveBeenCalledExactlyOnceWith([
+      "Cron: portal-smoke", "Errors: 2", "Attention: 0",
+      "PDF_GENERATED: Status lookup or page request failed", "SIGNATURE_PENDING: HTTP 502",
+      "Filing IDs:", "filing-one", "filing-two",
+    ]);
     const headers = new Headers(vi.mocked(fetch).mock.calls[1][1]?.headers);
     expect(headers.get("cookie")).not.toContain("fs_session");
   });
@@ -172,7 +180,9 @@ describe("GET /api/cron/portal-smoke", () => {
   it("alerts on a failed status lookup without exposing Prisma errors", async () => {
     mocks.findFirst.mockRejectedValueOnce(new Error("query contains private@example.com"));
     expect((await GET(request())).status).toBe(500);
-    expect(mocks.alertServerError).toHaveBeenCalledWith({ path: "/api/cron/portal-smoke", message: "Portal smoke PDF_GENERATED: Status lookup or page request failed" });
+    expect(mocks.sendAdminTelegram).toHaveBeenCalledExactlyOnceWith([
+      "Cron: portal-smoke", "Errors: 1", "Attention: 0", "PDF_GENERATED: Status lookup or page request failed",
+    ]);
   });
 
   it("refuses to send customer credentials over HTTP in production", async () => {

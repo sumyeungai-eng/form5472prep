@@ -100,6 +100,7 @@ const fax = vi.hoisted(() => {
   };
 });
 const telegram = vi.hoisted(() => ({ sendAdminTelegram: vi.fn(async (_lines: string[]) => true) }));
+const findFilingRows = vi.hoisted(() => vi.fn(async (): Promise<Row[]> => []));
 const receipt = vi.hoisted(() => ({ generateFaxReceiptPdf: vi.fn(async (_input: Row) => new Uint8Array([82])) }));
 const auth = vi.hoisted(() => ({
   isAdmin: vi.fn(async () => true),
@@ -109,7 +110,7 @@ const auth = vi.hoisted(() => ({
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     extensionApplication: db,
-    filing: { findFirst: vi.fn(async () => null), findMany: vi.fn(async () => []) },
+    filing: { findFirst: vi.fn(async () => null), findMany: findFilingRows },
   },
 }));
 vi.mock("@/lib/email", () => email);
@@ -190,6 +191,12 @@ function webhook(eventType: string, payload: Row = {}) {
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ data: { event_type: eventType, payload: { fax_id: FAX_ID, direction: "outbound", ...payload } } }),
   });
+}
+
+function pollFaxStatus() {
+  return faxStatusPoll(new Request("https://example.test/api/cron/fax-status-poll", {
+    headers: { authorization: "Bearer cron-secret" },
+  }));
 }
 
 function stubTelnyx(status: string, extra: Row = {}) {
@@ -420,11 +427,44 @@ describe("Telnyx webhook + poll for an extension fax job", () => {
   it("the hourly poll finalizes a delivered extension fax the webhook missed", async () => {
     seed(inFlight);
     stubTelnyx("delivered");
-    const res = await faxStatusPoll(new Request("https://example.test/api/cron/fax-status-poll", { headers: { authorization: "Bearer cron-secret" } }));
+    const res = await pollFaxStatus();
     const body = await res.json();
     expect(body).toMatchObject({ errors: [], extensions: { candidates: 1, delivered: 1 } });
     expect(row()).toMatchObject({ status: "COMPLETED", faxStatus: "delivered" });
     expect(email.sendExtensionFaxedEmail).toHaveBeenCalledTimes(1);
+  });
+
+  it("retries a transient extension candidate read and polls the recovered rows", async () => {
+    seed(inFlight);
+    db.findMany.mockRejectedValueOnce({ code: "P2024" });
+    const fetchFax = stubTelnyx("sending");
+
+    const res = await pollFaxStatus();
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ errors: [], extensions: { candidates: 1, stillSending: 1 } });
+    expect(db.findMany).toHaveBeenCalledTimes(2);
+    expect(db.findMany.mock.calls[0]).toEqual(db.findMany.mock.calls[1]);
+    expect(fetchFax).toHaveBeenCalledOnce();
+    expect(console.warn).not.toHaveBeenCalled();
+    expect(telegram.sendAdminTelegram).not.toHaveBeenCalled();
+  });
+
+  it("warns and reports an extension DB skip after two failed reads while keeping filing results", async () => {
+    db.findMany.mockRejectedValueOnce({ code: "P1001" }).mockRejectedValueOnce({ code: "P1001" });
+    findFilingRows.mockResolvedValueOnce([{ id: "filing-1", faxJobId: FAX_ID, faxStatus: "queued", status: "FAXED" }]);
+    const fetchFax = stubTelnyx("sending");
+
+    const res = await pollFaxStatus();
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({
+      candidates: 1, stillSending: 1, errors: [], extensions: { skipped: "db_unavailable" },
+    });
+    expect(db.findMany).toHaveBeenCalledTimes(2);
+    expect(db.findMany.mock.calls[0]).toEqual(db.findMany.mock.calls[1]);
+    expect(db.updateMany).not.toHaveBeenCalled();
+    expect(fetchFax).toHaveBeenCalledOnce();
+    expect(console.warn).toHaveBeenCalledExactlyOnceWith("[fax-status-poll] Extension database unavailable after retry");
+    expect(telegram.sendAdminTelegram).not.toHaveBeenCalled();
   });
 });
 

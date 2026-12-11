@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { hasMailSince, supportImapConfig, withImapReader } from "./imap";
 import { prismaQuestionStore } from "./store";
-import { syncSupportMailbox } from "./sync";
+import { syncSupportMailbox, type SyncResult } from "./sync";
 
 // Entry point for the hourly cron and the admin "Check mailbox" buttons.
 // Records every run in SupportMailSyncRun so the admin page can show when the
@@ -15,23 +15,15 @@ export async function runSupportMailSync(trigger: "cron" | "admin" | "admin-full
   const config = supportImapConfig();
   if (!config) return { configured: false as const };
 
-  const run = await prisma.supportMailSyncRun.create({ data: { trigger, since }, select: { id: true } });
+  let runId: string | undefined;
+  let outcome: ({ ok: true } & SyncResult) | { ok: false; error: string };
   try {
+    const run = await prisma.supportMailSyncRun.create({ data: { trigger, since }, select: { id: true } });
+    runId = run.id;
     const result = await withImapReader(config, (reader) =>
       syncSupportMailbox({ reader, store: prismaQuestionStore, since, ownAddresses: [config.user] }),
     );
-    await prisma.supportMailSyncRun.update({
-      where: { id: run.id },
-      data: {
-        ok: true,
-        finishedAt: new Date(),
-        questionsImported: result.questionsImported,
-        questionsMatched: result.questionsMatched,
-        answersImported: result.answersImported,
-        followUpsImported: result.followUpsImported,
-      },
-    });
-    return { configured: true as const, ok: true as const, ...result };
+    outcome = { ok: true, ...result };
   } catch (err) {
     // Prisma errors echo the whole record (customer text) — keep the last
     // line, which names the actual problem.
@@ -39,12 +31,27 @@ export async function runSupportMailSync(trigger: "cron" | "admin" | "admin-full
     const lines = full.split("\n").map((l) => l.trim()).filter(Boolean);
     const message = (lines.length > 1 ? lines[lines.length - 1] : full).slice(0, 300);
     console.error("[support-mail-sync] failed", err);
-    await prisma.supportMailSyncRun.update({
-      where: { id: run.id },
-      data: { ok: false, finishedAt: new Date(), error: message },
-    });
-    return { configured: true as const, ok: false as const, error: message };
+    outcome = { ok: false, error: message };
   }
+
+  if (runId) {
+    const data = outcome.ok ? {
+      ok: true,
+      questionsImported: outcome.questionsImported,
+      questionsMatched: outcome.questionsMatched,
+      answersImported: outcome.answersImported,
+      followUpsImported: outcome.followUpsImported,
+    } : { ok: false, error: outcome.error };
+    try {
+      await prisma.supportMailSyncRun.update({
+        where: { id: runId },
+        data: { ...data, finishedAt: new Date() },
+      });
+    } catch {
+      console.error("[support-mail-sync] could not record run completion");
+    }
+  }
+  return { configured: true as const, ...outcome };
 }
 
 export function recentSince(now = new Date()): Date {
@@ -55,19 +62,27 @@ export function recentSince(now = new Date()): Date {
 // skipped run never leaves a gap.
 export const PROBE_WINDOW_MS = 25 * 60_000;
 
-// Cron entry: only sync (and wake the database) when the mailbox has mail
-// newer than the probe window. Missed mail is still caught by the next sync,
-// which always re-reads the last RECENT_SYNC_DAYS days.
+// Cron entry: sync when the probe finds new mail. A quiet mailbox needs no
+// database access. A failed probe records a failure for the admin inbox.
 export async function runSupportMailSyncIfNewMail(now = new Date()) {
   const config = supportImapConfig();
   if (!config) return { configured: false as const };
+  const since = new Date(now.getTime() - PROBE_WINDOW_MS);
   try {
-    if (!(await hasMailSince(config, new Date(now.getTime() - PROBE_WINDOW_MS)))) {
+    if (!(await hasMailSince(config, since))) {
       return { configured: true as const, ok: true as const, skipped: true as const };
     }
   } catch (err) {
     console.error("[support-mail-sync] probe failed", err);
-    // Fall through to a full run so the failure is recorded for the admin page.
+    const error = "Mailbox probe failed";
+    try {
+      await prisma.supportMailSyncRun.create({
+        data: { trigger: "cron", since, startedAt: now, finishedAt: new Date(), ok: false, error },
+      });
+    } catch {
+      console.error("[support-mail-sync] could not record probe failure");
+    }
+    return { configured: true as const, ok: false as const, error };
   }
   return runSupportMailSync("cron", recentSince(now));
 }

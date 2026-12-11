@@ -29,10 +29,16 @@ const db = vi.hoisted(() => ({
     Object.assign(state.row!, data);
     return { id: state.row!.id };
   }),
+  findFirstChange: vi.fn(),
 }));
 const email = vi.hoisted(() => ({ sendFaxAttentionAdminEmail: vi.fn(async (_args: unknown) => ({ id: "re_1" })) }));
 
-vi.mock("@/lib/prisma", () => ({ prisma: { filing: { updateMany: db.updateMany, update: db.update } } }));
+vi.mock("@/lib/prisma", () => ({
+  prisma: {
+    filing: { updateMany: db.updateMany, update: db.update },
+    filingChangeLog: { findFirst: db.findFirstChange },
+  },
+}));
 vi.mock("@/lib/email", () => email);
 vi.mock("@/lib/storage", () => ({ publicUrl: async (key: string) => `https://storage.example.test/${key}` }));
 vi.mock("@/lib/fax/finalize", () => ({
@@ -47,7 +53,8 @@ vi.mock("@/lib/env", () => ({
   },
 }));
 
-import { handleConfirmedFaxFailure } from "@/lib/fax/retry";
+import { safeChangeLog } from "@/lib/fax/finalize";
+import { alertStuckRetryClaim, handleConfirmedFaxFailure } from "@/lib/fax/retry";
 
 const OLD_FAX = "fax-old";
 
@@ -129,5 +136,27 @@ describe("automatic re-fax: Telnyx 4xx vs 5xx on the resubmission", () => {
 
     expect(await retry(filing)).toMatchObject({ outcome: "submit_ambiguous" });
     expect(state.row).toMatchObject({ faxStatus: "retrying_1" });
+  });
+});
+
+describe("stuck retry claim alerts", () => {
+  const now = new Date("2026-12-12T00:00:00Z");
+  const filing = { id: "filing_1", llcName: null, faxJobId: OLD_FAX, faxStatus: "retrying_1", updatedAt: now };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    db.findFirstChange.mockReset().mockResolvedValue(null);
+  });
+
+  it("retries a transient marker read and sends the email and writes the marker once", async () => {
+    db.findFirstChange.mockRejectedValueOnce({ code: "P2024" });
+
+    await expect(alertStuckRetryClaim(filing, now)).resolves.toBe("alerted");
+    expect(db.findFirstChange).toHaveBeenCalledTimes(2);
+    expect(db.findFirstChange.mock.calls[0]).toEqual(db.findFirstChange.mock.calls[1]);
+    expect(email.sendFaxAttentionAdminEmail).toHaveBeenCalledTimes(1);
+    expect(safeChangeLog).toHaveBeenCalledExactlyOnceWith("fax-status-poll", expect.objectContaining({
+      filingId: filing.id, field: "faxStuckRetryAlert",
+    }));
   });
 });

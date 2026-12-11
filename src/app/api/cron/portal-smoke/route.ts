@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
+import { withCronAuth } from "@/lib/cronAuth";
 import { prisma } from "@/lib/prisma";
 import { env } from "@/lib/env";
 import { makeUserToken } from "@/lib/session";
-import { alertServerError } from "@/lib/errorAlert";
 import { renderFailureReason } from "./renderFailure";
 
 export const runtime = "nodejs";
@@ -15,20 +15,13 @@ const STATUSES = [
 
 // Next 14.2.35 has no onRequestError hook. This daily check is the server
 // render backstop until Next supports request-error instrumentation.
-export async function GET(req: Request) {
-  // Same fail-closed authentication as /api/cron/support-mail-sync.
-  const secret = process.env.CRON_SECRET;
-  if (!secret || (req.headers.get("authorization") ?? "") !== `Bearer ${secret}`) {
-    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-  }
-
+export const GET = withCronAuth("portal-smoke", async (issues) => {
   const results = await Promise.all(STATUSES.map(async (status) => {
-    let path = "/api/cron/portal-smoke";
+    let filingId: string | undefined;
     let checked = 0;
-    async function fail(reason: string) {
-      // Fixed diagnostic text only: never forward response bodies, cookies,
-      // thrown fetch/Prisma errors, names or email addresses to Telegram.
-      await alertServerError({ path, message: `Portal smoke ${status}: ${reason}` });
+    function fail(reason: string) {
+      issues.errors++;
+      if (filingId) issues.filingIds.add(filingId);
       return { checked, failure: { status, reason } };
     }
     try {
@@ -39,7 +32,8 @@ export async function GET(req: Request) {
       });
       // A status without any real filings has no page to exercise.
       if (!filing) return { checked, failure: null };
-      path = `/filings/${encodeURIComponent(filing.id)}`;
+      filingId = filing.id;
+      const path = `/filings/${encodeURIComponent(filingId)}`;
       if (!filing.userId) return fail("No customer account available for authentication");
       if (process.env.NODE_ENV === "production" && !process.env.SESSION_SECRET) {
         return fail("SESSION_SECRET is not configured");
@@ -82,8 +76,10 @@ export async function GET(req: Request) {
   }));
 
   const failures = results.flatMap((result) => result.failure ? [result.failure] : []);
+  // Only fixed reasons constructed by the checks above reach Telegram.
+  issues.safeAlertDetails = failures.map(({ status, reason }) => `${status}: ${reason}`);
   return NextResponse.json({
     checked: results.reduce((sum, result) => sum + result.checked, 0),
     failures,
   }, { status: failures.length ? 500 : 200 });
-}
+});
