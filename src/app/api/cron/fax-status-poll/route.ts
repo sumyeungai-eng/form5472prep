@@ -43,8 +43,8 @@ export const maxDuration = 60;
 // minutes-to-hours, so anything older that is still non-terminal needs a
 // human, not another API call every hour.
 
-// Stop starting new Telnyx lookups with headroom before maxDuration.
-const TIME_BUDGET_MS = 45 * 1000;
+// Stop starting new Telnyx lookups with headroom before maxDuration: one 10 s lookup + finalize + the 8 s staff alert must still fit in 60 s.
+const TIME_BUDGET_MS = 35 * 1000;
 
 async function readFilingRows(now: Date) {
   const candidates = await withDbRetry(() => prisma.filing.findMany({
