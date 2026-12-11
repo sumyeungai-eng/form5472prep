@@ -1,14 +1,11 @@
 import { NextResponse } from "next/server";
+import { withCronAuth } from "@/lib/cronAuth";
 import { prisma } from "@/lib/prisma";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export async function GET(req: Request) {
-  if (!isAuthorized(req)) {
-    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-  }
-
+export const GET = withCronAuth("traffic-retention", async () => {
   const now = Date.now();
   const day = 24 * 60 * 60 * 1000;
   const ipCutoff = new Date(now - 30 * day);
@@ -39,10 +36,4 @@ export async function GET(req: Request) {
     pageViewsDeleted: pageViewsDeleted.count,
     visitorsDeleted: visitorsDeleted.count,
   });
-}
-
-function isAuthorized(req: Request): boolean {
-  const secret = process.env.CRON_SECRET;
-  if (!secret) return true; // dev fallback
-  return (req.headers.get("authorization") ?? "") === `Bearer ${secret}`;
-}
+});
