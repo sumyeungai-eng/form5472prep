@@ -49,6 +49,17 @@ describe("sitemap Form 7004 service", () => {
   });
 });
 
+describe("sitemap static page dates", () => {
+  it.each([
+    ["/compare/form-5472-filing-services", "2026-10-15"],
+    ["/data-retention", "2026-11-24"],
+  ])("uses the published page date for %s", async (path, date) => {
+    getAllPosts.mockResolvedValue([]);
+    const row = (await sitemap()).find((entry) => new URL(entry.url).pathname === path);
+    expect(row?.lastModified).toEqual(new Date(date));
+  });
+});
+
 describe("sitemap country hub", () => {
   it("lists /form-5472-by-country dated by the newest country guide", async () => {
     getAllPosts.mockResolvedValue([

@@ -1,4 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
+import { getPathMatch } from "next/dist/shared/lib/router/utils/path-match";
+import { prepareDestination } from "next/dist/shared/lib/router/utils/prepare-destination";
+import { renderToStaticMarkup } from "react-dom/server";
+import nextConfig from "../../next.config.mjs";
+import DataRetentionPage from "@/app/(marketing)/data-retention/page";
 import { GET } from "@/app/md/[...path]/route";
 import { getAllPosts } from "@/lib/blog";
 import { TIER_ORDER, TIERS } from "@/lib/pricing";
@@ -38,6 +43,31 @@ function requestMarkdown(path: string) {
     params: { path: path.slice(1, -3).split("/") },
   });
 }
+
+describe("public Markdown rewrite", () => {
+  it.each([
+    ["/pricing.md", "/md/pricing"],
+    ["/compare/form-5472-filing-services.md", "/md/compare/form-5472-filing-services"],
+    ["/api-guide.md", "/md/api-guide"],
+    ["/api/admin/posts/x.md", undefined],
+    ["/admin/filings/x.md", undefined],
+    ["/portal/invite/x.md", undefined],
+    ["/admin.md", undefined],
+    ["/portal.md/", undefined],
+  ])("maps %s to %s", async (path, expected) => {
+    const rewrites = await nextConfig.rewrites?.();
+    if (!rewrites || Array.isArray(rewrites)) throw new Error("Expected grouped rewrites in Next config");
+    const rule = rewrites.afterFiles.find(({ source }) => getPathMatch(source)(path));
+    const params = rule && getPathMatch(rule.source)(path);
+    const destination = rule && params && prepareDestination({
+      destination: rule.destination,
+      params,
+      query: {},
+      appendParamsToQuery: false,
+    });
+    expect(destination && destination.parsedDestination.pathname).toBe(expected);
+  });
+});
 
 describe("public Markdown pages", () => {
   it("serves the pricing tiers with the public Markdown headers", async () => {
@@ -79,9 +109,18 @@ describe("public Markdown pages", () => {
 
   it("keeps retention table headers and policy links", async () => {
     const retention = await requestMarkdown("/data-retention.md");
-    expect(await retention.text()).toContain("| Data type | Lifetime | What happens |\n| --- | --- | --- |");
+    const markdown = await retention.text();
+    expect(markdown).toContain("| Data type | Lifetime | What happens |\n| --- | --- | --- |");
+    expect(markdown).toContain("Last updated: 2026-11-24");
+    expect(markdown).toContain("Removing a statement in the intake form deletes its database record");
     const security = await requestMarkdown("/security.md");
     expect(await security.text()).toContain(`[Data Retention Policy](${SITE_URL}/data-retention)`);
+  });
+
+  it("uses the visible retention date in JSON-LD", () => {
+    const html = renderToStaticMarkup(DataRetentionPage());
+    expect(html).toContain("Last updated: 2026-11-24");
+    expect(html).toContain('"dateModified":"2026-11-24"');
   });
 
   it.each([
