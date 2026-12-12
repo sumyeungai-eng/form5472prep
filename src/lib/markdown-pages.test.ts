@@ -45,7 +45,7 @@ describe("public Markdown pages", () => {
     expect(response.status).toBe(200);
     expect(response.headers.get("Content-Type")).toBe("text/markdown; charset=utf-8");
     expect(response.headers.get("X-Robots-Tag")).toBe("noindex");
-    expect(response.headers.get("Cache-Control")).toBe("public, max-age=3600");
+    expect(response.headers.get("Cache-Control")).toBe("public, max-age=0, must-revalidate");
     const markdown = await response.text();
     for (const tier of TIER_ORDER) {
       expect(markdown).toContain(formatPrice(TIERS[tier].priceCents));
