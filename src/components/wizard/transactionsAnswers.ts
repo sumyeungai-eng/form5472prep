@@ -11,7 +11,32 @@
 // noReportableTransactions, nonCashTransfers), because Form 5472 Part V / Part VI
 // / line 1c and pro forma 1120 item D are generated from them.
 
-import { parseDecimalAmount, type PaidVia } from "@/lib/partV";
+import { clipRowAmountInput, LOAN_QUESTION_RULE, parseUsdCents, ROW_AMOUNT_INPUT_LIMIT, rowAmountInputForSave, type PaidVia } from "@/lib/partV";
+import { ANNUAL_AMOUNT_FIELDS, type NonCashTransferTextField } from "@/lib/schemas";
+import { newRowId } from "@/lib/yearJsonRows";
+
+export const WIZARD_AMOUNT_MAX = ROW_AMOUNT_INPUT_LIMIT;
+
+export function clipAmountInput(raw: string, wasTruncated?: true): { text: string; truncated?: true } {
+  const { text, truncated } = clipRowAmountInput(raw);
+  return { text, truncated: wasTruncated || truncated };
+}
+
+export type AnnualAmountField = (typeof ANNUAL_AMOUNT_FIELDS)[number];
+export type AnnualAmountInputs = Partial<Record<AnnualAmountField, string>>;
+type AnnualAmountState = {
+  annualAmountInputs: AnnualAmountInputs;
+  truncatedAnnualAmounts: Partial<Record<AnnualAmountField, true>>;
+};
+
+export function editedAnnualAmounts(current: AnnualAmountState, previous: AnnualAmountState) {
+  return ANNUAL_AMOUNT_FIELDS.flatMap((field) => {
+    const text = current.annualAmountInputs[field];
+    const truncated = current.truncatedAnnualAmounts[field];
+    return text !== undefined && (text !== previous.annualAmountInputs[field] ||
+        truncated !== previous.truncatedAnnualAmounts[field]) ? [{ field, text, truncated }] : [];
+  });
+}
 
 export type YesNo = "yes" | "no" | null;
 
@@ -61,19 +86,35 @@ export type OwnerPaidCostRow = {
 };
 
 export type NonCashTransferRow = {
+  id?: string;
   date: string;
   direction: "in" | "out";
   description: string;
-  fairMarketValueCents: number;
+  fairMarketValueCents?: number | null;
+  fairMarketValueInput?: string;
+  fairMarketValueTruncated?: true;
   valuationMethod: string;
   alsoInPartV: boolean;
+  textTruncated?: true;
+  textTruncatedFields?: NonCashTransferTextField[];
 };
+
+export function fairMarketValueEdit(text: string, truncated?: true) {
+  const cents = truncated ? null : parseUsdCents(text, { nonnegative: true });
+  return {
+    fairMarketValueUsd: text,
+    fairMarketValueCents: cents,
+    fairMarketValueInput: cents === null && (truncated || text.trim()) ? text : undefined,
+    fairMarketValueTruncated: truncated,
+  };
+}
 
 // Minimal shape of a detailed Part V row (uploaded, manually added, or saved).
 // P0-4 draft fields: what the customer typed is kept; amountMissing marks a
 // row with no readable USD amount (amountCents is then 0 in the step, and the
 // payload sends null so the server never stores it as a real $0).
 export type TxRow = {
+  id?: string;
   date: string;
   description: string;
   counterparty: string;
@@ -81,10 +122,13 @@ export type TxRow = {
   category: string;
   amountMissing?: boolean;
   amountInput?: string;
+  amountInputTruncated?: true;
   dateInput?: string;
   paidVia?: PaidVia;
   currency?: string;
   originalAmountInput?: string;
+  originalAmountInputTruncated?: true;
+  originalAmount?: number;
 };
 
 // "Did you pay any of these personally?" checklist (P0-4): each tick seeds one
@@ -100,6 +144,7 @@ export const OWNER_PAID_CHECKLIST: ReadonlyArray<{ key: string; label: string; p
 
 export function checklistRow(item: (typeof OWNER_PAID_CHECKLIST)[number]): TxRow & { rule: string } {
   return {
+    id: newRowId(),
     date: "",
     description: item.label,
     counterparty: "",
@@ -114,17 +159,19 @@ export function checklistRow(item: (typeof OWNER_PAID_CHECKLIST)[number]): TxRow
 
 // A typed USD amount → the row's amount fields. Never refuses: an unreadable
 // amount keeps the text and marks the row missing (A38 for staff).
-export function withAmountInput<T extends TxRow>(row: T, amountInput: string): T {
-  const parsed = parseDecimalAmount(amountInput);
-  if (parsed === null) return { ...row, amountInput, amountCents: 0, amountMissing: true };
-  const cents = Math.round(Math.abs(parsed) * 100);
+export function withAmountInput<T extends TxRow>(row: T, raw: string, wasTruncated?: true): T {
+  const amountInput = rowAmountInputForSave(raw);
+  const amountInputTruncated = clipAmountInput(amountInput, wasTruncated).truncated;
+  const parsed = amountInputTruncated ? null : parseUsdCents(amountInput);
+  if (parsed === null) return { ...row, amountInput, amountInputTruncated, amountCents: 0, amountMissing: true };
+  const cents = Math.abs(parsed);
   const outflow = row.category === "distribution" || row.category === "loan_to_owner";
-  return { ...row, amountInput, amountCents: outflow ? -cents : cents, amountMissing: false };
+  return { ...row, amountInput, amountInputTruncated: undefined, amountCents: outflow ? -cents : cents, amountMissing: false };
 }
 
 export type LoanDirection = "loan_from_owner" | "loan_to_owner";
 
-export type LoanDraft = { amountUsd: string; date: string };
+export type LoanDraft = { id?: string; amountUsd: string; date: string; amountInputTruncated?: true };
 
 export const EMPTY_LOAN: LoanDraft = { amountUsd: "", date: "" };
 
@@ -137,10 +184,13 @@ export const LOAN_DESCRIPTIONS: Record<LoanDirection, string> = {
 };
 
 export type LoanRow = {
+  id?: string;
   date: string;
   description: string;
   counterparty: string;
-  amountCents: number;
+  amountCents: number | null;
+  amountInput?: string;
+  amountInputTruncated?: true;
   category: LoanDirection;
   rule: string;
 };
@@ -182,14 +232,16 @@ export function extractSimpleLoans<T extends TxRow>(
     const matches = rest.filter(
       (row) =>
         row.category === direction &&
-        row.description.trim() === LOAN_DESCRIPTIONS[direction] &&
-        row.amountCents !== 0,
+        row.description.trim() === LOAN_DESCRIPTIONS[direction],
     );
     if (matches.length !== 1) continue;
     const match = matches[0];
+    if (match.counterparty || match.paidVia || match.currency || match.originalAmount != null || match.originalAmountInput ||
+        match.originalAmountInputTruncated || match.amountInputTruncated) continue;
     loans[direction] = {
-      amountUsd: (Math.abs(match.amountCents) / 100).toFixed(2),
-      date: match.date,
+      id: match.id,
+      amountUsd: match.amountInput ?? (match.amountMissing ? "" : (Math.abs(match.amountCents) / 100).toFixed(2)),
+      date: match.dateInput || match.date,
     };
     rest = rest.filter((row) => row !== match);
   }
@@ -197,17 +249,21 @@ export function extractSimpleLoans<T extends TxRow>(
 }
 
 export function buildLoanRow(direction: LoanDirection, loan: LoanDraft): LoanRow | null {
-  const cents = usdToCents(loan.amountUsd);
-  if (cents === 0) return null;
+  const raw = loan.amountUsd.trim();
+  if (!raw && !loan.date && !loan.amountInputTruncated) return null;
+  const cents = loan.amountInputTruncated ? null : parseUsdCents(raw, { nonnegative: true });
   return {
+    id: loan.id,
     date: loan.date,
     description: LOAN_DESCRIPTIONS[direction],
     counterparty: "",
     // Same sign convention as manually added rows: money into the LLC is
     // positive, money out of it negative.
-    amountCents: direction === "loan_to_owner" ? -cents : cents,
+    amountCents: cents === null ? null : direction === "loan_to_owner" ? -cents : cents,
+    ...(raw || loan.amountInputTruncated ? { amountInput: loan.amountUsd } : {}),
+    ...(loan.amountInputTruncated ? { amountInputTruncated: true } : {}),
     category: direction,
-    rule: "Loan question",
+    rule: LOAN_QUESTION_RULE,
   };
 }
 
@@ -263,10 +319,10 @@ export function categoryTotals(y: {
 
 export function loanError(loan: LoanDraft, taxYear: number): string | null {
   const raw = loan.amountUsd.trim();
-  if (!raw) return null;
-  const amount = Number(raw);
-  if (!Number.isFinite(amount) || amount < 0) return "Enter an amount of 0 or more.";
-  if (usdToCents(raw) === 0) return null;
+  if (!raw) return loan.date ? "Enter an amount of 0 or more." : null;
+  const cents = loan.amountInputTruncated ? null : parseUsdCents(raw, { nonnegative: true });
+  if (cents === null) return "Enter an amount of 0 or more.";
+  if (cents === 0) return null;
   if (!isDateInTaxYear(loan.date, taxYear)) return `Enter the loan date (within ${taxYear}).`;
   return null;
 }
@@ -287,8 +343,7 @@ export function yesAnswerErrors<T extends TxRow>(y: YearAnswerState<T>): YesErro
     totals.contributions > 0 ||
     totals.distributions > 0 ||
     y.transactions.some((tx) => isReportableCategory(tx.category)) ||
-    usdToCents(y.loans.loan_from_owner.amountUsd) > 0 ||
-    usdToCents(y.loans.loan_to_owner.amountUsd) > 0 ||
+    Object.values(y.loans).some((loan) => loan.amountUsd.trim() || loan.date) ||
     y.ownerPaidCosts.length > 0 ||
     y.otherTransactionsNote.trim().length > 0;
   const negative = "Enter an amount of 0 or more.";
@@ -318,6 +373,7 @@ export function yesErrorMessages(errors: YesErrors): string[] {
 // Initial answer to "Did any money move between you and the LLC?" from what is
 // already saved for the year.
 export function deriveInitialAnswer(saved: {
+  explicitYes?: "yes";
   noReportableTransactions?: boolean;
   contributions: number;
   distributions: number;
@@ -328,9 +384,10 @@ export function deriveInitialAnswer(saved: {
   zeroConfirmations?: unknown;
 }): YesNo {
   if (saved.noReportableTransactions === true) return "no";
+  if (saved.explicitYes) return "yes";
   if (
-    saved.contributions > 0 ||
-    saved.distributions > 0 ||
+    saved.contributions !== 0 ||
+    saved.distributions !== 0 ||
     saved.reportableRowCount > 0 ||
     saved.ownerPaidCostCount > 0 ||
     (saved.otherTransactionsNote ?? "").trim().length > 0
@@ -412,21 +469,21 @@ export function buildYearPayload<T extends TxRow>(
   const hasRows = (category: string) =>
     reportableTransactions.some((tx) => tx.category === category);
 
-  // Answering "Yes" and leaving a question blank confirms $0 for it, which is
-  // what keeps pre-flight W02 quiet. Categories with an amount are left out,
-  // exactly as the old per-category checkboxes did.
   const zeroConfirmations: ZeroConfirmations = {};
-  if (totals.contributions <= 0 && !hasRows("contribution")) zeroConfirmations.contributions = true;
-  if (totals.distributions <= 0 && !hasRows("distribution")) zeroConfirmations.distributions = true;
-  if (!hasRows("loan_from_owner")) zeroConfirmations.loansFromOwner = true;
-  if (!hasRows("loan_to_owner")) zeroConfirmations.loansToOwner = true;
-  if (y.ownerPaidCosts.length === 0) zeroConfirmations.ownerPaidCosts = true;
-  if (answer === "unanswered") for (const key of Object.keys(zeroConfirmations)) delete zeroConfirmations[key as ZeroConfirmationKey];
+  const hasFigures = totals.contributions > 0 || totals.distributions > 0 ||
+    reportableTransactions.some((row) => row.amountCents !== null) || y.ownerPaidCosts.length > 0;
+  if (answer === "yes" && hasFigures) {
+    if (totals.contributions === 0 && !hasRows("contribution")) zeroConfirmations.contributions = true;
+    if (totals.distributions === 0 && !hasRows("distribution")) zeroConfirmations.distributions = true;
+    if (!hasRows("loan_from_owner")) zeroConfirmations.loansFromOwner = true;
+    if (!hasRows("loan_to_owner")) zeroConfirmations.loansToOwner = true;
+    if (y.ownerPaidCosts.length === 0) zeroConfirmations.ownerPaidCosts = true;
+  }
 
   return {
     ...common,
-    contributions: Math.max(0, totals.contributions),
-    distributions: Math.max(0, totals.distributions),
+    contributions: totals.contributions,
+    distributions: totals.distributions,
     reportableTransactions,
     otherTransactionsNote: y.otherTransactionsNote.trim(),
     noReportableTransactions: false,

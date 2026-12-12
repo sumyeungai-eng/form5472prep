@@ -134,7 +134,7 @@ export function displayCaseAddressPart(
 //  - Different countries: "a citizen of X and a resident of Y".
 //  - A missing answer is left out rather than guessed.
 // Inputs are expected to be already normalised country names
-// (normalizeCountry in generatePackage.ts maps demonyms like "Canadian").
+// (normalizeCountry maps demonyms like "Canadian").
 // ─────────────────────────────────────────────────────────────────────────────
 
 const SAR_REGIONS: Record<string, string> = {
@@ -235,4 +235,60 @@ export function normalizeUsStateCode(value: string | null | undefined): string |
   if (US_STATE_NAMES[upper]) return upper;
   const byName = Object.entries(US_STATE_NAMES).find(([, name]) => name.toUpperCase() === upper);
   return byName ? byName[0] : null;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Country normalization — wizard collects nationality/residence as free text
+// and customers frequently type the demonym ("Canadian") rather than the
+// country name ("Canada"). IRS Form 5472 instructions want the COUNTRY in
+// every country field (4c, 4d, 4e, 8f, 8g, 1n, 1o), and a demonym in those
+// cells reads as an internal contradiction against the supporting statement.
+// Map the common demonyms and pass anything else through unchanged.
+// ─────────────────────────────────────────────────────────────────────────────
+const DEMONYM_TO_COUNTRY: Record<string, string> = {
+  american: "United States",
+  australian: "Australia",
+  brazilian: "Brazil",
+  british: "United Kingdom",
+  canadian: "Canada",
+  chinese: "China",
+  dutch: "Netherlands",
+  emirati: "United Arab Emirates",
+  english: "United Kingdom",
+  filipino: "Philippines",
+  french: "France",
+  german: "Germany",
+  "hong konger": "Hong Kong",
+  indian: "India",
+  indonesian: "Indonesia",
+  irish: "Ireland",
+  israeli: "Israel",
+  italian: "Italy",
+  japanese: "Japan",
+  korean: "South Korea",
+  malaysian: "Malaysia",
+  mexican: "Mexico",
+  "new zealander": "New Zealand",
+  pakistani: "Pakistan",
+  polish: "Poland",
+  portuguese: "Portugal",
+  russian: "Russia",
+  singaporean: "Singapore",
+  "south african": "South Africa",
+  spanish: "Spain",
+  swedish: "Sweden",
+  swiss: "Switzerland",
+  taiwanese: "Taiwan",
+  thai: "Thailand",
+  turkish: "Türkiye",
+  ukrainian: "Ukraine",
+  vietnamese: "Vietnam",
+};
+
+export function normalizeCountry(input: string | null | undefined): string {
+  if (!input) return "";
+  const trimmed = input.trim();
+  if (!trimmed) return "";
+  const key = trimmed.toLowerCase();
+  return Object.prototype.hasOwnProperty.call(DEMONYM_TO_COUNTRY, key) ? DEMONYM_TO_COUNTRY[key] : trimmed;
 }

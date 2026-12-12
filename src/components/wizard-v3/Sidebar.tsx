@@ -114,7 +114,7 @@ function SidebarStep({
     ? "bg-blue-900 text-white border-blue-900"
     : status === "complete"
       ? "bg-blue-100 text-blue-900 border-blue-200"
-      : status === "missing"
+      : status === "missing" || status === "check"
         ? "bg-amber-50 text-amber-700 border-amber-200"
         : "bg-slate-100 text-slate-400 border-slate-200";
 
@@ -168,10 +168,10 @@ function StatusBadge({ status }: { status: StepStatus }) {
         <Check className="h-3 w-3" /> {w(" Complete")}</span>
     );
   }
-  if (status === "missing") {
+  if (status === "missing" || status === "check") {
     return (
       <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-700">
-        <AlertCircle className="h-3 w-3" /> {w(" Missing info")}</span>
+        <AlertCircle className="h-3 w-3" /> {status === "check" ? w("Check") : w(" Missing info")}</span>
     );
   }
   return (

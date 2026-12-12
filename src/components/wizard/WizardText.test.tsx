@@ -8,6 +8,10 @@ import german from "../../../messages/de/wizard.json";
 import type { Messages } from "@/i18n/merge";
 import { pbaCodesFor } from "@/lib/irsCodes";
 import { LOCALES } from "@/i18n/locales";
+import {
+  BULK_TRANSACTION_LIMIT_MESSAGE, BULK_TRANSACTION_REMAINDER_MESSAGE, INTAKE_AMOUNT_TRUNCATED_MESSAGE,
+  NON_CASH_TRANSFER_TEXT_TRUNCATED_MESSAGE, TRANSACTION_DRAFT_TRUNCATED_MESSAGE,
+} from "@/lib/schemas";
 
 describe("wizard display copy never blocks the form", () => {
   it("uses English without a provider and on the static first paint", () => {
@@ -36,6 +40,19 @@ describe("wizard display copy never blocks the form", () => {
     const source = "Your filing deadline is April 15, 2026 — this return is on time.";
     expect(createWizardText(german, "de")(source)).toBe("Ihre Frist ist der April 15, 2026; diese Erklärung ist fristgerecht.");
     expect(source).toBe("Your filing deadline is April 15, 2026 — this return is on time.");
+  });
+  it("localizes amount, paste import and transfer notices in every wizard language", async () => {
+    for (const locale of LOCALES.filter((locale) => locale !== "en")) {
+      const messages = (await import(`../../../messages/${locale}/wizard.json`)).default;
+      const w = createWizardText(messages, locale);
+      expect(w(INTAKE_AMOUNT_TRUNCATED_MESSAGE)).toBe(messages.intake.amountShortened);
+      expect(w(BULK_TRANSACTION_LIMIT_MESSAGE)).toBe(messages.intake.bulkPasteLimit);
+      expect(w(BULK_TRANSACTION_REMAINDER_MESSAGE)).toBe(messages.intake.bulkPasteRemainder);
+      expect(w(TRANSACTION_DRAFT_TRUNCATED_MESSAGE)).toBe(messages.intake.transactionDraftShortened);
+      expect(w("Check the loan amount in USD.")).toBe(messages.intake.loanAmountCheck);
+      expect(w("You can add up to 500 non-cash transfers per year.")).toBe(messages.transactions.nonCashTransferLimit);
+      expect(w(NON_CASH_TRANSFER_TEXT_TRUNCATED_MESSAGE)).toBe(messages.transactions.nonCashTransferTextShortened);
+    }
   });
   it("translates all official activity-code labels without changing their source values", async () => {
     for (const locale of LOCALES.filter((locale) => locale !== "en")) {

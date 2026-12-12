@@ -3,6 +3,7 @@
 import { useWizardText } from "@/components/wizard/useWizardText";
 
 import { isPdfEncodable, PDF_TEXT_MESSAGE } from "@/lib/pdfText";
+import { useStepSave, type RegisterStepSave } from "./useStepSave";
 import { RCS_TEXT_MAX, rcsTooLongMessage } from "@/lib/schemas";
 
 import { useMemo, useState } from "react";
@@ -26,6 +27,7 @@ export type ReasonableCauseYearInput = {
 };
 
 type FieldErrors = Record<string, string>;
+type ReasonableCauseYearPatch = Pick<ReasonableCauseYearInput, "taxYear"> & Partial<ReasonableCauseYearInput>;
 
 export function validateReasonableCauseYears(rows: ReasonableCauseYearInput[]): FieldErrors {
   const errors: FieldErrors = {};
@@ -56,7 +58,7 @@ export function applyWhySelection(row: ReasonableCauseYearInput, sel: WhyMissedS
 // Reopen from the raw text when we have it, so line breaks come back.
 export function initialWhySelection(row: ReasonableCauseYearInput): WhyMissedSelection {
   const parsed = parseWhyMissed(row.rcsWhyMissed);
-  return parsed.key && row.rcsWhyMissedRaw?.trim() ? { ...parsed, detail: row.rcsWhyMissedRaw } : parsed;
+  return row.rcsWhyMissedRaw?.trim() ? { key: parsed.key || "other", detail: row.rcsWhyMissedRaw } : parsed;
 }
 
 const FIELD_CLASS =
@@ -65,11 +67,15 @@ const FIELD_CLASS =
 export function ReasonableCauseStep({
   years,
   onSubmit,
+  onSaveReady,
+  onContinue,
   onBack,
   saving,
 }: {
   years: ReasonableCauseYearInput[];
-  onSubmit: (years: ReasonableCauseYearInput[]) => Promise<void>;
+  onSubmit: (years: ReasonableCauseYearPatch[]) => Promise<void>;
+  onSaveReady?: RegisterStepSave;
+  onContinue?: () => Promise<void>;
   onBack: () => void;
   saving: boolean;
 }) {
@@ -114,15 +120,24 @@ export function ReasonableCauseStep({
     clearErrors(taxYear, Object.keys(patch));
   }
 
+  const save = useStepSave(() => rows, rows, async (values, previous) => {
+    const changes = values.flatMap((row) => {
+      const saved = previous.find((item) => item.taxYear === row.taxYear);
+      const fields = Object.entries(row).filter(([field, value]) =>
+        field !== "taxYear" && value !== saved?.[field as keyof ReasonableCauseYearInput],
+      );
+      return fields.length ? [{ taxYear: row.taxYear, ...Object.fromEntries(fields) }] : [];
+    });
+    await onSubmit(changes);
+  }, onSaveReady);
+
   async function submit() {
     const selectionErrors = Object.assign(
       {},
       ...rows.map((row) => validateWhySelection(row.taxYear, selections[row.taxYear])),
     ) as FieldErrors;
-    const nextErrors = { ...validateReasonableCauseYears(rows), ...selectionErrors };
-    setErrors(nextErrors);
-    if (Object.keys(nextErrors).length > 0) return;
-    await onSubmit(rows);
+    setErrors({ ...validateReasonableCauseYears(rows), ...selectionErrors });
+    await (onContinue ?? save)();
   }
 
   return (
@@ -270,7 +285,7 @@ export function ReasonableCauseStep({
       <div className="flex justify-between">
         <Button type="button" variant="outline" onClick={onBack}>
           {w("Back")}</Button>
-        <Button onClick={() => void submit()} disabled={saving}>
+        <Button onClick={() => void submit().catch(() => undefined)} disabled={saving}>
           {saving ? w("Saving...") : w("Continue")}
         </Button>
       </div>

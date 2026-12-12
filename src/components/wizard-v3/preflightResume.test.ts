@@ -11,15 +11,19 @@ function draft(overrides: Record<string, unknown>): F {
   }) as unknown as F;
 }
 
-describe("pre-flight status after Save and exit (customer report 2026-10-08)", () => {
-  it("stays complete once the draft has saved data", () => {
-    const answers = initialPreflightAnswers(draft({ llcMemberCount: 1, llcName: "Synthetic Test LLC", llcEin: "12-3456789" }));
-    expect(preflightStatus(answers)).toBe("complete");
-    expect(preflightBlocked(answers).blocked).toBe(false);
+describe("pre-flight status after Save and exit", () => {
+  it("restores the recorded answers including an explicit don't know", () => {
+    const saved = { isForeignOwnedSmllc: false, isMultiMember: "not_sure", hasEin: null };
+    const answers = initialPreflightAnswers(draft({
+      llcName: "Synthetic Test LLC",
+      validationIssuesJson: { customerDraft: { eligibilityAnswers: saved } },
+    }));
+    expect(answers).toEqual(saved);
+    expect(preflightStatus(answers)).toBe("missing");
   });
 
-  it("is complete even if the member count was never saved", () => {
-    expect(preflightStatus(initialPreflightAnswers(draft({ llcName: "Synthetic Test LLC" })))).toBe("complete");
+  it("leaves unrecorded answers open on older drafts with existing entity data", () => {
+    expect(preflightStatus(initialPreflightAnswers(draft({ llcName: "Synthetic Test LLC" })))).toBe("untouched");
   });
 
   it("starts blank on a brand-new draft", () => {

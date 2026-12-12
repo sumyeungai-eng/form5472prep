@@ -142,7 +142,7 @@ describe("extractSimpleLoans", () => {
     expect(out.loans.loan_to_owner).toEqual(EMPTY_LOAN);
   });
 
-  it("round-trips a saved loan through buildYearPayload unchanged", () => {
+  it("rehydrates a legacy loan and saves the displayed amount text", () => {
     const saved = [
       row("loan_from_owner", 250000, {
         description: LOAN_DESCRIPTIONS.loan_from_owner,
@@ -157,6 +157,7 @@ describe("extractSimpleLoans", () => {
         description: LOAN_DESCRIPTIONS.loan_from_owner,
         counterparty: "",
         amountCents: 250000,
+        amountInput: "2500.00",
         category: "loan_from_owner",
         rule: "Loan question",
       },
@@ -323,6 +324,7 @@ describe("buildYearPayload", () => {
         description: "Loan from LLC to owner",
         counterparty: "",
         amountCents: -150025,
+        amountInput: "1500.25",
         category: "loan_to_owner",
         rule: "Loan question",
       },
@@ -357,6 +359,24 @@ describe("buildYearPayload", () => {
       loansToOwner: true,
       ownerPaidCosts: true,
     });
+  });
+
+  it("keeps negative input and date-only loans without confirming either category as zero", () => {
+    const loans = {
+      loan_from_owner: { amountUsd: "-15.50", date: "" },
+      loan_to_owner: { amountUsd: "", date: "2024-05-05" },
+    };
+    const payload = buildYearPayload("yes", yearState({ loans }));
+    expect(payload.reportableTransactions).toMatchObject([
+      { category: "loan_from_owner", amountCents: null, amountInput: "-15.50", date: "" },
+      { category: "loan_to_owner", amountCents: null, date: "2024-05-05" },
+    ]);
+    expect(payload.zeroConfirmations).not.toHaveProperty("loansFromOwner");
+    expect(payload.zeroConfirmations).not.toHaveProperty("loansToOwner");
+    const savedRows = payload.reportableTransactions.map((row) => ({
+      ...row, amountMissing: row.amountCents === null, amountCents: row.amountCents ?? 0,
+    }));
+    expect(extractSimpleLoans(savedRows).loans).toEqual(loans);
   });
 
   it("legacy owner-paid costs are kept as-is and not confirmed as zero", () => {
@@ -397,10 +417,10 @@ describe("P0-4 line items in the wizard", () => {
     expect(checklistRow(OWNER_PAID_CHECKLIST.find((i) => i.key === "bank_funding")!).paidVia).toBe("TRANSFER");
   });
 
-  it("reads typed amounts decimal-aware and never refuses one", () => {
+  it("reads USD formatting and keeps malformed amounts as draft text", () => {
     const base = row("distribution", 0);
-    expect(withAmountInput(base, "1.234,56")).toMatchObject({ amountCents: -123456, amountMissing: false });
-    expect(withAmountInput(base, "abc")).toMatchObject({ amountCents: 0, amountMissing: true, amountInput: "abc" });
+    expect(withAmountInput(base, "$1,234.56")).toMatchObject({ amountCents: -123456, amountMissing: false });
+    expect(withAmountInput(base, "100-200")).toMatchObject({ amountCents: 0, amountMissing: true, amountInput: "100-200" });
   });
 
   it("sends a missing amount as null (never $0) and keeps OTHER rows", () => {

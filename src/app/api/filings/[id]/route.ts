@@ -1,7 +1,11 @@
 import { isPdfEncodable, PDF_TEXT_MESSAGE } from "@/lib/pdfText";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { getOwnedFiling, bindFilingToEmail, FilingAccessLostError, toClientFiling } from "@/lib/session";
+import { getOwnedFiling, getCurrentUser, getSessionId, toClientFiling } from "@/lib/session";
+import { getCurrentPartner } from "@/lib/partner/auth";
+import { cookies } from "next/headers";
+import { INVITE_COOKIE, parseInviteCookie } from "@/lib/filingInvite";
+import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { totalPriceCents, partnerTotalPriceCents, isTier } from "@/lib/pricing";
 import { del } from "@/lib/storage";
@@ -10,78 +14,127 @@ import { isValidPbaCode } from "@/lib/irsCodes";
 import { normalizeUsStateCode } from "@/lib/pdf/textFormat";
 import {
   entitySchema,
+  mailingZipSchema,
   reasonableCauseNarrativeSchema,
   ownerBaseSchema,
-  currentTaxYear,
+  ownerNamePartsSchema,
   makeYearDataSchema,
   makeYearScopeSchema,
+  maxSelectableTaxYear,
   makeOwnerPaidCostsSchema,
   zeroConfirmationsSchema,
-  nonCashTransfersSchema,
+  nonCashTransferDraftsSchema,
+  clipNonCashTransferText,
+  NON_CASH_TRANSFER_TEXT_FIELDS,
+  NON_CASH_TRANSFER_TEXT_TRUNCATED_MESSAGE,
   looksLikeUsItin,
   ITIN_IN_FTIN_MESSAGE,
   RCS_TEXT_MAX,
+  BULK_PASTE_MAX,
+  INTAKE_TEXT_TRUNCATED_MESSAGE,
+  nonCashTransferSchema,
+  checkoutEmailSchema,
+  ANNUAL_AMOUNT_FIELDS,
+  ANNUAL_AMOUNT_RANGE_MESSAGE,
+  INTAKE_AMOUNT_FORMAT_MESSAGE,
+  INTAKE_AMOUNT_TRUNCATED_MESSAGE,
+  annualAmountInputsSchema,
+  customerPartVRowDraftsSchema,
+  transactionDraftSchema,
+  transactionDraftWarnings,
+  type TransactionDraft,
+  MAX_ANNUAL_AMOUNT,
+  MAX_INTAKE_PATCH_BYTES,
+  FORMATION_DATE_MESSAGE,
+  PRIOR_FORM_5472_ANSWERS,
+  type IntakeWarning,
+  DRAFT_INTAKE_KEY,
+  draftIntakeFrom,
+  eligibilityAnswersSchema,
+  isRealDateOnly,
+  storedDateOnly,
   validateDissolvedAt,
+  extensionAnswerRequired,
   isYearDelinquent,
   type ExtensionFacts,
 } from "@/lib/schemas";
-import { toPartVRows, type PartVRow } from "@/lib/partV";
+import { clipRowAmountInput, hasInvalidLoanAmount, MAX_AMOUNT_INPUT_LENGTH, MAX_USD_CENTS, parseDecimalAmount, parseUsdCents, savePartVRow, type PartVRow } from "@/lib/partV";
+import { assignYearRowIds, hydrateYearRowIds, storedYearRowsById, unchangedYearField, yearJsonRow, yearTextTruncation } from "@/lib/yearJsonRows";
 
-// Server-side backstop for the incremental wizard PATCH. Reuses the SAME field
-// rules the wizard enforces client-side (entitySchema + ownerBaseSchema) so
-// anything the browser form accepts, the server accepts — but a direct API call
-// or a future step that forgets its zodResolver can't write malformed data
-// (bad EIN/ZIP/NAICS/state/reference-ID, or a non-string) into the record used
-// to generate the actual IRS PDF. `.partial()` because each step sends only a
-// subset of fields. Fields with no client rule get lenient string+length caps.
-const patchFieldSchema = z
-  .object({
-    ...entitySchema.shape,
-    ...ownerBaseSchema.shape,
-    llcCountry: z.string().trim().min(1).max(60).refine(isPdfEncodable, PDF_TEXT_MESSAGE),
-    ownerAddressStreet: z.string().trim().max(200).refine(isPdfEncodable, PDF_TEXT_MESSAGE),
-    ownerAddressCity: z.string().trim().max(120).refine(isPdfEncodable, PDF_TEXT_MESSAGE),
-    ownerAddressState: z.string().trim().max(120).refine(isPdfEncodable, PDF_TEXT_MESSAGE),
-    ownerAddressPostal: z.string().trim().max(40).refine(isPdfEncodable, PDF_TEXT_MESSAGE),
-    ownerAddressCountry: z.string().trim().max(60).refine(isPdfEncodable, PDF_TEXT_MESSAGE),
-    reasonableCauseNarrative: reasonableCauseNarrativeSchema,
-  })
-  .partial();
+const stripNul = (value: string) => value.replaceAll("\0", "");
+// Keep malformed numeric inputs distinguishable from valid amounts.
+const replaceAmountNul = (value: string) => value.replaceAll("\0", "\uFFFD");
+const yearRowAmountInputs = new Set(["amountInput", "originalAmountInput", "fairMarketValueInput"]);
 
-// ─── Form 7004 extension gate — accepted answers ───
-// Kept as plain literal tuples rather than folded into patchFieldSchema: those
-// fields are validated as a GROUP (the date is conditionally required on
-// "yes", and a non-"yes" answer clears the other three), which a `.partial()`
-// object schema can't express without changing how every other field is
-// checked.
+function cleanYearRowText(value: unknown) {
+  if (!Array.isArray(value)) return value;
+  return value.map((item: unknown) => {
+    const row = yearJsonRow(item);
+    if (!row) return item;
+    return Object.fromEntries(Object.entries(row).map(([field, value]) => {
+      if (field === "id" || typeof value !== "string") return [field, value];
+      return [field, yearRowAmountInputs.has(field) ? replaceAmountNul(value) : stripNul(value)];
+    }));
+  });
+}
+
+function matchCustomerYearRows<Row extends { id?: string }>(
+  rows: Row[],
+  incoming: unknown,
+  stored: unknown,
+  year: number,
+  field: Parameters<typeof storedYearRowsById>[2],
+) {
+  const byId = storedYearRowsById(stored, year, field);
+  // The draft schema removes unusable IDs. Match those rows against the
+  // original inputs before assigning replacements.
+  const byPosition = rows.map((row, index) => {
+    if (row.id !== undefined || !Array.isArray(stored)) return undefined;
+    const previous = yearJsonRow(stored[index]);
+    const id = Array.isArray(incoming) ? yearJsonRow(incoming[index])?.id : undefined;
+    return previous?.id == null || previous.id === "" || previous.id === id ? previous : undefined;
+  });
+  return assignYearRowIds(rows).map((row, index) => ({
+    row,
+    previous: row.id === rows[index].id ? byId.get(row.id) : byPosition[index],
+  }));
+}
+
+// Filing-quality checks supply warnings. The write validates types and size
+// separately, then keeps values that don't meet these checks as draft text.
+const patchFieldChecks = {
+  ...entitySchema.shape,
+  ...ownerBaseSchema.shape,
+  llcCountry: z.string().trim().min(1).max(60).refine(isPdfEncodable, PDF_TEXT_MESSAGE),
+  ownerAddressStreet: z.string().trim().max(200).refine(isPdfEncodable, PDF_TEXT_MESSAGE),
+  ownerAddressCity: z.string().trim().max(120).refine(isPdfEncodable, PDF_TEXT_MESSAGE),
+  ownerAddressState: z.string().trim().max(120).refine(isPdfEncodable, PDF_TEXT_MESSAGE),
+  ownerAddressPostal: z.string().trim().max(40).refine(isPdfEncodable, PDF_TEXT_MESSAGE),
+  ownerAddressCountry: z.string().trim().max(60).refine(isPdfEncodable, PDF_TEXT_MESSAGE),
+  reasonableCauseNarrative: reasonableCauseNarrativeSchema,
+};
+
 const EXTENSION_ANSWERS = ["yes", "no", "not_sure"] as const;
 const EXTENSION_METHODS = ["fax", "certified_mail", "mail", "not_sure"] as const;
 const EXTENSION_DESTINATIONS = ["ogden", "standard", "not_sure"] as const;
-// Date-only, same convention as llcDateIncorporated/dissolvedAt: a YYYY-MM-DD
-// string parses as UTC midnight, so the stored instant round-trips to the
-// calendar day the customer picked.
-const DATE_ONLY_RE = /^\d{4}-\d{2}-\d{2}$/;
+const MAX_INTAKE_YEARS = 20;
 
-/**
- * Whether a YYYY-MM-DD string names a date that actually exists.
- *
- * The regex alone is not enough: `new Date("2026-02-31")` does NOT return
- * Invalid Date — V8 normalises the overflow and hands back March 3, which would
- * then be persisted as the transmission date of a Form 7004 the customer sent
- * on no such day. That date decides whether the extension was timely, so a
- * silent two-day slide is a wrong legal determination.
- *
- * Same round-trip technique validateDissolvedAt() uses: build the UTC instant
- * from the parts, then check the parts survived.
- */
-function isRealCalendarDate(value: string): boolean {
-  const [year, month, day] = value.split("-").map(Number);
-  const parsed = new Date(Date.UTC(year, month - 1, day));
-  return (
-    parsed.getUTCFullYear() === year &&
-    parsed.getUTCMonth() === month - 1 &&
-    parsed.getUTCDate() === day
-  );
+async function readPatchBody(req: Request) {
+  const reader = req.body?.getReader();
+  const decoder = new TextDecoder();
+  let bytes = 0;
+  let input = "";
+  while (reader) {
+    const chunk = await reader.read();
+    if (chunk.done) break;
+    bytes += chunk.value.byteLength;
+    if (bytes > MAX_INTAKE_PATCH_BYTES) {
+      await reader.cancel();
+      return null;
+    }
+    input += decoder.decode(chunk.value, { stream: true });
+  }
+  return JSON.parse(input + decoder.decode()) as unknown;
 }
 
 // Filing.sessionId is the fs_session cookie value (a bearer credential) and
@@ -111,8 +164,40 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
   if (filing.status !== "DRAFT")
     return NextResponse.json({ error: "Filing is locked" }, { status: 409 });
 
-  const body = await req.json();
+  const invalid = (field: string, message: string) =>
+    NextResponse.json({ error: "Validation failed", issues: [{ field, message }] }, { status: 400 });
+  const warnings: IntakeWarning[] = [];
+  const warn = (field: string, message: string) => warnings.push({ field, message });
+  type DraftIntake = ReturnType<typeof draftIntakeFrom>;
+  const draftChanges: { [K in keyof DraftIntake]?: DraftIntake[K] | null } = {};
+  type AnnualAmountField = (typeof ANNUAL_AMOUNT_FIELDS)[number];
+  const textLengthChanges = new Map<string, boolean>();
+  function truncateText(field: string, value: string | null, max = RCS_TEXT_MAX, reportWarning = true) {
+    const truncated = value !== null && value.length > max;
+    textLengthChanges.set(field, truncated || textLengthChanges.get(field) === true);
+    if (truncated && reportWarning) {
+      warn(field, max === RCS_TEXT_MAX ? INTAKE_TEXT_TRUNCATED_MESSAGE
+        : `This answer was shortened to ${max.toLocaleString("en-US")} characters.`);
+    }
+    // Avoid splitting an astral character at the storage boundary.
+    return value?.slice(0, max).replace(/[\uD800-\uDBFF]$/, "") ?? null;
+  }
+  const annualAmountDrafts: Record<number, Partial<Record<AnnualAmountField, string | null>>> = {};
+  const transactionDrafts: Record<number, TransactionDraft | null> = {};
+
+  let rawBody: unknown;
+  try {
+    rawBody = await readPatchBody(req);
+  } catch {
+    return invalid("", "Expected a JSON object");
+  }
+  if (rawBody === null) return invalid("", "Expected a JSON object of at most 2 MiB");
+  const parsedBody = z.record(z.string(), z.unknown()).safeParse(rawBody);
+  if (!parsedBody.success) return invalid("", "Expected a JSON object");
+  // Individual keys and nested payloads are validated before use below.
+  const body = parsedBody.data;
   const hasKey = (k: string) => Object.prototype.hasOwnProperty.call(body, k);
+  const savedIntake = draftIntakeFrom(filing.validationIssuesJson);
 
   // Whitelist editable fields.
   const stringFields = [
@@ -143,66 +228,105 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
     "priorForm5472Filed",
   ] as const;
 
-  // Validate the whitelisted fields that are present against the shared wizard
-  // rules before persisting. Only keys actually in the body are checked, so
-  // incremental step saves still work; malformed values get a 400 instead of
-  // silently reaching the PDF generator.
-  const fieldSubset: Record<string, unknown> = {};
-  for (const k of [...stringFields, "llcDateIncorporated"] as const) {
-    if (body[k] !== undefined) fieldSubset[k] = body[k];
+  const booleanFields = [
+    "ownerHasFtin", "ownerNoPostalCode", "llcAddressIsRegisteredAgentOnly",
+    "hasUsSourceIncome", "usTaxWithheld",
+  ] as const;
+  const dateFields = ["llcDateIncorporated", "dissolvedAt", "extensionTransmittedAt"] as const;
+  const textFields = [
+    ...stringFields, ...dateFields, "llcFormationState", "extensionFiled",
+    "extensionMethod", "extensionDestination", "email", "reviewEmail",
+  ] as const;
+  const editable = new Set<string>([
+    ...textFields, ...booleanFields, "llcMemberCount", "eligibilityAnswers",
+    "taxYears", "isFinalReturn", "tier", "yearData", "ownerNameParts", "extensionAnswerYear",
+  ]);
+  const forbidden = Object.keys(body).find((key) => !editable.has(key));
+  if (forbidden) return invalid(forbidden, "This field cannot be edited");
+  for (const field of textFields) {
+    if (!hasKey(field)) continue;
+    const value = body[field];
+    if (value === null && field !== "llcCountry") {
+      if (field === "reasonableCauseNarrative") truncateText(field, null);
+      continue;
+    }
+    if (typeof value !== "string" || value.includes("\0")) return invalid(field, "Expected text");
+    if (field === "reasonableCauseNarrative" || field === "reviewEmail") body[field] = truncateText(field, value);
+    else if (value.length > RCS_TEXT_MAX) return invalid(field, "Expected text of at most 20,000 characters");
   }
-  const parsed = patchFieldSchema.safeParse(fieldSubset);
-  if (!parsed.success) {
-    return NextResponse.json(
-      {
-        error: "Validation failed",
-        issues: parsed.error.issues.map((i) => ({ field: i.path.join("."), message: i.message })),
-      },
-      { status: 400 },
-    );
+  for (const field of ["taxYears", "yearData"] as const) {
+    const list = body[field];
+    if (hasKey(field) && (!Array.isArray(list) || list.length > MAX_INTAKE_YEARS)) {
+      return invalid(field, "Expected a list of at most 20 years");
+    }
   }
-  const clean = parsed.data as Record<string, unknown>;
-
-  if (typeof clean.ownerFtin === "string" && looksLikeUsItin(clean.ownerFtin)) {
-    return NextResponse.json(
-      {
-        error: "Validation failed",
-        issues: [{ field: "ownerFtin", message: ITIN_IN_FTIN_MESSAGE }],
-      },
-      { status: 400 },
-    );
+  // Coherent but non-fileable selections are allowed in a draft. Keep the
+  // structural bounds on years for which this application can prepare forms.
+  const taxYearSchema = makeYearScopeSchema(true).shape.taxYears.element;
+  const parsedYears = z.array(taxYearSchema).optional().safeParse(body.taxYears);
+  if (!parsedYears.success) return invalid("taxYears", "Invalid tax years");
+  const requestedYears = parsedYears.data ? Array.from(new Set(parsedYears.data)) : null;
+  const clearedExtensionYear = taxYearSchema.optional().safeParse(body.extensionAnswerYear);
+  if (!clearedExtensionYear.success || (clearedExtensionYear.data !== undefined && requestedYears?.length !== 0)) {
+    return invalid("extensionAnswerYear", "Expected the Form 7004 year when clearing tax years");
+  }
+  if (hasKey("tier") && typeof body.tier !== "string") return invalid("tier", "Expected a tier");
+  if (hasKey("isFinalReturn") && typeof body.isFinalReturn !== "boolean") {
+    return invalid("isFinalReturn", "Expected true or false");
   }
 
   const data: Record<string, unknown> = {};
-  for (const k of stringFields) if (clean[k] !== undefined) data[k] = clean[k];
-  // State of formation (generator 2.4.0) is optional and never rejected: a
-  // value we cannot read is stored as null, the wizard shows a warning and
-  // staff pre-flight (W46) asks for it after payment.
-  if (hasKey("llcFormationState")) {
-    data.llcFormationState = normalizeUsStateCode(
-      typeof body.llcFormationState === "string" ? body.llcFormationState : null,
-    );
-  }
-
-  for (const k of [
-    "ownerHasFtin",
-    "ownerNoPostalCode",
-    "llcAddressIsRegisteredAgentOnly",
-    "hasUsSourceIncome",
-    "usTaxWithheld",
-  ] as const) {
-    if (hasKey(k) && typeof body[k] !== "boolean" && body[k] !== null) {
-      return NextResponse.json(
-        {
-          error: "Validation failed",
-          issues: [{ field: k, message: "Expected true or false" }],
-        },
-        { status: 400 },
-      );
+  const radioAnswer = <T extends string>(field: string, allowed: readonly T[], message: string): T | null => {
+    const value = body[field];
+    if (value == null) return null;
+    const answer = allowed.find((item) => item === value);
+    if (answer === undefined) warn(field, message);
+    return answer ?? null;
+  };
+  for (const field of stringFields) {
+    if (field === "llcZip") continue;
+    if (!hasKey(field)) continue;
+    if (field === "priorForm5472Filed") {
+      data[field] = radioAnswer(field, PRIOR_FORM_5472_ANSWERS, "Answer yes, no, or not sure");
+      continue;
     }
-    if (typeof body[k] === "boolean" || body[k] === null) data[k] = body[k];
+    const result = patchFieldChecks[field].safeParse(body[field]);
+    if (!result.success) {
+      for (const issue of result.error.issues) warn(field, issue.message);
+    }
+    data[field] = result.success && field !== "llcEin" ? result.data : body[field];
   }
-  if (data.ownerHasFtin === false) data.ownerFtin = "";
+  if (hasKey("llcZip") || hasKey("llcCountry")) {
+    const country = hasKey("llcCountry") ? body.llcCountry as string : filing.llcCountry;
+    const zip = hasKey("llcZip") ? body.llcZip : filing.llcZip;
+    const result = mailingZipSchema(country).safeParse(zip ?? "");
+    if (!result.success) warn("llcZip", result.error.issues[0].message);
+    if (hasKey("llcZip")) data.llcZip = result.success && zip !== null ? result.data : zip;
+  }
+  if (hasKey("ownerNameParts")) {
+    const names = ownerNamePartsSchema.safeParse(body.ownerNameParts);
+    if (!names.success || Object.values(names.data).some((name) => name.includes("\0"))) {
+      return invalid("ownerNameParts", "Expected first, middle and last name text");
+    }
+    draftChanges.ownerNameParts = names.data;
+  }
+  if (typeof data.ownerFtin === "string" && looksLikeUsItin(data.ownerFtin)) warn("ownerFtin", ITIN_IN_FTIN_MESSAGE);
+  if (hasKey("llcFormationState")) {
+    const state = body.llcFormationState as string | null;
+    data.llcFormationState = normalizeUsStateCode(state) ?? state;
+    if (state && !normalizeUsStateCode(state)) warn("llcFormationState", "Use a two-letter U.S. state code");
+  }
+  for (const field of booleanFields) {
+    if (!hasKey(field)) continue;
+    if (typeof body[field] !== "boolean" && body[field] !== null) return invalid(field, "Expected true or false");
+    data[field] = body[field];
+  }
+  if (hasKey("eligibilityAnswers")) {
+    const parsed = eligibilityAnswersSchema.safeParse(body.eligibilityAnswers);
+    if (!parsed.success) return invalid("eligibilityAnswers", "Expected yes, no, or not sure");
+    draftChanges.eligibilityAnswers = parsed.data;
+    data.llcMemberCount = parsed.data.isMultiMember === true ? 2 : parsed.data.isMultiMember === false ? 1 : null;
+  }
 
   if (hasKey("llcMemberCount") && body.llcMemberCount !== null && typeof body.llcMemberCount !== "number") {
     return NextResponse.json(
@@ -247,32 +371,19 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
     const effectiveState = hasKey("ownerAddressState")
       ? String(body.ownerAddressState ?? "").trim()
       : (filing.ownerAddressState ?? "").trim();
-    if (!effectiveState) {
-      return NextResponse.json(
-        {
-          error: "Validation failed",
-          issues: [{ field: "ownerAddressState", message: "Required" }],
-        },
-        { status: 400 },
-      );
-    }
+    if (!effectiveState) warn("ownerAddressState", "Enter your state or province");
     if (!effectiveOwnerNoPostalCode && !effectivePostal) {
-      return NextResponse.json(
-        {
-          error: "Validation failed",
-          issues: [
-            {
-              field: "ownerAddressPostal",
-              message: "Required unless your country does not use postal codes",
-            },
-          ],
-        },
-        { status: 400 },
-      );
+      warn("ownerAddressPostal", "Enter a postal code unless your country does not use them");
     }
   }
 
-  if (clean.llcDateIncorporated) data.llcDateIncorporated = new Date(clean.llcDateIncorporated as string);
+  if (hasKey("llcDateIncorporated")) {
+    const value = typeof body.llcDateIncorporated === "string" ? body.llcDateIncorporated.trim() : "";
+    const valid = isRealDateOnly(value);
+    data.llcDateIncorporated = valid ? new Date(value) : null;
+    draftChanges.llcDateIncorporated = valid ? null : value;
+    if (!valid) warn("llcDateIncorporated", FORMATION_DATE_MESSAGE);
+  }
 
   // Allow updating tier directly (the /pricing CTA + /start?tier= flow sets it).
   if (typeof body.tier === "string" && isTier(body.tier)) {
@@ -294,32 +405,16 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
   // so the per-year delinquency test below needs it; the same value is validated
   // and converted to a Date in the dissolvedAt block further down. Only a final
   // return carries one — null otherwise so ordinary years use the April-15 rule.
-  const dissolvedAtProvided = Object.prototype.hasOwnProperty.call(body, "dissolvedAt");
-  const effectiveDissolvedAt: string | null = effectiveFinal
-    ? dissolvedAtProvided
-      ? (body.dissolvedAt as string | null)
-      : filing.dissolvedAt?.toISOString().slice(0, 10) ?? null
-    : null;
-
-  // Turning the flag OFF re-imposes the "no unfinished year" cap. Refuse the
-  // whole PATCH if the current year would survive it — silently keeping a year
-  // the filing may no longer report would leave an invalid record that only
-  // blows up later at checkout / PDF generation.
-  if (isFinalReturnUpdate === false) {
-    const yearsAfterPatch: unknown[] = Array.isArray(body.taxYears) ? body.taxYears : filing.taxYears;
-    if (yearsAfterPatch.some((y) => y === currentTaxYear)) {
-      return NextResponse.json(
-        { error: "Remove the current tax year before unmarking this as a final return" },
-        { status: 400 },
-      );
-    }
-  }
+  const dissolvedAtProvided = hasKey("dissolvedAt");
+  const rawDissolvedAt = dissolvedAtProvided
+    ? body.dissolvedAt as string | null
+    : storedDateOnly(filing.dissolvedAt);
 
   // The LLC's formation date after this patch — the entity step may be setting
   // it in this very request. Both the "no tax year before the LLC existed" check
   // and the dissolution-date ordering check below are keyed to it.
-  const effectiveFormedAt: Date | null = clean.llcDateIncorporated
-    ? new Date(clean.llcDateIncorporated as string)
+  const effectiveFormedAt = hasKey("llcDateIncorporated")
+    ? (data.llcDateIncorporated as Date | null)
     : filing.llcDateIncorporated;
   const formationYear =
     effectiveFormedAt && !Number.isNaN(effectiveFormedAt.getTime())
@@ -333,11 +428,11 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
   // answers are the customer-supplied fact that overrides the inference; we
   // persist the raw INPUTS and re-derive the verdict through the shared
   // helpers, so the record shows what the customer told us and when.
-  const extensionTouched =
+  const extensionTouched = (requestedYears?.length !== 0 || clearedExtensionYear.data !== undefined) && (
     hasKey("extensionFiled") ||
     hasKey("extensionTransmittedAt") ||
     hasKey("extensionMethod") ||
-    hasKey("extensionDestination");
+    hasKey("extensionDestination"));
 
   // ─── A Form 7004 belongs to ONE tax year ───
   // So the stored answers describe max(stored taxYears) and nothing else. When
@@ -348,33 +443,45 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
   // are resolved, so the stale answers never reach the validation, the isDiirsp
   // recompute, or the database.
   //
-  // Provisional on purpose: `body.taxYears` is not validated/deduped until
-  // further down. Max is unaffected by dedupe and sorting, and if the array
-  // turns out to be invalid the request 400s before any write — so reading it
-  // early is safe.
-  const storedMaxYear = filing.taxYears.length > 0 ? Math.max(...filing.taxYears) : null;
-  const requestedYears: number[] | null = Array.isArray(body.taxYears)
-    ? (body.taxYears as unknown[]).filter(
-        (y): y is number => typeof y === "number" && Number.isFinite(y),
-      )
-    : null;
-  const requestedMaxYear =
-    requestedYears !== null && requestedYears.length > 0 ? Math.max(...requestedYears) : null;
-  if (Object.prototype.hasOwnProperty.call(body, "llcBusinessCode")) {
-    const businessCodeYear =
-      requestedMaxYear ??
-      (filing.taxYears.length > 0 ? Math.max(...filing.taxYears) : new Date().getFullYear() - 1);
-    if (!isValidPbaCode(clean.llcBusinessCode as string, businessCodeYear)) {
-      return NextResponse.json(
-        { error: "Choose a business activity code from the IRS list." },
-        { status: 400 },
-      );
+  const latestYear = (years: number[]) => years.length ? years.reduce((latest, year) => Math.max(latest, year)) : null;
+  const storedMaxYear = latestYear(filing.taxYears);
+  const requestedMaxYear = requestedYears ? latestYear(requestedYears) : null;
+  if (typeof data.llcBusinessCode === "string") {
+    const businessCodeYear = requestedMaxYear ?? storedMaxYear ?? new Date().getFullYear() - 1;
+    if (!isValidPbaCode(data.llcBusinessCode, businessCodeYear)) {
+      warn("llcBusinessCode", "Choose a business activity code from the IRS list.");
     }
   }
-  // ONLY an explicit year change triggers this. A body that omits taxYears
-  // means "no change" — the wizard omits the extension fields entirely when its
-  // section is hidden, and that absence must never be read as "clear".
-  const maxYearChanged = requestedYears !== null && requestedMaxYear !== storedMaxYear;
+  const dissolvedAtTouched = dissolvedAtProvided || isFinalReturnUpdate !== undefined || requestedYears !== null;
+  const draftDissolution = draftIntakeFrom(filing.validationIssuesJson).dissolvedAt;
+  const proposedDissolution = effectiveFinal
+    ? dissolvedAtProvided ? rawDissolvedAt : rawDissolvedAt ?? draftDissolution
+    : null;
+  const dissolutionDay = proposedDissolution?.trim();
+  const dissolutionWarning = effectiveFinal
+    ? validateDissolvedAt(proposedDissolution, requestedYears ?? filing.taxYears, effectiveFormedAt)
+    : null;
+  const effectiveDissolvedAt = !dissolutionWarning && dissolutionDay && isRealDateOnly(dissolutionDay)
+    ? dissolutionDay
+    : null;
+  if (dissolvedAtTouched) {
+    if (dissolutionWarning) warn("dissolvedAt", dissolutionWarning);
+    data.dissolvedAt = effectiveDissolvedAt ? new Date(effectiveDissolvedAt) : null;
+    if (dissolutionWarning || draftDissolution !== undefined) {
+      draftChanges.dissolvedAt = dissolutionWarning ? proposedDissolution ?? "" : null;
+    }
+  }
+
+  // An empty selection suspends the extension's year association. Selecting
+  // that year again restores it, while a different latest year needs its own answers.
+  const extensionAnswerYear = storedMaxYear ?? savedIntake.extensionAnswerYear ?? null;
+  const nextExtensionYear = clearedExtensionYear.data ?? requestedMaxYear;
+  const maxYearChanged = nextExtensionYear !== null && nextExtensionYear !== extensionAnswerYear;
+  if (requestedYears !== null) {
+    const suspendedYear = clearedExtensionYear.data ?? storedMaxYear;
+    if (requestedMaxYear === null && suspendedYear !== null) draftChanges.extensionAnswerYear = suspendedYear;
+    if (requestedMaxYear !== null && savedIntake.extensionAnswerYear !== undefined) draftChanges.extensionAnswerYear = null;
+  }
 
   // Baseline = what the filing already knows, EXCEPT when the latest year just
   // moved: then the stored answers belong to a year this filing no longer
@@ -389,71 +496,27 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
   // Effective facts = this request's values where it supplied them, the baseline
   // otherwise. Both the validation below and the isDiirsp recompute judge
   // the state the filing will be in AFTER this patch, never the stale one.
-  const effectiveExtensionFiled: string | null = hasKey("extensionFiled")
-    ? ((body.extensionFiled as string | null | undefined) ?? null)
+  const effectiveExtensionFiled: string | null = extensionTouched && hasKey("extensionFiled")
+    ? radioAnswer("extensionFiled", EXTENSION_ANSWERS, "Answer yes, no, or not sure")
     : extensionBaselineFiled;
-  const effectiveExtensionTransmittedAt: Date | string | null = hasKey("extensionTransmittedAt")
-    ? ((body.extensionTransmittedAt as string | null | undefined) ?? null)
-    : extensionBaselineTransmittedAt;
-  const effectiveExtensionMethod: string | null = hasKey("extensionMethod")
-    ? ((body.extensionMethod as string | null | undefined) ?? null)
+  let effectiveExtensionTransmittedAt = extensionBaselineTransmittedAt;
+  if (extensionTouched && hasKey("extensionTransmittedAt")) {
+    const value = typeof body.extensionTransmittedAt === "string" ? body.extensionTransmittedAt.trim() : "";
+    const valid = isRealDateOnly(value);
+    effectiveExtensionTransmittedAt = valid ? new Date(value) : null;
+    draftChanges.extensionTransmittedAt = valid ? null : value;
+    if (value && !valid) warn("extensionTransmittedAt", "Enter a valid Form 7004 transmission date");
+  } else if (maxYearChanged && savedIntake.extensionTransmittedAt !== undefined) {
+    draftChanges.extensionTransmittedAt = null;
+  }
+  const effectiveExtensionMethod: string | null = extensionTouched && hasKey("extensionMethod")
+    ? radioAnswer("extensionMethod", EXTENSION_METHODS, "Choose how the Form 7004 was sent")
     : extensionBaselineMethod;
-  const effectiveExtensionDestination: string | null = hasKey("extensionDestination")
-    ? ((body.extensionDestination as string | null | undefined) ?? null)
+  const effectiveExtensionDestination: string | null = extensionTouched && hasKey("extensionDestination")
+    ? radioAnswer("extensionDestination", EXTENSION_DESTINATIONS, "Choose where the Form 7004 was sent")
     : extensionBaselineDestination;
 
   if (extensionTouched || maxYearChanged) {
-    // Enum answers. null/absent is always fine — the question simply hasn't
-    // been answered yet.
-    const enumIssue = (
-      field: "extensionFiled" | "extensionMethod" | "extensionDestination",
-      allowed: readonly string[],
-      message: string,
-    ) => {
-      if (!hasKey(field)) return null;
-      const value = (body as Record<string, unknown>)[field];
-      if (value === null || value === undefined) return null;
-      if (typeof value === "string" && allowed.includes(value)) return null;
-      return { field, message };
-    };
-    const enumProblem =
-      enumIssue("extensionFiled", EXTENSION_ANSWERS, "Answer yes, no, or not sure") ??
-      enumIssue("extensionMethod", EXTENSION_METHODS, "Choose how the Form 7004 was sent") ??
-      enumIssue("extensionDestination", EXTENSION_DESTINATIONS, "Choose where the Form 7004 was sent");
-    if (enumProblem) {
-      return NextResponse.json(
-        { error: enumProblem.message, issues: [enumProblem] },
-        { status: 400 },
-      );
-    }
-
-    if (hasKey("extensionTransmittedAt")) {
-      const value = body.extensionTransmittedAt;
-      const shaped =
-        value === null ||
-        value === undefined ||
-        (typeof value === "string" && DATE_ONLY_RE.test(value) && !Number.isNaN(Date.parse(value)));
-      if (!shaped) {
-        const message = "Enter the date you sent Form 7004 as YYYY-MM-DD";
-        return NextResponse.json(
-          { error: message, issues: [{ field: "extensionTransmittedAt", message }] },
-          { status: 400 },
-        );
-      }
-      // Shape is not existence. "2026-02-31" passes the regex AND Date.parse
-      // (V8 rolls it over to March 3) and would be stored as a transmission
-      // date the customer never had — silently moving the date the extension's
-      // timeliness is judged against. Same round-trip check validateDissolvedAt
-      // uses.
-      if (typeof value === "string" && !isRealCalendarDate(value)) {
-        const message = "That date doesn't exist — check the day and month";
-        return NextResponse.json(
-          { error: message, issues: [{ field: "extensionTransmittedAt", message }] },
-          { status: 400 },
-        );
-      }
-    }
-
     // A supplied transmission date must be real, but it is optional. The
     // customer's statement that a Form 7004 was filed is accepted as given.
     // A late-sent 7004 is also a true fact worth recording; it simply fails
@@ -484,6 +547,10 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
       // SAME update so a customer who answers "yes", fills in a date, then
       // changes to "no" can't leave a stale 7004 date behind for the
       // accountant — or for effectiveDueDateUtc — to trip over.
+      if (draftChanges.extensionTransmittedAt !== undefined ||
+          savedIntake.extensionTransmittedAt !== undefined) {
+        draftChanges.extensionTransmittedAt = null;
+      }
       data.extensionFiled = effectiveExtensionFiled;
       data.extensionTransmittedAt = null;
       data.extensionMethod = null;
@@ -503,6 +570,15 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
     transmittedAt: effectiveExtensionFiled === "yes" ? effectiveExtensionTransmittedAt : null,
   };
 
+  if ((extensionTouched || dissolvedAtTouched) && extensionAnswerRequired({
+    taxYears: requestedYears ?? filing.taxYears,
+    isFinalReturn: effectiveFinal,
+    dissolvedAt: effectiveDissolvedAt,
+    extensionFiled: effectiveExtensionFiled,
+  })) {
+    warn("extensionFiled", "Tell us if you filed Form 7004 so we can confirm your deadline.");
+  }
+
   // A Form 7004 covers ONE tax year, so on a multi-year catch-up the extension
   // facts apply ONLY to the latest year — every earlier year is judged with no
   // extension at all.
@@ -517,46 +593,33 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
     // NOTE: the "not sure" deferral lives INSIDE isYearDelinquent (per-year),
     // so an unclear latest-year extension never strips the reasonable-cause
     // protection from unambiguously-late earlier years in the same bundle.
-    const maxYear = Math.max(...years);
+    const maxYear = latestYear(years);
     return years.some((y) =>
       isYearDelinquent(y, effectiveDissolvedAt, y === maxYear ? extFacts : null),
     );
   };
 
-  if (Array.isArray(body.taxYears)) {
-    // An LLC can't have a tax year before it existed: there is no period to
-    // report, no 5472 obligation, and the IRS would reject a return for a year
-    // the EIN didn't cover. Caught here rather than at PDF generation because
-    // each extra year is billed — refusing now stops the customer paying for a
-    // form we can't legitimately produce.
-    if (formationYear !== null) {
-      const tooEarly = (body.taxYears as unknown[]).filter(
-        (y) => typeof y === "number" && y < formationYear,
-      );
-      if (tooEarly.length > 0) {
-        const message = `You can't file a tax year before the LLC existed — it was formed in ${formationYear}`;
-        return NextResponse.json(
-          { error: message, issues: [{ field: "taxYears", message }] },
-          { status: 400 },
-        );
-      }
+  const selectedYears = requestedYears ?? filing.taxYears;
+  if (requestedYears !== null || isFinalReturnUpdate !== undefined || hasKey("llcDateIncorporated")) {
+    if (selectedYears.length === 0) warn("taxYears", "Select at least one year");
+    if (formationYear !== null && selectedYears.some((year) => year < formationYear)) {
+      warnings.push({
+        field: "taxYears",
+        message: "You can't file a tax year before the LLC existed.",
+        code: "yearBeforeFormation",
+        params: { formationYear },
+      });
     }
-    // Validate + dedupe: reject empty, duplicate, or out-of-range years (which
-    // would otherwise charge a fee but produce no/duplicate/wrong-revision forms).
-    const parsedYears = makeYearScopeSchema(effectiveFinal, effectiveFormedAt).safeParse({
-      taxYears: Array.from(new Set(body.taxYears)),
-    });
-    if (!parsedYears.success) {
-      return NextResponse.json(
-        {
-          error: "Invalid tax years",
-          issues: parsedYears.error.issues.map((i) => ({ field: i.path.join("."), message: i.message })),
-        },
-        { status: 400 },
-      );
+    if (!effectiveFinal && selectedYears.some((year) => year > maxSelectableTaxYear(false))) {
+      warn("taxYears", "The current tax year can only be filed early as a final return.");
     }
-    const years = parsedYears.data.taxYears.slice().sort((a, b) => a - b);
+  }
+  if (requestedYears !== null) {
+    const years = requestedYears.sort((a, b) => a - b);
     data.taxYears = years;
+    if (years.length === 0 || draftIntakeFrom(filing.validationIssuesJson).taxYearsCleared) {
+      draftChanges.taxYearsCleared = years.length === 0 ? true : null;
+    }
     // Per-year delinquency drives DIIRSP. A FINAL short year's deadline is NOT
     // the following April 15 — it's the 15th day of the 4th month after the
     // dissolution month (IRC §6072 applied to the short period), so a final
@@ -581,65 +644,20 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
   // isDiirsp would otherwise keep the pre-extension (delinquent) verdict all
   // the way to the PDF. Equivalent to recomputing against
   // `body.taxYears ?? filing.taxYears` — the array case was just handled above.
-  if ((extensionTouched || maxYearChanged) && data.isDiirsp === undefined) {
+  if ((extensionTouched || dissolvedAtTouched) && data.isDiirsp === undefined) {
     data.isDiirsp = recomputeIsDiirsp(filing.taxYears);
-  }
-
-  // Dissolution date — the short year this final return actually covers runs
-  // Jan 1 → this date, so the flag is meaningless without it (and a stale date
-  // left behind on a filing that is no longer final would shorten the period
-  // printed on the forms). Validated against the years AFTER this patch, since
-  // the wizard saves the year selection and the date in the same request.
-  if (effectiveFinal) {
-    // Only judge the pairing when this request actually touches it; an
-    // unrelated step save (entity, owner…) must not be rejected for a field
-    // it never sent.
-    if (dissolvedAtProvided || isFinalReturnUpdate !== undefined || Array.isArray(body.taxYears)) {
-      const yearsAfterPatch = (data.taxYears as number[] | undefined) ?? filing.taxYears;
-      // Same value the delinquency test above used; validate it and store the
-      // parsed Date.
-      const rawDissolvedAt = effectiveDissolvedAt;
-      // Pass the formation date so a dissolution that precedes it is rejected
-      // (transposed dates / mis-keyed year would otherwise print a
-      // negative-length short period on the forms).
-      const dissolvedAtError = validateDissolvedAt(
-        rawDissolvedAt,
-        yearsAfterPatch,
-        effectiveFormedAt,
-      );
-      if (dissolvedAtError) {
-        return NextResponse.json(
-          {
-            error: dissolvedAtError,
-            issues: [{ field: "dissolvedAt", message: dissolvedAtError }],
-          },
-          { status: 400 },
-        );
-      }
-      // Same convention as llcDateIncorporated: a YYYY-MM-DD string parses as
-      // UTC midnight, so the stored instant round-trips to the same calendar
-      // day the customer picked.
-      data.dissolvedAt = new Date(rawDissolvedAt as string);
-    }
-  } else {
-    // Not (or no longer) a final return: only a final return carries a
-    // dissolution date. Clearing it here keeps unticking the box a single
-    // atomic update instead of leaving an orphaned short-year date behind.
-    data.dissolvedAt = null;
   }
 
   const resolvedYearData: Array<{
     taxYear: number;
-    totalAssetsYearEnd: number;
-    contributions: number;
-    distributions: number;
+    amounts: Partial<Record<AnnualAmountField, number>>;
     otherTransactionsNote: unknown;
-    noReportableTransactions: boolean;
+    noReportableTransactions: boolean | undefined;
     cleanTransactions: PartVRow[] | undefined;
     replaceReportableTransactions: boolean;
     cleanOwnerPaidCosts: z.infer<ReturnType<typeof makeOwnerPaidCostsSchema>> | undefined;
     cleanZeroConfirmations: z.infer<typeof zeroConfirmationsSchema> | undefined;
-    nonCashTransfers: z.infer<typeof nonCashTransfersSchema>;
+    nonCashTransfers: z.infer<typeof nonCashTransferDraftsSchema>;
     rcsWhyMissed: string | null;
     rcsWhyMissedRaw: string | null | undefined;
     rcsWhenLearned: string | null;
@@ -650,20 +668,40 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
     hasRcsNoIrsNoticeConfirmed: boolean;
   }> = [];
   if (Array.isArray(body.yearData)) {
+    const yearDataSchema = makeYearDataSchema(true).extend({
+      totalAssetsYearEnd: z.number(),
+      contributions: z.number(),
+      distributions: z.number(),
+      nonCashTransfers: nonCashTransferDraftsSchema.optional().nullable(),
+    });
+    const seenYears = new Set<number>();
     for (const y of body.yearData) {
-      const yHasKey = (k: string) => Object.prototype.hasOwnProperty.call(y ?? {}, k);
-      // Validate the reported financial figures (these become the actual
-      // Part IV/V dollar amounts on the IRS forms). Reject bad taxYear or
-      // negative/non-numeric amounts instead of coercing garbage to 0.
-      const yv = makeYearDataSchema(effectiveFinal, effectiveFormedAt).safeParse({
+      if (!y || typeof y !== "object" || Array.isArray(y)) return invalid("yearData", "Expected an object per year");
+      const yHasKey = (k: string) => Object.prototype.hasOwnProperty.call(y, k);
+      const yearFields = new Set([
+        "taxYear", "totalAssetsYearEnd", "contributions", "distributions", "otherTransactionsNote",
+        "noReportableTransactions", "reportableTransactions", "replaceReportableTransactions", "ownerPaidCosts",
+        "zeroConfirmations", "nonCashTransfers", "rcsWhyMissed", "rcsWhyMissedRaw", "rcsWhenLearned",
+        "rcsNoIrsNoticeConfirmed", "transactionDraft", "annualAmountInputs", "truncatedAmountFields",
+      ]);
+      const forbiddenYearField = Object.keys(y).find((key) => !yearFields.has(key));
+      if (forbiddenYearField) return invalid(`yearData.${forbiddenYearField}`, "This field cannot be edited");
+      for (const field of ANNUAL_AMOUNT_FIELDS) {
+        if (yHasKey(field) && typeof y[field] !== "number") return invalid(field, "Expected a number");
+      }
+      if (yHasKey("replaceReportableTransactions") && typeof y.replaceReportableTransactions !== "boolean") {
+        return invalid("replaceReportableTransactions", "Expected true or false");
+      }
+      if (yHasKey("reportableTransactions") && !Array.isArray(y.reportableTransactions)) {
+        return invalid("reportableTransactions", "Expected a list");
+      }
+      const yv = yearDataSchema.safeParse({
         taxYear: y?.taxYear,
         totalAssetsYearEnd: y?.totalAssetsYearEnd ?? 0,
         contributions: y?.contributions ?? 0,
         distributions: y?.distributions ?? 0,
         noReportableTransactions: y?.noReportableTransactions,
-        nonCashTransfers: y?.nonCashTransfers,
-        rcsWhyMissed: y?.rcsWhyMissed,
-        rcsWhenLearned: y?.rcsWhenLearned,
+        nonCashTransfers: cleanYearRowText(y?.nonCashTransfers),
         rcsNoIrsNoticeConfirmed: y?.rcsNoIrsNoticeConfirmed,
       });
       if (!yv.success) {
@@ -675,20 +713,155 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
           { status: 400 },
         );
       }
-      // P0-4 layer (a): Part V rows are customer drafts. Every field may be
-      // partial; what was typed is kept and a bad row is NEVER a 400 (owner
-      // rule: never block paying). toPartVRows makes amountCents a finite
-      // integer or null (never "abc"/NaN); staff see A38/W43-W45.
-      let cleanTransactions: PartVRow[] | undefined;
-      if (Array.isArray(y.reportableTransactions) && y.reportableTransactions.length > 0) {
-        cleanTransactions = toPartVRows(y.reportableTransactions);
+      const year = yv.data.taxYear;
+      for (const field of ["rcsWhyMissed", "rcsWhyMissedRaw", "rcsWhenLearned", "otherTransactionsNote"] as const) {
+        if (!yHasKey(field)) continue;
+        const value = y[field];
+        if (value != null && typeof value !== "string") return invalid(field, "Expected text");
+        const text = truncateText(`yearData.${year}.${field}`, value == null ? null : stripNul(value));
+        y[field] = text;
+        if (text !== null && field !== "rcsWhyMissedRaw" &&
+            !(field === "otherTransactionsNote" && y.noReportableTransactions === true) &&
+            !isPdfEncodable(text)) warn(field, PDF_TEXT_MESSAGE);
       }
-      const replaceReportableTransactions = yHasKey("replaceReportableTransactions")
-        ? y.replaceReportableTransactions === true
-        : false;
+      if (seenYears.has(year)) return invalid("yearData", "Duplicate tax year rows");
+      seenYears.add(year);
+      const noneReported = yv.data.noReportableTransactions === true;
+      const transactionDraft = transactionDraftSchema.nullable().optional().safeParse(y.transactionDraft);
+      if (!transactionDraft.success) return invalid("transactionDraft", "Invalid transaction draft");
+      if (transactionDraft.data !== undefined) {
+        const field = `yearData.${year}.transactionDraft`;
+        const draft = transactionDraft.data;
+        const truncateDraftText = (text: string, cap?: number) =>
+          truncateText(field, text, cap) ?? "";
+        textLengthChanges.set(field, false);
+        if (draft?.bulkPaste !== undefined) {
+          const bulkPaste = replaceAmountNul(draft.bulkPaste);
+          if (bulkPaste.length > BULK_PASTE_MAX) draft.bulkPasteTruncated = true;
+          draft.bulkPaste = truncateDraftText(bulkPaste, BULK_PASTE_MAX);
+        }
+        if (draft?.bulkPasteTruncated) textLengthChanges.set(field, true);
+        const entry = draft?.manualEntry;
+        if (entry) {
+          const amountUsd = replaceAmountNul(entry.amountUsd);
+          if (amountUsd.length > MAX_AMOUNT_INPUT_LENGTH) entry.amountInputTruncated = true;
+          entry.date = truncateDraftText(stripNul(entry.date));
+          entry.description = truncateDraftText(stripNul(entry.description));
+          entry.amountUsd = truncateDraftText(amountUsd, MAX_AMOUNT_INPUT_LENGTH);
+          if (entry.amountInputTruncated) textLengthChanges.set(field, true);
+        }
+        const previousEntry = savedIntake.transactionDrafts?.[year]?.manualEntry;
+        // A resumed draft may send the same shortened text with other edits.
+        if (savedIntake.truncatedTextFields?.includes(field) && entry && previousEntry &&
+            (["date", "description"] as const).some((key) =>
+              entry[key].length >= RCS_TEXT_MAX - 1 && entry[key] === previousEntry[key])) {
+          textLengthChanges.set(field, true);
+        }
+        transactionDrafts[year] = draft;
+        for (const message of transactionDraftWarnings(draft ?? {})) {
+          warn(field, message);
+        }
+      }
+      // Part V rows are drafts. Normalise them before deriving any annual totals.
+      const savedYear = filing.yearData?.find((row) => row.taxYear === year);
+      const transactions = customerPartVRowDraftsSchema.optional().parse(cleanYearRowText(y.reportableTransactions));
+      const cleanTransactions = transactions?.length
+        ? matchCustomerYearRows(transactions, y.reportableTransactions, savedYear?.reportableTransactions, year, "reportableTransactions")
+          .map(({ row, previous }) => savePartVRow(row, previous))
+        : undefined;
+      if (cleanTransactions?.some(hasInvalidLoanAmount)) {
+        warn(`yearData.${year}.reportableTransactions`, "Check the loan amount in USD.");
+      }
+      const replaceReportableTransactions = y.replaceReportableTransactions === true;
+      const amountInputs = annualAmountInputsSchema.optional().safeParse(y.annualAmountInputs);
+      if (!amountInputs.success) return invalid("annualAmountInputs", "Invalid annual amount text");
+      const truncatedAmountFields = z.array(z.enum(ANNUAL_AMOUNT_FIELDS)).max(ANNUAL_AMOUNT_FIELDS.length)
+        .optional().safeParse(y.truncatedAmountFields);
+      if (!truncatedAmountFields.success) return invalid("truncatedAmountFields", "Invalid shortened annual amount fields");
+      const amounts: Partial<Record<AnnualAmountField, number>> = {};
+      for (const field of ANNUAL_AMOUNT_FIELDS) {
+        const input = amountInputs.data?.[field];
+        const clear = noneReported && field !== "totalAssetsYearEnd";
+        const hasAmount = yHasKey(field);
+        const category = field === "contributions" ? "contribution" : "distribution";
+        const rows = field === "totalAssetsYearEnd" || clear
+          ? undefined : cleanTransactions?.filter((row) => row.category === category);
+        const rowCents = rows?.reduce((sum, row) => sum + Math.abs(row.amountCents ?? 0), 0) ?? 0;
+        const deriveFromRows = !hasAmount && !!rows?.length;
+        if (!clear && !hasAmount && !deriveFromRows && input === undefined) continue;
+        const warningField = `yearData.${year}.${field}`;
+        const value = clear ? 0 : deriveFromRows ? rowCents / 100 : yv.data[field];
+        const outOfRange = Math.abs(value) > MAX_ANNUAL_AMOUNT;
+        const rowTotalOutOfRange = rowCents > MAX_USD_CENTS;
+        const rollup = field !== "totalAssetsYearEnd" && (clear || yHasKey("reportableTransactions"));
+        if (input !== undefined) {
+          const raw = truncateText(warningField, replaceAmountNul(input), RCS_TEXT_MAX, !rowTotalOutOfRange)!;
+          if (truncatedAmountFields.data?.includes(field)) {
+            textLengthChanges.set(warningField, true);
+            if (!rowTotalOutOfRange) warn(warningField, INTAKE_AMOUNT_TRUNCATED_MESSAGE);
+          }
+          if (savedIntake.truncatedTextFields?.includes(warningField) && raw === savedIntake.annualAmounts?.[year]?.[field] && raw === input) {
+            textLengthChanges.set(warningField, true);
+          }
+          const truncated = textLengthChanges.get(warningField) === true;
+          const cents = truncated ? null : raw.trim() ? parseUsdCents(raw) : 0;
+          const fallback = rollup && !outOfRange ? value : 0;
+          amounts[field] = clear ? 0 : cents !== null && !deriveFromRows ? cents / 100 : fallback;
+          (annualAmountDrafts[year] ??= {})[field] = cents === null ? raw : null;
+          if (rowTotalOutOfRange) warn(warningField, ANNUAL_AMOUNT_RANGE_MESSAGE);
+          else if (cents === null && !truncated) warn(warningField, parseDecimalAmount(raw) === null
+            ? INTAKE_AMOUNT_FORMAT_MESSAGE : ANNUAL_AMOUNT_RANGE_MESSAGE);
+          else if (cents !== null && cents < 0) warn(warningField, "Confirm the negative amount with our team.");
+          continue;
+        }
+        amounts[field] = outOfRange ? 0 : value;
+        // A rollup can replace the filing total without editing the amount draft.
+        if (!rollup) {
+          textLengthChanges.set(warningField, false);
+          (annualAmountDrafts[year] ??= {})[field] = outOfRange ? String(value) : null;
+        }
+        if (outOfRange || rowTotalOutOfRange) warn(warningField, ANNUAL_AMOUNT_RANGE_MESSAGE);
+        else if (value < 0) warn(warningField, "Confirm the negative amount with our team.");
+      }
+      const matchedTransfers = matchCustomerYearRows(
+        yv.data.nonCashTransfers ?? [], y.nonCashTransfers, savedYear?.nonCashTransfers, year, "nonCashTransfers",
+      );
+      const nonCashTransfers: z.infer<typeof nonCashTransferDraftsSchema> = matchedTransfers.map(({ row, previous: stored }) => {
+        const { fairMarketValueInput: amount, ...fields } = row;
+        const shortened = NON_CASH_TRANSFER_TEXT_FIELDS.filter((field) => {
+          const value = row[field];
+          if (typeof value !== "string" || stored?.[field] === value) return false;
+          const clipped = clipNonCashTransferText(value);
+          fields[field] = clipped.text;
+          return clipped.truncated === true;
+        });
+        const clippedAmount = typeof amount === "string" && stored?.fairMarketValueInput !== amount
+          ? clipRowAmountInput(amount) : undefined;
+        const fairMarketValueInput = clippedAmount?.text ?? amount;
+        const fairMarketValueTruncated = clippedAmount?.truncated ||
+          (stored?.fairMarketValueTruncated === true && unchangedYearField(stored, "fairMarketValueInput", amount)) || undefined;
+        const transfer = {
+          ...fields,
+          ...yearTextTruncation(row, stored, NON_CASH_TRANSFER_TEXT_FIELDS, shortened),
+          fairMarketValueTruncated,
+        };
+        if (fairMarketValueTruncated || fairMarketValueInput?.trim()) {
+          return { ...transfer, fairMarketValueInput, fairMarketValueCents: null };
+        }
+        const cents = transfer.fairMarketValueCents;
+        if (cents == null || (Number.isSafeInteger(cents) && Math.abs(cents) <= MAX_USD_CENTS)) return transfer;
+        return { ...transfer, fairMarketValueCents: null, fairMarketValueInput: String(cents / 100) };
+      });
+      if (nonCashTransfers.some((transfer) => transfer.textTruncated)) {
+        warn(`yearData.${year}.nonCashTransfers`, NON_CASH_TRANSFER_TEXT_TRUNCATED_MESSAGE);
+      }
+      if (nonCashTransfers.some((transfer) => transfer.fairMarketValueTruncated || transfer.fairMarketValueInput?.trim() ||
+          !nonCashTransferSchema.safeParse(transfer).success)) {
+        warn(`yearData.${year}.nonCashTransfers`, "Complete the non-cash transfer details when you can.");
+      }
       let cleanOwnerPaidCosts: z.infer<ReturnType<typeof makeOwnerPaidCostsSchema>> | undefined;
       if (yHasKey("ownerPaidCosts")) {
-        const cv = makeOwnerPaidCostsSchema(yv.data.taxYear).safeParse(y.ownerPaidCosts ?? []);
+        const cv = makeOwnerPaidCostsSchema(yv.data.taxYear).safeParse(cleanYearRowText(y.ownerPaidCosts ?? []));
         if (!cv.success) {
           return NextResponse.json(
             {
@@ -714,32 +887,20 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
         }
         cleanZeroConfirmations = zv.data;
       }
-      const noneReported = yv.data.noReportableTransactions === true;
-      if (!noneReported && typeof y.otherTransactionsNote === "string" && !isPdfEncodable(y.otherTransactionsNote)) {
-        return NextResponse.json({ error: "Invalid statement text", issues: [
-          { field: "otherTransactionsNote", message: PDF_TEXT_MESSAGE },
-        ] }, { status: 400 });
-      }
       resolvedYearData.push({
         taxYear: yv.data.taxYear,
-        totalAssetsYearEnd: yv.data.totalAssetsYearEnd,
-        contributions: yv.data.contributions,
-        distributions: yv.data.distributions,
+        amounts,
         otherTransactionsNote: y?.otherTransactionsNote,
-        noReportableTransactions: noneReported,
+        noReportableTransactions: yHasKey("noReportableTransactions") ? noneReported : undefined,
         cleanTransactions,
         replaceReportableTransactions,
         cleanOwnerPaidCosts,
         cleanZeroConfirmations,
-        nonCashTransfers: yv.data.nonCashTransfers ?? [],
-        rcsWhyMissed: yv.data.rcsWhyMissed ?? null,
-        // P0-3: the step-5 textarea as typed (line breaks kept). Never a reason
-        // to refuse the save: a non-string is ignored, an over-long one is cut.
-        rcsWhyMissedRaw:
-          typeof y?.rcsWhyMissedRaw === "string"
-            ? y.rcsWhyMissedRaw.slice(0, RCS_TEXT_MAX) || null
-            : y?.rcsWhyMissedRaw === null ? null : undefined,
-        rcsWhenLearned: yv.data.rcsWhenLearned ?? null,
+        nonCashTransfers,
+        rcsWhyMissed: y.rcsWhyMissed?.trim() ?? null,
+        // P0-3: preserve the step-5 textarea line breaks.
+        rcsWhyMissedRaw: yHasKey("rcsWhyMissedRaw") ? y.rcsWhyMissedRaw || null : undefined,
+        rcsWhenLearned: y.rcsWhenLearned?.trim() ?? null,
         rcsNoIrsNoticeConfirmed: yv.data.rcsNoIrsNoticeConfirmed ?? null,
         hasNonCashTransfers: yHasKey("nonCashTransfers"),
         hasRcsWhyMissed: yHasKey("rcsWhyMissed"),
@@ -749,19 +910,82 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
     }
   }
 
-  // If an email was provided at the Review step, upsert the user and bind
-  // this filing to them. Idempotent.
-  if (typeof body.email === "string" && body.email.includes("@")) {
-    try {
-      await bindFilingToEmail(filing.id, body.email, "edit");
-    } catch (err) {
-      if (err instanceof FilingAccessLostError) return NextResponse.json({ error: "Not found" }, { status: 404 });
-      throw err;
+  const email = checkoutEmailSchema.safeParse(body.email);
+  if (hasKey("email") && !email.success) warn("email", "Enter a valid email address");
+  if (hasKey("reviewEmail")) {
+    draftChanges.reviewEmail = body.reviewEmail as string | null;
+    if (!checkoutEmailSchema.safeParse(body.reviewEmail).success) {
+      warn("reviewEmail", "Enter a valid email address on the payment page for your receipt.");
     }
   }
+  const [currentUser, partner] = await Promise.all([getCurrentUser(), getCurrentPartner()]);
+  const sessionId = getSessionId();
+  const invite = parseInviteCookie(cookies().get(INVITE_COOKIE)?.value);
+  const scope: Prisma.FilingWhereInput[] = [];
+  if (currentUser) scope.push({ userId: currentUser.id });
+  if (sessionId) scope.push({ sessionId });
+  if (partner) scope.push({ partnerId: partner.id });
+  if (invite?.filingId === filing.id && invite.scope === "edit") scope.push({ inviteExpiresAt: invite.expiresAt });
 
   const updated = await prisma.$transaction(async (tx) => {
-    const updatedFiling = await tx.filing.update({ where: { id: filing.id }, data });
+    const where = { id: filing.id, status: "DRAFT" as const, OR: scope };
+    const { count } = await tx.filing.updateMany({ where, data: { ...data, updatedAt: new Date() } });
+    if (!count) return null;
+
+    // The guarded update holds the row lock through the rest of the save.
+    // Merge only the intake keys this request touched with the latest values.
+    const updates: Prisma.FilingUncheckedUpdateInput = {};
+    if (Object.keys(draftChanges).length > 0 || Object.keys(annualAmountDrafts).length > 0 ||
+        Object.keys(transactionDrafts).length > 0 || textLengthChanges.size > 0) {
+      const current = await tx.filing.findUnique({ where: { id: filing.id } });
+      const previous = current?.validationIssuesJson;
+      const savedDraft = draftIntakeFrom(previous);
+      const annualAmounts = { ...savedDraft.annualAmounts };
+      for (const [year, fields] of Object.entries(annualAmountDrafts)) {
+        const amounts = { ...annualAmounts[year], ...fields };
+        const drafts = Object.fromEntries(Object.entries(amounts).filter(([, value]) => value !== null));
+        if (Object.keys(drafts).length > 0) annualAmounts[year] = drafts;
+        else delete annualAmounts[year];
+      }
+      const savedTransactionDrafts = { ...savedDraft.transactionDrafts };
+      for (const [year, transactionDraft] of Object.entries(transactionDrafts)) {
+        if (transactionDraft && Object.keys(transactionDraft).length) savedTransactionDrafts[year] = transactionDraft;
+        else delete savedTransactionDrafts[year];
+      }
+      const truncatedTextFields = new Set(savedDraft.truncatedTextFields);
+      for (const [field, truncated] of Array.from(textLengthChanges)) {
+        if (truncated) truncatedTextFields.add(field);
+        else truncatedTextFields.delete(field);
+      }
+      const intake = {
+        ...savedDraft,
+        ...draftChanges,
+        annualAmounts: Object.keys(annualAmounts).length > 0 ? annualAmounts : null,
+        transactionDrafts: Object.keys(savedTransactionDrafts).length > 0 ? savedTransactionDrafts : null,
+        truncatedTextFields: truncatedTextFields.size > 0 ? Array.from(truncatedTextFields) : null,
+      };
+      const retained = Object.fromEntries(Object.entries(intake).filter(([, value]) => value !== null));
+      if (previous && typeof previous === "object" && !Array.isArray(previous)) {
+        updates.validationIssuesJson = { ...previous, [DRAFT_INTAKE_KEY]: retained };
+      } else {
+        updates.validationIssuesJson = {
+          ...(previous != null ? { legacyValidationIssues: previous } : {}),
+          [DRAFT_INTAKE_KEY]: retained,
+        };
+      }
+    }
+    if (email.success) {
+      const normalized = email.data.toLowerCase();
+      const user = await tx.user.upsert({
+        where: { email: normalized },
+        update: {},
+        create: { email: normalized },
+      });
+      updates.userId = user.id;
+    }
+    if (Object.keys(updates).length > 0) {
+      await tx.filing.updateMany({ where, data: updates });
+    }
 
     // If yearData payload included, upsert each year.
     if (Array.isArray(body.yearData)) {
@@ -769,27 +993,13 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
         await tx.filingYearData.upsert({
           where: { filingId_taxYear: { filingId: filing.id, taxYear: y.taxYear } },
           update: {
-            totalAssetsYearEnd: y.totalAssetsYearEnd,
-            contributions: y.noReportableTransactions ? 0 : y.contributions,
-            distributions: y.noReportableTransactions ? 0 : y.distributions,
+            ...y.amounts,
             otherTransactionsNote: y.noReportableTransactions
               ? ""
               : typeof y.otherTransactionsNote === "string" ? y.otherTransactionsNote : undefined,
             noReportableTransactions: y.noReportableTransactions,
-            // SECURITY/DATA-LOSS GUARD: the TransactionsReview wizard step
-            // initializes its in-memory transaction list to [] and does NOT
-            // rehydrate previously-uploaded/parsed rows. So a returning user who
-            // re-submits this step would otherwise wipe the stored detailed rows
-            // with an empty array (while keeping only the contribution/
-            // distribution totals). Only overwrite reportableTransactions when
-            // the incoming list is non-empty; an empty list leaves existing
-            // detail untouched except for the explicit no-reportable-transactions
-            // attestation below.
-            // Explicit attestation bypasses the guard because the user is
-            // intentionally clearing stored transaction detail, not submitting
-            // an empty, non-rehydrated client state.
-            // undefined when the incoming list is empty/absent → leaves stored
-            // detail untouched (the anti-data-loss guard above).
+            // An empty list clears saved detail only with an explicit replace
+            // or no-transactions answer. Other steps leave it untouched.
             reportableTransactions: y.noReportableTransactions
               ? []
               : y.replaceReportableTransactions
@@ -808,9 +1018,7 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
           create: {
             filingId: filing.id,
             taxYear: y.taxYear,
-            totalAssetsYearEnd: y.totalAssetsYearEnd,
-            contributions: y.noReportableTransactions ? 0 : y.contributions,
-            distributions: y.noReportableTransactions ? 0 : y.distributions,
+            ...y.amounts,
             otherTransactionsNote: y.noReportableTransactions
               ? ""
               : typeof y.otherTransactionsNote === "string" ? y.otherTransactionsNote : null,
@@ -828,15 +1036,21 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
       }
     }
 
-    return updatedFiling;
+    const filingWhere = { id: filing.id };
+    if (!resolvedYearData.length) return tx.filing.findUnique({ where: filingWhere });
+    const saved = await tx.filing.findUnique({ where: filingWhere, include: { yearData: true } });
+    // The wizard uses this response to hydrate later steps.
+    return saved && { ...saved, yearData: saved.yearData?.map((year) => ({ ...year, ...hydrateYearRowIds(year) })) };
   });
 
   // A request can wait for its body while the owner takes over and types.
   // Re-check the same scoped grant before echoing potentially private data.
-  if (!(await getOwnedFiling(filing.id, "edit"))) {
+  const stillOwned = await getOwnedFiling(filing.id, "edit");
+  if (!stillOwned || (!updated && stillOwned.status === "DRAFT")) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
-  return NextResponse.json(withoutSessionId(updated));
+  if (!updated) return NextResponse.json({ error: "Filing is locked" }, { status: 409 });
+  return NextResponse.json({ ...withoutSessionId(updated), warnings });
 }
 
 // Allow deleting a DRAFT filing only. Paid filings have downstream artifacts
@@ -889,10 +1103,15 @@ export async function DELETE(_: Request, { params }: { params: { id: string } })
       } satisfies FilingWithKeys)
     : [];
 
-  await prisma.$transaction(async (tx) => {
+  // Fenced on DRAFT at write time: a payment claimed between the status read
+  // above and this delete must never lose the paid row.
+  const deleted = await prisma.$transaction(async (tx) => {
     await tx.$executeRawUnsafe(`SET LOCAL form5472.allow_message_delete = 'true'`);
-    await tx.filing.delete({ where: { id: filing.id } });
+    return tx.filing.deleteMany({ where: { id: filing.id, status: "DRAFT" } });
   });
+  if (!deleted.count) {
+    return NextResponse.json({ error: "This filing can no longer be deleted." }, { status: 409 });
+  }
 
   // Storage purge runs AFTER the row is gone, so an R2/object-storage outage
   // can never block or fail the delete. Best effort: each key is removed

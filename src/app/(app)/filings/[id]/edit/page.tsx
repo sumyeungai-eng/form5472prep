@@ -7,6 +7,7 @@ import { PartnerFilingBar } from "@/components/PartnerFilingBar";
 import { plaidConfigured } from "@/lib/plaid";
 import { saveForLaterMode } from "@/lib/saveForLater";
 import { partnerDisplayName } from "@/lib/partner/displayName";
+import { hydrateYearRowIds } from "@/lib/yearJsonRows";
 
 export default async function EditFilingPage({ params }: { params: { id: string } }) {
   const access = await getFilingAccess(params.id, "edit");
@@ -62,6 +63,13 @@ export default async function EditFilingPage({ params }: { params: { id: string 
       distributions: y.distributions.toString(),
       otherTransactionsNote: y.otherTransactionsNote ?? null,
       noReportableTransactions: y.noReportableTransactions,
+      ...hydrateYearRowIds(y),
+      ownerPaidCosts: y.ownerPaidCosts,
+      zeroConfirmations: y.zeroConfirmations,
+      rcsWhyMissed: y.rcsWhyMissed,
+      rcsWhyMissedRaw: y.rcsWhyMissedRaw,
+      rcsWhenLearned: y.rcsWhenLearned,
+      rcsNoIrsNoticeConfirmed: y.rcsNoIrsNoticeConfirmed,
     })),
   };
 

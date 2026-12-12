@@ -7,17 +7,26 @@
 //       and flagged (amountMissing), never silently treated as a $0 payment;
 //   (c) staff findings are strict: pre-flight A38 / W43 / W44 / W45.
 
+import { unchangedYearField, yearTextTruncation } from "./yearJsonRows";
+
 export const PART_V_CATEGORIES = ["contribution", "distribution", "loan_from_owner", "loan_to_owner", "other"] as const;
 export const PAID_VIA = ["OWNER_PAID_PERSONALLY", "TRANSFER", "OTHER"] as const;
 export type PaidVia = (typeof PAID_VIA)[number];
+
+const PART_V_TEXT_FIELDS = ["description", "counterparty"] as const;
+type PartVTextField = (typeof PART_V_TEXT_FIELDS)[number];
+const PART_V_TEXT_LIMITS: Record<PartVTextField, number> = { description: 2000, counterparty: 200 };
 
 // One stored row (FilingYearData.reportableTransactions[i]). date/amountCents
 // are the parsed values (""/null when they could not be read); the *Input
 // fields are what the customer typed, kept for staff.
 export type PartVRow = {
+  id?: string;
   date: string;
   description: string;
   counterparty?: string;
+  textTruncated?: true;
+  textTruncatedFields?: PartVTextField[];
   amountCents: number | null;
   category: string;
   paidVia?: PaidVia;
@@ -25,14 +34,32 @@ export type PartVRow = {
   originalAmount?: number | null;
   dateInput?: string;
   amountInput?: string;
+  amountInputTruncated?: true;
   originalAmountInput?: string;
+  originalAmountInputTruncated?: true;
   rule?: string;
 };
 
 const OUTFLOW = new Set(["distribution", "loan_to_owner"]);
+export const MAX_USD_CENTS = 999_999_999_999_999; // Decimal(15,2)
+export const MAX_AMOUNT_INPUT_LENGTH = 1_000;
+export const ROW_AMOUNT_INPUT_LIMIT = 64;
+export const LOAN_QUESTION_RULE = "Loan question";
 
 function str(value: unknown, max: number): string {
   return typeof value === "string" ? value.trim().slice(0, max) : typeof value === "number" && Number.isFinite(value) ? String(value) : "";
+}
+
+export function clipRowAmountInput(raw: string, limit = ROW_AMOUNT_INPUT_LIMIT) {
+  return {
+    text: raw.slice(0, limit).replace(/[\uD800-\uDBFF]$/, "").replace(/\0/g, "\uFFFD"),
+    truncated: raw.length > limit ? true as const : undefined,
+  };
+}
+
+// Keep enough of an overflowing input for the server to detect the clipping.
+export function rowAmountInputForSave(raw: string) {
+  return raw.slice(0, ROW_AMOUNT_INPUT_LIMIT + 2).replace(/\0/g, "\uFFFD");
 }
 
 export function isIsoDate(value: string): boolean {
@@ -41,31 +68,31 @@ export function isIsoDate(value: string): boolean {
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === value;
 }
 
-// Decimal-aware amount parsing. "1,234.56" and "1.234,56" are both 1234.56;
-// "12,50" is 12.5; "1,500" (US thousands) is 1500; "1.500" is 1.5 (and the
-// decimal hint below warns about it). Currency signs, spaces and letters are
-// ignored; "(12)" is -12. Returns null when no number can be read.
+export function hasRepeatedLeadingZeros(input: string | undefined): boolean {
+  return /^\$?0,?0/.test(input?.trim() ?? "");
+}
+
+// Match a complete USD amount before removing thousands separators.
 export function parseDecimalAmount(input: unknown): number | null {
   if (typeof input === "number") return Number.isFinite(input) ? input : null;
   if (typeof input !== "string") return null;
-  let s = input.trim();
-  const negative = /^\(.*\)$/.test(s) || /^-/.test(s.replace(/[^\d.,()-]/g, ""));
-  s = s.replace(/[^\d.,]/g, "");
-  if (!/\d/.test(s)) return null;
-  const lastComma = s.lastIndexOf(",");
-  const lastDot = s.lastIndexOf(".");
-  if (lastComma >= 0 && lastDot >= 0) {
-    const decimal = lastComma > lastDot ? "," : ".";
-    s = s.split(decimal === "," ? "." : ",").join("").replace(",", ".");
-  } else if (lastComma >= 0) {
-    s = /^\d{1,3}(,\d{3})+$/.test(s) ? s.replace(/,/g, "") : s.replace(",", ".");
-  } else if (lastDot >= 0 && /^\d{1,3}(\.\d{3}){2,}$/.test(s)) {
-    s = s.replace(/\./g, "");
-  }
-  if ((s.match(/\./g) ?? []).length > 1) return null;
-  const n = Number(s);
-  if (!Number.isFinite(n)) return null;
-  return negative ? -Math.abs(n) : n;
+  const value = input.trim();
+  if (hasRepeatedLeadingZeros(value)) return null;
+  if (!/^\$?(?:(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d*)?|\.\d+)$/.test(value)) return null;
+  const amount = Number(value.replace(/[$,]/g, ""));
+  return Number.isFinite(amount) ? amount : null;
+}
+
+export function parseUsdCents(input: unknown, { nonnegative = false } = {}): number | null {
+  const amount = parseDecimalAmount(input);
+  if (amount === null || (nonnegative && amount < 0) || Math.abs(amount) > MAX_USD_CENTS / 100) return null;
+  const cents = Math.round(Math.abs(amount) * 100);
+  return Number.isSafeInteger(cents) && cents <= MAX_USD_CENTS ? Math.sign(amount) * cents : null;
+}
+
+export function hasInvalidLoanAmount(row: Pick<PartVRow, "rule" | "amountInput" | "amountInputTruncated">): boolean {
+  return row.rule === LOAN_QUESTION_RULE && !!row.amountInput?.trim() &&
+    (row.amountInputTruncated === true || parseUsdCents(row.amountInput, { nonnegative: true }) === null);
 }
 
 // "1.500" / "5,000" typed for an amount that parses under $100: probably a
@@ -87,30 +114,36 @@ export function toPartVRow(item: unknown): PartVRow {
   const rawDate = str(r.date, 40);
   const dateInput = str(r.dateInput, 40) || (rawDate && !isIsoDate(rawDate) ? rawDate : "");
   const date = isIsoDate(rawDate) ? rawDate : isIsoDate(dateInput) ? dateInput : "";
-  const amountInput = str(r.amountInput, 64);
+  const rawAmountInput = typeof r.amountInput === "string" ? r.amountInput : str(r.amountInput, MAX_AMOUNT_INPUT_LENGTH);
+  const { text: amountInput } = clipRowAmountInput(rawAmountInput, MAX_AMOUNT_INPUT_LENGTH);
+  const amountInputTruncated = r.amountInputTruncated === true || rawAmountInput.length > MAX_AMOUNT_INPUT_LENGTH;
+  const rule = str(r.rule, 80);
+  const parsedCents = parseUsdCents(r.amountInput);
   let amountCents: number | null = null;
-  if (typeof r.amountCents === "number" && Number.isFinite(r.amountCents)) {
-    amountCents = Math.round(r.amountCents);
-  } else {
-    const parsed = parseDecimalAmount(amountInput);
-    if (parsed !== null) {
-      const cents = Math.round(Math.abs(parsed) * 100);
-      amountCents = OUTFLOW.has(category) ? -cents : cents;
+  if (!amountInputTruncated && (!amountInput.trim() || parsedCents !== null) && !hasInvalidLoanAmount({ rule, amountInput })) {
+    if (typeof r.amountCents === "number") {
+      const cents = Math.round(r.amountCents);
+      if (Number.isSafeInteger(cents) && Math.abs(cents) <= MAX_USD_CENTS) amountCents = cents;
+    } else if (r.amountCents !== null && parsedCents !== null) {
+      amountCents = OUTFLOW.has(category) ? -Math.abs(parsedCents) : Math.abs(parsedCents);
     }
   }
-  const originalAmountInput = str(r.originalAmountInput, 64);
-  const originalAmount =
+  const originalAmountInput = typeof r.originalAmountInput === "string"
+    ? clipRowAmountInput(r.originalAmountInput).text : str(r.originalAmountInput, ROW_AMOUNT_INPUT_LIMIT);
+  const originalAmount = r.originalAmountInputTruncated === true || hasRepeatedLeadingZeros(originalAmountInput) ? null :
     typeof r.originalAmount === "number" && Number.isFinite(r.originalAmount)
       ? r.originalAmount
       : parseDecimalAmount(originalAmountInput);
   const currency = str(r.currency, 8).toUpperCase();
   const paidVia = (PAID_VIA as readonly string[]).includes(r.paidVia as string) ? (r.paidVia as PaidVia) : undefined;
-  const counterparty = str(r.counterparty, 200);
-  const rule = str(r.rule, 80);
+  const counterparty = str(r.counterparty, PART_V_TEXT_LIMITS.counterparty);
+  const textTruncation = yearTextTruncation(r, r, PART_V_TEXT_FIELDS);
   return {
+    ...(typeof r.id === "string" && r.id ? { id: r.id } : {}),
     date,
-    description: str(r.description, 2000),
+    description: str(r.description, PART_V_TEXT_LIMITS.description),
     ...(counterparty ? { counterparty } : {}),
+    ...(textTruncation.textTruncated ? textTruncation : {}),
     amountCents,
     category,
     ...(paidVia ? { paidVia } : {}),
@@ -118,9 +151,44 @@ export function toPartVRow(item: unknown): PartVRow {
     ...(originalAmount !== null ? { originalAmount } : {}),
     ...(dateInput ? { dateInput } : {}),
     ...(amountInput ? { amountInput } : {}),
+    ...(amountInputTruncated ? { amountInputTruncated: true } : {}),
     ...(originalAmountInput ? { originalAmountInput } : {}),
+    ...(r.originalAmountInputTruncated === true ? { originalAmountInputTruncated: true } : {}),
     ...(rule ? { rule } : {}),
   };
+}
+
+export function clipPartVRowAmounts(
+  row: Record<string, unknown> & { id: string },
+  stored: Record<string, unknown> | undefined,
+  { staff = false } = {},
+) {
+  const saved = { ...row };
+  for (const field of ["amountInput", "originalAmountInput"] as const) {
+    const flag = `${field}Truncated` as const;
+    const raw = row[field];
+    if (staff && stored && stored[field] === raw) {
+      saved[flag] = stored[flag] === true ? true : undefined;
+      continue;
+    }
+    const limit = !staff && field === "amountInput" && stored?.[field] === raw
+      ? MAX_AMOUNT_INPUT_LENGTH : ROW_AMOUNT_INPUT_LIMIT;
+    const clipped = typeof raw === "string" ? clipRowAmountInput(raw, limit) : undefined;
+    const value = clipped ? clipped.text : raw;
+    saved[field] = value;
+    saved[flag] = clipped?.truncated ||
+      (stored?.[flag] === true && unchangedYearField(stored, field, staff ? value : raw)) || undefined;
+  }
+  // Text stays raw for staff validation and is clipped by toPartVRow.
+  const shortened = PART_V_TEXT_FIELDS.filter((field) => {
+    const raw = row[field];
+    return typeof raw === "string" && raw.trim().length > PART_V_TEXT_LIMITS[field];
+  });
+  return Object.assign(saved, yearTextTruncation(row, stored, PART_V_TEXT_FIELDS, shortened));
+}
+
+export function savePartVRow(row: Record<string, unknown> & { id: string }, stored: Record<string, unknown> | undefined): PartVRow {
+  return toPartVRow(clipPartVRowAmounts(row, stored));
 }
 
 // Never drops a row: every captured row reaches storage, the generator and staff.

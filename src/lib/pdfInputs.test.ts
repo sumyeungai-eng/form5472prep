@@ -7,10 +7,13 @@ const fake = vi.hoisted(() => ({
   upsert: vi.fn(), transaction: vi.fn(), count: vi.fn(), create: vi.fn(),
   put: vi.fn(), parse: vi.fn(), findUnique: vi.fn(), stripeCreate: vi.fn(),
 }));
+vi.mock("next/headers", () => ({ cookies: () => ({ get: () => undefined }) }));
+vi.mock("@/lib/partner/auth", () => ({ getCurrentPartner: async () => null }));
 // Partial mock: the route serialises through the real toClientFiling.
 vi.mock("@/lib/session", async (orig) => ({
   ...(await orig<typeof import("@/lib/session")>()),
   getOwnedFiling: fake.getOwnedFiling,
+  getSessionId: () => "session_1",
   bindFilingToEmail: fake.bindFilingToEmail,
 }));
 vi.mock("@/lib/prisma", () => ({ prisma: {
@@ -65,7 +68,20 @@ beforeEach(() => {
   fake.bindFilingToEmail.mockResolvedValue({ id: "user_1", email: "customer@example.test" });
   fake.update.mockResolvedValue({ ...filing });
   fake.upsert.mockResolvedValue({ id: "year_1" });
-  fake.transaction.mockImplementation(async (fn) => fn({ filing: { update: fake.update }, filingYearData: { upsert: fake.upsert } }));
+  fake.transaction.mockImplementation(async (fn) => {
+    let row = { ...filing };
+    return fn({
+      filing: {
+        updateMany: async (args: { data: Partial<typeof filing> }) => {
+          await fake.update(args);
+          row = { ...row, ...args.data };
+          return { count: 1 };
+        },
+        findUnique: async () => row,
+      },
+      filingYearData: { upsert: fake.upsert },
+    });
+  });
   fake.count.mockResolvedValue(0);
   fake.create.mockResolvedValue({ id: "statement_1" });
   fake.parse.mockReturnValue({ provider: "generic", transactions: [{ ...transaction }], warnings: [] });
@@ -75,26 +91,30 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks());
 
 describe("PATCH PDF text validation", () => {
-  it.each(["reasonableCauseNarrative", "llcCountry", "ownerAddressStreet", "ownerAddressCity", "ownerAddressState", "ownerAddressPostal", "ownerAddressCountry"])("rejects non-encodable %s with C4 guidance before writing", async (field) => {
+  it.each(["reasonableCauseNarrative", "llcCountry", "ownerAddressStreet", "ownerAddressCity", "ownerAddressState", "ownerAddressPostal", "ownerAddressCountry"])("preserves non-encodable %s with a PDF warning", async (field) => {
     const response = await patch({ [field]: "王小明" });
-    expect(response.status).toBe(400);
-    expect((await response.json()).issues).toContainEqual({ field, message: PDF_TEXT_MESSAGE });
-    expect(fake.transaction).not.toHaveBeenCalled();
-    expect(fake.update).not.toHaveBeenCalled();
+    expect(response.status).toBe(200);
+    const saved = await response.json();
+    expect(saved.warnings).toContainEqual({ field, message: PDF_TEXT_MESSAGE });
+    expect(saved[field]).toBe("王小明");
   });
-  it("rejects supporting-statement notes before any transaction is saved", async () => {
+  it("keeps supporting-statement notes as typed and warns about PDF text", async () => {
     const response = await patch({ yearData: [{ taxYear: 2023, otherTransactionsNote: "Paid 王小明" }] });
-    expect(response.status).toBe(400);
-    expect((await response.json()).issues).toContainEqual({ field: "otherTransactionsNote", message: PDF_TEXT_MESSAGE });
-    expect(fake.transaction).not.toHaveBeenCalled();
-    expect(fake.upsert).not.toHaveBeenCalled();
+    expect(response.status).toBe(200);
+    expect((await response.json()).warnings).toContainEqual({ field: "otherTransactionsNote", message: PDF_TEXT_MESSAGE });
+    expect(fake.upsert).toHaveBeenCalledWith(expect.objectContaining({
+      update: expect.objectContaining({ otherTransactionsNote: "Paid 王小明" }),
+    }));
   });
   it("preserves Latin narrative, country, address components, notes and transaction text", async () => {
     const text = "Services from José Müller — consulting";
     const body = { reasonableCauseNarrative: text, llcCountry: "USA", ownerAddressStreet: "123 Main Street", ownerAddressCity: "Berlin", ownerAddressState: "Berlin", ownerAddressPostal: "10115", ownerAddressCountry: "Germany", yearData: [{ taxYear: 2023, otherTransactionsNote: text, reportableTransactions: [transaction] }] };
     expect((await patch(body)).status).toBe(200);
     expect(fake.update).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ reasonableCauseNarrative: text, llcCountry: "USA", ownerAddressCountry: "Germany" }) }));
-    expect(fake.upsert).toHaveBeenCalledWith(expect.objectContaining({ update: expect.objectContaining({ otherTransactionsNote: text, reportableTransactions: [transaction] }) }));
+    expect(fake.upsert).toHaveBeenCalledWith(expect.objectContaining({ update: expect.objectContaining({
+      otherTransactionsNote: text,
+      reportableTransactions: [{ ...transaction, id: expect.any(String) }],
+    }) }));
   });
   it("keeps explicit no-transactions clearing and absent/null notes working", async () => {
     for (const note of [undefined, null, "王小明"]) {
@@ -127,23 +147,43 @@ describe("PATCH reasonable-cause step", () => {
     expect((await patch(rcsStepBody(why))).status).toBe(200);
     expect(fake.upsert).toHaveBeenCalledWith(expect.objectContaining({ update: expect.objectContaining({ rcsWhyMissed: why, rcsNoIrsNoticeConfirmed: true }) }));
   });
-  it("rejects an over-long answer with a readable limit message before writing", async () => {
+  it("truncates an over-long answer and returns a readable warning", async () => {
     const response = await patch(rcsStepBody("x".repeat(20050)));
-    expect(response.status).toBe(400);
+    expect(response.status).toBe(200);
     const json = await response.json();
-    expect(json.issues).toContainEqual({ field: "rcsWhyMissed", message: "Keep this to 20,000 characters or fewer (it is 20,050)." });
-    expect(fake.upsert).not.toHaveBeenCalled();
+    expect(json.warnings).toContainEqual({ field: "yearData.2023.rcsWhyMissed", message: "This answer was shortened to 20,000 characters." });
+    expect(fake.upsert).toHaveBeenCalledWith(expect.objectContaining({
+      update: expect.objectContaining({ rcsWhyMissed: "x".repeat(20_000) }),
+    }));
   });
-  it("gives built-in checks an English message, not a bare 'Invalid input'", async () => {
+  it("stores a negative amount and returns a specific warning", async () => {
     const response = await patch({ yearData: [{ ...rcsStepBody("Reason.").yearData[0], totalAssetsYearEnd: -5 }] });
-    expect(response.status).toBe(400);
-    const [issue] = (await response.json()).issues;
-    expect(issue.field).toBe("totalAssetsYearEnd");
-    expect(issue.message).not.toBe("Invalid input");
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({
+      warnings: [{ field: "yearData.2023.totalAssetsYearEnd", message: "Confirm the negative amount with our team." }],
+    });
+    expect(fake.upsert).toHaveBeenCalledWith(expect.objectContaining({
+      update: expect.objectContaining({ totalAssetsYearEnd: -5 }),
+    }));
   });
 });
 
 describe("stored PDF text completeness", () => {
+  it("uses staff-corrected dates ahead of stale customer drafts", () => {
+    const issues = filingCompletionIssues({
+      ...filing,
+      isFinalReturn: true,
+      dissolvedAt: new Date("2023-04-30"),
+      extensionFiled: "yes",
+      extensionTransmittedAt: new Date("2023-08-01"),
+      validationIssuesJson: {
+        customerDraft: { dissolvedAt: "bad date", extensionTransmittedAt: "2023-02-31" },
+      },
+    }, [2023]);
+    expect(issues).not.toContain("dissolvedAt");
+    expect(issues).not.toContain("extensionTransmittedAt");
+  });
+
   it("reports the narrative field even when reasonable cause is not required", () => {
     expect(filingCompletionIssues(filing, [2023])).toEqual([]);
     expect(filingCompletionIssues({ ...filing, reasonableCauseNarrative: "王小明" }, [2023])).toEqual(["reasonableCauseNarrative"]);
@@ -184,13 +224,13 @@ describe("statement imports", () => {
   });
 });
 
-describe("checkout PDF text gate", () => {
-  it("rejects a stored Chinese narrative before creating a payment session", async () => {
+describe("checkout PDF text warnings", () => {
+  it("warns about a stored Chinese narrative and creates a payment session", async () => {
     fake.getOwnedFiling.mockResolvedValue({ ...filing, reasonableCauseNarrative: "王小明" });
     const response = await pay();
-    expect(response.status).toBe(400);
-    expect((await response.json()).issues).toContain("reasonableCauseNarrative");
-    expect(fake.stripeCreate).not.toHaveBeenCalled();
+    expect(response.status).toBe(200);
+    expect((await response.json()).warnings).toContain("reasonableCauseNarrative");
+    expect(fake.stripeCreate).toHaveBeenCalledOnce();
   });
   it("accepts Latin narrative and stored notes", async () => {
     expect((await pay()).status).toBe(200);
@@ -207,23 +247,19 @@ describe("newer stored year text at PATCH and checkout", () => {
     ["valuationMethod", { nonCashTransfers: [{ date: "2023-01-01", direction: "in", description: "Equipment", fairMarketValueCents: 100, valuationMethod: "王小明" }] }],
     ["note", { ownerPaidCosts: [{ date: "2023-01-01", category: "other", amountCents: 100, note: "王小明" }] }],
   ] as const;
-  it.each(cases)("refuses %s before saving or charging", async (field, data) => {
+  it.each(cases)("warns at checkout for stored %s without refusing payment", async (field, data) => {
     const row = { taxYear: 2023, ...data };
-    const response = await patch({ yearData: [row] });
-    expect(response.status).toBe(400);
-    expect((await response.json()).issues).toEqual(expect.arrayContaining([expect.objectContaining({ message: PDF_TEXT_MESSAGE })]));
-    expect(fake.transaction).not.toHaveBeenCalled();
     fake.findUnique.mockResolvedValue({ yearData: [row] });
     const payment = await pay();
-    expect(payment.status).toBe(400);
-    expect((await payment.json()).issues).toContain(field);
-    expect(fake.stripeCreate).not.toHaveBeenCalled();
+    expect(payment.status).toBe(200);
+    expect((await payment.json()).warnings).toContain(field);
+    expect(fake.stripeCreate).toHaveBeenCalledOnce();
   });
   it("P0-4: incomplete or invalid Part V rows save (200) and still reach Stripe", async () => {
     const rows = [
       { description: "Owner capital", amountInput: "abc", category: "contribution" },
       { dateInput: "31/02/2023", description: "王小明 transfer", amountInput: "1.500", category: "contribution", currency: "EUR" },
-      { amountInput: "12,50", category: "other", paidVia: "TRANSFER" },
+      { amountInput: "100-200", category: "other", paidVia: "TRANSFER" },
       { date: "2023-05-01", description: "Registered agent", amountCents: 49_00, category: "contribution", paidVia: "OWNER_PAID_PERSONALLY", currency: "Euro", originalAmountInput: "x" },
       "not even an object",
     ];
@@ -233,7 +269,7 @@ describe("newer stored year text at PATCH and checkout", () => {
     expect(stored).toHaveLength(5);
     expect(stored[0]).toMatchObject({ amountCents: null, amountInput: "abc", date: "" });
     expect(stored[1]).toMatchObject({ amountCents: 150, amountInput: "1.500", dateInput: "31/02/2023", date: "", currency: "EUR" });
-    expect(stored[2]).toMatchObject({ amountCents: 1250, category: "other", paidVia: "TRANSFER" });
+    expect(stored[2]).toMatchObject({ amountCents: null, amountInput: "100-200", category: "other", paidVia: "TRANSFER" });
     expect(stored[4]).toMatchObject({ description: "(unreadable row)", amountCents: null });
     fake.findUnique.mockResolvedValue({ yearData: [{ taxYear: 2023, reportableTransactions: stored }] });
     const payment = await pay();
@@ -251,7 +287,7 @@ describe("newer stored year text at PATCH and checkout", () => {
 // Generator 2.4.0 (fix spec P0-2): the state of formation is asked for but
 // never required — owner rule, a customer is never blocked from paying.
 describe("state of formation never blocks saving or paying", () => {
-  it.each([["wy", "WY"], ["Wyoming", "WY"], ["Wyo", null], ["", null]] as const)(
+  it.each([["wy", "WY"], ["Wyoming", "WY"], ["Wyo", "Wyo"], ["", ""]] as const)(
     "PATCH stores %j as %j with a 200",
     async (input, stored) => {
       const response = await patch({ llcFormationState: input });

@@ -15,7 +15,20 @@ const db = vi.hoisted(() => {
         filing: { update: typeof update };
         filingYearData: { upsert: typeof upsert };
       }) => Promise<unknown>) =>
-        fn({ filing: { update }, filingYearData: { upsert } }),
+        {
+          let stored: unknown;
+          return fn({
+            filing: {
+              update,
+              updateMany: async (args: Parameters<typeof update>[0]) => {
+                stored = await update(args);
+                return { count: stored ? 1 : 0 };
+              },
+              findUnique: async () => stored,
+            },
+            filingYearData: { upsert },
+          } as Parameters<typeof fn>[0]);
+        },
     ),
   };
 });
@@ -24,8 +37,11 @@ vi.mock("@/lib/session", async (orig) => ({
   ...(await orig<typeof import("@/lib/session")>()),
   getOwnedFiling: session.getOwnedFiling,
   bindFilingToEmail: session.bindFilingToEmail,
+  getSessionId: () => "secret-session",
 }));
 const findUnique = vi.hoisted(() => vi.fn());
+vi.mock("next/headers", () => ({ cookies: () => ({ get: () => undefined }) }));
+vi.mock("@/lib/partner/auth", () => ({ getCurrentPartner: async () => null }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     $transaction: db.transaction,
@@ -44,6 +60,10 @@ vi.mock("@/lib/storage", () => ({
 
 import { GET, PATCH } from "./route";
 import { partnerTotalPriceCents, totalPriceCents } from "@/lib/pricing";
+import { F1, finalisedAt } from "@/lib/pdf/__fixtures__/filings";
+import { generatePackage } from "@/lib/pdf/generatePackage";
+import { filingToPackageInput } from "@/lib/pdf/packageInput";
+import { runPreflight } from "@/lib/pdf/preflight";
 
 describe("customer filing API never exposes staff identities", () => {
   const stored = {
@@ -203,7 +223,31 @@ describe("filing PATCH Form 7004 extension fields", () => {
     });
   });
 
-  it("requires owner postal code unless ownerNoPostalCode is true", async () => {
+  it.each(["unexpected", "yes"])("warns about invalid radio values and stores null (%s)", async (extensionFiled) => {
+    const res = await PATCH(new Request("https://example.test/api/filings/filing_1", {
+      method: "PATCH",
+      body: JSON.stringify({
+        priorForm5472Filed: "maybe",
+        extensionFiled,
+        extensionMethod: "pigeon",
+        extensionDestination: "moon",
+      }),
+    }), { params: { id: "filing_1" } });
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body).toMatchObject({
+      priorForm5472Filed: null,
+      extensionFiled: extensionFiled === "yes" ? "yes" : null,
+      extensionMethod: null,
+      extensionDestination: null,
+    });
+    expect(body.warnings.map(({ field }: { field: string }) => field)).toEqual(expect.arrayContaining([
+      "priorForm5472Filed", "extensionMethod", "extensionDestination",
+      ...(extensionFiled === "yes" ? [] : ["extensionFiled"]),
+    ]));
+  });
+
+  it("warns about the owner postal code unless ownerNoPostalCode is true", async () => {
     const missing = await PATCH(
       new Request("https://example.test/api/filings/filing_1", {
         method: "PATCH",
@@ -215,9 +259,9 @@ describe("filing PATCH Form 7004 extension fields", () => {
       }),
       { params: { id: "filing_1" } },
     );
-    expect(missing.status).toBe(400);
+    expect(missing.status).toBe(200);
     await expect(missing.json()).resolves.toMatchObject({
-      issues: [{ field: "ownerAddressPostal" }],
+      warnings: [{ field: "ownerAddressPostal" }],
     });
 
     const allowed = await PATCH(
@@ -234,7 +278,7 @@ describe("filing PATCH Form 7004 extension fields", () => {
     expect(allowed.status).toBe(200);
   });
 
-  it("rejects an ITIN-looking value in ownerFtin", async () => {
+  it("warns about an ITIN-looking value in ownerFtin", async () => {
     const res = await PATCH(
       new Request("https://example.test/api/filings/filing_1", {
         method: "PATCH",
@@ -243,9 +287,9 @@ describe("filing PATCH Form 7004 extension fields", () => {
       { params: { id: "filing_1" } },
     );
 
-    expect(res.status).toBe(400);
+    expect(res.status).toBe(200);
     await expect(res.json()).resolves.toMatchObject({
-      issues: [
+      warnings: [
         {
           field: "ownerFtin",
           message: "This looks like a U.S. ITIN. Put it in the ITIN field instead.",
@@ -254,7 +298,18 @@ describe("filing PATCH Form 7004 extension fields", () => {
     });
   });
 
-  it("rejects degenerate EINs in incremental entity saves", async () => {
+  it.each([
+    ["541611", [{ field: "llcBusinessCode", message: "Choose a business activity code from the IRS list." }]],
+    ["541600", []],
+  ])("saves business activity code %s and reports an off-list selection", async (llcBusinessCode, warnings) => {
+    const res = await PATCH(new Request("https://example.test/api/filings/filing_1", {
+      method: "PATCH", body: JSON.stringify({ llcBusinessCode }),
+    }), { params: { id: "filing_1" } });
+    expect(res.status).toBe(200);
+    await expect(res.json()).resolves.toMatchObject({ llcBusinessCode, warnings });
+  });
+
+  it("warns about degenerate EINs in incremental entity saves", async () => {
     const res = await PATCH(
       new Request("https://example.test/api/filings/filing_1", {
         method: "PATCH",
@@ -263,9 +318,9 @@ describe("filing PATCH Form 7004 extension fields", () => {
       { params: { id: "filing_1" } },
     );
 
-    expect(res.status).toBe(400);
+    expect(res.status).toBe(200);
     await expect(res.json()).resolves.toMatchObject({
-      issues: [
+      warnings: [
         {
           field: "llcEin",
           message: "Enter the EIN exactly as it appears on your IRS letter.",
@@ -274,7 +329,7 @@ describe("filing PATCH Form 7004 extension fields", () => {
     });
   });
 
-  it("stores an empty FTIN string when the owner has no FTIN", async () => {
+  it("preserves typed FTIN text if the customer changes their answer to no", async () => {
     const res = await PATCH(
       new Request("https://example.test/api/filings/filing_1", {
         method: "PATCH",
@@ -285,7 +340,7 @@ describe("filing PATCH Form 7004 extension fields", () => {
 
     expect(res.status).toBe(200);
     const data = (db.update.mock.calls.at(-1)?.[0] as { data: Record<string, unknown> }).data;
-    expect(data).toMatchObject({ ownerHasFtin: false, ownerFtin: "" });
+    expect(data).toMatchObject({ ownerHasFtin: false, ownerFtin: "SHOULD_CLEAR" });
   });
 
   it("persists valid non-cash transfers and reasonable-cause fields", async () => {
@@ -334,6 +389,223 @@ describe("filing PATCH Form 7004 extension fields", () => {
         }),
       }),
     );
+  });
+
+  it("keeps an incomplete non-cash transfer and a negative amount", async () => {
+    const body = { yearData: [{
+      taxYear: 2025, contributions: -10, nonCashTransfers: [{ description: "", fairMarketValueCents: -500 }, {}],
+    }] };
+    const res = await PATCH(new Request("https://example.test/api/filings/filing_1", {
+      method: "PATCH", body: JSON.stringify(body),
+    }), { params: { id: "filing_1" } });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({
+      warnings: [{ field: "yearData.2025.contributions" }, { field: "yearData.2025.nonCashTransfers" }],
+    });
+    expect(db.upsert).toHaveBeenCalledWith(expect.objectContaining({
+      update: expect.objectContaining({ contributions: -10, nonCashTransfers: body.yearData[0].nonCashTransfers.map((row) => ({
+        ...row, id: expect.stringMatching(/^[a-f0-9-]{36}$/),
+      })) }),
+    }));
+  });
+
+  it("updates a reasonable-cause answer without replacing any transaction fields", async () => {
+    const res = await PATCH(new Request("https://example.test/api/filings/filing_1", {
+      method: "PATCH", body: JSON.stringify({ yearData: [{ taxYear: 2025, rcsWhyMissed: "I learned about it later." }] }),
+    }), { params: { id: "filing_1" } });
+    expect(res.status).toBe(200);
+    const { update } = db.upsert.mock.calls[0][0];
+    expect(JSON.parse(JSON.stringify(update))).toEqual({ rcsWhyMissed: "I learned about it later." });
+  });
+
+  it("keeps the original amount flag and W48 when replacing an unusable Part V row ID", async () => {
+    const row = {
+      id: "x".repeat(101), date: "2025-01-10", description: "Equipment", category: "other", currency: "EUR",
+      originalAmountInput: "12".padEnd(64), originalAmountInputTruncated: true, amountCents: null,
+    };
+    const year = { ...F1.yearData[0], reportableTransactions: [row] };
+    session.getOwnedFiling.mockResolvedValue({ ...filing, yearData: [year] });
+    const edited = { ...row, description: "Office equipment", originalAmountInputTruncated: undefined };
+    const res = await PATCH(new Request("https://example.test/api/filings/filing_1", {
+      method: "PATCH", body: JSON.stringify({ yearData: [{ taxYear: 2025, reportableTransactions: [edited] }] }),
+    }), { params: { id: "filing_1" } });
+
+    expect(res.status).toBe(200);
+    const { reportableTransactions } = db.upsert.mock.calls[0][0].update;
+    expect(reportableTransactions).toEqual([{
+      ...edited, id: expect.stringMatching(/^[a-f0-9-]{36}$/), originalAmountInputTruncated: true,
+    }]);
+    vi.useRealTimers();
+    const input = filingToPackageInput({ ...F1, yearData: [{ ...year, reportableTransactions }] });
+    const pkg = await generatePackage(input, finalisedAt);
+    expect((await runPreflight(pkg.record, pkg.bytes)).warnings).toContainEqual({
+      id: "W48", message: "Tax year 2025: A transaction amount was shortened. Confirm the original amount.",
+    });
+  }, 20_000);
+
+  it("derives Part V text flags and keeps them by row ID until each field changes", async () => {
+    const description = "x".repeat(2000);
+    const counterparty = "y".repeat(200);
+    const save = async (reportableTransactions: unknown) => {
+      const res = await PATCH(new Request("https://example.test/api/filings/filing_1", {
+        method: "PATCH", body: JSON.stringify({ yearData: [{ taxYear: 2025, reportableTransactions }] }),
+      }), { params: { id: "filing_1" } });
+      expect(res.status).toBe(200);
+      const saved = db.upsert.mock.lastCall![0].update.reportableTransactions;
+      session.getOwnedFiling.mockResolvedValue({
+        ...filing, yearData: [{ ...F1.yearData[0], reportableTransactions: saved }],
+      });
+      return saved;
+    };
+
+    const [first, second] = await save([
+      { description: description + "x", counterparty: counterparty + "y" },
+      { description, counterparty, textTruncated: true, textTruncatedFields: ["description", "counterparty"] },
+    ]);
+    expect(first).toMatchObject({ description, counterparty, textTruncated: true, textTruncatedFields: ["description", "counterparty"] });
+    expect(second).not.toHaveProperty("textTruncated");
+
+    const [, edited] = await save([second, { id: first.id, description: "Equipment", counterparty }]);
+    expect(edited).toMatchObject({ id: first.id, textTruncated: true, textTruncatedFields: ["counterparty"] });
+    const [corrected] = await save([{ ...edited, counterparty: "Supplier" }]);
+    expect(corrected).not.toHaveProperty("textTruncated");
+    expect(corrected).not.toHaveProperty("textTruncatedFields");
+  });
+
+  it("does not carry flags from a different unusable ID at the same position", async () => {
+    const row = {
+      id: "x".repeat(101), description: "Equipment", category: "other",
+      originalAmountInput: "12".padEnd(64), originalAmountInputTruncated: true, amountCents: null,
+    };
+    session.getOwnedFiling.mockResolvedValue({ ...filing, yearData: [{ taxYear: 2025, reportableTransactions: [row] }] });
+    const res = await PATCH(new Request("https://example.test/api/filings/filing_1", {
+      method: "PATCH",
+      body: JSON.stringify({ yearData: [{ taxYear: 2025, reportableTransactions: [{ ...row, id: "y".repeat(101) }] }] }),
+    }), { params: { id: "filing_1" } });
+    expect(res.status).toBe(200);
+    const { reportableTransactions } = db.upsert.mock.calls[0][0].update;
+    expect(reportableTransactions[0]).toMatchObject({ originalAmount: 12 });
+    expect(reportableTransactions[0]).not.toHaveProperty("originalAmountInputTruncated");
+  });
+
+  it("strips NUL from customer year text and replaces it in unparsed amount drafts", async () => {
+    const res = await PATCH(new Request("https://example.test/api/filings/filing_1", {
+      method: "PATCH",
+      body: JSON.stringify({ yearData: [{
+        taxYear: 2025,
+        reportableTransactions: [{ description: "Office\0 equipment", counterparty: "Sup\0plier" }],
+        nonCashTransfers: [{ description: "Sh\0ares", valuationMethod: "Qu\0ote" }],
+        ownerPaidCosts: [{ category: "other", date: "2025-01-10", amountCents: 100, note: "Fi\0ling" }],
+        transactionDraft: {
+          bulkPaste: "Wire\t1\0" + "200",
+          manualEntry: { description: "Wi\0re", amountUsd: "1\0" + "200", date: "", category: "contribution" },
+        },
+        annualAmountInputs: { contributions: "unk\0nown" },
+        rcsWhyMissed: "Ove\0rsight",
+      }] }),
+    }), { params: { id: "filing_1" } });
+    expect(res.status).toBe(200);
+    expect(db.upsert.mock.calls[0][0].update).toMatchObject({
+      reportableTransactions: [{ description: "Office equipment", counterparty: "Supplier" }],
+      nonCashTransfers: [{ description: "Shares", valuationMethod: "Quote" }],
+      ownerPaidCosts: [{ note: "Filing" }],
+      rcsWhyMissed: "Oversight",
+    });
+    await expect(res.json()).resolves.toMatchObject({
+      validationIssuesJson: { customerDraft: {
+        transactionDrafts: { 2025: {
+          bulkPaste: "Wire\t1\uFFFD200",
+          manualEntry: { description: "Wire", amountUsd: "1\uFFFD200" },
+        } },
+        annualAmounts: { 2025: { contributions: "unk\uFFFDnown" } },
+      } },
+    });
+  });
+
+  it("truncates overlong narratives and year text and records a warning for each field", async () => {
+    const raw = "Line one.\n\n" + "a".repeat(20_000);
+    const res = await PATCH(new Request("https://example.test/api/filings/filing_1", {
+      method: "PATCH",
+      body: JSON.stringify({
+        reasonableCauseNarrative: raw,
+        yearData: [{
+          taxYear: 2025,
+          rcsWhyMissed: raw,
+          rcsWhyMissedRaw: raw,
+          rcsWhenLearned: raw,
+          otherTransactionsNote: raw,
+        }],
+      }),
+    }), { params: { id: "filing_1" } });
+    expect(res.status).toBe(200);
+    const fields = [
+      "reasonableCauseNarrative",
+      "yearData.2025.rcsWhyMissed",
+      "yearData.2025.rcsWhyMissedRaw",
+      "yearData.2025.rcsWhenLearned",
+      "yearData.2025.otherTransactionsNote",
+    ];
+    expect(await res.json()).toMatchObject({
+      warnings: expect.arrayContaining(fields.map((field) => ({ field, message: "This answer was shortened to 20,000 characters." }))),
+      validationIssuesJson: { customerDraft: { truncatedTextFields: fields } },
+    });
+    expect(db.update.mock.calls[0][0].data.reasonableCauseNarrative).toBe(raw.slice(0, 20_000));
+    expect(db.upsert.mock.calls[0][0].update).toMatchObject({
+      rcsWhyMissed: raw.slice(0, 20_000),
+      rcsWhyMissedRaw: raw.slice(0, 20_000),
+      rcsWhenLearned: raw.slice(0, 20_000),
+      otherTransactionsNote: raw.slice(0, 20_000),
+    });
+  });
+
+  it.each(["description", "valuationMethod"] as const)("clips a copy of oversized legacy text in a new row's %s", async (field) => {
+    const legacy = {
+      date: "2025-01-10", direction: "in", description: field === "description" ? "資".repeat(400) : "Shares",
+      valuationMethod: field === "valuationMethod" ? "資".repeat(400) : "Market quote",
+      fairMarketValueCents: 100, alsoInPartV: false,
+    };
+    const hydrated = { ...legacy, id: "legacy:2025:nonCashTransfers:0" };
+    const copy = { ...legacy, id: "new-copy" };
+    session.getOwnedFiling.mockResolvedValue({ ...filing, yearData: [{ taxYear: 2025, nonCashTransfers: [legacy] }] });
+    const res = await PATCH(new Request("https://example.test/api/filings/filing_1", {
+      method: "PATCH",
+      body: JSON.stringify({ yearData: [{ taxYear: 2025, nonCashTransfers: [copy, hydrated] }] }),
+    }), { params: { id: "filing_1" } });
+    expect(res.status).toBe(200);
+    expect((await res.json()).warnings).toContainEqual({
+      field: "yearData.2025.nonCashTransfers", message: "This transfer text was shortened. Please review it.",
+    });
+    expect(db.upsert.mock.calls[0][0].update.nonCashTransfers).toEqual([
+      { ...copy, [field]: "資".repeat(333), textTruncated: true, textTruncatedFields: [field] }, hydrated,
+    ]);
+  });
+
+  it("keeps oversized posted numeric transfer amounts out of the calculated value", async () => {
+    const res = await PATCH(new Request("https://example.test/api/filings/filing_1", {
+      method: "PATCH",
+      body: JSON.stringify({
+        yearData: [{ taxYear: 2025, nonCashTransfers: [{ fairMarketValueCents: 1_000_000_000_000_000 }] }],
+      }),
+    }), { params: { id: "filing_1" } });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ warnings: [{ field: "yearData.2025.nonCashTransfers" }] });
+    expect(db.upsert.mock.calls[0][0].update.nonCashTransfers)
+      .toEqual([{ id: expect.any(String), fairMarketValueCents: null, fairMarketValueInput: "10000000000000" }]);
+  });
+
+  it("keeps years before formation and the current year when unmarking final, with warnings", async () => {
+    const res = await PATCH(new Request("https://example.test/api/filings/filing_1", {
+      method: "PATCH", body: JSON.stringify({ taxYears: [2026, 2019], isFinalReturn: false }),
+    }), { params: { id: "filing_1" } });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({
+      taxYears: [2019, 2026],
+      isFinalReturn: false,
+      warnings: [
+        { field: "taxYears", code: "yearBeforeFormation", params: { formationYear: 2020 } },
+        { field: "taxYears", message: expect.stringContaining("as a final return") },
+      ],
+    });
   });
 
   it("P0-3: stores the step-5 textarea as typed (line breaks kept) and never refuses it", async () => {
@@ -602,5 +874,54 @@ describe("PATCH draft amountPaid", () => {
         }));
       }
     }
+  });
+});
+
+describe("PATCH write-time ownership", () => {
+  const params = { params: { id: "f1" } };
+  const request = (body: object) => new Request("https://example.test/api/filings/f1", {
+    method: "PATCH", body: JSON.stringify(body),
+  });
+  const draft = { id: "f1", status: "DRAFT", taxYears: [], tier: "standard" };
+
+  beforeEach(() => vi.clearAllMocks());
+
+  it.each([
+    [null, 404, "Not found"],
+    [{ ...draft, status: "PAID" }, 409, "Filing is locked"],
+  ])("rejects a missing or locked filing at the initial check", async (row, status, error) => {
+    session.getOwnedFiling.mockResolvedValue(row);
+    const res = await PATCH(request({ llcName: "Unwritable" }), params);
+    expect(res.status).toBe(status);
+    await expect(res.json()).resolves.toEqual({ error });
+    expect(db.transaction).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [null, 404],
+    [{ ...draft, status: "PAID" }, 409],
+  ])("rejects a write when ownership or draft status changes during the request", async (row, status) => {
+    session.getOwnedFiling.mockResolvedValueOnce(draft).mockResolvedValueOnce(row);
+    db.update.mockResolvedValueOnce(null);
+    const res = await PATCH(request({ llcZip: "bad", yearData: [{ taxYear: 2025 }] }), params);
+    expect(res.status).toBe(status);
+    expect(db.update).toHaveBeenCalledWith(expect.objectContaining({
+      where: { id: "f1", status: "DRAFT", OR: [{ sessionId: "secret-session" }] },
+    }));
+    expect(db.upsert).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { llcZip: 12345 },
+    { llcName: "x".repeat(20_001) },
+    { status: "PAID" },
+    { yearData: [{ taxYear: 2025, rcsAdminNarrative: "staff only" }] },
+    { taxYears: Array.from({ length: 21 }, () => 2025) },
+    { yearData: Array.from({ length: 21 }, () => ({ taxYear: 2025 })) },
+    { yearData: [{ taxYear: 2025 }, { taxYear: 2025 }] },
+  ])("rejects wrong types, oversized fields and fields outside the allowlist", async (body) => {
+    session.getOwnedFiling.mockResolvedValue(draft);
+    expect((await PATCH(request(body), params)).status).toBe(400);
+    expect(db.transaction).not.toHaveBeenCalled();
   });
 });

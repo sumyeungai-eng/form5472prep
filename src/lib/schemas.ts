@@ -8,6 +8,138 @@ import { z } from "zod";
 z.config(z.locales.en());
 import { nextBusinessDay } from "@/lib/federalHolidays";
 import { form1120StatutoryDue, type Form1120StatutoryDue } from "@/lib/form1120DueDate";
+import { MAX_USD_CENTS, toPartVRow } from "@/lib/partV";
+import { yearJsonRow } from "@/lib/yearJsonRows";
+import { normalizeCountry } from "@/lib/pdf/textFormat";
+
+export const checkoutEmailSchema = z.string().trim().max(254).pipe(z.email());
+export const FORMATION_DATE_MESSAGE = "Enter a valid formation date in YYYY-MM-DD format";
+export const YEAR_BEFORE_FORMATION_MESSAGE = "You can't file a tax year before the LLC existed — it was formed in {v0}";
+export const ANNUAL_AMOUNT_FIELDS = ["totalAssetsYearEnd", "contributions", "distributions"] as const;
+export const ANNUAL_AMOUNT_RANGE_MESSAGE = "This amount is outside the supported range. Our team will confirm it with you.";
+export const INTAKE_AMOUNT_FORMAT_MESSAGE = "Check the amount in USD.";
+export const INTAKE_AMOUNT_TRUNCATED_MESSAGE = "This amount was shortened. Check the amount in USD.";
+export const NON_CASH_TRANSFER_TEXT_TRUNCATED_MESSAGE = "This transfer text was shortened. Please review it.";
+export const TRANSACTION_DRAFT_TRUNCATED_MESSAGE = "Some transaction draft text was shortened.";
+export const MANUAL_TRANSACTION_DRAFT_MESSAGE = "Complete the unfinished manual transaction when you can.";
+export const BULK_TRANSACTION_DRAFT_MESSAGE = "Add the pasted transactions to the list when you can.";
+export const BULK_TRANSACTION_LIMIT_MESSAGE = "The import limit for this year was reached (up to 2,000 rows). The remaining rows are saved in the paste box.";
+export const BULK_TRANSACTION_REMAINDER_MESSAGE = "Some rows could not be kept in the paste box. Paste those rows again.";
+export const MAX_INTAKE_PATCH_BYTES = 2 * 1024 * 1024;
+export const MAX_ANNUAL_AMOUNT = MAX_USD_CENTS / 100;
+export const US_ZIP_PATTERN = /^\d{5}(-\d{4})?$/;
+
+export function isUsMailingCountry(country: string | null | undefined) {
+  return /^(us|usa|united states(?: of america)?)$/i.test((normalizeCountry(country) || "USA").replace(/\./g, ""));
+}
+
+export const mailingZipSchema = (country: string | null | undefined) => isUsMailingCountry(country)
+  ? z.string().trim().regex(US_ZIP_PATTERN, "Invalid ZIP")
+  : z.string().trim();
+
+export type IntakeWarning = { field: string; message: string } & (
+  | { code: "yearBeforeFormation"; params: { formationYear: number } }
+  | { code?: undefined }
+);
+
+export const eligibilityAnswersSchema = z.strictObject({
+  isForeignOwnedSmllc: z.union([z.boolean(), z.literal("not_sure"), z.null()]),
+  isMultiMember: z.union([z.boolean(), z.literal("not_sure"), z.null()]),
+  hasEin: z.union([z.boolean(), z.literal("not_sure"), z.null()]),
+});
+
+export type EligibilityAnswers = z.infer<typeof eligibilityAnswersSchema>;
+
+export const ownerNamePartsSchema = z.strictObject({
+  first: z.string().max(2000),
+  middle: z.string().max(2000),
+  last: z.string().max(2000),
+});
+
+export const annualAmountInputsSchema = z.partialRecord(z.enum(ANNUAL_AMOUNT_FIELDS), z.string());
+export const BULK_PASTE_MAX = 200_000;
+export const transactionDraftSchema = z.strictObject({
+  moneyMoved: z.literal("yes").optional(),
+  manualTotals: z.partialRecord(z.enum(["contributions", "distributions"]), z.boolean()).optional(),
+  manualEntry: z.strictObject({
+    date: z.string(),
+    description: z.string(),
+    amountUsd: z.string(),
+    amountInputTruncated: z.literal(true).optional(),
+    category: z.enum(["contribution", "distribution", "loan_from_owner", "loan_to_owner", "other"]),
+  }).optional(),
+  bulkPaste: z.string().optional(),
+  bulkPasteTruncated: z.literal(true).optional(),
+  bulkPasteLimitReached: z.literal(true).optional(),
+});
+export type TransactionDraft = z.infer<typeof transactionDraftSchema>;
+
+const draftIntakeSchema = z.object({
+  eligibilityAnswers: eligibilityAnswersSchema.optional(),
+  ownerNameParts: ownerNamePartsSchema.optional(),
+  llcDateIncorporated: z.string().optional(),
+  dissolvedAt: z.string().optional(),
+  extensionTransmittedAt: z.string().optional(),
+  extensionAnswerYear: z.number().int().optional(),
+  taxYearsCleared: z.literal(true).optional(),
+  reviewEmail: z.string().optional(),
+  annualAmounts: z.record(z.string(), z.partialRecord(z.enum(ANNUAL_AMOUNT_FIELDS), z.string())).optional(),
+  transactionDrafts: z.record(z.string(), transactionDraftSchema).optional(),
+  truncatedTextFields: z.array(z.string()).optional(),
+});
+
+export function transactionDraftWarnings(draft: TransactionDraft) {
+  const bulkWarning = bulkTransactionDraftWarning(draft);
+  return [
+    ...(draft.manualEntry ? [MANUAL_TRANSACTION_DRAFT_MESSAGE] : []),
+    ...(bulkWarning ? [bulkWarning] : []),
+  ];
+}
+
+export function bulkTransactionDraftWarning(draft: TransactionDraft) {
+  if (draft.bulkPasteTruncated) return BULK_TRANSACTION_REMAINDER_MESSAGE;
+  if (draft.bulkPasteLimitReached) return BULK_TRANSACTION_LIMIT_MESSAGE;
+  return draft.bulkPaste ? BULK_TRANSACTION_DRAFT_MESSAGE : undefined;
+}
+
+export function intakeTruncationMessage(field: string) {
+  const yearField = /^yearData\.\d{4}\.(.+)$/.exec(field)?.[1];
+  if (yearField === "transactionDraft") return TRANSACTION_DRAFT_TRUNCATED_MESSAGE;
+  if (ANNUAL_AMOUNT_FIELDS.some((field) => field === yearField)) return INTAKE_AMOUNT_TRUNCATED_MESSAGE;
+  return INTAKE_TEXT_TRUNCATED_MESSAGE;
+}
+
+export function intakeTruncationWarnings(fields: string[] = []) {
+  return fields.map((field) => {
+    const yearField = /^yearData\.(\d{4})\.(.+)$/.exec(field);
+    const label = yearField ? `Tax year ${yearField[1]}, ${yearField[2]}` : field;
+    return `${label}: ${intakeTruncationMessage(field)}`;
+  });
+}
+
+// The retired AI validation column is already included in authorized draft
+// payloads. A namespace keeps intake answers distinct from historical results.
+export const DRAFT_INTAKE_KEY = "customerDraft";
+
+export function draftIntakeFrom(value: unknown): z.infer<typeof draftIntakeSchema> {
+  const entry = value && typeof value === "object" && DRAFT_INTAKE_KEY in value
+    ? value[DRAFT_INTAKE_KEY]
+    : undefined;
+  const parsed = draftIntakeSchema.safeParse(entry);
+  return parsed.success ? parsed.data : {};
+}
+
+export function isRealDateOnly(value: string): boolean {
+  if (!DATE_ONLY_RE.test(value)) return false;
+  const parsed = new Date(value);
+  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+}
+
+export function storedDateOnly(value: Date | string | null | undefined): string | null {
+  if (value == null || !Number.isFinite(new Date(value).getTime())) return null;
+  const day = (value instanceof Date ? value.toISOString() : value).slice(0, 10);
+  return isRealDateOnly(day) ? day : null;
+}
 
 export const DATE_ONLY_RE = /^\d{4}-\d{2}-\d{2}$/;
 export const PRIOR_FORM_5472_ANSWERS = ["yes", "no", "not_sure"] as const;
@@ -16,10 +148,11 @@ export const ITIN_IN_FTIN_MESSAGE =
   "This looks like a U.S. ITIN. Put it in the ITIN field instead.";
 
 // Longest per-year reasonable-cause answer (rcsWhyMissed / rcsWhenLearned).
-// Shared with the wizard so the browser rejects an over-long answer before saving.
+// Shared with the wizard so the browser can warn before saving.
 // Matches the filing-level narrative cap; the statement page wraps and paginates
 // (drawParagraph → ensureSpace), so a long answer flows onto further pages.
 export const RCS_TEXT_MAX = 20000;
+export const INTAKE_TEXT_TRUNCATED_MESSAGE = "This answer was shortened to 20,000 characters.";
 export function rcsTooLongMessage(length: number, max = RCS_TEXT_MAX): string {
   return `Keep this to ${max.toLocaleString("en-US")} characters or fewer (it is ${length.toLocaleString("en-US")}).`;
 }
@@ -62,13 +195,13 @@ export const entitySchema = z.object({
   llcAddress: z.string().trim().min(3, "Required").refine(isPdfEncodable, PDF_TEXT_MESSAGE),
   llcCity: z.string().trim().min(1, "Required").refine(isPdfEncodable, PDF_TEXT_MESSAGE),
   llcState: z.string().trim().length(2, "2-letter state code").refine(isPdfEncodable, PDF_TEXT_MESSAGE),
-  llcZip: z.string().trim().regex(/^\d{5}(-\d{4})?$/, "Invalid ZIP"),
+  llcZip: mailingZipSchema("USA"),
   llcCountryBusiness: z.string().trim().min(1, "Required").max(2000).refine(isPdfEncodable, PDF_TEXT_MESSAGE),
   llcAddressIsRegisteredAgentOnly: z.boolean().optional().nullable(),
   priorForm5472Filed: z.enum(PRIOR_FORM_5472_ANSWERS).optional().nullable(),
   llcDateIncorporated: z
     .string()
-    .regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD"),
+    .refine(isRealDateOnly, FORMATION_DATE_MESSAGE),
   // State of formation (generator 2.4.0). Never an error: the API stores the
   // 2-letter code or null and staff pre-flight asks for a missing one.
   llcFormationState: z.string().optional().nullable(),
@@ -148,16 +281,56 @@ export const ownerSchema = ownerBaseSchema
   .superRefine(refineOwnerFtin)
   .superRefine(refineUsIdOrReferenceId);
 
+const controlCharacter = new RegExp("\\p{Cc}", "u");
+export const yearRowIdSchema = z.string().min(1).max(100).refine((id) => !controlCharacter.test(id)).optional();
+const customerYearRowIdSchema = z.preprocess((id) => yearRowIdSchema.safeParse(id).data, yearRowIdSchema);
+const partVRowDraft = (row: unknown) => yearJsonRow(row) ?? toPartVRow(row);
+export const partVRowDraftsSchema = z.array(z.preprocess(partVRowDraft, z.looseObject({ id: yearRowIdSchema })));
+export const customerPartVRowDraftsSchema = z.array(z.preprocess(partVRowDraft, z.looseObject({ id: customerYearRowIdSchema })));
+
 export const nonCashTransferSchema = z.object({
-  date: z.string().trim().regex(DATE_ONLY_RE, "Use YYYY-MM-DD").refine(isPdfEncodable, PDF_TEXT_MESSAGE),
+  id: yearRowIdSchema,
+  date: z.string().trim().refine(isRealDateOnly, "Use YYYY-MM-DD"),
   direction: z.enum(NON_CASH_TRANSFER_DIRECTIONS),
   description: z.string().trim().min(1, "Required").max(2000).refine(isPdfEncodable, PDF_TEXT_MESSAGE),
-  fairMarketValueCents: z.number().int().min(0),
+  fairMarketValueCents: z.number().int().min(0).max(MAX_USD_CENTS),
   valuationMethod: z.string().trim().min(1, "Required").max(2000).refine(isPdfEncodable, PDF_TEXT_MESSAGE),
-  alsoInPartV: z.boolean().optional(),
+  alsoInPartV: z.boolean().nullish(),
 });
 
 export const nonCashTransfersSchema = z.array(nonCashTransferSchema);
+
+// Draft rows retain incomplete values. Package mapping uses the filing-quality schema.
+const nonCashDraftText = z.string().refine((value) => !value.includes("\0"));
+export const NON_CASH_TRANSFER_TEXT_FIELDS = ["description", "valuationMethod"] as const;
+const nonCashTransferTextField = z.enum(NON_CASH_TRANSFER_TEXT_FIELDS);
+export type NonCashTransferTextField = z.infer<typeof nonCashTransferTextField>;
+
+const MAX_NON_CASH_TRANSFER_TEXT_BYTES = 1_000;
+
+export function clipNonCashTransferText(text: string): { text: string; truncated?: true } {
+  const encoder = new TextEncoder();
+  if (encoder.encode(text).length <= MAX_NON_CASH_TRANSFER_TEXT_BYTES) return { text };
+  // encodeInto only writes complete code points and reports the prefix in UTF-16 units.
+  const { read } = encoder.encodeInto(text, new Uint8Array(MAX_NON_CASH_TRANSFER_TEXT_BYTES));
+  return { text: text.slice(0, read), truncated: true };
+}
+
+export const nonCashTransferDraftRowSchema = z.strictObject({
+  id: yearRowIdSchema,
+  date: nonCashDraftText.max(RCS_TEXT_MAX).nullish(),
+  direction: z.enum([...NON_CASH_TRANSFER_DIRECTIONS, ""]).nullish(),
+  description: nonCashDraftText.nullish(),
+  fairMarketValueCents: z.number().nullish(),
+  fairMarketValueInput: nonCashDraftText.nullish(),
+  fairMarketValueTruncated: z.literal(true).optional(),
+  valuationMethod: nonCashDraftText.nullish(),
+  alsoInPartV: z.boolean().nullish(),
+  textTruncated: z.boolean().optional(),
+  textTruncatedFields: z.array(nonCashTransferTextField).max(2).optional(),
+});
+
+export const nonCashTransferDraftsSchema = z.array(nonCashTransferDraftRowSchema.extend({ id: customerYearRowIdSchema }));
 
 // The last COMPLETED tax year — a filing can't be for a year that hasn't
 // ended yet. Bounds both the wizard picker and the server-side validation.
@@ -218,7 +391,7 @@ export function selectableTaxYears(
 // doesn't cover) and in the past (an LLC can't already be dissolved on a day
 // that hasn't happened).
 // Shared by the wizard and the PATCH route so the browser and the server
-// reject the same values with the same wording.
+// can show the same warnings.
 export const DISSOLVED_AT_REQUIRED = "Enter the date the LLC was dissolved";
 export const DISSOLVED_AT_FORMAT = "Use YYYY-MM-DD";
 export const DISSOLVED_AT_OUT_OF_RANGE =
@@ -506,6 +679,25 @@ export function extensionUnclear(
   );
 }
 
+// An unanswered extension can change the latest year's classification only
+// after its original deadline and through the last possible extended deadline.
+export function extensionAnswerRequired(
+  filing: {
+    taxYears: number[];
+    isFinalReturn: boolean;
+    dissolvedAt: Date | string | null;
+    extensionFiled: string | null;
+  },
+  now = new Date(),
+): boolean {
+  if (filing.taxYears.length === 0 || ["yes", "no", "not_sure"].includes(filing.extensionFiled ?? "")) return false;
+  const year = Math.max(...filing.taxYears);
+  const dissolved = filing.isFinalReturn ? filing.dissolvedAt : null;
+  if (!isYearDelinquent(year, dissolved, null, now)) return false;
+  const hypotheticallyValid = { filed: "yes", transmittedAt: new Date(filingDueDateUtc(year, dissolved)) };
+  return !isYearDelinquent(year, dissolved, hypotheticallyValid, now);
+}
+
 // Both factories build a NEW schema on every call and read the upper bound from
 // maxSelectableTaxYear() at that moment (which reads the clock — see its note).
 // Nothing here closes over the module-level lastCompletedTaxYear/currentTaxYear
@@ -565,6 +757,7 @@ export const statementTextSchema = z.string().refine(isPdfEncodable, PDF_TEXT_ME
 // dollar figures on the IRS forms, so validate strictly: amountCents must be a
 // finite integer (no NaN/"abc"), and the descriptive fields must be non-empty.
 export const reportableTransactionSchema = z.object({
+  id: yearRowIdSchema,
   date: z.string().trim().min(1).refine(isPdfEncodable, PDF_TEXT_MESSAGE),
   description: z.string().trim().min(1).refine(isPdfEncodable, PDF_TEXT_MESSAGE),
   counterparty: z.string().trim().refine(isPdfEncodable, PDF_TEXT_MESSAGE).optional(),

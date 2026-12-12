@@ -49,6 +49,13 @@ export async function runPreflight(
   pdfBytes: Uint8Array,
 ): Promise<PreflightResult> {
   const result: MutableResult = { failures: [], warnings: [] };
+  if (record.taxYears.length === 0) fail(result, "A52", "The package contains no filing forms.");
+  if (record.taxYears.some((year) =>
+    !textValue(year.form5472.fields, form5472FieldMap["1b_ein"]).trim() ||
+    !textValue(year.form1120.fields, form1120MapForYear(year).B_ein).trim()
+  )) fail(result, "A53", "The LLC EIN is blank on the filing forms.");
+  if (record.llcUsZipMissing) fail(result, "A54", "The LLC mailing address on the filing forms requires a U.S. ZIP code.");
+  for (const message of record.intakeWarnings ?? []) warn(result, "W48", message);
 
   checkW02(record, result);
   checkA01(record, result);

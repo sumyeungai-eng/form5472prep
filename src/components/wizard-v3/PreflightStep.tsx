@@ -3,20 +3,10 @@
 import { useState } from "react";
 import { HelpCircle, ArrowRight } from "lucide-react";
 
-// Three-question quick eligibility check. Sits as Step 0 of the v3 wizard.
-// Pure client state — answers don't persist anywhere (the workflow doesn't
-// need them after this screen). Purpose is to short-circuit users whose
-// situation clearly doesn't fit before they invest time filling the form.
-//
-// Answers come back to the parent via `onAnswers` so the parent can compute
-// sidebar status (complete / missing / untouched) and disable Next if the
-// user picked a blocking combination.
+import type { EligibilityAnswers } from "@/lib/schemas";
+import { useWizardText } from "@/components/wizard/useWizardText";
 
-export type PreflightAnswers = {
-  isForeignOwnedSmllc: boolean | null;
-  isMultiMember: boolean | null;
-  hasEin: boolean | null;
-};
+export type PreflightAnswers = EligibilityAnswers;
 
 export const EMPTY_PREFLIGHT_ANSWERS: PreflightAnswers = {
   isForeignOwnedSmllc: null,
@@ -65,10 +55,11 @@ function PreflightQuestionRow({
   hidePrices = false,
 }: {
   q: { id: keyof PreflightAnswers; text: string; explainer: string; plainExplainer?: string };
-  value: boolean | null;
-  onChange: (v: boolean) => void;
+  value: PreflightAnswers[keyof PreflightAnswers];
+  onChange: (v: PreflightAnswers[keyof PreflightAnswers]) => void;
   hidePrices?: boolean;
 }) {
+  const w = useWizardText();
   const [open, setOpen] = useState(false);
   return (
     <div className="rounded-xl border border-slate-200 px-4 py-3">
@@ -98,6 +89,7 @@ function PreflightQuestionRow({
       <div className="mt-3 inline-flex items-center rounded-full border border-slate-200 bg-white text-sm">
         <button
           type="button"
+          aria-pressed={value === true}
           onClick={() => onChange(true)}
           className={`rounded-full px-4 py-1 transition-colors ${
             value === true ? "bg-blue-900 text-white" : "text-slate-500 hover:text-slate-900"
@@ -107,12 +99,23 @@ function PreflightQuestionRow({
         </button>
         <button
           type="button"
+          aria-pressed={value === false}
           onClick={() => onChange(false)}
           className={`rounded-full px-4 py-1 transition-colors ${
             value === false ? "bg-blue-900 text-white" : "text-slate-500 hover:text-slate-900"
           }`}
         >
           No
+        </button>
+        <button
+          type="button"
+          aria-pressed={value === "not_sure"}
+          onClick={() => onChange("not_sure")}
+          className={`rounded-full px-4 py-1 transition-colors ${
+            value === "not_sure" ? "bg-blue-900 text-white" : "text-slate-500 hover:text-slate-900"
+          }`}
+        >
+          {w("Don't know")}
         </button>
       </div>
     </div>
@@ -176,9 +179,9 @@ export function PreflightStep({
   onContinue: () => void;
   hidePrices?: boolean;
 }) {
+  const w = useWizardText();
   const status = preflightStatus(answers);
   const { blocked, reason, code } = preflightBlocked(answers);
-  const canContinue = status === "complete" && !blocked;
 
   return (
     <div className="bg-white rounded-lg border border-slate-200 p-5 sm:p-8">
@@ -204,14 +207,9 @@ export function PreflightStep({
         ))}
       </div>
 
-      {/* Missing EIN is a solvable blocker, not a disqualification — we sell
-          the fix. Route to our own service first, with the free DIY route
-          kept visible underneath so the choice stays honest. Continuing is
-          still blocked either way. */}
-      {blocked && code === "no-ein" && (
-        <div className="mt-4 rounded-lg bg-blue-50 border border-blue-200 px-4 py-3 text-sm text-slate-700">
-          <strong className="text-slate-900">{reason}</strong> Every U.S. LLC needs one before we
-          can prepare the return.
+      {blocked && code === "no-ein" && reason && (
+        <div role="status" className="mt-4 rounded-lg bg-blue-50 border border-blue-200 px-4 py-3 text-sm text-slate-700">
+          <strong className="text-slate-900">{w(reason)}</strong>{" "}{w("Every U.S. LLC needs one before we can prepare the return.")}
           {!hidePrices && (
           <div className="mt-3">
             <a
@@ -238,8 +236,8 @@ export function PreflightStep({
       )}
 
       {blocked && code !== "no-ein" && reason && (
-        <div className="mt-4 rounded-lg bg-rose-50 border border-rose-200 px-4 py-3 text-sm text-rose-700">
-          <strong>This workflow may not fit your filing.</strong> {reason}{" "}
+        <div role="status" className="mt-4 rounded-lg bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-amber-900">
+          <strong>{w("This workflow may not fit your filing.")}</strong> {w(reason)}{" "}
           {hidePrices ? (
             <>Please check with the provider who sent you this link before continuing.</>
           ) : (
@@ -255,21 +253,13 @@ export function PreflightStep({
       <hr className="my-6 border-slate-200" />
 
       <div className="flex items-center justify-end gap-3">
-        {!canContinue && status !== "complete" && (
-          <p className="text-xs text-slate-500">Answer all three questions to continue.</p>
+        {(status !== "complete" || Object.values(answers).includes("not_sure")) && (
+          <p className="text-xs text-slate-500">{w("We can confirm any open eligibility questions during review.")}</p>
         )}
         <button
           type="button"
           onClick={onContinue}
-          disabled={!canContinue}
-          title={
-            !canContinue && status !== "complete"
-              ? "Answer all three questions to continue"
-              : blocked
-                ? "Resolve the eligibility issue above to continue"
-                : ""
-          }
-          className="inline-flex items-center gap-1.5 rounded-full bg-blue-900 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-950 disabled:opacity-40 disabled:cursor-not-allowed"
+          className="inline-flex items-center gap-1.5 rounded-full bg-blue-900 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-950"
         >
           Continue to filing <ArrowRight className="h-4 w-4" />
         </button>

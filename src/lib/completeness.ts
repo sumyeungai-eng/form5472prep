@@ -1,20 +1,25 @@
 import { isPdfEncodable } from "@/lib/pdfText";
+import { hasInvalidLoanAmount, toPartVRows } from "@/lib/partV";
 import {
   entitySchema,
+  mailingZipSchema,
+  validateDissolvedAt,
+  draftIntakeFrom,
   ownerBaseSchema,
   refineUsIdOrReferenceId,
   makeYearScopeSchema,
   isYearDelinquent,
   isYearDelinquentForPackage,
-  filingDueDateUtc,
+  extensionAnswerRequired,
+  nonCashTransferSchema,
+  storedDateOnly,
   type ExtensionFacts,
 } from "@/lib/schemas";
 
-// The single definition of "this filing is complete enough to pay for".
-// Extracted from /api/checkout so the admin drafts view marks exactly the
-// drafts checkout would accept — two definitions of "complete" WILL drift.
+// Shared intake findings for checkout warnings and the admin drafts view.
 
 const ownerCompletionSchema = ownerBaseSchema.superRefine(refineUsIdOrReferenceId);
+const nonCashTransfersCompletionSchema = nonCashTransferSchema.omit({ id: true }).array();
 
 /**
  * The subset of a Filing the completeness checks actually read. Structurally
@@ -24,6 +29,7 @@ const ownerCompletionSchema = ownerBaseSchema.superRefine(refineUsIdOrReferenceI
  * through.
  */
 export type CompletionInput = {
+  validationIssuesJson?: unknown;
   llcCountry?: string | null;
   llcCountryBusiness?: string | null;
   ownerAddressStreet?: string | null;
@@ -64,6 +70,9 @@ export type CompletionInput = {
 };
 
 type ReasonableCauseYearData = {
+  totalAssetsYearEnd?: unknown;
+  contributions?: unknown;
+  distributions?: unknown;
   otherTransactionsNote?: string | null;
   reportableTransactions?: unknown;
   nonCashTransfers?: unknown;
@@ -207,51 +216,7 @@ export function yearHasReasonableCause(
 }
 
 /**
- * Whether the Form 7004 question is one this filing MUST answer before it can
- * be paid for.
- *
- * True exactly inside the "extension window" of the latest tax year: the
- * ORIGINAL deadline has passed (so the calendar alone says delinquent) but a
- * validly-transmitted 7004 would still make the return timely (so the extended
- * deadline has not passed either). In that window the answer is the ONLY thing
- * that decides the classification, and leaving it null means the filing
- * proceeds as late-from-calendar — an inference standing in for a fact, which
- * is the precise failure this gate exists to kill.
- *
- * Outside the window the answer changes nothing (before the original deadline
- * the return is plainly timely; after the extended one it is plainly late), so
- * a null stays perfectly acceptable and the wizard rightly never asks.
- *
- * The hypothetical used for the upper bound is a 7004 transmitted ON the
- * original due date — the latest instant that still satisfies isExtensionValid
- * — so this asks "could ANY valid extension still rescue this year?".
- */
-function extensionAnswerRequired(
-  filing: Pick<
-    CompletionInput,
-    "taxYears" | "isFinalReturn" | "dissolvedAt" | "extensionFiled"
-  >,
-  now: Date = new Date(),
-): boolean {
-  if (filing.taxYears.length === 0) return false;
-  // Any answer at all — including "no" and "not sure" — discharges the
-  // obligation. What's refused is silence.
-  if (filing.extensionFiled != null) return false;
-  const maxYear = Math.max(...filing.taxYears);
-  // Only a final return carries a dissolution date, and only that date
-  // shortens the year — same rule requiresReasonableCause applies.
-  const dissolved = filing.isFinalReturn ? filing.dissolvedAt : null;
-  const lateOnTheCalendar = isYearDelinquent(maxYear, dissolved, null, now);
-  if (!lateOnTheCalendar) return false;
-  const hypotheticallyValid: ExtensionFacts = {
-    filed: "yes",
-    transmittedAt: new Date(filingDueDateUtc(maxYear, dissolved)),
-  };
-  return !isYearDelinquent(maxYear, dissolved, hypotheticallyValid, now);
-}
-
-/**
- * Every reason this filing is not yet payable, as dotted field paths
+ * Outstanding filing details, as dotted field paths
  * ("llcEin", "yearData.2025", "dissolvedAt"). Empty array = complete.
  *
  * @param yearDataYears the taxYear of every FilingYearData row that exists.
@@ -261,27 +226,22 @@ export function filingCompletionIssues(
   yearDataYears: number[] | ReasonableCauseYearData[],
   now: Date = new Date(),
 ): string[] {
-  // Validate against the same schemas the wizard enforces.
+  // Check the same filing-quality rules the wizard shows as warnings.
   const validationFiling = {
     ...filing,
-    llcDateIncorporated:
-      filing.llcDateIncorporated instanceof Date
-        ? filing.llcDateIncorporated.toISOString().slice(0, 10)
-        : filing.llcDateIncorporated,
+    llcDateIncorporated: storedDateOnly(filing.llcDateIncorporated),
+    llcZip: filing.llcZip ?? "",
   };
   const completionChecks = [
-    entitySchema.safeParse(validationFiling),
+    entitySchema.extend({ llcZip: mailingZipSchema(filing.llcCountry) }).safeParse(validationFiling),
     ownerCompletionSchema.safeParse(filing),
-    // Bound the year range by the filing's own final-return flag — a dissolved
-    // LLC legitimately reports the in-progress year, and the fixed bound would
-    // otherwise flag that filing as incomplete and block it from paying.
-    makeYearScopeSchema(filing.isFinalReturn).safeParse(filing),
+    makeYearScopeSchema(filing.isFinalReturn, validationFiling.llcDateIncorporated, now).safeParse(filing),
   ];
   const completionIssues: string[] = [];
   for (const result of completionChecks) {
     if (!result.success) {
       for (const issue of result.error.issues) {
-        const field = issue.path.join(".") || issue.message;
+        const field = issue.path[0] === "taxYears" ? "taxYears" : issue.path.join(".") || issue.message;
         if (completionIssues.indexOf(field) === -1) completionIssues.push(field);
       }
     }
@@ -295,25 +255,18 @@ export function filingCompletionIssues(
       if (completionIssues.indexOf(field) === -1) completionIssues.push(field);
     }
   }
-  // A final return covers a short tax year (Jan 1 → dissolution date). Without
-  // the date the forms would claim a full 01/01–12/31 year while item E says
-  // "final" — so refuse to charge until the customer supplies it.
-  if (filing.isFinalReturn && !filing.dissolvedAt) {
-    if (completionIssues.indexOf("dissolvedAt") === -1) completionIssues.push("dissolvedAt");
+  const draft = draftIntakeFrom(filing.validationIssuesJson);
+  if (filing.ownerHasFtin === false && filing.ownerFtin?.trim() && !/^none$/i.test(filing.ownerFtin.trim())) {
+    completionIssues.push("ownerFtin");
   }
-  // Inside the extension window the Form 7004 answer is REQUIRED. Skipping it
-  // (extensionFiled null) would let the filing proceed classified as late
-  // purely from the calendar — inference standing in for a customer-supplied
-  // fact. Checkout refuses to charge until it's answered, and the admin drafts
-  // "ready" badge inherits the refusal because it calls this same helper.
-  if (extensionAnswerRequired(filing, now)) {
-    if (completionIssues.indexOf("extensionFiled") === -1)
-      completionIssues.push("extensionFiled");
+  if (filing.isFinalReturn && validateDissolvedAt(
+    storedDateOnly(filing.dissolvedAt), filing.taxYears, validationFiling.llcDateIncorporated,
+  )) completionIssues.push("dissolvedAt");
+  if (extensionAnswerRequired(filing, now)) completionIssues.push("extensionFiled");
+  if (filing.extensionFiled !== "no" && !storedDateOnly(filing.extensionTransmittedAt) && draft.extensionTransmittedAt) {
+    completionIssues.push("extensionTransmittedAt");
   }
-  // Live recompute rather than the stored filing.isDiirsp — see
-  // requiresReasonableCause above. The admin drafts "ready" badge inherits
-  // this automatically: it calls this same helper, so a draft that quietly
-  // went delinquent stops showing as payable there too.
+
   const requiresRcs = requiresReasonableCause(filing, now);
   const detailedYearData =
     yearDataYears.length > 0 && typeof yearDataYears[0] !== "number"
@@ -338,6 +291,19 @@ export function filingCompletionIssues(
     "ownerItin", "ownerReferenceId", "reasonableCauseNarrative",
   ] as const) checkText(field, filing[field]);
   for (const row of detailedYearData) {
+    if (!filing.taxYears.includes(row.taxYear)) continue;
+    for (const field of ["totalAssetsYearEnd", "contributions", "distributions"] as const) {
+      const amount = Number(row[field]);
+      if (amount < 0 || (amount === 0 && draft.annualAmounts?.[row.taxYear]?.[field])) {
+        completionIssues.push(`yearData.${row.taxYear}.${field}`);
+      }
+    }
+    if (!nonCashTransfersCompletionSchema.safeParse(row.nonCashTransfers ?? []).success) {
+      completionIssues.push(`yearData.${row.taxYear}.nonCashTransfers`);
+    }
+    if (toPartVRows(row.reportableTransactions).some(hasInvalidLoanAmount)) {
+      completionIssues.push(`yearData.${row.taxYear}.reportableTransactions`);
+    }
     for (const field of ["rcsWhyMissed", "rcsWhenLearned", "otherTransactionsNote"] as const) checkText(field, row[field]);
     // Part V rows (reportableTransactions) are permissive customer drafts since
     // P0-4: never a reason to refuse payment; the generator prints them through

@@ -19,7 +19,8 @@ import { publicUrl, put, putPdf, get as getStorageObject } from "@/lib/storage";
 import { env } from "@/lib/env";
 import { generatePackage, type GeneratedPackage, type SignatureLocation } from "@/lib/pdf/generatePackage";
 import { filingToPackageInput } from "@/lib/pdf/packageInput";
-import { convertLegacyCosts, toPartVRows } from "@/lib/partV";
+import { clipPartVRowAmounts, convertLegacyCosts, isIsoDate, MAX_USD_CENTS, PAID_VIA, PART_V_CATEGORIES, parseDecimalAmount, parseUsdCents, toPartVRow, toPartVRows } from "@/lib/partV";
+import { assignYearRowIds, storedYearRowsById, unchangedYearField, withLegacyYearRowIds, yearTextTruncation } from "@/lib/yearJsonRows";
 import { periodEndFor } from "@/lib/pdf/generatePackage";
 import { normalizeUsStateCode } from "@/lib/pdf/textFormat";
 import { isReviewedPdfKey, newUnsignedPdfKey } from "@/lib/pdf/packageKeys";
@@ -44,6 +45,11 @@ import {
   extensionUnclear,
   formatDueDate,
   isYearDelinquent,
+  NON_CASH_TRANSFER_TEXT_FIELDS,
+  nonCashTransferDraftRowSchema,
+  partVRowDraftsSchema,
+  reportableTransactionSchema,
+  yearRowIdSchema,
 } from "@/lib/schemas";
 import { hasAdminReasonableCauseForFax, requiresReasonableCause } from "@/lib/completeness";
 import { apnsConfigured, sendAdminPush } from "@/lib/apns";
@@ -408,6 +414,7 @@ const filingSelect = {
 } as const;
 
 export const packageFilingSelect = {
+  validationIssuesJson: true,
   llcName: true,
   llcEin: true,
   llcAddress: true,
@@ -571,6 +578,7 @@ export const PACKAGE_DATA_CHANGE_WHERE = {
 } satisfies Prisma.FilingChangeLogWhereInput;
 
 const adminNonCashTransferSchema = z.object({
+  id: yearRowIdSchema,
   date: z.string().trim().min(1).refine(isPdfEncodable, PDF_TEXT_MESSAGE),
   direction: z.enum(["in", "out"]),
   description: z.string().trim().min(1).refine(isPdfEncodable, PDF_TEXT_MESSAGE),
@@ -578,6 +586,19 @@ const adminNonCashTransferSchema = z.object({
   valuationMethod: z.string().trim().min(1).refine(isPdfEncodable, PDF_TEXT_MESSAGE),
   alsoInPartV: z.boolean(),
 }).strict();
+
+const adminPartVSchema = reportableTransactionSchema.omit({ id: true }).extend({
+  date: reportableTransactionSchema.shape.date.refine(isIsoDate, "Use YYYY-MM-DD"),
+  dateInput: z.string().trim().refine((input) => !input || isIsoDate(input)).nullish(),
+  category: z.enum(PART_V_CATEGORIES),
+  amountCents: reportableTransactionSchema.shape.amountCents.min(-MAX_USD_CENTS).max(MAX_USD_CENTS),
+  amountInput: z.string().trim().refine((input) => !input || parseUsdCents(input) !== null).nullish(),
+  paidVia: z.enum(PAID_VIA).nullish(),
+  currency: z.string().trim().regex(/^(?:[a-z]{3})?$/i).nullish(),
+  originalAmount: z.number().positive().nullish(),
+  originalAmountInput: z.string().trim().refine((input) => !input || (parseDecimalAmount(input) ?? 0) > 0).nullish(),
+  rule: z.string().trim().refine(isPdfEncodable, PDF_TEXT_MESSAGE).nullish(),
+});
 
 const adminOwnerPaidCostSchema = z.object({
   category: z.enum([
@@ -602,7 +623,7 @@ const adminZeroConfirmationsSchema = z.object({
 }).strict();
 
 const YEAR_JSON_SCHEMAS = {
-  nonCashTransfers: z.array(adminNonCashTransferSchema),
+  nonCashTransfers: z.array(nonCashTransferDraftRowSchema),
   ownerPaidCosts: z.array(adminOwnerPaidCostSchema),
   zeroConfirmations: adminZeroConfirmationsSchema,
 } as const;
@@ -618,7 +639,7 @@ function parseNullableBoolean(field: string, value: string | null): boolean | nu
   throw new FilingActionError(400, "invalid_value", `${field} must be true, false, or blank`);
 }
 
-function parseYearJsonField(field: keyof typeof YEAR_JSON_SCHEMAS, value: unknown): unknown {
+function parseYearJsonField<S extends z.ZodType>(field: string, value: unknown, schema: S): z.output<S> | null {
   if (value === null) return null;
   if (typeof value === "string") {
     if (value.trim() === "") return null;
@@ -628,7 +649,7 @@ function parseYearJsonField(field: keyof typeof YEAR_JSON_SCHEMAS, value: unknow
       throw new FilingActionError(400, "invalid_value", `${field} must be valid JSON`);
     }
   }
-  const parsed = YEAR_JSON_SCHEMAS[field].safeParse(value);
+  const parsed = schema.safeParse(value);
   if (!parsed.success) {
     if (parsed.error.issues.some((issue) => issue.message === PDF_TEXT_MESSAGE)) {
       throw new FilingActionError(400, "invalid_value", PDF_TEXT_MESSAGE);
@@ -636,6 +657,74 @@ function parseYearJsonField(field: keyof typeof YEAR_JSON_SCHEMAS, value: unknow
     throw new FilingActionError(400, "invalid_value", `${field} has an invalid shape`);
   }
   return parsed.data;
+}
+
+function editAdminNonCashTransfers(value: unknown, stored: unknown, taxYear: number) {
+  const rows = storedYearRowsById(stored, taxYear, "nonCashTransfers");
+  const fields = adminNonCashTransferSchema.keyof().options;
+  const incoming = parseYearJsonField("nonCashTransfers", value, YEAR_JSON_SCHEMAS.nonCashTransfers);
+  if (!incoming) return null;
+  return assignYearRowIds(incoming).map((row) => {
+    const stored = rows.get(row.id);
+    const normalized = { ...row };
+    for (const field of ["date", ...NON_CASH_TRANSFER_TEXT_FIELDS] as const) {
+      const previous = stored?.[field];
+      if (typeof previous === "string" && unchangedYearField(stored, field, row[field])) normalized[field] = previous;
+    }
+    const edited = fields.filter((field) => !unchangedYearField(stored, field, row[field]));
+    const mask: Partial<Record<(typeof fields)[number], true>> = {};
+    for (const field of edited) mask[field] = true;
+    const changes = Object.fromEntries(edited.map((field) => [field, row[field]]));
+    // Keep existing draft values while applying the staff checks to every changed field.
+    const parsed = adminNonCashTransferSchema.pick(mask).safeParse(changes);
+    if (!parsed.success) {
+      const message = parsed.error.issues.some((issue) => issue.message === PDF_TEXT_MESSAGE)
+        ? PDF_TEXT_MESSAGE : "nonCashTransfers has an invalid shape";
+      throw new FilingActionError(400, "invalid_value", message);
+    }
+    return {
+      ...normalized,
+      ...parsed.data,
+      ...yearTextTruncation(row, stored, NON_CASH_TRANSFER_TEXT_FIELDS),
+      fairMarketValueTruncated: stored?.fairMarketValueTruncated === true &&
+        unchangedYearField(stored, "fairMarketValueInput", row.fairMarketValueInput) ? true : undefined,
+    };
+  });
+}
+
+function editAdminPartVRows(value: unknown, stored: unknown, taxYear: number) {
+  const rows = storedYearRowsById(stored, taxYear, "reportableTransactions");
+  const incoming = parseYearJsonField("reportableTransactions", value, partVRowDraftsSchema) ?? [];
+  const fields = adminPartVSchema.keyof().options;
+  return assignYearRowIds(incoming).map((row) => {
+    const previous = rows.get(row.id);
+    const mask: Partial<Record<(typeof fields)[number], true>> = {};
+    const unchanged: Record<string, unknown> = {};
+    for (const field of fields) {
+      const strict = field === "amountInput" || field === "originalAmountInput";
+      const same = previous && (strict ? previous[field] === row[field] : (previous[field] ?? "") === (row[field] ?? ""));
+      if (!same) mask[field] = true;
+      else if (Object.hasOwn(previous, field)) unchanged[field] = previous[field];
+    }
+    const clipped = clipPartVRowAmounts(row, previous, { staff: true });
+    const saved = toPartVRow(clipped);
+    const parsed = adminPartVSchema.pick(mask).safeParse({
+      ...clipped,
+      amountCents: saved.amountCents === null ? null : clipped.amountCents ?? saved.amountCents,
+    });
+    if (!parsed.success) {
+      const issue = parsed.error.issues[0];
+      const message = issue.message === PDF_TEXT_MESSAGE ? PDF_TEXT_MESSAGE
+        : `reportableTransactions has an invalid ${String(issue.path[0])}`;
+      throw new FilingActionError(400, "invalid_value", message);
+    }
+    // Keep stored values through draft normalization. Recompute dependent
+    // values when staff edit the inputs that determine them.
+    if (mask.amountInput || mask.category) delete unchanged.amountCents;
+    if (mask.originalAmountInput) delete unchanged.originalAmount;
+    if (mask.date) delete unchanged.dateInput;
+    return { ...saved, ...unchanged };
+  });
 }
 
 function yearJsonWriteValue(value: unknown) {
@@ -981,8 +1070,8 @@ type PackageFilingLoaded = NonNullable<Awaited<ReturnType<typeof loadPackageFili
 
 function hasPackageRequiredFields(full: PackageFilingLoaded): boolean {
   return !!(
-    full.llcName && full.llcEin && full.llcAddress && full.llcCity &&
-    full.llcState && full.llcZip && full.llcDateIncorporated &&
+    full.llcName && full.llcAddress && full.llcCity &&
+    full.llcState && full.llcDateIncorporated &&
     full.llcBusinessActivity && full.llcBusinessCode && full.ownerName &&
     full.ownerAddress && full.ownerCountryCitizenship &&
     full.ownerCountryTaxResidence && full.ownerCountryBusiness &&
@@ -2209,8 +2298,7 @@ export async function runFilingAction(
         if (raw !== null && raw !== undefined && !Array.isArray(raw)) {
           throw new FilingActionError(400, "invalid_value", "reportableTransactions must be a list of rows");
         }
-        after = toPartVRows(raw ?? []);
-        writeValue = yearJsonWriteValue(after);
+        after = raw ?? [];
       } else if (YEAR_NULLABLE_STRINGS.has(field)) {
         let raw = body.value === undefined || body.value === null ? null : String(body.value);
         // The admin narrative is multi-paragraph ("blank line = new paragraph"):
@@ -2252,8 +2340,10 @@ export async function runFilingAction(
         const raw = body.value === undefined || body.value === null ? null : String(body.value);
         after = parseNullableBoolean(field, raw);
         writeValue = after;
+      } else if (field === "nonCashTransfers") {
+        after = body.value;
       } else if (field in YEAR_JSON_SCHEMAS) {
-        after = parseYearJsonField(field as keyof typeof YEAR_JSON_SCHEMAS, body.value);
+        after = parseYearJsonField(field, body.value, YEAR_JSON_SCHEMAS[field as keyof typeof YEAR_JSON_SCHEMAS]);
         writeValue = yearJsonWriteValue(after);
       } else {
         throw new FilingActionError(400, "field_not_editable", `field "${field}" is not editable`);
@@ -2283,6 +2373,13 @@ export async function runFilingAction(
         throw new FilingActionError(404, "year_not_found", "filing year not found");
       }
 
+      if (field === "nonCashTransfers") {
+        after = editAdminNonCashTransfers(after, year.nonCashTransfers, taxYear);
+        writeValue = yearJsonWriteValue(after);
+      } else if (field === "reportableTransactions" && Array.isArray(after)) {
+        after = editAdminPartVRows(after, year.reportableTransactions, taxYear);
+        writeValue = yearJsonWriteValue(after);
+      }
       const rawBefore = (year as unknown as Record<string, unknown>)[field] ?? null;
       const before = rawBefore instanceof Date ? rawBefore.toISOString().slice(0, 10) : rawBefore;
       const data: Record<string, unknown> = { [field]: writeValue };
@@ -2353,6 +2450,7 @@ export async function runFilingAction(
       return {
         ok: true,
         ...(clearsNoneDeclared ? { derived: { noReportableTransactions: false } } : {}),
+        ...(field === "nonCashTransfers" || field === "reportableTransactions" ? { savedYearRows: after } : {}),
         preflight: rerun.preflight,
         releaseWarning: rerun.releaseWarning,
         releaseCleared: rerun.releaseCleared,
@@ -2376,11 +2474,11 @@ export async function runFilingAction(
       if (!year) throw new FilingActionError(404, "year_not_found", "filing year not found");
       const costs = Array.isArray(year.ownerPaidCosts) ? (year.ownerPaidCosts as Array<Record<string, unknown>>) : [];
       if (costs.length === 0) throw new FilingActionError(409, "nothing_to_convert", "This year has no legacy owner-paid costs.");
-      const before = toPartVRows(year.reportableTransactions);
+      const before = toPartVRows(withLegacyYearRowIds(year.reportableTransactions, taxYear, "reportableTransactions"));
       // Keeps a bare contribution total as its own row (see convertLegacyCosts):
       // the year's Part V total is identical before and after conversion.
       const [endMonth, endDay] = periodEndFor(filing, taxYear).split("/");
-      const after = convertLegacyCosts(before, Number(year.contributions), costs, `${taxYear}-${endMonth}-${endDay}`);
+      const after = assignYearRowIds(convertLegacyCosts(before, Number(year.contributions), costs, `${taxYear}-${endMonth}-${endDay}`));
       await prisma.filingYearData.update({
         where: { filingId_taxYear: { filingId: filing.id, taxYear } },
         data: { reportableTransactions: yearJsonWriteValue(after), ownerPaidCosts: [], noReportableTransactions: false },

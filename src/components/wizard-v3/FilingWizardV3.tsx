@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useState } from "react";
-import { FilingWizard, type FilingWizardHandle, type StepKey } from "@/components/wizard/FilingWizard";
+import { useMemo, useRef, useState } from "react";
+import { FilingWizard, patchFiling, type FilingWizardHandle, type StepKey } from "@/components/wizard/FilingWizard";
 import { Sidebar, type SidebarStepDef } from "./Sidebar";
 import { computeStatuses, computeProgressPct, type StepStatus } from "./status";
 import {
@@ -13,16 +13,15 @@ import {
 import { SaveForLater } from "./SaveForLater";
 import type { SaveForLaterMode } from "@/lib/saveForLater";
 import { requiresReasonableCause } from "@/lib/completeness";
+import { draftIntakeFrom } from "@/lib/schemas";
+import { useWizardText } from "@/components/wizard/useWizardText";
+import { wizardIntakeWarnings } from "@/components/wizard/intakeWarnings";
 
 // Wraps the existing FilingWizard with a left sidebar matching the
 // competitor's design. The wizard keeps ALL its current logic (validation,
 // save endpoints, per-step components, DIIRSP branching) — we just hide its
 // inline top stepper and feed it controlled step state from the parent.
 //
-// Step 0 of v3 is a Pre-flight eligibility check that lives entirely in
-// client state (answers don't persist anywhere). It's there to short-circuit
-// users whose situation doesn't fit before they invest time on the form.
-
 // v3 extends the wizard's StepKey with a synthetic "preflight" key. When the
 // user is on "preflight" we render the eligibility component; otherwise we
 // hand stepKey through to FilingWizard which runs the real form.
@@ -82,28 +81,16 @@ const ALL_STEPS: SidebarStepDef[] = [
 
 type WizardFiling = React.ComponentProps<typeof FilingWizard>["filing"];
 
-// Where a returning user should land on (re)mount. A brand-new draft (nothing
-// entered) starts at the pre-flight gate as before; but once any real data
-// exists we skip pre-flight (it's a client-only eligibility check with no
-// persistence — having saved data means they already passed it) and drop them
-// on the first step that isn't complete. This is derived purely from the
-// server-provided filing, so it's deterministic across SSR/hydration (no
-// localStorage, no mismatch) and a refresh mid-wizard no longer bounces the
-// user all the way back to step 1.
 function hasStartedFiling(f: WizardFiling): boolean {
   const st = computeStatuses(f);
   return (["entity", "owner", "years", "transactions"] as StepKey[]).some((k) => st[k] !== "untouched");
 }
 
-// Pre-flight answers aren't stored, so rebuild them on load. A draft with saved
-// data could only get past pre-flight with all three answered and none
-// blocking (see resumeStep), so it shows as complete instead of resetting to
-// "missing" after every Save and exit (customer report 2026-10-08). A saved
-// member count of 2 still surfaces as multi-member.
 export function initialPreflightAnswers(f: WizardFiling): PreflightAnswers {
-  const isMultiMember = f.llcMemberCount === 1 ? false : f.llcMemberCount === 2 ? true : null;
-  if (!hasStartedFiling(f)) return { ...EMPTY_PREFLIGHT_ANSWERS, isMultiMember };
-  return { isForeignOwnedSmllc: true, isMultiMember: isMultiMember ?? false, hasEin: true };
+  return draftIntakeFrom(f.validationIssuesJson).eligibilityAnswers ?? {
+    ...EMPTY_PREFLIGHT_ANSWERS,
+    isMultiMember: f.llcMemberCount === 1 ? false : f.llcMemberCount === 2 ? true : null,
+  };
 }
 
 function resumeStep(f: WizardFiling): V3StepKey {
@@ -137,6 +124,7 @@ export function FilingWizardV3({
   viewer?: "retail" | "partner" | "client";
   partnerName?: string | null;
 }) {
+  const w = useWizardText();
   // Fresh drafts land on the pre-flight check; returning users resume on the
   // first step they haven't completed (see resumeStep). Lazy initializer so it
   // runs once from the server-provided filing.
@@ -146,15 +134,38 @@ export function FilingWizardV3({
     initialPreflightAnswers(initial),
   );
   const wizardRef = useRef<FilingWizardHandle>(null);
-  const saveMemberCount = useCallback(async (isMultiMember: boolean) => {
-    const llcMemberCount = isMultiMember ? 2 : 1;
-    setFiling((current) => ({ ...current, llcMemberCount }));
-    await fetch(`/api/filings/${initial.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ llcMemberCount }),
-    });
-  }, [initial.id]);
+  const latestAnswers = useRef(preflightAnswers);
+  const persistedAnswers = useRef(preflightAnswers);
+  const [preflightSaveError, setPreflightSaveError] = useState(false);
+  const preflightSaving = useRef<Promise<boolean> | null>(null);
+
+  async function savePreflight() {
+    if (preflightSaving.current) return preflightSaving.current;
+    if (persistedAnswers.current === latestAnswers.current) return true;
+    setPreflightSaveError(false);
+    const save = async () => {
+      try {
+        let submitted: PreflightAnswers;
+        let saved: WizardFiling;
+        do {
+          submitted = latestAnswers.current;
+          const updated = await patchFiling(initial.id, { eligibilityAnswers: submitted });
+          saved = { ...filing, ...updated, yearData: filing.yearData };
+        } while (submitted !== latestAnswers.current);
+        setFiling(saved);
+        persistedAnswers.current = latestAnswers.current = initialPreflightAnswers(saved);
+        setPreflightAnswers(latestAnswers.current);
+        return true;
+      } catch {
+        setPreflightSaveError(true);
+        return false;
+      } finally {
+        preflightSaving.current = null;
+      }
+    };
+    preflightSaving.current = save();
+    return preflightSaving.current;
+  }
 
   // RCS step only shown when the live filing facts require it. Mirror FilingWizard's logic.
   const visibleSteps = useMemo<SidebarStepDef[]>(() => {
@@ -186,20 +197,36 @@ export function FilingWizardV3({
 
   // Status calc: pre-flight uses its own derivation; other steps reuse the
   // wizard-data-based status helper.
-  const dataStatuses = useMemo(() => computeStatuses(filing), [filing]);
+  const dataStatuses = useMemo(() => {
+    const next = computeStatuses(filing);
+    for (const { step } of wizardIntakeWarnings(filing, viewer === "retail" && !filing.partnerId)) {
+      if (next[step] === "complete" || step === "review") next[step] = "check";
+    }
+    if (next.review === "complete" && Object.values(next).includes("check")) next.review = "check";
+    return next;
+  }, [filing, viewer]);
+  const legacyEligibilityComplete = hasStartedFiling(initial) &&
+    draftIntakeFrom(filing.validationIssuesJson).eligibilityAnswers === undefined;
+  const eligibilityStatus = legacyEligibilityComplete ? "complete" : preflightStatus(preflightAnswers);
   const statuses = useMemo<Record<StepKey, StepStatus>>(
-    () => ({ ...dataStatuses, [("preflight" as StepKey)]: preflightStatus(preflightAnswers) as StepStatus }),
-    [dataStatuses, preflightAnswers],
+    () => ({ ...dataStatuses, [("preflight" as StepKey)]: eligibilityStatus }),
+    [dataStatuses, eligibilityStatus],
   );
   const progressPct = useMemo(
     () => computeProgressPct(statuses, visibleSteps.map((s) => s.key)),
     [statuses, visibleSteps],
   );
 
-  // Sidebar can jump to any step. Casting is safe — "preflight" is the only
-  // non-wizard key and the consumer branches on it below.
-  function jumpTo(k: StepKey) {
-    setStepKey(k as V3StepKey);
+  async function saveCurrentStep() {
+    return stepKey === "preflight"
+      ? savePreflight()
+      : (await wizardRef.current?.saveCurrentStep()) ?? false;
+  }
+
+  async function jumpTo(k: V3StepKey) {
+    if (k === stepKey) return;
+    if (!(await saveCurrentStep())) return;
+    setStepKey(k);
   }
 
   return (
@@ -220,30 +247,27 @@ export function FilingWizardV3({
                 mode={saveForLater}
                 partnerName={partnerName}
                 defaultEmail={defaultEmail}
-                onBeforeLeave={
-                  stepKey === "preflight"
-                    ? undefined
-                    : async () => (await wizardRef.current?.saveCurrentStep()) ?? true
-                }
+                onBeforeLeave={saveCurrentStep}
               />
             </div>
             {stepKey === "preflight" ? (
-              <PreflightStep
-                answers={preflightAnswers}
-                onAnswers={(next) => {
-                  const previous = preflightAnswers.isMultiMember;
-                  setPreflightAnswers(next);
-                  if (next.isMultiMember !== null && next.isMultiMember !== previous) {
-                    void saveMemberCount(next.isMultiMember);
-                  }
-                }}
-                onContinue={() => setStepKey("entity")}
-                hidePrices={viewer === "client"}
-              />
+              <>
+                {preflightSaveError && <p role="alert">{w("We could not save your eligibility answers. Try again.")}</p>}
+                <PreflightStep
+                  answers={preflightAnswers}
+                  onAnswers={(answers) => {
+                    latestAnswers.current = answers;
+                    setPreflightAnswers(answers);
+                    void savePreflight();
+                  }}
+                  onContinue={() => void jumpTo("entity")}
+                  hidePrices={viewer === "client"}
+                />
+              </>
             ) : (
               <FilingWizard
                 ref={wizardRef}
-                filing={initial}
+                filing={filing}
                 plaidEnabled={plaidEnabled}
                 step={stepKey as StepKey}
                 onStepChange={(next) => setStepKey(next)}

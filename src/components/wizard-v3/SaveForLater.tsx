@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { LogOut, Save, X } from "lucide-react";
 import type { SaveForLaterMode } from "@/lib/saveForLater";
+import { checkoutEmailSchema } from "@/lib/schemas";
 
 // Secondary-button look shared by every mode of this control (partner/user
 // exit link, and the anonymous "Save for later" toggle button), per spec.
@@ -45,6 +46,7 @@ export function SaveForLater({
     const handleClientSave = async () => {
       setLeaving(true);
       setLeaveError(null);
+      setClientSaved(false);
       try {
         if ((await onBeforeLeave?.()) === false) throw new Error("save failed");
         setClientSaved(true);
@@ -55,14 +57,13 @@ export function SaveForLater({
     };
     return (
       <div className="flex flex-wrap items-center gap-3">
-        {clientSaved ? (
+        <button type="button" onClick={handleClientSave} disabled={leaving} className={`${BUTTON_CLASS} disabled:opacity-50`}>
+          <Save className="h-4 w-4" aria-hidden="true" />
+          {leaving ? w("Saving...") : w(mode.label)}
+        </button>
+        {clientSaved && (
           <p role="status" className="text-sm font-medium text-slate-700">
             {w("Your answers are saved. Use the same link from ")}{partnerName?.trim() || w("your provider")} {w(" to come back.")}</p>
-        ) : (
-          <button type="button" onClick={handleClientSave} disabled={leaving} className={`${BUTTON_CLASS} disabled:opacity-50`}>
-            <Save className="h-4 w-4" aria-hidden="true" />
-            {leaving ? w("Saving...") : w(mode.label)}
-          </button>
         )}
         {leaveError && <span className="basis-full text-sm text-red-600">{leaveError}</span>}
       </div>
@@ -73,7 +74,7 @@ export function SaveForLater({
     return (
       <AnonymousSaveForLater
         filingId={filingId}
-        label={w(mode.label)}
+        label={mode.label}
         defaultEmail={defaultEmail}
         onBeforeLeave={onBeforeLeave}
       />
@@ -146,11 +147,13 @@ function AnonymousSaveForLater({
   const [email, setEmail] = useState(defaultEmail ?? "");
   const [status, setStatus] = useState<SubmitStatus>("idle");
   const [error, setError] = useState<string | null>(null);
+  const [draftSaved, setDraftSaved] = useState(false);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setStatus("submitting");
     setError(null);
+    setDraftSaved(false);
     try {
       if (onBeforeLeave) {
         const ok = await onBeforeLeave();
@@ -159,11 +162,18 @@ function AnonymousSaveForLater({
           setError(w("We could not save your changes. Try again."));
           return;
         }
+        setDraftSaved(true);
+      }
+      const address = checkoutEmailSchema.safeParse(email);
+      if (!address.success) {
+        setStatus("error");
+        setError(w("Enter a valid email address"));
+        return;
       }
       const res = await fetch(`/api/filings/${filingId}/save-for-later`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email: address.data }),
       });
       if (res.status === 429) {
         setStatus("error");
@@ -214,11 +224,10 @@ function AnonymousSaveForLater({
       ) : (
         <>
           <p className="mt-1 text-sm text-slate-700">
-            {w("Your answers so far are already saved. Enter your email and we will send you a link to come back to this filing.")}</p>
-          <form onSubmit={handleSubmit} className="mt-3 flex flex-wrap items-center gap-2">
+            {w("Enter your email to receive a link to this filing.")}</p>
+          <form noValidate onSubmit={handleSubmit} className="mt-3 flex flex-wrap items-center gap-2">
             <input
               type="email"
-              required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
@@ -232,7 +241,8 @@ function AnonymousSaveForLater({
               {status === "submitting" ? w("Sending...") : w("Email me a link")}
             </button>
           </form>
-          <div className="mt-2 min-h-[1.25rem] text-sm text-red-600">{status === "error" ? error : null}</div>
+          {draftSaved && <p role="status" className="mt-2 text-sm text-slate-700">{w("Your answers are saved.")}</p>}
+          {status === "error" && <p role="alert" className="mt-2 text-sm text-red-600">{error}</p>}
         </>
       )}
     </div>

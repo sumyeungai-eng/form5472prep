@@ -24,15 +24,18 @@ import {
   type PdfFieldWrite,
 } from "./fillForm";
 import { fitFontSize, measureFieldBox, type FieldBox, type FitLine } from "./fitText";
-import { displayCaseAddressPart, normalizeUsStateCode, ownerNationalityClause, US_STATE_NAMES } from "./textFormat";
+import { displayCaseAddressPart, normalizeCountry, normalizeUsStateCode, ownerNationalityClause, US_STATE_NAMES } from "./textFormat";
 import { formatDateForIrs } from "@/lib/utils";
 import { formatSsnForForms, normalizeSsn } from "@/lib/crypto/ssn";
 import {
   effectiveDueDateUtc,
   extensionUnclear,
+  extensionAnswerRequired,
   formatDueDate,
   isYearDelinquentForPackage,
   packageExtensionFacts,
+  isUsMailingCountry,
+  US_ZIP_PATTERN,
   type ExtensionFacts,
 } from "@/lib/schemas";
 import {
@@ -57,62 +60,6 @@ import {
   assertIrsJuratUntouched,
 } from "@/config/filingPackage";
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Country normalization — wizard collects nationality/residence as free text
-// and customers frequently type the demonym ("Canadian") rather than the
-// country name ("Canada"). IRS Form 5472 instructions want the COUNTRY in
-// every country field (4c, 4d, 4e, 8f, 8g, 1n, 1o), and a demonym in those
-// cells reads as an internal contradiction against the supporting statement.
-// Map the common demonyms and pass anything else through unchanged.
-// ─────────────────────────────────────────────────────────────────────────────
-const DEMONYM_TO_COUNTRY: Record<string, string> = {
-  american: "United States",
-  australian: "Australia",
-  brazilian: "Brazil",
-  british: "United Kingdom",
-  canadian: "Canada",
-  chinese: "China",
-  dutch: "Netherlands",
-  emirati: "United Arab Emirates",
-  english: "United Kingdom",
-  filipino: "Philippines",
-  french: "France",
-  german: "Germany",
-  "hong konger": "Hong Kong",
-  indian: "India",
-  indonesian: "Indonesia",
-  irish: "Ireland",
-  israeli: "Israel",
-  italian: "Italy",
-  japanese: "Japan",
-  korean: "South Korea",
-  malaysian: "Malaysia",
-  mexican: "Mexico",
-  "new zealander": "New Zealand",
-  pakistani: "Pakistan",
-  polish: "Poland",
-  portuguese: "Portugal",
-  russian: "Russia",
-  singaporean: "Singapore",
-  "south african": "South Africa",
-  spanish: "Spain",
-  swedish: "Sweden",
-  swiss: "Switzerland",
-  taiwanese: "Taiwan",
-  thai: "Thailand",
-  turkish: "Türkiye",
-  ukrainian: "Ukraine",
-  vietnamese: "Vietnam",
-};
-
-function normalizeCountry(input: string | null | undefined): string {
-  if (!input) return "";
-  const trimmed = input.trim();
-  if (!trimmed) return "";
-  const mapped = DEMONYM_TO_COUNTRY[trimmed.toLowerCase()];
-  return mapped ?? trimmed;
-}
-
 type Filing = {
   llcName: string;
   llcEin: string;
@@ -127,7 +74,7 @@ type Filing = {
   priorForm5472Filed?: string | null;
   hasUsSourceIncome?: boolean | null;
   usTaxWithheld?: boolean | null;
-  llcDateIncorporated: Date;
+  llcDateIncorporated: Date | null;
   // State the LLC was FORMED in (2-letter code or full name, from the Articles
   // of Organization). The only source of the state in "I formed X on DATE in
   // STATE" — never llcState, which is the mailing address (spec P0-2). Missing
@@ -161,6 +108,7 @@ type Filing = {
   // with the wrong U.S. ID.
   ownerSsnUndecryptable?: boolean;
   taxYears: number[];
+  intakeWarnings?: string[];
   isDiirsp: boolean;
   // Set when the LLC was dissolved/closed and this package is its FINAL
   // (short-year) return. Optional so existing call sites that never handle a
@@ -193,7 +141,7 @@ type Filing = {
     contributions: number;
     distributions: number;
     otherTransactionsNote: string | null;
-    reportableTransactions?: ReportableTx[];
+    reportableTransactions?: ReportableTxInput[];
     nonCashTransfers?: NonCashTransfer[];
     ownerPaidCosts?: OwnerPaidCost[];
     zeroConfirmations?: ZeroConfirmations;
@@ -218,6 +166,8 @@ type Filing = {
 };
 
 export type PackageInput = Filing;
+
+export type ReportableTxInput = Omit<ReportableTx, "amountCents"> & { amountCents: number | null };
 
 export type ReportableTx = {
   date: string; // YYYY-MM-DD, or "" when the customer gave no readable date (never forced to 12/31)
@@ -420,6 +370,7 @@ export type PackageRecord = {
   ownerReferenceId: string | null;
   llcEin: string;
   llcPrintAddress: PrintAddressRecord;
+  llcUsZipMissing?: boolean;
   ownerPrintAddress: PrintAddressRecord;
   // Owner's street line as entered (structured street, or the whole legacy
   // single-line address). Read by pre-flight W32 (no flat/floor/street number).
@@ -431,6 +382,7 @@ export type PackageRecord = {
   formationState?: string | null;
   dissolutionDate: string | null;
   taxYears: PackageRecordYear[];
+  intakeWarnings?: string[];
   authoredDocuments: AuthoredDocumentRecord[];
   pageOrder: PackagePageRecord[];
   // ── Generator 2.3.0 (optional for hand-built records) ──
@@ -552,9 +504,11 @@ function formationYearOf(f: { llcDateIncorporated?: Date | string | null }): num
 function partVRowsForYear(f: Filing, year: number): ReportableTx[] {
   const yd = f.yearData.find((y) => y.taxYear === year);
   if (!yd) return [];
-  const rows = (yd.reportableTransactions ?? []).filter((t) =>
-    (PART_V_CATEGORIES as readonly string[]).includes(t.category),
-  );
+  const rows = (yd.reportableTransactions ?? [])
+    .filter((t) => (PART_V_CATEGORIES as readonly string[]).includes(t.category))
+    .map((row): ReportableTx => row.amountCents === null
+      ? { ...row, amountCents: 0, amountMissing: true }
+      : { ...row, amountCents: row.amountCents });
   const hasContributionRows = rows.some((t) => t.category === "contribution");
   const hasDistributionRows = rows.some((t) => t.category === "distribution");
   const [periodEndMonth, periodEndDay] = periodEndFor(f, year).split("/");
@@ -905,15 +859,19 @@ function setTextWithRecordedFontSize(
 async function selectForm1120Revision(
   f: Filing,
   year: number,
+  finalisedAt: Date,
 ): Promise<{ revision: Form1120Revision; fileName: string; shortYearException: boolean }> {
   if (isKnown1120Revision(year) && await formExists(year)) {
     return { revision: year, fileName: `f1120--${year}.pdf`, shortYearException: false };
   }
 
   const isShortYear = periodStartFor(f, year) !== "01/01" || periodEndFor(f, year) !== "12/31";
+  const unfinishedYear = year === finalisedAt.getUTCFullYear() && periodEndFor(f, year) === "12/31";
+  const missingDissolution = f.isFinalReturn && !f.dissolvedAt && f.taxYears.every((selected) => selected <= year);
   const priorYear = year - 1;
-  if (isShortYear && isKnown1120Revision(priorYear) && await formExists(priorYear)) {
-    return { revision: priorYear, fileName: `f1120--${priorYear}.pdf`, shortYearException: true };
+  if ((isShortYear || unfinishedYear || missingDissolution) && isKnown1120Revision(priorYear) && await formExists(priorYear)) {
+    // A08 flags an unfinished year's use of the prior revision.
+    return { revision: priorYear, fileName: `f1120--${priorYear}.pdf`, shortYearException: isShortYear && !unfinishedYear };
   }
 
   throw new Error(`No blank Form 1120 PDF is available for tax year ${year}.`);
@@ -1037,7 +995,7 @@ function fillForm5472(
   const m = form5472FieldMap;
 
   // Normalize country / nationality strings up-front. Wizard collects free
-  // text; "Canadian" → "Canada", etc. See normalizeCountry() above.
+  // text; "Canadian" → "Canada", etc.
   const ownerCitizenship = normalizeCountry(f.ownerCountryCitizenship);
   const ownerTaxResidence = normalizeCountry(f.ownerCountryTaxResidence);
   const ownerBusinessCountry =
@@ -1072,7 +1030,7 @@ function fillForm5472(
   // than blank.
   setText(form, m["1k_partsVIII"], "0", recorder);
   setText(form, m["1l_countryIncorp"], "United States", recorder);
-  setText(form, m["1m_dateIncorp"], formatDateForIrs(f.llcDateIncorporated), recorder);
+  setText(form, m["1m_dateIncorp"], f.llcDateIncorporated ? formatDateForIrs(f.llcDateIncorporated) : "", recorder);
   // 1n (tax-resident jurisdiction of the REPORTING CORP) — the LLC is a US
   // entity for US legal/tax purposes. Stays "United States".
   setText(form, m["1n_countriesTaxResident"], "United States", recorder);
@@ -1237,7 +1195,7 @@ async function fillForm1120(
   // matches the 1120 we're rendering; fall back to 0 if no yearData row.
   const yd = f.yearData.find((y) => y.taxYear === year);
   const totalAssets = yd ? Math.round(yd.totalAssetsYearEnd).toString() : "0";
-  const dateIncorporated = formatDateForIrs(f.llcDateIncorporated);
+  const dateIncorporated = f.llcDateIncorporated ? formatDateForIrs(f.llcDateIncorporated) : "";
   const m = form1120MapForRevision(revision);
 
   const taxYearBeginning = form1120TaxYearBeginningValue(f, year, opts.shortYearException);
@@ -2484,7 +2442,7 @@ export async function generatePackage(
   const commit = process.env.VERCEL_GIT_COMMIT_SHA ?? "local";
   const selected1120 = new Map<number, Awaited<ReturnType<typeof selectForm1120Revision>>>();
   for (const year of f.taxYears) {
-    selected1120.set(year, await selectForm1120Revision(f, year));
+    selected1120.set(year, await selectForm1120Revision(f, year, finalisedAt));
   }
   const measurePdf = await PDFDocument.create();
   const measureFont = await measurePdf.embedFont(StandardFonts.Helvetica);
@@ -2609,6 +2567,15 @@ export async function generatePackage(
   // year can carry extension facts, so only it can ever be unresolved.
   const extensionUnclearForMax =
     maxTaxYear != null && extensionUnclear(extension, maxTaxYear, dissolvedForDeadline);
+  const intakeWarnings = [...(f.intakeWarnings ?? [])];
+  if (extensionAnswerRequired({
+    taxYears: f.taxYears,
+    isFinalReturn: f.isFinalReturn ?? false,
+    dissolvedAt: dissolvedForDeadline ?? null,
+    extensionFiled: extension.filed,
+  }, finalisedAt)) {
+    intakeWarnings.push("Confirm whether the customer filed Form 7004.");
+  }
   const unresolvedYear =
     extensionUnclearForMax && extension.filed !== "not_sure" ? maxTaxYear : null;
 
@@ -2860,12 +2827,15 @@ export async function generatePackage(
       ownerReferenceId: f.ownerReferenceId,
       llcEin: toPdfSafe(f.llcEin),
       llcPrintAddress,
+      llcUsZipMissing: isUsMailingCountry(llcCountryForForms(f)) &&
+        !US_ZIP_PATTERN.test(toPdfSafe(llcZipForForms(f)).trim()),
       ownerPrintAddress,
       ownerStreet: toPdfSafe(ownerStreetForForms(f).trim()) || null,
       formationDate: f.llcDateIncorporated ? new Date(f.llcDateIncorporated).toISOString() : null,
       formationState: normalizeUsStateCode(f.llcFormationState),
       dissolutionDate: f.isFinalReturn && f.dissolvedAt ? new Date(f.dissolvedAt).toISOString() : null,
       taxYears: recordYears,
+      ...(intakeWarnings.length ? { intakeWarnings } : {}),
       authoredDocuments,
       pageOrder,
       lateYears,

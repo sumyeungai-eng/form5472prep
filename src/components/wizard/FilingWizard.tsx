@@ -56,7 +56,11 @@ function generateReferenceId(lastName?: string, firstName?: string): string {
 }
 import { z } from "zod";
 import {
+  draftIntakeFrom,
+  isRealDateOnly,
+  storedDateOnly,
   entitySchema,
+  mailingZipSchema,
   ownerBaseSchema,
   refineOwnerFtin,
   makeYearScopeSchema,
@@ -70,6 +74,8 @@ import {
   extensionUnclear,
   formatDueDate,
   DISSOLVED_AT_FUTURE,
+  YEAR_BEFORE_FORMATION_MESSAGE,
+  type IntakeWarning,
   type EntityForm,
   type ExtensionFacts,
   type OwnerForm,
@@ -111,6 +117,8 @@ const ownerStepSchema = ownerStepObject.superRefine((val, ctx) => {
   }
 });
 type OwnerStepForm = z.infer<typeof ownerStepObject>;
+import { useStepSave, type RegisterStepSave } from "./useStepSave";
+import { wizardIntakeWarnings } from "./intakeWarnings";
 import { TransactionsReview } from "./TransactionsReview";
 import { ReasonableCauseStep } from "./ReasonableCauseStep";
 
@@ -119,6 +127,7 @@ import { BUSINESS_ACTIVITIES } from "@/lib/irsCodes/presets";
 export { BUSINESS_ACTIVITIES };
 
 type Filing = {
+  validationIssuesJson?: unknown;
   partnerId?: string | null;
   id: string;
   email: string | null;
@@ -128,6 +137,7 @@ type Filing = {
   llcCity: string | null;
   llcState: string | null;
   llcZip: string | null;
+  llcCountry?: string | null;
   llcCountryBusiness: string | null;
   llcMemberCount: number | null;
   llcAddressIsRegisteredAgentOnly: boolean | null;
@@ -211,8 +221,8 @@ type Filing = {
       zeroConfirmations?: unknown;
       rcsWhyMissed?: string | null;
       rcsWhyMissedRaw?: string | null;
-    rcsWhenLearned?: string | null;
-    rcsNoIrsNoticeConfirmed?: boolean | null;
+      rcsWhenLearned?: string | null;
+      rcsNoIrsNoticeConfirmed?: boolean | null;
   }[];
 };
 
@@ -222,6 +232,8 @@ export type StepKey = "entity" | "owner" | "years" | "rcs" | "transactions" | "r
 export type FilingWizardHandle = { saveCurrentStep: () => Promise<boolean> };
 
 type YearStepSubmitData = YearScopeForm & {
+  taxYearsCleared?: true;
+  extensionAnswerYear?: number;
   isFinalReturn: boolean;
   dissolvedAt: string | null;
   extension: {
@@ -245,7 +257,7 @@ type FilingWizardProps = {
   partnerName?: string | null;
 };
 
-async function patchFiling(id: string, body: Record<string, unknown>) {
+export async function patchFiling(id: string, body: Record<string, unknown>) {
   const res = await fetch(`/api/filings/${id}`, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
@@ -293,24 +305,14 @@ export const FilingWizard = forwardRef<FilingWizardHandle, FilingWizardProps>(fu
   const w = useWizardText();
   const router = useRouter();
   const [filing, setFiling] = useState(initial);
+  const savedFiling = useRef(initial);
+  const { annualAmounts, transactionDrafts, truncatedTextFields } = draftIntakeFrom(filing.validationIssuesJson);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
-  const currentStepGettersRef = useRef<{
-    entity?: () => EntityForm | null;
-    owner?: () => OwnerStepForm | null;
-    years?: () => YearStepSubmitData | null;
-  }>({});
-  const registerEntityGetter = useCallback((get: (() => EntityForm | null) | null) => {
-    if (get) currentStepGettersRef.current.entity = get;
-    else delete currentStepGettersRef.current.entity;
-  }, []);
-  const registerOwnerGetter = useCallback((get: (() => OwnerStepForm | null) | null) => {
-    if (get) currentStepGettersRef.current.owner = get;
-    else delete currentStepGettersRef.current.owner;
-  }, []);
-  const registerYearsGetter = useCallback((get: (() => YearStepSubmitData | null) | null) => {
-    if (get) currentStepGettersRef.current.years = get;
-    else delete currentStepGettersRef.current.years;
+  const [saveWarnings, setSaveWarnings] = useState<{ step: StepKey; warnings: IntakeWarning[] } | null>(null);
+  const saveStepAction = useRef<(() => Promise<void>) | null>(null);
+  const registerStepAction = useCallback((save: (() => Promise<void>) | null) => {
+    saveStepAction.current = save;
   }, []);
 
   // Whenever local filing state changes, surface it to the parent so the
@@ -352,31 +354,43 @@ export const FilingWizard = forwardRef<FilingWizardHandle, FilingWizardProps>(fu
   // explicitly passed by the parent.
   const [internalStepKey, setInternalStepKey] = useState<StepKey>("entity");
   const stepKey = step ?? internalStepKey;
+  useEffect(() => {
+    setSaveWarnings(null);
+    setSaveError(null);
+  }, [stepKey]);
   const setStepKey = (next: StepKey) => {
     if (step === undefined) setInternalStepKey(next);
     onStepChange?.(next);
   };
   const stepIndex = steps.findIndex((s) => s.key === stepKey);
 
-  function goNext() {
+  async function goNext() {
+    if (!(await saveCurrentStep())) return;
+    if (stepKey === "years") {
+      setStepKey(requiresReasonableCause(savedFiling.current) ? "rcs" : "transactions");
+      return;
+    }
     const next = steps[stepIndex + 1];
     if (next) setStepKey(next.key);
   }
   function goBack() {
     const prev = steps[stepIndex - 1];
-    if (prev) setStepKey(prev.key);
+    if (prev) void jumpTo(prev.key);
+  }
+  async function jumpTo(next: StepKey) {
+    if (next !== stepKey && await saveCurrentStep()) setStepKey(next);
   }
 
-  async function save(body: Record<string, unknown>) {
+  async function save(body: Record<string, unknown>): Promise<Filing["yearData"] | undefined> {
     setSaving(true);
     setSaveError(null);
     try {
       const updated = await patchFiling(filing.id, body);
-      setFiling({ ...filing, ...updated, yearData: filing.yearData });
-      return updated;
+      setSaveWarnings({ step: stepKey, warnings: updated.warnings ?? [] });
+      savedFiling.current = { ...savedFiling.current, ...updated };
+      setFiling(savedFiling.current);
+      return updated.yearData;
     } catch (err) {
-      // Record the error for the banner and RE-THROW so the caller's goNext()
-      // is skipped — a failed save must not advance the wizard.
       setSaveError(err instanceof Error ? err.message : "Could not save. Please try again.");
       throw err;
     } finally {
@@ -384,76 +398,34 @@ export const FilingWizard = forwardRef<FilingWizardHandle, FilingWizardProps>(fu
     }
   }
 
-  async function saveYearsStep(data: YearStepSubmitData, advance: boolean) {
-    const updated = await save({
+  async function saveYearsStep(data: YearStepSubmitData, previous: YearStepSubmitData) {
+    const previousAnswerYear = previous.extensionAnswerYear ?? (previous.taxYears.length ? Math.max(...previous.taxYears) : null);
+    const saveClearedExtension = data.extensionAnswerYear !== undefined &&
+      (data.extensionAnswerYear !== previousAnswerYear ||
+        JSON.stringify(data.extension) !== JSON.stringify(previous.extension));
+    await save({
       taxYears: data.taxYears,
       isFinalReturn: data.isFinalReturn,
-      // Always sent - null clears any date left over from a previously-ticked
-      // final-return box.
       dissolvedAt: data.dissolvedAt,
-      // Omit extension fields when the question was not on screen so stored
-      // Form 7004 facts survive unchanged.
-      ...(data.extension ?? {}),
+      ...(data.taxYears.length || saveClearedExtension ? data.extension : null),
+      ...(saveClearedExtension ? { extensionAnswerYear: data.extensionAnswerYear } : {}),
     });
-    const nextFiling: Filing = {
-      ...filing,
-      taxYears: updated.taxYears,
-      isDiirsp: updated.isDiirsp,
-      isFinalReturn: updated.isFinalReturn,
-      dissolvedAt: updated.dissolvedAt,
-      extensionFiled: updated.extensionFiled ?? data.extension?.extensionFiled ?? null,
-      extensionTransmittedAt:
-        updated.extensionTransmittedAt ??
-        data.extension?.extensionTransmittedAt ??
-        null,
-      extensionMethod:
-        updated.extensionMethod ?? data.extension?.extensionMethod ?? null,
-      extensionDestination:
-        updated.extensionDestination ?? data.extension?.extensionDestination ?? null,
-    };
-    setFiling(nextFiling);
-    if (advance) {
-      const needsReasonableCause = requiresReasonableCause({
-        taxYears: nextFiling.taxYears,
-        isFinalReturn: nextFiling.isFinalReturn,
-        dissolvedAt: nextFiling.dissolvedAt,
-        extensionFiled: nextFiling.extensionFiled,
-        extensionTransmittedAt: nextFiling.extensionTransmittedAt,
-      });
-      setStepKey(needsReasonableCause ? "rcs" : "transactions");
-    }
-    return updated;
   }
 
-  useImperativeHandle(ref, () => ({
-    async saveCurrentStep() {
-      try {
-        if (stepKey === "entity") {
-          const values = currentStepGettersRef.current.entity?.();
-          const parsed = entitySchema.safeParse(values);
-          if (!parsed.success) return true;
-          await save(parsed.data);
-          return true;
-        }
-        if (stepKey === "owner") {
-          const values = currentStepGettersRef.current.owner?.();
-          const parsed = ownerStepSchema.safeParse(values);
-          if (!parsed.success) return true;
-          await save(ownerStepFormToPatch(parsed.data, filing.ownerReferenceId, filing.ownerName));
-          return true;
-        }
-        if (stepKey === "years") {
-          const values = currentStepGettersRef.current.years?.();
-          if (!values) return true;
-          await saveYearsStep(values, false);
-          return true;
-        }
-        return true;
-      } catch {
-        return false;
-      }
-    },
-  }));
+  async function saveCurrentStep() {
+    if (!saveStepAction.current) return false;
+    try {
+      await saveStepAction.current();
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  useImperativeHandle(ref, () => ({ saveCurrentStep }));
+  const stepWarnings = saveWarnings?.step === stepKey ? saveWarnings.warnings : [];
+  const warningMessages = Array.from(new Set(stepWarnings.map((warning) => warning.code === "yearBeforeFormation"
+    ? w(YEAR_BEFORE_FORMATION_MESSAGE, { v0: warning.params.formationYear })
+    : w(warning.message))));
 
   // Outer container: v3 sidebar layout asks for `bareLayout` so the parent
   // page owns max-width + padding. Default behavior is the original /edit
@@ -464,7 +436,7 @@ export const FilingWizard = forwardRef<FilingWizardHandle, FilingWizardProps>(fu
   return (
     <div className={bareLayout ? "w-full" : "max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-10"}>
       {!hideTopStepper && (
-        <Stepper steps={steps} current={stepIndex} onJumpTo={(key) => setStepKey(key)} />
+        <Stepper steps={steps} current={stepIndex} onJumpTo={jumpTo} />
       )}
       <div className={`${hideTopStepper ? "" : "mt-6 sm:mt-8"} bg-white rounded-lg border border-slate-200 p-5 sm:p-8`}>
         {saveError && (
@@ -472,25 +444,26 @@ export const FilingWizard = forwardRef<FilingWizardHandle, FilingWizardProps>(fu
             <strong>{w("Couldn't save:")}</strong> {w(saveError)}
           </div>
         )}
+        {warningMessages.length > 0 && (
+          <ul className="mb-5 list-disc rounded-md bg-amber-50 py-3 pl-8 pr-3 text-sm text-amber-900" role="status">
+            {warningMessages.map((message) => <li key={message}>{message}</li>)}
+          </ul>
+        )}
         {stepKey === "entity" && (
           <EntityStep
             filing={filing}
-            onSubmit={async (data) => {
-              await save(data);
-              goNext();
-            }}
-            onFormReady={registerEntityGetter}
+            onSubmit={async (data) => { await save(data); }}
+            onContinue={goNext}
+            onSaveReady={registerStepAction}
             saving={saving}
           />
         )}
         {stepKey === "owner" && (
           <OwnerStep
             filing={filing}
-            onSubmit={async (data) => {
-              await save(data);
-              goNext();
-            }}
-            onFormReady={registerOwnerGetter}
+            onSubmit={async (data) => { await save(data); }}
+            onContinue={goNext}
+            onSaveReady={registerStepAction}
             onBack={goBack}
             saving={saving}
           />
@@ -498,12 +471,11 @@ export const FilingWizard = forwardRef<FilingWizardHandle, FilingWizardProps>(fu
         {stepKey === "years" && (
           <YearsStep
             filing={filing}
-            onSubmit={async (data) => {
-              await saveYearsStep(data, true);
-            }}
-            onFormReady={registerYearsGetter}
+            onSubmit={saveYearsStep}
+            onContinue={goNext}
+            onSaveReady={registerStepAction}
             onBack={goBack}
-            onEditFormationDate={() => setStepKey("entity")}
+            onEditFormationDate={() => void jumpTo("entity")}
             saving={saving}
             hidePrice={viewer === "client"}
             partnerPricing={!!filing.partnerId || viewer === "partner"}
@@ -537,55 +509,11 @@ export const FilingWizard = forwardRef<FilingWizardHandle, FilingWizardProps>(fu
                   rcsNoIrsNoticeConfirmed: existing?.rcsNoIrsNoticeConfirmed === true,
                 };
               })}
-            onSubmit={async (rows) => {
-              const yearData = rows.map((row) => {
-                const existing = filing.yearData.find((d) => d.taxYear === row.taxYear);
-                return {
-                  taxYear: row.taxYear,
-                  totalAssetsYearEnd: existing ? Number(existing.totalAssetsYearEnd) : 0,
-                  contributions: existing ? Number(existing.contributions) : 0,
-                  distributions: existing ? Number(existing.distributions) : 0,
-                    otherTransactionsNote: existing?.otherTransactionsNote ?? "",
-                    noReportableTransactions: existing?.noReportableTransactions ?? false,
-                    reportableTransactions: existing?.reportableTransactions ?? [],
-                    nonCashTransfers: existing?.nonCashTransfers ?? [],
-                    ownerPaidCosts: existing?.ownerPaidCosts ?? [],
-                    zeroConfirmations: existing?.zeroConfirmations ?? {},
-                    rcsWhyMissed: row.rcsWhyMissed,
-                    // P0-3: the untouched textarea value, stored as rcsWhyMissedRaw.
-                    ...(row.rcsWhyMissedRaw !== undefined ? { rcsWhyMissedRaw: row.rcsWhyMissedRaw } : {}),
-                  rcsWhenLearned: row.rcsWhenLearned,
-                  rcsNoIrsNoticeConfirmed: row.rcsNoIrsNoticeConfirmed,
-                };
-              });
-              await save({ yearData });
-              const mergedYearData = filing.yearData.map((existing) => {
-                const next = rows.find((row) => row.taxYear === existing.taxYear);
-                return next ? { ...existing, ...next } : existing;
-              });
-              for (const row of rows) {
-                if (!mergedYearData.some((existing) => existing.taxYear === row.taxYear)) {
-                  mergedYearData.push({
-                    ...row,
-                    taxYear: row.taxYear,
-                    totalAssetsYearEnd: "0",
-                    contributions: "0",
-                    distributions: "0",
-                    otherTransactionsNote: null,
-                      noReportableTransactions: false,
-                      reportableTransactions: [],
-                      nonCashTransfers: [],
-                      ownerPaidCosts: [],
-                      zeroConfirmations: {},
-                    });
-                }
-              }
-              setFiling({
-                ...filing,
-                yearData: mergedYearData,
-              });
-              goNext();
+            onSaveReady={registerStepAction}
+            onSubmit={async (yearData) => {
+              if (yearData.length) await save({ yearData });
             }}
+            onContinue={goNext}
             onBack={goBack}
             saving={saving}
           />
@@ -605,52 +533,29 @@ export const FilingWizard = forwardRef<FilingWizardHandle, FilingWizardProps>(fu
               const ex = filing.yearData.find((d) => d.taxYear === y);
               return {
                 taxYear: y,
-                totalAssetsYearEnd: ex ? Number(ex.totalAssetsYearEnd) : 0,
-                contributions: ex ? Number(ex.contributions) : 0,
-                distributions: ex ? Number(ex.distributions) : 0,
+                totalAssetsYearEnd: Number(ex?.totalAssetsYearEnd ?? 0),
+                contributions: ex?.contributions == null ? undefined : Number(ex.contributions),
+                distributions: ex?.distributions == null ? undefined : Number(ex.distributions),
+                annualAmountInputs: annualAmounts?.[y],
+                transactionDraft: transactionDrafts?.[y],
+                truncatedTextFields,
                 otherTransactionsNote: ex?.otherTransactionsNote ?? "",
-                  noReportableTransactions: ex?.noReportableTransactions ?? false,
-                  reportableTransactions: ex?.reportableTransactions ?? [],
-                  nonCashTransfers: ex?.nonCashTransfers ?? [],
-                  ownerPaidCosts: ex?.ownerPaidCosts ?? [],
-                  zeroConfirmations: ex?.zeroConfirmations ?? {},
-                };
+                noReportableTransactions: ex?.noReportableTransactions ?? false,
+                reportableTransactions: ex?.reportableTransactions ?? [],
+                nonCashTransfers: ex?.nonCashTransfers ?? [],
+                ownerPaidCosts: ex?.ownerPaidCosts ?? [],
+                zeroConfirmations: ex?.zeroConfirmations ?? {},
+              };
             })}
             initialHasUsSourceIncome={filing.hasUsSourceIncome}
             initialUsTaxWithheld={filing.usTaxWithheld}
+            onSaveReady={registerStepAction}
             onSubmit={async (yearData, incomeAnswers) => {
-              await save({ ...incomeAnswers, yearData });
-              setFiling({
-                ...filing,
-                hasUsSourceIncome: incomeAnswers.hasUsSourceIncome,
-                usTaxWithheld: incomeAnswers.usTaxWithheld,
-                yearData: yearData.map((y) => ({
-                  taxYear: y.taxYear,
-                  totalAssetsYearEnd: String(y.totalAssetsYearEnd),
-                  contributions: String(y.contributions),
-                  distributions: String(y.distributions),
-                  otherTransactionsNote: y.otherTransactionsNote || null,
-                    noReportableTransactions: y.noReportableTransactions,
-                    reportableTransactions: y.reportableTransactions,
-                    ownerPaidCosts: y.ownerPaidCosts,
-                    zeroConfirmations: y.zeroConfirmations,
-                    nonCashTransfers: y.nonCashTransfers,
-                  rcsWhyMissed:
-                    filing.yearData.find((existing) => existing.taxYear === y.taxYear)
-                      ?.rcsWhyMissed ?? null,
-                  rcsWhyMissedRaw:
-                    filing.yearData.find((existing) => existing.taxYear === y.taxYear)
-                      ?.rcsWhyMissedRaw ?? null,
-                  rcsWhenLearned:
-                    filing.yearData.find((existing) => existing.taxYear === y.taxYear)
-                      ?.rcsWhenLearned ?? null,
-                  rcsNoIrsNoticeConfirmed:
-                    filing.yearData.find((existing) => existing.taxYear === y.taxYear)
-                      ?.rcsNoIrsNoticeConfirmed ?? null,
-                })),
-              });
-              goNext();
+              if (yearData.length || Object.keys(incomeAnswers).length) {
+                return save({ ...incomeAnswers, ...(yearData.length ? { yearData } : {}) });
+              }
             }}
+            onContinue={goNext}
             onBack={goBack}
             saving={saving}
           />
@@ -658,6 +563,9 @@ export const FilingWizard = forwardRef<FilingWizardHandle, FilingWizardProps>(fu
         {stepKey === "review" && (
           <ReviewStep
             filing={filing}
+            intakeWarnings={wizardIntakeWarnings(filing, viewer === "retail" && !filing.partnerId)}
+            onSaveReady={registerStepAction}
+            onSaveEmail={async (reviewEmail) => { await save({ reviewEmail }); }}
             onBack={goBack}
             saving={saving}
             viewer={viewer}
@@ -777,15 +685,18 @@ function Stepper({
 function EntityStep({
   filing,
   onSubmit,
-  onFormReady,
+  onContinue,
+  onSaveReady,
   saving,
 }: {
   filing: Filing;
   onSubmit: (data: EntityForm) => Promise<void>;
-  onFormReady?: (get: (() => EntityForm | null) | null) => void;
+  onContinue: () => Promise<void>;
+  onSaveReady?: RegisterStepSave;
   saving: boolean;
 }) {
   const w = useWizardText();
+  const draftFormationDate = draftIntakeFrom(filing.validationIssuesJson).llcDateIncorporated;
   const {
     register,
     handleSubmit,
@@ -794,7 +705,7 @@ function EntityStep({
     watch,
     formState: { errors },
   } = useForm<EntityForm>({
-    resolver: zodResolver(entitySchema),
+    resolver: zodResolver(entitySchema.extend({ llcZip: mailingZipSchema(filing.llcCountry) })),
     defaultValues: {
       llcName: filing.llcName ?? "",
       llcEin: filing.llcEin ?? "",
@@ -810,17 +721,14 @@ function EntityStep({
         filing.priorForm5472Filed === "not_sure"
           ? filing.priorForm5472Filed
           : null,
-      llcDateIncorporated: filing.llcDateIncorporated?.slice(0, 10) ?? "",
+      llcDateIncorporated: storedDateOnly(filing.llcDateIncorporated) ?? draftFormationDate ?? "",
       llcFormationState: filing.llcFormationState ?? "",
       llcBusinessActivity: filing.llcBusinessActivity ?? "",
       llcBusinessCode: filing.llcBusinessCode ?? "",
     },
   });
 
-  useEffect(() => {
-    onFormReady?.(() => getValues());
-    return () => onFormReady?.(null);
-  }, [getValues, onFormReady]);
+  useStepSave(() => getValues(), getValues(), onSubmit, onSaveReady);
 
   // Pre-existing activity values that aren't in the dropdown list start in
   // "Other" mode so we don't silently lose the customer's prior input.
@@ -842,7 +750,7 @@ function EntityStep({
   );
   const [codePickerOpen, setCodePickerOpen] = useState(false);
   const [activeCodeIndex, setActiveCodeIndex] = useState(0);
-  const skipNextBusinessCodeSync = useRef(false);
+  const pickedBusinessCode = useRef(Boolean(initialBusinessDescription));
   const currentBusinessCode = watch("llcBusinessCode") ?? "";
   const selectedBusinessDescription = currentBusinessCode
     ? describePbaCode(currentBusinessCode, pbaTaxYear)
@@ -860,22 +768,11 @@ function EntityStep({
   );
 
   useEffect(() => {
-    if (skipNextBusinessCodeSync.current && currentBusinessCode === "") {
-      skipNextBusinessCodeSync.current = false;
-      return;
-    }
-    skipNextBusinessCodeSync.current = false;
-    const description = currentBusinessCode
-      ? describePbaCode(currentBusinessCode, pbaTaxYear)
-      : null;
-    setBusinessCodeQuery(description ? `${currentBusinessCode} - ${description}` : currentBusinessCode);
-  }, [currentBusinessCode, pbaTaxYear]);
-
-  useEffect(() => {
     if (activeCodeIndex >= codeOptions.length) setActiveCodeIndex(Math.max(0, codeOptions.length - 1));
   }, [activeCodeIndex, codeOptions.length]);
 
   function selectBusinessCode(option: PbaCode) {
+    pickedBusinessCode.current = true;
     setValue("llcBusinessCode", option.code, { shouldValidate: true, shouldDirty: true });
     setBusinessCodeQuery(`${option.code} - ${option.description}`);
     setCodePickerOpen(false);
@@ -885,14 +782,16 @@ function EntityStep({
     if (value === "__other__") {
       setActivityIsOther(true);
       setValue("llcBusinessActivity", "", { shouldValidate: true });
-      setValue("llcBusinessCode", "", { shouldValidate: true });
       return;
     }
     setActivityIsOther(false);
     const preset = BUSINESS_ACTIVITIES.find((b) => b.activity === value);
     if (preset) {
+      const description = describePbaCode(preset.code, pbaTaxYear);
+      pickedBusinessCode.current = Boolean(description);
       setValue("llcBusinessActivity", preset.activity, { shouldValidate: true });
       setValue("llcBusinessCode", preset.code, { shouldValidate: true });
+      setBusinessCodeQuery(description ? `${preset.code} - ${description}` : preset.code);
     }
   }
 
@@ -904,7 +803,7 @@ function EntityStep({
   const isPrefilled = !!filing.llcName;
 
   return (
-    <form onSubmit={handleSubmit((data) => onSubmit(data as EntityForm))} className="space-y-5">
+    <form noValidate onSubmit={handleSubmit(onContinue, onContinue)} className="space-y-5">
       <div>
         <h2 className="text-xl font-semibold">{w("LLC information")}</h2>
         <p className="text-sm text-slate-500 mt-1">
@@ -938,23 +837,10 @@ function EntityStep({
           </>
         }
       >
-        {/* Auto-format as XX-XXXXXXX while the user types: strip everything
-            that isn't a digit, cap at 9 digits, and re-insert the dash after
-            the first two. inputMode="numeric" pops the numeric keypad on
-            mobile; maxLength includes the dash. */}
         <Input
+          {...register("llcEin")}
           inputMode="numeric"
-          maxLength={10}
-          value={watch("llcEin") ?? ""}
-          name="llcEin"
           placeholder="XX-XXXXXXX"
-          onBlur={register("llcEin").onBlur}
-          ref={register("llcEin").ref}
-          onChange={(e) => {
-            const digits = e.target.value.replace(/\D/g, "").slice(0, 9);
-            const formatted = digits.length > 2 ? `${digits.slice(0, 2)}-${digits.slice(2)}` : digits;
-            setValue("llcEin", formatted, { shouldValidate: true, shouldDirty: true });
-          }}
         />
       </Field>
       <Field label={w("Street address")} error={errors.llcAddress?.message}>
@@ -1013,13 +899,13 @@ function EntityStep({
       </fieldset>
       <Field
         label={w("Date of formation")}
-        error={errors.llcDateIncorporated?.message}
+        error={errors.llcDateIncorporated?.message && w(errors.llcDateIncorporated.message)}
         help={
           <p>
             {w("The date the state registered your LLC. Check the formation certificate or the confirmation email from the state agency (or the company that formed it for you).")}</p>
         }
       >
-        <Input type="date" {...register("llcDateIncorporated")} />
+        <Input type={draftFormationDate && !isRealDateOnly(draftFormationDate) ? "text" : "date"} {...register("llcDateIncorporated")} />
       </Field>
       {/* Optional and never blocks Continue (owner rule): a blank or unreadable
           value only shows the note below; staff confirm it after payment. */}
@@ -1112,9 +998,14 @@ function EntityStep({
             onFocus={() => setCodePickerOpen(true)}
             onBlur={() => setTimeout(() => setCodePickerOpen(false), 120)}
             onChange={(e) => {
-              setBusinessCodeQuery(e.target.value);
-              skipNextBusinessCodeSync.current = true;
-              setValue("llcBusinessCode", "", { shouldValidate: true, shouldDirty: true });
+              const query = e.target.value;
+              setBusinessCodeQuery(query);
+              if (!query || !query.startsWith(getValues("llcBusinessCode") ?? "")) {
+                pickedBusinessCode.current = false;
+              }
+              if (!pickedBusinessCode.current) {
+                setValue("llcBusinessCode", query, { shouldValidate: true, shouldDirty: true });
+              }
               setActiveCodeIndex(0);
               setCodePickerOpen(true);
             }}
@@ -1202,12 +1093,12 @@ export function ownerStepFormToPatch(
   data: OwnerStepForm,
   existingOwnerReferenceId?: string | null,
   existingOwnerName?: string | null,
-): OwnerForm & Partial<OwnerStepForm> {
+): OwnerForm & Partial<OwnerStepForm> & { ownerNameParts: { first: string; middle: string; last: string } } {
   const { ownerFirstName, ownerMiddleName, ownerLastName,
           ownerAddressStreet, ownerAddressCity, ownerAddressState,
           ownerAddressPostal, ownerAddressCountry, ...rest } = data;
   const ownerName = [ownerFirstName, ownerMiddleName, ownerLastName].filter(Boolean).join(" ");
-  const ownerAddress = [ownerAddressStreet, ownerAddressCity, ownerAddressState, ownerAddressPostal, ownerAddressCountry]
+  const ownerAddress = [ownerAddressStreet, ownerAddressCity, ownerAddressState, rest.ownerNoPostalCode ? "" : ownerAddressPostal, ownerAddressCountry]
     .filter(Boolean).join(", ");
 
   // Form 5472 requires a Reference ID when the owner has no ITIN. If the
@@ -1225,14 +1116,12 @@ export function ownerStepFormToPatch(
   } else if (!ownerItinTrim && !ownerRefTrim) {
     rest.ownerReferenceId = generateReferenceId(ownerLastName, ownerFirstName);
   }
-  if (rest.ownerHasFtin === false) {
-    rest.ownerFtin = "";
-  }
 
   // Save both the structured parts (so the form can re-hydrate them on
   // next visit) and the concatenated string (used by PDF generation).
   return {
     ownerName,
+    ownerNameParts: { first: ownerFirstName, middle: ownerMiddleName ?? "", last: ownerLastName },
     ownerAddress,
     ownerAddressStreet,
     ownerAddressCity,
@@ -1246,18 +1135,24 @@ export function ownerStepFormToPatch(
 function OwnerStep({
   filing,
   onSubmit,
-  onFormReady,
+  onContinue,
+  onSaveReady,
   onBack,
   saving,
 }: {
   filing: Filing;
   onSubmit: (data: OwnerForm & Partial<OwnerStepForm>) => Promise<void>;
-  onFormReady?: (get: (() => OwnerStepForm | null) | null) => void;
+  onContinue: () => Promise<void>;
+  onSaveReady?: RegisterStepSave;
   onBack: () => void;
   saving: boolean;
 }) {
   const w = useWizardText();
-  const nameParts = splitOwnerName(filing.ownerName);
+  const savedNameParts = draftIntakeFrom(filing.validationIssuesJson).ownerNameParts;
+  const nameParts = savedNameParts &&
+    [savedNameParts.first, savedNameParts.middle, savedNameParts.last].filter(Boolean).join(" ").trim() === filing.ownerName?.trim()
+      ? savedNameParts
+      : splitOwnerName(filing.ownerName);
   const {
     register,
     handleSubmit,
@@ -1300,17 +1195,12 @@ function OwnerStep({
       ? "This tax number length looks unusual. You can continue if it is correct."
       : null;
 
-  useEffect(() => {
-    onFormReady?.(() => getValues());
-    return () => onFormReady?.(null);
-  }, [getValues, onFormReady]);
-
-  function handleOwnerSubmit(data: OwnerStepForm) {
-    return onSubmit(ownerStepFormToPatch(data, filing.ownerReferenceId, filing.ownerName));
-  }
+  useStepSave(() => getValues(), getValues(), (data) => (
+    onSubmit(ownerStepFormToPatch(data, filing.ownerReferenceId, filing.ownerName))
+  ), onSaveReady);
 
   return (
-    <form onSubmit={handleSubmit(handleOwnerSubmit)} className="space-y-5">
+    <form noValidate onSubmit={handleSubmit(onContinue, onContinue)} className="space-y-5">
       <div>
         <h2 className="text-xl font-semibold">{w("Foreign owner information")}</h2>
         <p className="text-sm text-slate-500 mt-1">{w("As shown on your passport.")}</p>
@@ -1361,12 +1251,6 @@ function OwnerStep({
               shouldValidate: true,
               shouldDirty: true,
             });
-            if (e.target.checked) {
-              setValue("ownerAddressPostal", "", {
-                shouldValidate: true,
-                shouldDirty: true,
-              });
-            }
           }}
           className="mt-0.5 h-4 w-4 shrink-0 accent-accent"
         />
@@ -1445,16 +1329,7 @@ function OwnerStep({
               type="radio"
               value="false"
               checked={ownerHasFtin === false}
-              onChange={() => {
-                setValue("ownerHasFtin", false, {
-                  shouldValidate: true,
-                  shouldDirty: true,
-                });
-                setValue("ownerFtin", "", {
-                  shouldValidate: true,
-                  shouldDirty: true,
-                });
-              }}
+              onChange={() => setValue("ownerHasFtin", false, { shouldValidate: true, shouldDirty: true })}
               className="mt-0.5 h-4 w-4 shrink-0 accent-accent"
             />
             <span>{w("No")}</span>
@@ -1576,7 +1451,8 @@ function formatLongDate(iso: string | null | undefined): string | null {
 export function YearsStep({
   filing,
   onSubmit,
-  onFormReady,
+  onContinue,
+  onSaveReady,
   onBack,
   onEditFormationDate,
   saving,
@@ -1586,8 +1462,9 @@ export function YearsStep({
   hidePrice?: boolean;
   partnerPricing?: boolean;
   filing: Filing;
-  onSubmit: (data: YearStepSubmitData) => Promise<void>;
-  onFormReady?: (get: (() => YearStepSubmitData | null) | null) => void;
+  onSubmit: (data: YearStepSubmitData, previous: YearStepSubmitData) => Promise<void>;
+  onContinue?: () => Promise<void>;
+  onSaveReady?: RegisterStepSave;
   onBack: () => void;
   onEditFormationDate?: () => void;
   saving: boolean;
@@ -1604,9 +1481,9 @@ export function YearsStep({
   const [isFinalReturn, setIsFinalReturn] = useState(filing.isFinalReturn);
   // Dissolution date lives outside react-hook-form because the whole final-
   // return block is conditional and its rule depends on the year selection —
-  // validateDissolvedAt() is the same function the server runs, so the inline
-  // message matches the 400 the PATCH would return.
-  const [dissolvedAt, setDissolvedAt] = useState(toDateInputValue(filing.dissolvedAt));
+  // validateDissolvedAt() supplies the same warning on the server.
+  const draftIntake = draftIntakeFrom(filing.validationIssuesJson);
+  const [dissolvedAt, setDissolvedAt] = useState(storedDateOnly(filing.dissolvedAt) ?? draftIntake.dissolvedAt ?? "");
   const [dissolvedAtError, setDissolvedAtError] = useState<string | null>(null);
   // Optional supporting document: the state dissolution certificate the date
   // above is copied off. Uploaded straight to its own endpoint (not through
@@ -1623,7 +1500,7 @@ export function YearsStep({
     filing.extensionFiled ?? null,
   );
   const [extensionTransmittedAt, setExtensionTransmittedAt] = useState(
-    toDateInputValue(filing.extensionTransmittedAt),
+    storedDateOnly(filing.extensionTransmittedAt) ?? draftIntake.extensionTransmittedAt ?? "",
   );
   const [extensionMethod, setExtensionMethod] = useState(filing.extensionMethod ?? "");
   const [extensionDestination, setExtensionDestination] = useState(
@@ -1639,7 +1516,7 @@ export function YearsStep({
   const extensionAnswerYearRef = useRef<number | null>(
     filing.extensionFiled != null && filing.taxYears.length > 0
       ? Math.max(...filing.taxYears)
-      : null,
+      : draftIntake.extensionAnswerYear ?? null,
   );
   // Optional supporting document, same save-on-pick pattern as the dissolution
   // certificate above. The endpoint is owned by another lane; a 404 here just
@@ -1663,12 +1540,6 @@ export function YearsStep({
         timeZone: "UTC",
       })
     : null;
-  // Never pre-select a year the picker can't show (it used to default to last
-  // year even for an LLC formed this year, which also surfaced the 7004 block
-  // for a year that can't be filed).
-  const initialYears = (filing.taxYears.length ? filing.taxYears : [lastCompletedTaxYear]).filter((y) =>
-    allYears.includes(y),
-  );
   const {
     register,
     handleSubmit,
@@ -1678,23 +1549,25 @@ export function YearsStep({
     formState: { errors },
   } = useForm<YearScopeForm>({
     resolver: zodResolver(makeYearScopeSchema(isFinalReturn, filing.llcDateIncorporated)),
-    defaultValues: { taxYears: initialYears },
+    defaultValues: {
+      taxYears: filing.taxYears.length || draftIntake.taxYearsCleared
+        ? filing.taxYears
+        : [lastCompletedTaxYear].filter((year) => allYears.includes(year)),
+    },
   });
   const selected = watch("taxYears");
+  const editedYears = useRef<number[] | null>(null);
+  const displayedYears = Array.from(new Set([...allYears, ...selected])).sort((a, b) => a - b);
 
   function toggle(y: number, checked: boolean) {
-    const next = checked ? [...selected, y].sort((a, b) => a - b) : selected.filter((x) => x !== y);
+    const before = editedYears.current ?? selected;
+    const next = checked ? [...before, y].sort((a, b) => a - b) : before.filter((x) => x !== y);
+    editedYears.current = next;
     setValue("taxYears", next, { shouldValidate: true });
   }
 
   function toggleFinalReturn(checked: boolean) {
     setIsFinalReturn(checked);
-    // Unticking re-locks the current year. Drop it from the selection too —
-    // leaving it checked would submit a year this filing may no longer report
-    // and the server would reject the whole save with a 400.
-    if (!checked && selected.includes(currentYear)) {
-      setValue("taxYears", selected.filter((y) => y !== currentYear), { shouldValidate: true });
-    }
     // Stale error from the hidden field would otherwise keep showing.
     if (!checked) setDissolvedAtError(null);
   }
@@ -1812,6 +1685,7 @@ export function YearsStep({
     setExtensionTransmittedAt("");
     setExtensionMethod("");
     setExtensionDestination("");
+    setExtProofKey(null);
     setExtensionDateError(null);
     setExtensionAnswerError(null);
   }, [latestSelectedYear]);
@@ -1849,7 +1723,7 @@ export function YearsStep({
   // drives the determination (and the admin's review flags), so hiding it would
   // leave a stored fact influencing the outcome with no way to see or correct
   // it — and the customer would have no way to fix a mistyped 7004 date.
-  const showExtensionSection = !noFilableYearYet && (extensionWindowOpen || filing.extensionFiled != null);
+  const showExtensionSection = latestSelectedYear !== null && (extensionWindowOpen || filing.extensionFiled != null);
   // Facts that reach the shared helpers. Deliberately null whenever the
   // section isn't on screen — an answer the customer can't currently see must
   // not silently keep driving the determination after they change years.
@@ -1943,25 +1817,18 @@ export function YearsStep({
   const periodEndLabel =
     formatLongDate(dissolvedAt) ?? `December 31, ${dissolvedAtYear}`;
 
-  const getCurrentSubmitData = useCallback((): YearStepSubmitData | null => {
-    const parsed = makeYearScopeSchema(isFinalReturn, filing.llcDateIncorporated).safeParse(getValues());
-    if (!parsed.success) return null;
-    if (
-      isFinalReturn &&
-      validateDissolvedAt(
-        dissolvedAt,
-        parsed.data.taxYears,
-        filing.llcDateIncorporated,
-      )
-    ) {
-      return null;
-    }
-    if (extensionWindowOpen && extensionFiled === null) return null;
+  const getCurrentSubmitData = useCallback((): YearStepSubmitData => {
+    const taxYears = editedYears.current ?? getValues("taxYears");
+    const extensionAnswerYear = !taxYears.length && editedYears.current !== null && extensionFiled !== null
+      ? extensionAnswerYearRef.current ?? undefined
+      : undefined;
     return {
-      ...parsed.data,
+      taxYears,
+      taxYearsCleared: !taxYears.length && (editedYears.current !== null || draftIntake.taxYearsCleared) ? true : undefined,
       isFinalReturn,
       dissolvedAt: isFinalReturn ? dissolvedAt : null,
-      extension: showExtensionSection
+      extensionAnswerYear,
+      extension: showExtensionSection || extensionAnswerYear !== undefined
         ? {
             extensionFiled,
             extensionTransmittedAt:
@@ -1978,85 +1845,42 @@ export function YearsStep({
         : null,
     };
   }, [
+    draftIntake.taxYearsCleared,
     dissolvedAt,
     extensionDestination,
     extensionFiled,
     extensionMethod,
     extensionTransmittedAt,
-    extensionWindowOpen,
-    filing.llcDateIncorporated,
     getValues,
     isFinalReturn,
     showExtensionSection,
   ]);
 
-  useEffect(() => {
-    onFormReady?.(getCurrentSubmitData);
-    return () => onFormReady?.(null);
-  }, [getCurrentSubmitData, onFormReady]);
+  const saveYears = useStepSave(
+    getCurrentSubmitData,
+    { ...getCurrentSubmitData(), taxYears: filing.taxYears, taxYearsCleared: draftIntake.taxYearsCleared },
+    onSubmit,
+    onSaveReady,
+  );
+
+  async function submitYears() {
+    const data = getCurrentSubmitData();
+    setDissolvedAtError(isFinalReturn
+      ? validateDissolvedAt(data.dissolvedAt, data.taxYears, filing.llcDateIncorporated)
+      : null);
+    setExtensionAnswerError(extensionWindowOpen && extensionFiled === null
+      ? w("Tell us if you filed Form 7004 so we can confirm your deadline.")
+      : null);
+    setExtensionDateError(extensionFiled === "yes" && extensionTransmittedAt && !isRealDateOnly(extensionTransmittedAt)
+      ? w("Enter a valid Form 7004 transmission date")
+      : null);
+    await (onContinue ?? saveYears)();
+  }
 
   return (
     <form
-      onSubmit={handleSubmit(async (data) => {
-        // A final return without a dissolution date has no defined tax-year
-        // end, so don't let the wizard advance (and don't send a date the
-        // filing shouldn't carry when the box is unticked).
-        if (isFinalReturn) {
-          // Same three arguments the PATCH route passes, so the inline message
-          // matches the 400 the server would return (including the
-          // dissolved-before-formed case).
-          const err = validateDissolvedAt(
-            dissolvedAt,
-            data.taxYears,
-            filing.llcDateIncorporated,
-          );
-          if (err) {
-            setDissolvedAtError(err);
-            return;
-          }
-        }
-        setDissolvedAtError(null);
-        // The answer decides whether the return is late, and checkout now
-        // blocks on it — catching it here keeps the customer from discovering
-        // a missing answer three steps later at the payment screen. Gated on
-        // extensionWindowOpen, NOT on showExtensionSection: the section also
-        // stays visible for a stored answer outside the window, and there the
-        // server does not require one, so neither may we.
-        if (extensionWindowOpen && extensionFiled === null) {
-          setExtensionAnswerError(
-            w("Select whether you filed Form 7004 — it decides whether your return is late."),
-          );
-          return;
-        }
-        setExtensionAnswerError(null);
-        setExtensionDateError(null);
-        await onSubmit({
-          ...data,
-          isFinalReturn,
-          dissolvedAt: isFinalReturn ? dissolvedAt : null,
-          // Only sent when the question was actually on screen. When it wasn't,
-          // this save has NO OPINION about the extension: the caller omits the
-          // four fields, and the stored facts survive untouched. (The old code
-          // sent nulls here, which erased a customer's recorded 7004 on every
-          // later re-save once the extension window had closed.) Cross-year
-          // leakage is handled separately, by the reset effect above.
-          extension: showExtensionSection
-            ? {
-                extensionFiled,
-                extensionTransmittedAt:
-                  extensionFiled === "yes" && extensionTransmittedAt
-                    ? extensionTransmittedAt
-                    : null,
-                extensionMethod:
-                  extensionFiled === "yes" && extensionMethod ? extensionMethod : null,
-                extensionDestination:
-                  extensionFiled === "yes" && extensionDestination
-                    ? extensionDestination
-                    : null,
-              }
-            : null,
-        });
-      })}
+      noValidate
+      onSubmit={handleSubmit(submitYears, submitYears)}
       className="space-y-5"
     >
       <div>
@@ -2080,7 +1904,7 @@ export function YearsStep({
         </div>
       )}
       <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
-        {allYears.map((y) => {
+        {displayedYears.map((y) => {
           const checked = selected.includes(y);
           return (
             <label
@@ -2100,7 +1924,13 @@ export function YearsStep({
           );
         })}
       </div>
-      {errors.taxYears && <p className="text-xs text-red-600">{errors.taxYears.message}</p>}
+      {selected.length === 0 && errors.taxYears && <p className="text-xs text-amber-800">{w("Select at least one year")}</p>}
+      {formationYear !== null && selected.some((year) => year < formationYear) && (
+        <p className="text-xs text-amber-800">{w(YEAR_BEFORE_FORMATION_MESSAGE, { v0: formationYear })}</p>
+      )}
+      {!isFinalReturn && selected.includes(currentYear) && (
+        <p className="text-xs text-amber-800">{w("The current tax year can only be filed early as a final return.")}</p>
+      )}
       <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
         <label className="flex items-start gap-2 cursor-pointer">
           <input
@@ -2124,10 +1954,10 @@ export function YearsStep({
               // certificate instead of a dashboard.
               label={w("Effective date of dissolution — as shown on your Certificate of Cancellation / Dissolution")}
               hint={w("Use the date printed on the state certificate, not the date your formation/closure service marked the task complete — the two can differ.")}
-              error={dissolvedAtError ?? undefined}
+                error={dissolvedAtError ? w(dissolvedAtError) : undefined}
             >
               <Input
-                type="date"
+                type={dissolvedAt && !isRealDateOnly(dissolvedAt) ? "text" : "date"}
                 value={dissolvedAt}
                 onChange={(e) => {
                   setDissolvedAt(e.target.value);
@@ -2257,7 +2087,7 @@ export function YearsStep({
                 error={extensionDateError ?? undefined}
               >
                 <Input
-                  type="date"
+                  type={extensionTransmittedAt && !isRealDateOnly(extensionTransmittedAt) ? "text" : "date"}
                   value={extensionTransmittedAt}
                   onChange={(e) => {
                     setExtensionTransmittedAt(e.target.value);
