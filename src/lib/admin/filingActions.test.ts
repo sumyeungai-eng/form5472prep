@@ -118,6 +118,7 @@ import {
   WEB_ADMIN_ONLY_FILING_ACTIONS,
 } from "./filingActions";
 import { filingToPackageInput } from "@/lib/pdf/packageInput";
+import { generatePackage as mockedGeneratePackage } from "@/lib/pdf/generatePackage";
 
 describe("SIDE_EFFECTING_ACTIONS", () => {
   it("contains exactly the externally side-effecting filing actions", () => {
@@ -871,7 +872,7 @@ describe("updateYearField", () => {
     ).rejects.toMatchObject({ status: 400 });
   });
 
-  it("P0-4: saves partial Part V line items (staff see A38, not a 400) and clears 'no transactions'", async () => {
+  it("saves a complete staff Part V line item and clears 'no transactions'", async () => {
     db.findUnique.mockResolvedValue(filing);
     db.yearFindUnique.mockResolvedValue({ id: "year_2025", reportableTransactions: [], noReportableTransactions: true });
     await runFilingAction(
@@ -880,15 +881,162 @@ describe("updateYearField", () => {
       {
         taxYear: 2025,
         field: "reportableTransactions",
-        value: JSON.stringify([{ description: "Mailroom", amountInput: "", category: "other", currency: "eur" }]),
+        value: JSON.stringify([{ date: "2025-01-10", description: "Mailroom", amountInput: "25", category: "other" }]),
       },
       { adminId: "admin_1" },
     );
     const data = (db.yearUpdate.mock.calls[0][0] as { data: Record<string, unknown> }).data;
-    expect(data.reportableTransactions).toEqual([{ date: "", description: "Mailroom", amountCents: null, category: "other", currency: "EUR" }]);
+    expect(data.reportableTransactions).toEqual([{ id: expect.any(String), date: "2025-01-10", description: "Mailroom", amountCents: 2500, amountInput: "25", category: "other" }]);
     expect(data.noReportableTransactions).toBe(false);
     const fields = db.createLog.mock.calls.map((c) => (c[0] as { data: { field: string } }).data.field);
     expect(fields).toContain("year:2025:reportableTransactions");
+  });
+
+  it("checks new and changed Part V fields, while keeping an invalid legacy amount verbatim", async () => {
+    db.findUnique.mockResolvedValue(filing);
+    const legacy = {
+      date: "", description: "", category: "contribution", amountCents: null,
+      amountInput: "x".repeat(80), originalAmountInput: "y".repeat(80),
+    };
+    const existing = { ...legacy, id: "legacy:2025:reportableTransactions:0" };
+    const complete = { date: "2025-01-10", description: "Shares", category: "contribution", amountCents: 100 };
+    db.yearFindUnique.mockResolvedValue({ id: "year_2025", reportableTransactions: [legacy] });
+    const save = (value: unknown[]) => runFilingAction("filing_1", "updateYearField", {
+      taxYear: 2025, field: "reportableTransactions", value,
+    }, { adminId: "admin_1" });
+    await expect(save([existing, { ...complete, amountInput: "1e2" }])).rejects.toMatchObject({ status: 400 });
+    await expect(save([{ ...existing, amountInput: "1e2" }])).rejects.toMatchObject({ status: 400 });
+    await expect(save([{ ...existing, description: "Shares" }])).resolves.toMatchObject({
+      savedYearRows: [{ ...existing, description: "Shares" }],
+    });
+    expect(db.yearUpdate).toHaveBeenCalledOnce();
+  });
+
+  it.each(["reportableTransactions", "nonCashTransfers"])("rejects a staff row ID containing NUL in %s", async (field) => {
+    db.findUnique.mockResolvedValue(filing);
+    db.yearFindUnique.mockResolvedValue({ id: "year_2025" });
+    await expect(runFilingAction("filing_1", "updateYearField", {
+      taxYear: 2025, field, value: [{ id: "row\0id" }],
+    }, { adminId: "admin_1" })).rejects.toMatchObject({ status: 400 });
+    expect(db.yearUpdate).not.toHaveBeenCalled();
+  });
+
+  it("saves staff edits alongside shortened non-cash drafts and clears only the flags for edited text", async () => {
+    db.findUnique.mockResolvedValue(filing);
+    const complete = {
+      id: "complete",
+      date: "2025-01-10", direction: "in", description: "Shares", valuationMethod: "Market quote",
+      fairMarketValueCents: 100, alsoInPartV: false,
+    };
+    const shortened = {
+      ...complete, id: "shortened", description: "股".repeat(333), valuationMethod: "V".repeat(1000),
+      fairMarketValueCents: null, fairMarketValueInput: "9".repeat(64),
+      textTruncated: true, textTruncatedFields: ["description", "valuationMethod"], fairMarketValueTruncated: true,
+    };
+    db.yearFindUnique.mockResolvedValue({ id: "year_2025", nonCashTransfers: [shortened, complete] });
+    const save = (rows: unknown) => runFilingAction("filing_1", "updateYearField", {
+      taxYear: 2025, field: "nonCashTransfers", value: JSON.stringify(rows),
+    }, { adminId: "admin_1" });
+    const saved = () => (db.yearUpdate.mock.lastCall?.[0] as { data: { nonCashTransfers: unknown } }).data.nonCashTransfers;
+    const editedOther = { ...complete, description: "Equipment" };
+    await expect(save([shortened, editedOther])).resolves.toMatchObject({ ok: true });
+    expect(saved()).toEqual([shortened, editedOther]);
+
+    const inserted = { ...complete, id: "inserted", valuationMethod: shortened.valuationMethod };
+    await expect(save([inserted, shortened, complete])).resolves.toMatchObject({ ok: true });
+    expect(saved()).toEqual([inserted, shortened, complete]);
+
+    await expect(save([{ ...shortened, description: `${shortened.description} `, textTruncated: false }, complete]))
+      .resolves.toMatchObject({ ok: true });
+    expect(saved()).toEqual([shortened, complete]);
+
+    const editedDescription = { ...shortened, description: "Company stock" };
+    await expect(save([editedDescription, complete])).resolves.toMatchObject({ ok: true });
+    expect(saved()).toEqual([
+      { ...editedDescription, textTruncatedFields: ["valuationMethod"] }, complete,
+    ]);
+
+    const corrected = { ...editedDescription, valuationMethod: "Broker statement", fairMarketValueCents: 500, fairMarketValueInput: "" };
+    await expect(save([corrected, complete])).resolves.toMatchObject({ ok: true });
+    expect(saved()).toEqual([
+      { ...complete, id: shortened.id, description: "Company stock", valuationMethod: "Broker statement", fairMarketValueCents: 500, fairMarketValueInput: "" },
+      complete,
+    ]);
+
+    const legacy = { ...complete, description: shortened.description, textTruncated: true };
+    db.yearFindUnique.mockResolvedValue({ id: "year_2025", nonCashTransfers: [legacy] });
+    await expect(save([{ ...legacy, date: "2025-01-11", textTruncated: undefined }])).resolves.toMatchObject({ ok: true });
+    expect(saved()).toEqual([{ ...legacy, date: "2025-01-11" }]);
+    await expect(save([{ ...legacy, valuationMethod: "Broker statement" }])).resolves.toMatchObject({ ok: true });
+    expect(saved()).toEqual([{ ...complete, description: legacy.description, valuationMethod: "Broker statement" }]);
+  });
+
+  it("keeps Part V amount flags on unrelated staff edits and clears a flag when its input changes", async () => {
+    db.findUnique.mockResolvedValue(filing);
+    const shortened = {
+      id: "shortened", date: "2025-01-10", description: "Equipment", category: "contribution", amountCents: null,
+      amountInput: "1".repeat(64), amountInputTruncated: true,
+      originalAmountInput: "2".repeat(64), originalAmountInputTruncated: true,
+    };
+    const complete = { id: "complete", date: "2025-01-10", description: "Shares", category: "contribution", amountCents: 100 };
+    db.yearFindUnique.mockResolvedValue({ id: "year_2025", reportableTransactions: [shortened, complete] });
+    const save = (rows: unknown) => runFilingAction("filing_1", "updateYearField", {
+      taxYear: 2025, field: "reportableTransactions", value: JSON.stringify(rows),
+    }, { adminId: "admin_1" });
+    const saved = () => (db.yearUpdate.mock.lastCall?.[0] as { data: { reportableTransactions: unknown[] } }).data.reportableTransactions;
+    const editedOther = { ...complete, description: "Company stock" };
+    await expect(save([shortened, editedOther])).resolves.toMatchObject({ ok: true });
+    expect(saved()).toEqual([shortened, editedOther]);
+
+    const editedAmount = { ...shortened, amountInput: "5", amountCents: 500 };
+    await expect(save([editedAmount, complete])).resolves.toMatchObject({ ok: true });
+    expect(saved()[0]).toMatchObject({ amountCents: 500, amountInput: "5", originalAmountInputTruncated: true });
+    expect(saved()[0]).not.toHaveProperty("amountInputTruncated");
+
+    db.yearFindUnique.mockResolvedValue({ id: "year_2025", reportableTransactions: [complete, shortened] });
+    const moved = { ...shortened, date: "2025-01-11" };
+    await expect(save([{ ...moved, amountInputTruncated: undefined, originalAmountInputTruncated: undefined }]))
+      .resolves.toMatchObject({ ok: true });
+    expect(saved()).toEqual([moved]);
+  });
+
+  it("lets staff edit the description of a legacy Part V row with missing amount and date keys", async () => {
+    db.findUnique.mockResolvedValue(filing);
+    const legacy = { description: "Old description", category: "contribution" };
+    db.yearFindUnique.mockResolvedValue({ id: "year_2025", reportableTransactions: [legacy] });
+    await expect(runFilingAction("filing_1", "updateYearField", {
+      taxYear: 2025, field: "reportableTransactions",
+      value: [{ ...legacy, id: "legacy:2025:reportableTransactions:0", description: "New description", amountCents: null, date: "" }],
+    }, { adminId: "admin_1" })).resolves.toMatchObject({ ok: true, savedYearRows: [{
+      id: "legacy:2025:reportableTransactions:0", description: "New description", amountCents: null, date: "",
+    }] });
+  });
+
+  it("lets staff fix one field on an incomplete transfer and checks the same blanks on a new row", async () => {
+    db.findUnique.mockResolvedValue(filing);
+    const incomplete = { date: "", direction: "in", description: "", valuationMethod: null, fairMarketValueCents: null };
+    const id = "legacy:2025:nonCashTransfers:0";
+    db.yearFindUnique.mockResolvedValue({ id: "year_2025", nonCashTransfers: [incomplete] });
+    const save = (value: unknown[]) => runFilingAction("filing_1", "updateYearField", {
+      taxYear: 2025, field: "nonCashTransfers", value,
+    }, { adminId: "admin_1" });
+    const edited = { ...incomplete, id, description: "Shares", valuationMethod: "   " };
+    await expect(save([edited])).resolves.toMatchObject({ ok: true, savedYearRows: [edited] });
+    await expect(save([{ ...edited, id: "new-copy" }, edited])).rejects.toMatchObject({ status: 400 });
+    expect(db.yearUpdate).toHaveBeenCalledOnce();
+  });
+
+  it("clips both edited staff amount inputs to 64 characters before saving", async () => {
+    db.findUnique.mockResolvedValue(filing);
+    const prefix = "42".padEnd(64);
+    const shortened = {
+      id: "shortened", amountInput: prefix, originalAmountInput: prefix,
+      amountCents: null, amountInputTruncated: true, originalAmountInputTruncated: true,
+    };
+    db.yearFindUnique.mockResolvedValue({ id: "year_2025", reportableTransactions: [shortened] });
+    const value = [{ ...shortened, amountInput: prefix + "9", originalAmountInput: prefix + "8" }];
+    const result = await runFilingAction("filing_1", "updateYearField", { taxYear: 2025, field: "reportableTransactions", value }, { adminId: "admin_1" });
+    expect(result).toMatchObject({ savedYearRows: [shortened] });
   });
 
   it("P0-4: Convert to line items moves legacy owner-paid costs in one write, logged", async () => {
@@ -909,7 +1057,7 @@ describe("updateYearField", () => {
     const data = (db.yearUpdate.mock.calls[0][0] as { data: Record<string, unknown> }).data;
     expect(data.ownerPaidCosts).toEqual([]);
     expect(data.reportableTransactions).toEqual([
-      { date: "2025-01-10", description: "Capital", amountCents: 1_000_00, category: "contribution" },
+      { id: "legacy:2025:reportableTransactions:0", date: "2025-01-10", description: "Capital", amountCents: 1_000_00, category: "contribution" },
       expect.objectContaining({ date: "2025-02-01", description: "Registered agent fee", amountCents: 49_00, paidVia: "OWNER_PAID_PERSONALLY" }),
       expect.objectContaining({ date: "2025-02-02", description: "Initial bank funding", amountCents: 500_00, paidVia: "TRANSFER" }),
     ]);
@@ -2026,6 +2174,110 @@ describe("pre-flight workflow", () => {
     ]);
   });
 
+  it("keeps a saved draft warning as W48 on a staff rerun and checks blank EIN and ZIP", async () => {
+    const { generatePackage } = await vi.importActual<typeof import("@/lib/pdf/generatePackage")>("@/lib/pdf/generatePackage");
+    const { runPreflight } = await vi.importActual<typeof import("@/lib/pdf/preflight")>("@/lib/pdf/preflight");
+    db.findUnique.mockImplementation(async ({ select }: { select: Record<string, unknown> }) => {
+      if (select.status) return filingRow;
+      return {
+        ...PACKAGE_FILING,
+        llcEin: null,
+        llcZip: null,
+        ...(select.validationIssuesJson ? {
+          validationIssuesJson: {
+            customerDraft: { eligibilityAnswers: { isForeignOwnedSmllc: "not_sure", isMultiMember: false, hasEin: true } },
+          },
+        } : {}),
+      };
+    });
+    vi.mocked(mockedGeneratePackage).mockImplementationOnce((input) =>
+      generatePackage(input, new Date("2026-03-31")));
+    pdf.runPreflight.mockImplementationOnce((...args: unknown[]) =>
+      runPreflight(...args as Parameters<typeof runPreflight>));
+
+    const warning = { id: "W48", message: "Confirm that this filing is for a foreign-owned U.S. single-member LLC." };
+    const result = await runFilingAction("filing_1", "rerunPreflight", {}, { adminId: "admin_1" });
+    expect(result).toMatchObject({
+      ran: true, status: "failed", warnings: expect.arrayContaining([warning]),
+      failures: expect.arrayContaining([expect.objectContaining({ id: "A53" }), expect.objectContaining({ id: "A54" })]),
+    });
+    expect(updates().at(-1)).toMatchObject({ preflightWarnings: expect.arrayContaining([warning]) });
+  }, 20_000);
+
+  it("keeps W48 when staff delete the first transfer and edit the surviving transfer's date", async () => {
+    const { generatePackage } = await vi.importActual<typeof import("@/lib/pdf/generatePackage")>("@/lib/pdf/generatePackage");
+    const { runPreflight } = await vi.importActual<typeof import("@/lib/pdf/preflight")>("@/lib/pdf/preflight");
+    const first = {
+      date: "2025-01-10", direction: "in", description: "Shares", valuationMethod: "Market quote",
+      fairMarketValueCents: 100, alsoInPartV: false,
+      textTruncated: true, textTruncatedFields: ["valuationMethod"],
+    };
+    const second = { ...first, description: "股".repeat(333), textTruncated: true, textTruncatedFields: ["description"] };
+    const id = "legacy:2025:nonCashTransfers:1";
+    const year = { id: "year_2025", taxYear: 2025, totalAssetsYearEnd: 0, contributions: 0, distributions: 0 };
+    db.yearFindUnique.mockResolvedValue({ ...year, nonCashTransfers: [first, second] });
+    db.findUnique.mockImplementation(async ({ select }: { select: Record<string, unknown> }) => {
+      if (select.status) return filingRow;
+      const saved = db.yearUpdate.mock.lastCall?.[0] as { data: { nonCashTransfers: unknown } } | undefined;
+      return { ...PACKAGE_FILING, yearData: [{ ...year, nonCashTransfers: saved?.data.nonCashTransfers }] };
+    });
+    vi.mocked(mockedGeneratePackage).mockImplementationOnce((input) => generatePackage(input, new Date("2026-03-31")));
+    pdf.runPreflight.mockImplementationOnce((...args: unknown[]) => runPreflight(...args as Parameters<typeof runPreflight>));
+
+    const result = await runFilingAction("filing_1", "updateYearField", {
+      taxYear: 2025, field: "nonCashTransfers", value: JSON.stringify([{
+        ...second, id, date: "2025-01-11", textTruncated: undefined, textTruncatedFields: undefined,
+      }]),
+    }, { adminId: "admin_1" });
+    expect(db.yearUpdate).toHaveBeenCalledWith(expect.objectContaining({
+      data: { nonCashTransfers: [{ ...second, id, date: "2025-01-11" }] },
+    }));
+    expect(result).toMatchObject({ preflight: { warnings: expect.arrayContaining([
+      { id: "W48", message: "Tax year 2025, non-cash transfer row 1: Transfer text was shortened." },
+    ]) } });
+  }, 20_000);
+
+  it("keeps Part V amount flags and W48 on their IDs when other rows have the same trimmed amount or are blank", async () => {
+    const { generatePackage } = await vi.importActual<typeof import("@/lib/pdf/generatePackage")>("@/lib/pdf/generatePackage");
+    const { runPreflight } = await vi.importActual<typeof import("@/lib/pdf/preflight")>("@/lib/pdf/preflight");
+    const base = { date: "2025-01-10", description: "Equipment", category: "contribution" };
+    const missing = { ...base, id: "flagged-blank", amountCents: null, amountInputTruncated: true };
+    const clipped = {
+      ...base, id: "flagged-20", amountCents: null, amountInput: "20 ", amountInputTruncated: true,
+      originalAmountInput: "100".padEnd(64), originalAmountInputTruncated: true, currency: "EUR",
+    };
+    const valid = { ...base, id: "valid-20", amountInput: "20", amountCents: 2000 };
+    const blankRows = [undefined, null, "", "  "].map((amountInput, index) => ({
+      ...base, id: `valid-blank-${index}`, amountCents: 200, amountInput,
+    }));
+    const year = { id: "year_2025", taxYear: 2025, totalAssetsYearEnd: 0, contributions: 0, distributions: 0 };
+    db.yearFindUnique.mockResolvedValue({ ...year, reportableTransactions: [missing, clipped, valid, ...blankRows] });
+    db.findUnique.mockImplementation(async ({ select }: { select: Record<string, unknown> }) => {
+      if (select.status) return filingRow;
+      const saved = db.yearUpdate.mock.lastCall?.[0] as { data: { reportableTransactions: unknown } } | undefined;
+      return { ...PACKAGE_FILING, yearData: [{ ...year, reportableTransactions: saved?.data.reportableTransactions }] };
+    });
+    vi.mocked(mockedGeneratePackage).mockImplementationOnce((input) => generatePackage(input, new Date("2026-03-31")));
+    pdf.runPreflight.mockImplementationOnce((...args: unknown[]) => runPreflight(...args as Parameters<typeof runPreflight>));
+
+    const edited = { ...clipped, amountInput: "20", originalAmountInput: clipped.originalAmountInput.slice(0, -1) };
+    const result = await runFilingAction("filing_1", "updateYearField", {
+      taxYear: 2025, field: "reportableTransactions",
+      value: JSON.stringify([{ ...valid, description: "Shares" }, ...blankRows, missing, edited]),
+    }, { adminId: "admin_1" });
+    const { reportableTransactions } = (db.yearUpdate.mock.lastCall?.[0] as { data: { reportableTransactions: unknown[] } }).data;
+    expect(reportableTransactions[0]).toEqual({ ...valid, description: "Shares" });
+    expect(reportableTransactions.at(-2)).toEqual(missing);
+    expect(reportableTransactions.at(-1)).toEqual(edited);
+    for (const saved of reportableTransactions.slice(1, -2)) {
+      expect(saved).toMatchObject({ amountCents: 200 });
+      expect(saved).not.toHaveProperty("amountInputTruncated");
+    }
+    expect(result).toMatchObject({ preflight: { warnings: expect.arrayContaining([
+      { id: "W48", message: "Tax year 2025: A transaction amount was shortened. Confirm the amount in USD." },
+    ]) } });
+  }, 20_000);
+
   it("refuses to re-run for an unpaid draft or a filing missing package fields", async () => {
     givenFiling({ status: "DRAFT" });
     await expect(runFilingAction("filing_1", "rerunPreflight", {}, { adminId: "admin_1" })).rejects.toMatchObject({
@@ -2034,7 +2286,7 @@ describe("pre-flight workflow", () => {
     });
 
     db.findUnique.mockImplementation(async (args: { select?: Record<string, unknown> }) =>
-      args?.select && "status" in args.select ? filingRow : { ...PACKAGE_FILING, llcEin: null },
+      args?.select && "status" in args.select ? filingRow : { ...PACKAGE_FILING, llcName: null },
     );
     await expect(runFilingAction("filing_1", "rerunPreflight", {}, { adminId: "admin_1" })).rejects.toMatchObject({
       status: 400,

@@ -14,7 +14,7 @@ import { putPdf } from "@/lib/storage";
 import { newUnsignedPdfKey } from "@/lib/pdf/packageKeys";
 import { sendOrderConfirmationEmail, sendNewOrderAdminEmail } from "@/lib/email";
 import { makeMagicLink } from "@/lib/magicLink";
-import { effectiveDueDateUtc, extensionUnclear, formatDueDate } from "@/lib/schemas";
+import { checkoutEmailSchema, effectiveDueDateUtc, extensionUnclear, formatDueDate } from "@/lib/schemas";
 import { filingCompletionIssues, requiresReasonableCause } from "@/lib/completeness";
 import { brandForFiling } from "@/lib/partnerBrand";
 import { createBrandedSession } from "@/lib/stripeCheckoutBranding";
@@ -22,15 +22,9 @@ import { stampPaidAt } from "@/lib/paidAt";
 
 export async function POST(req: Request) {
   const { filingId, email } = await req.json();
-  // A partner's filing is paid by the partner and takes the receipt address
-  // from their session, so only retail filings need a body email.
-  const emailOk = typeof email === "string" && email.includes("@");
-  if (!emailOk && typeof filingId !== "string")
-    return NextResponse.json({ error: "Email required" }, { status: 400 });
-
+  if (typeof filingId !== "string") return NextResponse.json({ error: "Not found" }, { status: 404 });
+  const typedEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
   const filing = await getOwnedFiling(filingId);
-  if (!emailOk && !filing?.partnerId)
-    return NextResponse.json({ error: "Email required" }, { status: 400 });
   if (!filing) return NextResponse.json({ error: "Not found" }, { status: 404 });
   if (filing.status !== "DRAFT")
     return NextResponse.json({ error: "Already paid" }, { status: 409 });
@@ -47,21 +41,8 @@ export async function POST(req: Request) {
   });
   const yearDataRows = filingYearData?.yearData ?? [];
 
-  // Completeness gate — the desktop sidebar lets a user jump straight to Review,
-  // so refuse to charge for an incomplete filing (which would otherwise pay,
-  // skip PDF generation, and strand them in PAID with no product). The rules
-  // live in @/lib/completeness so the admin drafts view can flag exactly the
-  // drafts this gate would accept.
-  const completionIssues = filingCompletionIssues(
-    filing,
-    yearDataRows,
-  );
-  if (completionIssues.length > 0) {
-    return NextResponse.json(
-      { error: "Filing is incomplete — please finish all steps before paying.", issues: completionIssues },
-      { status: 400 },
-    );
-  }
+  const issues = filingCompletionIssues(filing, yearDataRows);
+  const warnings = issues.length > 0 ? { warnings: issues } : {};
 
   // Tier is pre-selected at /pricing (or /start?tier=), changeable by the
   // customer on the wizard's Review step, and stored on Filing.tier. Standard
@@ -97,8 +78,7 @@ export async function POST(req: Request) {
   // payment UI + admin views never branch into the legacy "self-fax" path.
   //
   // The same update re-pins isDiirsp when the live verdict disagrees with what
-  // the wizard last stored. The completeness gate above already refuses to
-  // charge on the FRESH classification, but everything downstream of payment
+  // the wizard last stored. Everything downstream of payment
   // (Stripe webhook, PDF generation, the emails) reads the stored column — so a
   // draft that went delinquent while it sat, or one that a Form 7004 answer
   // just rescued, would otherwise produce a package classified by a stale flag.
@@ -123,7 +103,7 @@ export async function POST(req: Request) {
     const decision = await preparePreviousCheckout(
       filing.stripeSessionId, expectedChargeCents, stripe().checkout.sessions, console.warn,
     );
-    if (decision.action === "reuse") return NextResponse.json({ url: decision.url });
+    if (decision.action === "reuse") return NextResponse.json({ url: decision.url, ...warnings });
     if (decision.action === "processing") {
       return NextResponse.json(
         { error: "Your payment is being processed. Please wait before trying again." },
@@ -132,16 +112,23 @@ export async function POST(req: Request) {
     }
   }
 
-  // Bind the filing to the email before payment so the Stripe webhook can
-  // look up the user and email the magic link even if the cookie is lost.
-  let user: Awaited<ReturnType<typeof bindFilingToEmail>>;
+  // Use Stripe's email check before binding a typed retail address.
+  const stripeEmail = checkoutEmailSchema.safeParse(payingPartner?.email ?? typedEmail);
+  const receiptEmail = payingPartner?.email ?? (stripeEmail.success ? stripeEmail.data : undefined);
+  let userId = filing.userId;
+  // Without email binding, recheck ownership before creating the Stripe session.
+  if (!receiptEmail && !(await getOwnedFiling(filing.id))) {
+    return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
   try {
-    // Partner filing: keep the client already bound to it; only bind the
-    // partner's own email when no user is attached yet (webhook needs one).
-    const existing = payingPartner && filing.userId
-      ? await prisma.user.findUnique({ where: { id: filing.userId } })
-      : null;
-    user = existing ?? (await bindFilingToEmail(filing.id, payingPartner ? payingPartner.email : email));
+    if (receiptEmail) {
+      // A partner's existing client stays bound to the filing.
+      const existing = payingPartner && userId
+        ? await prisma.user.findUnique({ where: { id: userId } })
+        : null;
+      const user = existing ?? await bindFilingToEmail(filing.id, receiptEmail);
+      userId = user.id;
+    }
   } catch (err) {
     if (err instanceof FilingAccessLostError) {
       return NextResponse.json({ error: "Not found" }, { status: 404 });
@@ -285,7 +272,7 @@ export async function POST(req: Request) {
     } catch (err) {
       console.error("[checkout test] admin new-order email failed", err);
     }
-    return NextResponse.json({ url: `${env.appUrl}/filings/${filing.id}?paid=1` });
+    return NextResponse.json({ url: `${env.appUrl}/filings/${filing.id}?paid=1`, ...warnings });
   }
 
   const lineItems = [
@@ -298,7 +285,7 @@ export async function POST(req: Request) {
           // The turnaround is the ONLY thing the tier buys, so it has to be on
           // the Checkout page and the receipt — otherwise an Express customer
           // has nothing on paper saying what the extra money was for.
-          description: `Filing for ${filing.llcName ?? "your LLC"}, ${filing.taxYears.join(", ") || "tax year"}. ${tier.subtitle}. IRS fax delivery included.`,
+          description: `Filing for ${filing.llcName?.trim().slice(0, 200) || "your LLC"}, ${filing.taxYears.join(", ") || "tax year"}. ${tier.subtitle}. IRS fax delivery included.`,
           images: [`${env.appUrl}/brand/product-5472.png`],
         },
       },
@@ -365,14 +352,14 @@ export async function POST(req: Request) {
     {
       mode: "payment",
       payment_method_types: ["card"],
-      customer_email: payingPartner ? payingPartner.email : user.email,
+      ...(stripeEmail.success ? { customer_email: stripeEmail.data } : {}),
       line_items: lineItems,
       // `discounts` and `allow_promotion_codes` are mutually exclusive in
       // Stripe — only ever set one of them (we never set the latter).
       ...(discounts ? { discounts } : {}),
       success_url: `${env.appUrl}/filings/${filing.id}?paid=1`,
       cancel_url: `${env.appUrl}/filings/${filing.id}/edit`,
-      metadata: { filingId: filing.id, userId: user.id, ...(payingPartner ? { partnerId: payingPartner.id } : {}) },
+      metadata: { filingId: filing.id, ...(userId ? { userId } : {}), ...(payingPartner ? { partnerId: payingPartner.id } : {}) },
     },
     // Idempotency key scoped to the filing + its priced inputs (discount
     // included, so a promo and non-promo session for the same filing can never
@@ -391,7 +378,7 @@ export async function POST(req: Request) {
     data: { stripeSessionId: session.id },
   });
 
-  return NextResponse.json({ url: session.url });
+  return NextResponse.json({ url: session.url, ...warnings });
 }
 
 // "tax year 2025", "tax years 2023-2025" for consecutive years, "tax years 2022, 2024" otherwise.

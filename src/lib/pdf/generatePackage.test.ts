@@ -34,6 +34,7 @@ import {
 } from "./generatePackage";
 import { runPreflight } from "./preflight";
 import { filingToPackageInput } from "./packageInput";
+import { toPartVRow } from "@/lib/partV";
 import {
   F1,
   F2,
@@ -61,6 +62,206 @@ const IRS_MAIL_ADDRESS_DISPLAY_LINES = [
   "Attn: PIN Unit",
   "Ogden, UT 84201",
 ] as const;
+
+it("generates the webhook package from malformed draft fields and leaves findings for staff", async () => {
+  const input = filingToPackageInput({
+    ...F11,
+    llcName: "Draft 王 LLC",
+    llcEin: "typed EIN 1234567890",
+    llcZip: "82x",
+    llcBusinessCode: "bad code",
+    llcDateIncorporated: "not a date",
+    taxYears: [2025],
+    isFinalReturn: true,
+    dissolvedAt: "invalid date",
+    extensionFiled: null,
+    validationIssuesJson: { customerDraft: {
+      llcDateIncorporated: "not a date",
+      extensionTransmittedAt: "2026-02-31",
+      annualAmounts: { "2025": { totalAssetsYearEnd: "100-200" } },
+      truncatedTextFields: ["yearData.2025.rcsWhenLearned"],
+    } },
+    yearData: F11.yearData.filter(({ taxYear }) => taxYear === 2025).map((year) => ({ ...year, totalAssetsYearEnd: 0 })),
+  });
+  const result = await generatePackage(input, new Date("2026-09-21T12:00:00Z"));
+  const findings = await runPreflight(result.record, result.bytes);
+  expect(result.record.llcEin).toBe("");
+  expect(input.llcZip).toBe("");
+  expect(result.record.formationDate).toBeNull();
+  expect(result.record.dissolutionDate).toBeNull();
+  expect(findings.failures.map(({ id }) => id)).toContain("A05");
+  expect(findings.failures.map(({ id }) => id)).toContain("A53");
+  expect(findings.warnings.filter(({ id }) => id === "W48").map(({ message }) => message)).toEqual(expect.arrayContaining([
+    "Confirm the LLC's EIN.",
+    'Confirm the LLC formation date. Entered: "not a date".',
+    "Confirm the LLC mailing ZIP code.",
+    'Confirm the Form 7004 transmission date. Entered: "2026-02-31".',
+    'Tax year 2025: Confirm the year-end assets amount. Entered: "100-200".',
+    "Tax year 2025, rcsWhenLearned: This answer was shortened to 20,000 characters.",
+    "Confirm whether the customer filed Form 7004.",
+  ]));
+}, PDF_TIMEOUT);
+
+it("requires a ZIP for the printed U.S. address and allows a foreign mailing address without one", async () => {
+  const blank = { ...F1, llcEin: null, llcZip: null };
+  const us = await generatePackage(filingToPackageInput(blank), finalisedAt);
+  expect((await runPreflight(us.record, us.bytes)).failures.map(({ id }) => id))
+    .toEqual(expect.arrayContaining(["A53", "A54"]));
+
+  const foreign = await generatePackage(filingToPackageInput({
+    ...blank,
+    llcAddressIsRegisteredAgentOnly: true,
+    ownerAddressCountry: "Hong Kong",
+    ownerAddressPostal: null,
+    ownerNoPostalCode: true,
+  }), finalisedAt);
+  const ids = (await runPreflight(foreign.record, foreign.bytes)).failures.map(({ id }) => id);
+  expect(ids).toContain("A53");
+  expect(ids).not.toContain("A54");
+
+  const canadianInput = filingToPackageInput({ ...F1, llcCountry: "Canadian", llcZip: "K1A 0B1" });
+  expect(canadianInput.llcZip).toBe("K1A 0B1");
+  expect(canadianInput.intakeWarnings ?? []).not.toContain("Confirm the LLC mailing ZIP code.");
+  const canadian = await generatePackage(canadianInput, finalisedAt);
+  expect(canadian.record.taxYears[0].form1120.fields).toContainEqual(expect.objectContaining({ value: "K1A 0B1" }));
+  expect((await runPreflight(canadian.record, canadian.bytes)).failures.map(({ id }) => id)).not.toContain("A54");
+}, PDF_TIMEOUT);
+
+it("flags a conflicting annual total, a shortened draft and a shortened Part V amount for staff", async () => {
+  const malformed = "100" + " ".repeat(1_000) + "-200";
+  const shortened = toPartVRow({
+    date: "2025-05-04", description: "Other transfer", category: "other", amountInput: malformed,
+  });
+  expect(shortened).toMatchObject({
+    amountInput: malformed.slice(0, 1_000), amountCents: null, amountInputTruncated: true,
+  });
+  expect(toPartVRow(JSON.parse(JSON.stringify(shortened)))).toEqual(shortened);
+  const input = filingToPackageInput({
+    ...F1,
+    validationIssuesJson: { customerDraft: {
+      annualAmounts: { 2025: { distributions: "00100" } },
+      truncatedTextFields: ["yearData.2025.transactionDraft"],
+    } },
+    yearData: [{
+      ...F1.yearData[0],
+      contributions: 5_000,
+      distributions: 1_200,
+      reportableTransactions: [
+        { date: "2025-05-03", description: "Owner wire", category: "contribution", amountCents: 50_000 },
+        shortened,
+        { date: "2025-05-05", description: "Owner draw", category: "distribution", amountCents: -8_500 },
+      ],
+    }],
+  });
+  expect(input.yearData[0].contributions).toBe(5_000);
+  expect(input.yearData[0].reportableTransactions?.[1]).toMatchObject({ amountCents: null, amountMissing: true });
+  const pkg = await generatePackage(input, finalisedAt);
+  expect(pkg.record.taxYears[0].partVRows.filter(({ category }) => category === "distribution"))
+    .toMatchObject([{ description: "Owner draw", amountCents: -8_500 }]);
+  const { warnings, failures } = await runPreflight(pkg.record, pkg.bytes);
+  expect(warnings).toEqual(expect.arrayContaining([
+    { id: "W48", message: "Tax year 2025: Saved annual contributions total $5,000.00 differs from the detailed rows totaling $500.00." },
+    { id: "W48", message: 'Tax year 2025: Confirm the distributions amount. Entered: "00100". Detailed rows total $85.00.' },
+    { id: "W48", message: "Tax year 2025, transactionDraft: Some transaction draft text was shortened." },
+    { id: "W48", message: "Tax year 2025: A transaction amount was shortened. Confirm the amount in USD." },
+  ]));
+  expect(failures.map(({ id }) => id)).toContain("A38");
+}, PDF_TIMEOUT);
+
+it("keeps repeated leading zeros as draft text and reports W48", async () => {
+  const amountInput = "0".repeat(62) + "10";
+  const draft = toPartVRow({
+    date: "2025-05-04", description: "Owner wire", category: "contribution", amountInput, amountCents: 1000,
+  });
+  expect(draft).toMatchObject({ amountInput, amountCents: null });
+  expect(draft).not.toHaveProperty("amountInputTruncated");
+  const input = filingToPackageInput({
+    ...F1,
+    yearData: [{ ...F1.yearData[0], reportableTransactions: [draft] }],
+  });
+  expect(input.yearData[0].reportableTransactions?.[0]).toMatchObject({ amountMissing: true });
+  const pkg = await generatePackage(input, finalisedAt);
+  const { warnings } = await runPreflight(pkg.record, pkg.bytes);
+  expect(warnings).toContainEqual({
+    id: "W48",
+    message: `Tax year 2025: Confirm the transaction amount with leading zeros. Entered: "${amountInput}".`,
+  });
+}, PDF_TIMEOUT);
+
+it("keeps W02 for an explicit Yes with no transaction figures", async () => {
+  const pkg = await generatePackage(filingToPackageInput({
+    ...F1,
+    validationIssuesJson: { customerDraft: { transactionDrafts: { "2025": { moneyMoved: "yes" } } } },
+    yearData: [{
+      ...F1.yearData[0], contributions: 0, distributions: 0, reportableTransactions: [],
+      ownerPaidCosts: [], zeroConfirmations: {},
+    }],
+  }), finalisedAt);
+  const { warnings } = await runPreflight(pkg.record, pkg.bytes);
+  expect(warnings.map(({ id }) => id)).toContain("W02");
+}, PDF_TIMEOUT);
+
+it("flags a suppressed FTIN and excludes saved negative loan answers from totals", async () => {
+  const input = filingToPackageInput({
+    ...F1,
+    ownerHasFtin: false,
+    ownerFtin: "STORED123",
+    yearData: [{
+      ...F1.yearData[0],
+      reportableTransactions: [{
+        date: "2025-07-08", description: "Loan from owner to LLC", amountCents: 1550,
+        amountInput: "-15.50", category: "loan_from_owner", rule: "Loan question",
+      }],
+    }],
+  });
+  expect(input.yearData[0].reportableTransactions).toMatchObject([{ amountCents: 0, amountMissing: true }]);
+  const pkg = await generatePackage(input, finalisedAt);
+  const fields = pkg.record.taxYears[0].form5472.fields;
+  expect(fields).toContainEqual(expect.objectContaining({ field: form5472FieldMap["4b3_ftin"], value: "None" }));
+  expect(JSON.stringify(fields)).not.toContain("STORED123");
+  const findings = await runPreflight(pkg.record, pkg.bytes);
+  expect(findings.failures.map(({ id }) => id)).toContain("A38");
+  expect(findings.warnings).toEqual(expect.arrayContaining([
+    { id: "W48", message: expect.stringContaining("stored foreign tax ID was not printed") },
+    { id: "W48", message: 'Tax year 2025: Confirm the loan amount in USD. Entered: "-15.50".' },
+  ]));
+}, PDF_TIMEOUT);
+
+it("fails staff pre-flight for a zero-year package containing only the cover letter", async () => {
+  const pkg = await generatePackage(filingToPackageInput({ ...F1, taxYears: [], yearData: [] }), finalisedAt);
+  expect(pkg.record.taxYears).toEqual([]);
+  expect(pkg.record.pageOrder.map((page) => page.label)).toEqual(["Cover letter"]);
+  expect((await runPreflight(pkg.record, pkg.bytes)).failures).toContainEqual(expect.objectContaining({
+    id: "A52",
+    message: "The package contains no filing forms.",
+  }));
+}, PDF_TIMEOUT);
+
+it.each([
+  { extensionFiled: "yes", extensionTransmittedAt: new Date("2026-01-02") },
+  { extensionFiled: "no", extensionTransmittedAt: null },
+])("ignores stale date and EIN warnings and keeps the suppressed FTIN warning ($extensionFiled)", (extension) => {
+  const input = filingToPackageInput({
+    ...F11,
+    isFinalReturn: true,
+    dissolvedAt: new Date("2025-11-01"),
+    ...extension,
+    llcEin: "12 3456789",
+    ownerHasFtin: false,
+    ownerFtin: "912-70-1234",
+    validationIssuesJson: {
+      customerDraft: {
+        llcDateIncorporated: "invalid", dissolvedAt: "invalid", extensionTransmittedAt: "invalid",
+        eligibilityAnswers: { isForeignOwnedSmllc: true, isMultiMember: false, hasEin: false },
+      },
+    },
+  });
+  expect(input.dissolvedAt).toEqual(new Date("2025-11-01"));
+  expect(input.ownerFtin).toBe("None");
+  expect(input.llcEin).toBe("12-3456789");
+  expect(input.intakeWarnings).toEqual([expect.stringContaining("stored foreign tax ID was not printed")]);
+  expect(input.extensionTransmittedAt).toEqual(extension.extensionTransmittedAt);
+});
 
 describe("generatePackage fixtures", () => {
   for (const [name, filing] of Object.entries(fixtures)) {
@@ -409,14 +610,26 @@ describe("generatePackage regressions", () => {
     await expect(generatePackage(F9, finalisedAt)).rejects.toThrow(NeedsReviewError);
   }, PDF_TIMEOUT);
 
-  it("keeps a malformed Part V row flagged (never thrown, never $0) and routes malformed non-cash rows to review", () => {
+  it("generates a package with malformed drafts and includes a complete legacy transfer with an unusable ID", async () => {
     // P0-4 layer (b): payment-time generation must never throw on a Part V row.
     const mapped = filingToPackageInput({
       ...F1,
       yearData: [
         {
           ...F1.yearData[0],
-          reportableTransactions: [{ date: "2025-01-01", amountCents: "bad", category: "contribution" }],
+          reportableTransactions: [{ id: "bad\tid", date: "2025-01-01", amountCents: "bad", category: "contribution" }],
+          contributions: -5,
+          nonCashTransfers: [
+            {},
+            {
+              date: "2025-04-30", direction: "in", description: "Negative value",
+              valuationMethod: "Broker statement", fairMarketValueCents: -1,
+            },
+            {
+              id: "bad\tid", date: "2025-04-30", direction: "in", description: "Shares",
+              valuationMethod: "Broker statement", fairMarketValueCents: 50_00,
+            },
+          ],
         },
       ],
     });
@@ -424,18 +637,17 @@ describe("generatePackage regressions", () => {
       { date: "2025-01-01", description: "", amountCents: 0, amountMissing: true, category: "contribution" },
     ]);
 
-    expect(() =>
-      filingToPackageInput({
-        ...F1,
-        yearData: [
-          {
-            ...F1.yearData[0],
-            nonCashTransfers: [{ date: "2025-01-01", direction: "in" }],
-          },
-        ],
-      }),
-    ).toThrow("Tax year 2025: non-cash transfer row 1 is malformed.");
-  });
+    expect(mapped.yearData[0].nonCashTransfers).toEqual([expect.objectContaining({ description: "Shares", alsoInPartV: false })]);
+    const pkg = await generatePackage(mapped, finalisedAt);
+    expect(pkg.record.taxYears[0].partVICentsAddedToLine1f).toBe(50_00);
+    expect(pkg.record.authoredDocuments.some((doc) => doc.kind === "partVIStatement")).toBe(true);
+    const preflight = await runPreflight(pkg.record, pkg.bytes);
+    expect(preflight.warnings).toEqual(expect.arrayContaining([
+      expect.objectContaining({ id: "W48", message: "Tax year 2025: Confirm the incomplete non-cash transfer rows." }),
+      expect.objectContaining({ id: "W48", message: 'Tax year 2025: Confirm the contributions amount. Entered: "-5".' }),
+    ]));
+    expect(preflight.failures.map(({ id }) => id)).toContain("A38");
+  }, PDF_TIMEOUT);
 
   it("keeps pre-wave mapper defaults for llcCountry and isFinalReturn", () => {
     const mapped = filingToPackageInput({

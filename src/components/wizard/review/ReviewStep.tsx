@@ -1,8 +1,11 @@
 "use client";
 
 import { useWizardText } from "@/components/wizard/useWizardText";
+import { useStepSave, type RegisterStepSave } from "@/components/wizard/useStepSave";
+import type { wizardIntakeWarnings } from "@/components/wizard/intakeWarnings";
 
 import { useEffect, useState } from "react";
+import { checkoutEmailSchema, draftIntakeFrom } from "@/lib/schemas";
 import { ArrowLeft, Clock, FileText, Loader2, Lock, Paperclip, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/input";
@@ -32,6 +35,7 @@ import { sharedTierFeatures } from "./tierFeatures";
 export type ReviewStepFiling = {
   id: string;
   email: string | null;
+  validationIssuesJson?: unknown;
   llcName: string | null;
   llcEin: string | null;
   llcAddress: string | null;
@@ -65,17 +69,23 @@ export type ReviewStepFiling = {
 
 export function ReviewStep({
   filing,
+  intakeWarnings = [],
   onBack,
   onPay,
   onSelectTier,
+  onSaveReady,
+  onSaveEmail,
   saving,
   viewer = "retail",
   partnerName,
 }: {
   filing: ReviewStepFiling;
+  intakeWarnings?: ReturnType<typeof wizardIntakeWarnings>;
   onBack: () => void;
   onPay: (email: string, faxService: boolean) => Promise<void>;
   onSelectTier: (tier: Tier) => Promise<void>;
+  onSaveReady?: RegisterStepSave;
+  onSaveEmail?: (email: string) => Promise<void>;
   saving: boolean;
   /** Who is looking: a partner's end client never sees prices or a Pay button. */
   viewer?: "retail" | "partner" | "client";
@@ -147,9 +157,16 @@ export function ReviewStep({
   // excess over that saving is shown here, so the discounts never stack.
   const promoDiscount = isTestFiling ? 0 : Math.max(0, promoDiscountCents(filing.funnelSource, retailTotal) - partnerDiscount);
   const dueNow = Math.max(0, total - promoDiscount);
-  const [email, setEmail] = useState(filing.email ?? "");
+  const [email, setEmail] = useState(() => draftIntakeFrom(filing.validationIssuesJson).reviewEmail ?? filing.email ?? "");
   const [emailError, setEmailError] = useState<string | null>(null);
   const [paying, setPaying] = useState(false);
+  const saveEmail = useStepSave(() => email, email, async (value) => {
+    if (!isClient && !isPartner) await onSaveEmail?.(value);
+  }, onSaveReady);
+  const warningMessages = new Set(intakeWarnings.map(({ year, label, message }) => [
+    year ? w("{v0} ({v1})", { v0: w(label), v1: year }) : w(label),
+    message && w(message),
+  ].filter(Boolean).join(" — ")));
 
   async function handlePay() {
     // Partner pays under their own account: /api/checkout takes the receipt
@@ -164,13 +181,13 @@ export function ReviewStep({
       return;
     }
     const trimmed = email.trim();
-    if (!trimmed || !trimmed.includes("@")) {
-      setEmailError(w("Enter a valid email address"));
-      return;
-    }
-    setEmailError(null);
+    setEmailError(checkoutEmailSchema.safeParse(trimmed).success
+      ? null
+      : w("Enter a valid email address on the payment page for your receipt."));
     setPaying(true);
     try {
+      // Allow Stripe to collect an address even if the draft write fails.
+      await saveEmail().catch(() => undefined);
       // faxService arg kept for the existing onPay signature; checkout API
       // now ignores it (fax is bundled on every tier).
       await onPay(trimmed, true);
@@ -216,6 +233,15 @@ export function ReviewStep({
             : w("Confirm everything looks right. After payment we'll generate the filled PDFs and email you an access link.")}
         </p>
       </header>
+
+      {warningMessages.size > 0 && (
+        <aside className="mt-4 rounded-md bg-amber-50 p-4 text-sm text-amber-900" role="status">
+          <h3 className="font-medium">{w("Please check these answers")}</h3>
+          <ul className="mt-1 list-disc pl-5">
+            {Array.from(warningMessages).map((message) => <li key={message}>{message}</li>)}
+          </ul>
+        </aside>
+      )}
 
       <div
         className={`mt-8 grid grid-cols-1 gap-10 ${
@@ -353,7 +379,8 @@ export function ReviewStep({
                 <Input
                   type="email"
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  disabled={paying}
+                  onChange={(e) => { setEmail(e.target.value); setEmailError(null); }}
                   placeholder="you@example.com"
                   autoComplete="email"
                   className="h-11 aria-[invalid=true]:border-red-400 aria-[invalid=true]:focus:border-red-500 aria-[invalid=true]:focus:ring-red-500"

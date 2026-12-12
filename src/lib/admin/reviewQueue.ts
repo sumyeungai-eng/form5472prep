@@ -1,5 +1,8 @@
 import { Prisma, type FilingStatus } from "@prisma/client";
 import { isLegalHoliday } from "@/lib/federalHolidays";
+import { filingCompletionIssues, type CompletionInput } from "@/lib/completeness";
+import { draftIntakeFrom, intakeTruncationWarnings, transactionDraftWarnings } from "@/lib/schemas";
+import { isValidPbaCode } from "@/lib/irsCodes";
 
 // PR 8 — admin review queue. Targets (owner decision D2): express = 72 hours
 // from payment, standard = 7 business days (Mon–Fri, skipping the DC/federal
@@ -112,6 +115,40 @@ export async function reviewQueueIds(
 ): Promise<string[]> {
   const rows = await db.$queryRaw<{ id: string }[]>(reviewQueueSql(filters));
   return rows.map((r) => r.id);
+}
+
+export function reviewQueueIntake(
+  filing: CompletionInput & { status: FilingStatus; generatedPdfKey: string | null; llcMemberCount?: number | null },
+  now = new Date(),
+) {
+  if (filing.status !== "PAID" && filing.status !== "PDF_GENERATED") return null;
+  const { taxYearsCleared: _taxYearsCleared, reviewEmail: _reviewEmail, ...customerDraft } = draftIntakeFrom(filing.validationIssuesJson);
+  const intakeWarnings = intakeTruncationWarnings(customerDraft.truncatedTextFields);
+  for (const year of filing.taxYears) {
+    for (const message of transactionDraftWarnings(customerDraft.transactionDrafts?.[year] ?? {})) {
+      intakeWarnings.push(`Tax year ${year}: ${message}`);
+    }
+  }
+  if (filing.status !== "PAID" || filing.generatedPdfKey) {
+    return intakeWarnings.length ? { warnings: intakeWarnings, customerDraft: {}, packageMissing: false } : null;
+  }
+  const warnings = new Set([...filingCompletionIssues(filing, filing.yearData ?? [], now), ...intakeWarnings]);
+  const latestTaxYear = filing.taxYears.reduce((latest, year) => Math.max(latest, year), 0) || now.getUTCFullYear() - 1;
+  if (filing.llcBusinessCode && !isValidPbaCode(filing.llcBusinessCode, latestTaxYear)) warnings.add("llcBusinessCode");
+  const eligibility = customerDraft.eligibilityAnswers;
+  if (!eligibility && filing.llcMemberCount != null && filing.llcMemberCount > 1) {
+    warnings.add(`LLC member count: ${filing.llcMemberCount}. This package requires a single-member LLC.`);
+  }
+  if (eligibility) {
+    if (eligibility.isForeignOwnedSmllc !== true) warnings.add("eligibilityAnswers.isForeignOwnedSmllc");
+    if (eligibility.isMultiMember !== false) warnings.add("eligibilityAnswers.isMultiMember");
+    if (eligibility.hasEin !== true) warnings.add("eligibilityAnswers.hasEin");
+  }
+  return {
+    warnings: Array.from(warnings),
+    customerDraft,
+    packageMissing: true,
+  };
 }
 
 // findMany can't keep the SQL order of an `id IN (...)` list; restore it.

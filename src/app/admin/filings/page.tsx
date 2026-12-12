@@ -8,7 +8,7 @@ import { PAID_FILING_STATUSES } from "@/lib/admin/traffic";
 import { prisma } from "@/lib/prisma";
 import { formatUsd } from "@/lib/utils";
 import { formatAttribution } from "@/lib/attribution";
-import { filingCompletionIssues } from "@/lib/completeness";
+import { filingCompletionIssues, type CompletionInput } from "@/lib/completeness";
 import { extensionReviewFlags, refaxDecision, type ExtensionReviewFlag } from "@/lib/admin/filingActions";
 import { getPresenceForFilings, timeAgo, type FilingPresence } from "@/lib/admin/filingPresence";
 import { AdminPageHeader } from "../_components/AdminPageHeader";
@@ -25,6 +25,7 @@ import {
   OPEN_WORK_STATUSES,
   orderByIds,
   reviewQueueIds,
+  reviewQueueIntake,
   showsDueChip,
   TURN_LABELS,
   TURN_ORDER,
@@ -47,12 +48,11 @@ type SearchParams = {
   queue?: string;
 };
 
-// yearData rides along ONLY on the draft view (conditional include below), so
-// it's optional here — the completeness check is the only consumer.
+// Intake checks use year data in the draft list and the review queue.
 type FilingRow = Prisma.FilingGetPayload<{
   include: { user: true; partner: { select: { id: true; name: true; company: true } } };
 }> & {
-  yearData?: { taxYear: number }[];
+  yearData?: CompletionInput["yearData"];
 };
 
 export default async function AdminFilingsPage({
@@ -145,7 +145,7 @@ export default async function AdminFilingsPage({
     include: {
       user: true,
       partner: { select: { id: true, name: true, company: true } },
-      ...(draftView ? { yearData: { select: { taxYear: true } } } : {}),
+      ...(queueView ? { yearData: true } : draftView ? { yearData: { select: { taxYear: true } } } : {}),
     },
     orderBy: { updatedAt: "desc" },
     take: 100,
@@ -169,8 +169,7 @@ export default async function AdminFilingsPage({
           b.updatedAt.getTime() - a.updatedAt.getTime(),
       );
 
-  // Which drafts are actually finished. Uses the SAME helper /api/checkout
-  // gates on, so a green pill means "this would have paid if they'd clicked".
+  // Show which drafts have no outstanding intake findings.
   const draftIssues = new Map<string, string[]>();
   if (draftView) {
     for (const f of filings) {
@@ -463,6 +462,7 @@ export default async function AdminFilingsPage({
             </thead>
             <tbody className="divide-y divide-slate-200">
               {visibleFilings.map((f, i) => {
+                const intake = queueView ? reviewQueueIntake(f, now) : null;
                 const turn = turnOfRow(f);
                 const startsGroup = !queueView && (i === 0 || turnOfRow(visibleFilings[i - 1]) !== turn);
                 return (
@@ -525,6 +525,17 @@ export default async function AdminFilingsPage({
                     </div>
                     {/* Draft views only: did they actually finish the wizard? */}
                     {draftIssues.has(f.id) && <CompletenessHint issues={draftIssues.get(f.id)!} />}
+                    {intake && (
+                      <details className="mt-1 max-w-sm text-xs text-amber-900">
+                        <summary className="cursor-pointer">{intake.packageMissing ? "Package missing · intake details" : "Intake warnings"}</summary>
+                        {intake.warnings.length > 0 && <ul className="my-1 list-disc pl-4">
+                          {intake.warnings.map((field) => <li key={field}>{field}</li>)}
+                        </ul>}
+                        {Object.keys(intake.customerDraft).length > 0 && (
+                          <pre className="my-1 whitespace-pre-wrap break-all">{JSON.stringify(intake.customerDraft, null, 2)}</pre>
+                        )}
+                      </details>
+                    )}
                     <ExtensionHint filing={f} />
                   </td>
                   <td className="px-4 py-3 align-top">

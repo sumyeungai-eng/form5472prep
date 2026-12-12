@@ -2,7 +2,8 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { PAID_VIA, toPartVRow, toPartVRows, type PartVRow } from "@/lib/partV";
+import { PAID_VIA, rowAmountInputForSave, toPartVRow, type PartVRow } from "@/lib/partV";
+import { newRowId, yearJsonRow } from "@/lib/yearJsonRows";
 import { Loader2 } from "lucide-react";
 
 // Whitelisted fields the admin can edit on a filing. Mirrors the server
@@ -269,6 +270,7 @@ type Props = {
 };
 
 type SaveResponse = {
+  savedYearRows?: unknown[] | null;
   // Release gate: what a save after release did ("re-release needed", or a warning).
   releaseWarning?: string;
   preflight?: { ran?: boolean; status?: string; failures?: Array<{ id: string }>; message?: string; overrideCleared?: boolean };
@@ -399,7 +401,10 @@ export function EditFieldsCard({ filingId, initial, years, housePreparerConfig }
       }
       const body = (await res.json().catch(() => ({}))) as SaveResponse;
       setMsg({ key, kind: "ok", text: `Saved.${preflightRerunNote(body)} Regenerate the PDF to update it.` });
-      setYearInitial((current) => ({ ...current, [key]: yearValues[key] ?? "" }));
+      const savedValue = body.savedYearRows === undefined ? yearValues[key] ?? "" : body.savedYearRows === null ? "" :
+        JSON.stringify(body.savedYearRows, null, fieldKind === "json" ? 2 : undefined);
+      setYearValues((current) => ({ ...current, [key]: savedValue }));
+      setYearInitial((current) => ({ ...current, [key]: savedValue }));
       setSavingKey(null);
       startTransition(() => router.refresh());
     } catch (e) {
@@ -888,15 +893,14 @@ function yearDisplayValue(
   if (field === "nonCashTransfers" || field === "ownerPaidCosts" || field === "zeroConfirmations") {
     return JSON.stringify(value, null, 2);
   }
-  if (field === "reportableTransactions") return JSON.stringify(toPartVRows(value));
+  if (field === "reportableTransactions") return JSON.stringify(Array.isArray(value) ? value.map(lineItemDraft) : []);
   if (value instanceof Date) return value.toISOString().slice(0, 10);
   if (typeof value === "boolean") return value ? "true" : "false";
   return String(value);
 }
 
-// P0-4 per-year Part V line-item table. Edits a JSON list of PartVRow in the
-// shared string state; the server sanitises it (toPartVRows) and pre-flight
-// judges it (A38 / W43 / W44 / W45).
+// Per-year Part V table. The server validates changes and pre-flight checks
+// the saved rows, including any incomplete legacy fields.
 const LINE_ITEM_CATEGORIES = [
   ["contribution", "Contribution"],
   ["distribution", "Distribution"],
@@ -908,13 +912,14 @@ const LINE_ITEM_CATEGORIES = [
 function LineItemsEditor({ value, onChange, disabled }: { value: string; onChange: (next: string) => void; disabled: boolean }) {
   let rows: PartVRow[] = [];
   try {
-    rows = toPartVRows(JSON.parse(value || "[]"));
+    const parsed: unknown = JSON.parse(value || "[]");
+    if (Array.isArray(parsed)) rows = parsed.map(lineItemDraft);
   } catch {
     rows = [];
   }
   const set = (next: PartVRow[]) => onChange(JSON.stringify(next));
   const edit = (i: number, patch: Record<string, unknown>) =>
-    set(rows.map((row, at) => (at === i ? toPartVRow({ ...row, ...patch }) : row)));
+    set(rows.map((row, at) => (at === i ? lineItemDraft({ ...row, ...patch }) : row)));
   const cell = "w-full px-1.5 py-1 text-xs border border-slate-300 rounded";
   const usd = (row: PartVRow) => row.amountInput ?? (row.amountCents === null ? "" : (Math.abs(row.amountCents) / 100).toFixed(2));
   return (
@@ -928,7 +933,7 @@ function LineItemsEditor({ value, onChange, disabled }: { value: string; onChang
         </thead>
         <tbody>
           {rows.map((row, i) => (
-            <tr key={i} className={row.amountCents === null ? "bg-red-50" : ""}>
+            <tr key={row.id ?? i} className={row.amountCents === null ? "bg-red-50" : ""}>
               <td className="p-1"><input type="date" disabled={disabled} className={cell} value={row.date} onChange={(e) => edit(i, { date: e.target.value, dateInput: undefined })} /></td>
               <td className="p-1"><input disabled={disabled} className={cell} value={row.description} onChange={(e) => edit(i, { description: e.target.value })} /></td>
               <td className="p-1">
@@ -942,17 +947,26 @@ function LineItemsEditor({ value, onChange, disabled }: { value: string; onChang
                   {PAID_VIA.map((v) => <option key={v} value={v}>{v}</option>)}
                 </select>
               </td>
-              <td className="p-1"><input disabled={disabled} inputMode="decimal" className={`${cell} text-right`} value={usd(row)} onChange={(e) => edit(i, { amountCents: undefined, amountInput: e.target.value })} /></td>
+              <td className="p-1"><input disabled={disabled} inputMode="decimal" className={`${cell} text-right`} value={usd(row)} onChange={(e) => edit(i, { amountCents: undefined, amountInput: rowAmountInputForSave(e.target.value), amountInputTruncated: undefined })} /></td>
               <td className="p-1"><input disabled={disabled} maxLength={3} className={`${cell} uppercase`} value={row.currency ?? ""} onChange={(e) => edit(i, { currency: e.target.value })} /></td>
-              <td className="p-1"><input disabled={disabled} inputMode="decimal" className={cell} value={row.originalAmountInput ?? (row.originalAmount != null ? String(row.originalAmount) : "")} onChange={(e) => edit(i, { originalAmount: undefined, originalAmountInput: e.target.value })} /></td>
+              <td className="p-1"><input disabled={disabled} inputMode="decimal" className={cell} value={row.originalAmountInput ?? (row.originalAmount != null ? String(row.originalAmount) : "")} onChange={(e) => edit(i, { originalAmount: undefined, originalAmountInput: rowAmountInputForSave(e.target.value) })} /></td>
               <td className="p-1"><button type="button" disabled={disabled} onClick={() => set(rows.filter((_, at) => at !== i))} className="text-red-600">Remove</button></td>
             </tr>
           ))}
         </tbody>
       </table>
-      <button type="button" disabled={disabled} onClick={() => set([...rows, toPartVRow({ category: "contribution" })])} className="m-1.5 text-xs font-medium text-accent">
+      <button type="button" disabled={disabled} onClick={() => set([...rows, toPartVRow({ id: newRowId(), category: "contribution" })])} className="m-1.5 text-xs font-medium text-accent">
         + Add row
       </button>
     </div>
   );
+}
+
+function lineItemDraft(value: unknown): PartVRow {
+  const raw = yearJsonRow(value);
+  return {
+    ...toPartVRow(value),
+    ...(typeof raw?.amountInput === "string" ? { amountInput: raw.amountInput } : {}),
+    ...(typeof raw?.originalAmountInput === "string" ? { originalAmountInput: raw.originalAmountInput } : {}),
+  };
 }

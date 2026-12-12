@@ -4,7 +4,7 @@
 
 import type { StepKey } from "@/components/wizard/FilingWizard";
 
-export type StepStatus = "complete" | "missing" | "untouched";
+export type StepStatus = "complete" | "check" | "missing" | "untouched";
 
 type FilingShape = {
   llcName: string | null;

@@ -2,35 +2,51 @@
 
 import { useWizardText } from "@/components/wizard/useWizardText";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useRef, useState, type ClipboardEvent, type DragEvent, type ReactNode } from "react";
 import { Upload, FileText, X, Sparkles, AlertTriangle, ArrowUp, ArrowDown, Plus, ClipboardPaste } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/input";
 import type { CategorizedTransaction, Category } from "@/lib/bank/categorize";
 import { formatUsd } from "@/lib/utils";
-import { PAID_VIA, parseDecimalAmount, partVRowWarnings, toPartVRow, type PaidVia } from "@/lib/partV";
+import { PAID_VIA, parseDecimalAmount, parseUsdCents, partVRowWarnings, rowAmountInputForSave, toPartVRow, type PaidVia, type PartVRow } from "@/lib/partV";
 import {
+  ANNUAL_AMOUNT_FIELDS, ANNUAL_AMOUNT_RANGE_MESSAGE, BULK_PASTE_MAX, INTAKE_AMOUNT_FORMAT_MESSAGE, INTAKE_AMOUNT_TRUNCATED_MESSAGE,
+  clipNonCashTransferText, MAX_ANNUAL_AMOUNT, MAX_INTAKE_PATCH_BYTES, NON_CASH_TRANSFER_TEXT_TRUNCATED_MESSAGE,
+  TRANSACTION_DRAFT_TRUNCATED_MESSAGE, transactionDraftWarnings, type NonCashTransferTextField, type TransactionDraft,
+} from "@/lib/schemas";
+import { newRowId, yearJsonRow } from "@/lib/yearJsonRows";
+import {
+  buildLoanRow,
   buildYearPayload,
   categoryTotals,
   checklistRow,
+  clipAmountInput,
+  editedAnnualAmounts,
+  fairMarketValueEdit,
   OWNER_PAID_CHECKLIST,
   withAmountInput,
   deriveInitialAnswer,
   EMPTY_ANSWER_MESSAGE,
   extractSimpleLoans,
+  isDateInTaxYear,
   isReportableCategory,
-  usdToCents,
   yesAnswerErrors,
   yesErrorMessages,
+  WIZARD_AMOUNT_MAX,
+  type AnnualAmountField,
+  type AnnualAmountInputs,
+  type NonCashTransferRow,
   type LoanDirection,
   type LoanDraft,
-  type PayloadRow,
+  type YearPayload,
+  type ZeroConfirmationKey,
   type TxRow,
   type OwnerPaidCostCategory,
   type OwnerPaidCostRow,
   type YesNo,
   type ZeroConfirmations,
 } from "./transactionsAnswers";
+import { useStepSave, type RegisterStepSave } from "./useStepSave";
 // PlaidConnectButton import temporarily removed while the bank-connect
 // button is hidden on the transactions page. Restore alongside the JSX
 // when re-enabling.
@@ -39,7 +55,8 @@ type ManualOnlyCategory = "loan_from_owner" | "loan_to_owner" | "other";
 type WizardCategory = Category | ManualOnlyCategory;
 // P0-4: plus the line-item draft fields (date/amount as typed, currency, paidVia).
 type WizardTransaction = Omit<CategorizedTransaction, "category"> &
-  Omit<TxRow, "category"> & { category: WizardCategory };
+  Omit<TxRow, "category"> & Pick<PartVRow, "textTruncated" | "textTruncatedFields"> &
+  { category: WizardCategory };
 
 const PAID_VIA_LABELS: Record<PaidVia, string> = {
   OWNER_PAID_PERSONALLY: "Paid personally",
@@ -75,12 +92,14 @@ const LOAN_FIELDS: Array<{ direction: LoanDirection; label: string }> = [
 ];
 
 type Panel = "loans" | "other" | "upload";
+type ManualEntry = NonNullable<TransactionDraft["manualEntry"]>;
+const EMPTY_MANUAL_ENTRY: ManualEntry = { description: "", amountUsd: "", category: "contribution", date: "" };
 
 type YearState = {
   taxYear: number;
   totalAssetsYearEnd: number;
   // Answer to "Did any money move between you and the LLC?". null = not yet
-  // answered (blocks Continue).
+  // answered.
   moneyMoved: YesNo;
   // Detailed rows: bank-statement uploads, manual/pasted rows, or rows saved
   // earlier. Loans entered through the loan question live in `loans` instead.
@@ -89,6 +108,12 @@ type YearState = {
   // that category (the generator ignores the bare total otherwise).
   manualContributions?: number;
   manualDistributions?: number;
+  annualAmountInputs: AnnualAmountInputs;
+  truncatedAnnualAmounts: Partial<Record<AnnualAmountField, true>>;
+  manualEntry: ManualEntry | null;
+  bulkPaste: string | null;
+  bulkPasteTruncated?: true;
+  bulkPasteLimitReached?: true;
   loans: Record<LoanDirection, LoanDraft>;
   uploadWarnings: string[];
   uploadedFiles: { id: string; name: string; type: "csv" | "excel"; addedTxCount: number }[];
@@ -108,31 +133,54 @@ type YearState = {
   ownerPaidCosts: OwnerPaidCostRow[];
 };
 
-type NonCashTransferDraft = {
-  date: string;
-  direction: "in" | "out";
-  description: string;
+type NonCashTransferDraft = NonCashTransferRow & {
   fairMarketValueUsd: string;
-  valuationMethod: string;
-  alsoInPartV: boolean;
+  overflowingText?: Partial<Record<NonCashTransferTextField, string>>;
 };
 
 const MAX_FILES_PER_YEAR = 13;
+const MAX_BULK_IMPORT_ROWS_PER_YEAR = 2_000;
+// Reserve room in the PATCH for the remainder and other answers for the year.
+const MAX_BULK_IMPORT_ROW_BYTES = 512 * 1024;
+const MAX_NON_CASH_TRANSFERS_PER_YEAR = 500;
+const patchBytes = (payload: unknown) => new TextEncoder().encode(JSON.stringify(payload)).length;
 
 function normalizeNonCashTransfers(value: unknown): NonCashTransferDraft[] {
   if (!Array.isArray(value)) return [];
   return value.map((row) => {
-    const item = row as Record<string, unknown>;
-    const cents = typeof item.fairMarketValueCents === "number" ? item.fairMarketValueCents : 0;
+    const item = yearJsonRow(row) ?? {};
+    const cents = typeof item.fairMarketValueCents === "number" ? item.fairMarketValueCents : null;
+    const truncated = item.fairMarketValueTruncated === true ? true : undefined;
+    const raw = typeof item.fairMarketValueInput === "string" && (truncated || item.fairMarketValueInput.trim())
+      ? item.fairMarketValueInput : undefined;
     return {
+      id: typeof item.id === "string" ? item.id : undefined,
       date: typeof item.date === "string" ? item.date : "",
       direction: item.direction === "out" ? "out" : "in",
       description: typeof item.description === "string" ? item.description : "",
-      fairMarketValueUsd: cents > 0 ? (cents / 100).toFixed(2) : "",
+      fairMarketValueUsd: raw ?? (truncated || cents === null ? "" : (cents / 100).toFixed(2)),
+      fairMarketValueInput: raw,
+      fairMarketValueCents: truncated || raw !== undefined ? null : cents,
+      fairMarketValueTruncated: truncated,
       valuationMethod: typeof item.valuationMethod === "string" ? item.valuationMethod : "",
       alsoInPartV: item.alsoInPartV === true,
+      textTruncated: item.textTruncated === true ? true : undefined,
+      textTruncatedFields: Array.isArray(item.textTruncatedFields)
+        ? item.textTruncatedFields.filter((field): field is NonCashTransferTextField =>
+          field === "description" || field === "valuationMethod")
+        : undefined,
     };
   });
+}
+
+const transferPayloads = new WeakMap<NonCashTransferDraft[], NonCashTransferRow[]>();
+
+function nonCashTransferPayload(transfers: NonCashTransferDraft[]) {
+  const cached = transferPayloads.get(transfers);
+  if (cached) return cached;
+  const rows = transfers.map(({ fairMarketValueUsd: _displayValue, overflowingText, ...row }) => ({ ...row, ...overflowingText }));
+  transferPayloads.set(transfers, rows);
+  return rows;
 }
 
 function normalizeOwnerPaidCosts(value: unknown): OwnerPaidCostRow[] {
@@ -161,26 +209,265 @@ function normalizeReportableTransactions(value: unknown): WizardTransaction[] {
     const item = toPartVRow(raw);
     if (!isReportableCategory(item.category)) return [];
     return [{
+      id: item.id,
       date: item.date,
       description: item.description,
       counterparty: item.counterparty ?? "",
+      ...(item.textTruncated ? { textTruncated: true, textTruncatedFields: item.textTruncatedFields } : {}),
       amountCents: item.amountCents ?? 0,
       amountMissing: item.amountCents === null,
       category: item.category as WizardCategory,
       rule: item.rule || "Saved transaction",
       ...(item.amountInput ? { amountInput: item.amountInput } : {}),
+      ...(item.amountInputTruncated ? { amountInputTruncated: true } : {}),
       ...(item.dateInput ? { dateInput: item.dateInput } : {}),
       ...(item.paidVia ? { paidVia: item.paidVia } : {}),
       ...(item.currency ? { currency: item.currency } : {}),
-      ...(item.originalAmountInput || item.originalAmount != null
-        ? { originalAmountInput: item.originalAmountInput ?? String(item.originalAmount) }
-        : {}),
+      ...(item.originalAmount != null ? { originalAmount: item.originalAmount } : {}),
+      ...(item.originalAmountInput ? { originalAmountInput: item.originalAmountInput } : {}),
+      ...(item.originalAmountInputTruncated ? { originalAmountInputTruncated: true } : {}),
     }];
   });
 }
 
+type YearPatch = Pick<YearPayload<WizardTransaction>, "taxYear"> & Partial<YearPayload<WizardTransaction>> & {
+  transactionDraft?: TransactionDraft | null;
+  annualAmountInputs?: AnnualAmountInputs;
+  truncatedAmountFields?: AnnualAmountField[];
+};
+type IncomeAnswers = { hasUsSourceIncome?: boolean | null; usTaxWithheld?: boolean | null };
+type SavedYearRows = { taxYear: number; reportableTransactions?: unknown; nonCashTransfers?: unknown };
+
+type RowTruncationFlags = {
+  textTruncated?: true;
+  textTruncatedFields?: readonly string[];
+  amountInputTruncated?: true;
+  originalAmountInputTruncated?: true;
+  fairMarketValueTruncated?: true;
+};
+
+function withoutRowTruncationFlags<T extends RowTruncationFlags>({
+  textTruncated: _text,
+  textTruncatedFields: _fields,
+  amountInputTruncated: _amount,
+  originalAmountInputTruncated: _originalAmount,
+  fairMarketValueTruncated: _fairMarketValue,
+  ...row
+}: T) {
+  return row;
+}
+
+function reportableRowSources(year: YearState) {
+  // Same order as buildYearPayload: detailed rows followed by the loan questions.
+  return [
+    ...year.transactions.filter((row) => isReportableCategory(row.category)),
+    ...LOAN_FIELDS.flatMap(({ direction }) => {
+      const loan = year.loans[direction];
+      return buildLoanRow(direction, loan) ? [loan] : [];
+    }),
+  ];
+}
+
+function adoptSavedYearRowIds(patch: YearPatch, saved: SavedYearRows, sent: YearState, live: YearState): YearState {
+  const ids = new Map<object, string>();
+  function collect(before: { id?: string }[], current: { id?: string }[], stored: unknown) {
+    if (!Array.isArray(stored) || stored.length !== before.length) return;
+    current.forEach((row, index) => {
+      const id = yearJsonRow(stored[index])?.id;
+      if (typeof id !== "string" || id === row.id) return;
+      // Row edits replace the object. A unique sent ID identifies an edited
+      // row that is still at the same position.
+      if (row !== before[index] && (row.id === undefined || row.id !== before[index]?.id ||
+          before.some((other, i) => i !== index && other.id === row.id))) return;
+      ids.set(row, id);
+    });
+  }
+  if (patch.nonCashTransfers) collect(sent.nonCashTransfers, live.nonCashTransfers, saved.nonCashTransfers);
+  if (patch.reportableTransactions?.length && live.moneyMoved !== "no") {
+    collect(reportableRowSources(sent), reportableRowSources(live), saved.reportableTransactions);
+  }
+  if (!ids.size) return live;
+  const withSavedId = <T extends { id?: string }>(row: T): T => {
+    const id = ids.get(row);
+    return id === undefined ? row : { ...row, id };
+  };
+  return {
+    ...live,
+    nonCashTransfers: live.nonCashTransfers.map(withSavedId),
+    transactions: live.transactions.map(withSavedId),
+    loans: {
+      loan_from_owner: withSavedId(live.loans.loan_from_owner),
+      loan_to_owner: withSavedId(live.loans.loan_to_owner),
+    },
+  };
+}
+
+function annualAmountWarning(year: YearState, field: AnnualAmountField) {
+  const raw = year.annualAmountInputs[field];
+  if (raw !== undefined && year.truncatedAnnualAmounts[field]) return INTAKE_AMOUNT_TRUNCATED_MESSAGE;
+  if (!raw?.trim() || parseUsdCents(raw) !== null) return null;
+  return parseDecimalAmount(raw) === null ? INTAKE_AMOUNT_FORMAT_MESSAGE : ANNUAL_AMOUNT_RANGE_MESSAGE;
+}
+
+function transactionFields(year: YearState) {
+  const { taxYear: _year, totalAssetsYearEnd: _assets, nonCashTransfers: _transfers, ...fields } =
+    buildYearPayload(year.moneyMoved ?? "unanswered", { ...year, nonCashTransfers: [] });
+  if (year.moneyMoved === "yes") {
+    // Separately entered totals survive adding or editing detailed rows.
+    fields.contributions = year.manualContributions ?? fields.contributions;
+    fields.distributions = year.manualDistributions ?? fields.distributions;
+    for (const field of ["contributions", "distributions"] as const) {
+      if (annualAmountWarning(year, field)) delete fields.zeroConfirmations[field];
+    }
+  }
+  return fields;
+}
+
+function manualTransaction({ date, description, amountUsd, category, amountInputTruncated }: ManualEntry): WizardTransaction {
+  // Keep the full description in the PATCH so the server can detect shortening.
+  return withAmountInput(
+    { id: newRowId(), date, description: description.trim(), counterparty: "", amountCents: 0, category, rule: "Manually entered" },
+    amountUsd,
+    amountInputTruncated,
+  );
+}
+
+const promotedTransactions = new WeakMap<ManualEntry, WizardTransaction>();
+
+function promoteManualEntry(year: YearState): YearState {
+  const entry = year.manualEntry;
+  if (year.moneyMoved !== "yes" || !entry?.description.trim() || entry.amountInputTruncated ||
+      parseUsdCents(entry.amountUsd) === null || !isDateInTaxYear(entry.date, year.taxYear)) return year;
+  // The diff, retry and local state update all refer to the same promoted row.
+  const transaction = promotedTransactions.get(entry) ?? manualTransaction(entry);
+  promotedTransactions.set(entry, transaction);
+  return {
+    ...year,
+    transactions: [...year.transactions, transaction],
+    manualEntry: year.bulkPaste === null ? null : EMPTY_MANUAL_ENTRY,
+  };
+}
+
+function pendingTransactionDraft(year: YearState): TransactionDraft {
+  const entry = year.manualEntry;
+  const bulkPaste = year.bulkPaste ?? "";
+  const bulkPasteTruncated = year.bulkPasteTruncated || bulkPaste.length > BULK_PASTE_MAX;
+  return {
+    ...(year.moneyMoved === "yes" ? { manualTotals: {
+      contributions: year.manualContributions !== undefined,
+      distributions: year.manualDistributions !== undefined,
+    } } : {}),
+    ...(entry && (entry.date || entry.description || entry.amountUsd || entry.category !== "contribution")
+      ? { manualEntry: entry } : {}),
+    ...(bulkPaste || bulkPasteTruncated ? { bulkPaste: bulkPaste.slice(0, BULK_PASTE_MAX).replace(/[\uD800-\uDBFF]$/, "") } : {}),
+    ...(bulkPasteTruncated ? { bulkPasteTruncated: true } : {}),
+    ...(year.bulkPasteLimitReached ? { bulkPasteLimitReached: true } : {}),
+  };
+}
+
+function changedYearFields(year: YearState, previous: YearState, savedConfirmations: ZeroConfirmations = {}): YearPatch | null {
+  const patch: YearPatch = { taxYear: year.taxYear };
+  if (year.totalAssetsYearEnd !== previous.totalAssetsYearEnd) patch.totalAssetsYearEnd = year.totalAssetsYearEnd;
+  if (year.nonCashTransfers !== previous.nonCashTransfers &&
+      JSON.stringify(year.nonCashTransfers) !== JSON.stringify(previous.nonCashTransfers)) {
+    patch.nonCashTransfers = nonCashTransferPayload(year.nonCashTransfers);
+  }
+  if (year.moneyMoved !== previous.moneyMoved) {
+    Object.assign(patch, transactionFields(year));
+  } else if (year.moneyMoved !== "no") {
+    if (year.otherTransactionsNote !== previous.otherTransactionsNote) patch.otherTransactionsNote = year.otherTransactionsNote.trim();
+    if (JSON.stringify(year.ownerPaidCosts) !== JSON.stringify(previous.ownerPaidCosts)) patch.ownerPaidCosts = year.ownerPaidCosts;
+    const rowsChanged = year.transactions !== previous.transactions || year.loans !== previous.loans;
+    if (rowsChanged || patch.ownerPaidCosts ||
+        year.manualContributions !== previous.manualContributions || year.manualDistributions !== previous.manualDistributions ||
+        year.annualAmountInputs !== previous.annualAmountInputs) {
+      const next = transactionFields(year);
+      const before = transactionFields(previous);
+      if (next.contributions !== before.contributions) patch.contributions = next.contributions;
+      if (next.distributions !== before.distributions) patch.distributions = next.distributions;
+      if (rowsChanged && JSON.stringify(next.reportableTransactions) !== JSON.stringify(before.reportableTransactions)) {
+        patch.reportableTransactions = next.reportableTransactions;
+        patch.replaceReportableTransactions = true;
+        // Omitted totals for categories with replacement rows are derived on the server.
+        if (year.manualContributions !== undefined && next.reportableTransactions.some((row) => row.category === "contribution")) {
+          patch.contributions = year.manualContributions;
+        }
+        if (year.manualDistributions !== undefined && next.reportableTransactions.some((row) => row.category === "distribution")) {
+          patch.distributions = year.manualDistributions;
+        }
+      }
+      const confirmationKeys = new Set([...Object.keys(before.zeroConfirmations), ...Object.keys(next.zeroConfirmations)] as ZeroConfirmationKey[]);
+      for (const key of Array.from(confirmationKeys)) {
+        if (next.zeroConfirmations[key] === before.zeroConfirmations[key]) continue;
+        patch.zeroConfirmations ??= { ...savedConfirmations };
+        if (next.zeroConfirmations[key]) patch.zeroConfirmations[key] = true;
+        else delete patch.zeroConfirmations[key];
+      }
+    }
+  }
+  const totals = categoryTotals(year);
+  for (const { field, text, truncated } of editedAnnualAmounts(year, previous)) {
+    const hasRows = field !== "totalAssetsYearEnd" && (field === "contributions"
+      ? totals.contributionRowCount : totals.distributionRowCount) > 0;
+    const cents = truncated ? null : parseUsdCents(text);
+    // This input is an explicit edit, separate from the row-derived total.
+    (patch.annualAmountInputs ??= {})[field] = cents === null ? text : String(cents / 100);
+    if (truncated) (patch.truncatedAmountFields ??= []).push(field);
+    if (!hasRows) delete patch[field];
+  }
+  const pending = pendingTransactionDraft(year);
+  const moneyDetailsChanged = patch.reportableTransactions !== undefined || patch.contributions !== undefined ||
+    patch.distributions !== undefined || patch.otherTransactionsNote !== undefined || patch.ownerPaidCosts !== undefined;
+  if (JSON.stringify(pending) !== JSON.stringify(pendingTransactionDraft(previous)) ||
+      year.moneyMoved !== previous.moneyMoved || (year.moneyMoved === "yes" && moneyDetailsChanged)) {
+    if (year.moneyMoved === "yes") pending.moneyMoved = "yes";
+    patch.transactionDraft = Object.keys(pending).length ? pending : null;
+  }
+  // PATCH derives row truncation from the submitted values and the stored row ID.
+  if (patch.reportableTransactions) patch.reportableTransactions = patch.reportableTransactions.map(withoutRowTruncationFlags);
+  if (patch.nonCashTransfers) patch.nonCashTransfers = patch.nonCashTransfers.map(withoutRowTruncationFlags);
+  return Object.keys(patch).length > 1 ? patch : null;
+}
+
 function panelKey(taxYear: number, panel: Panel) {
   return `${taxYear}:${panel}`;
+}
+
+function limitedInputProps(
+  clip: (raw: string) => { text: string; truncated?: true },
+  onInput: (text: string, truncated: true | undefined, raw: string) => void,
+) {
+  function accept(raw: string) {
+    const { text, truncated } = clip(raw);
+    onInput(text, truncated, raw);
+  }
+  function insert(event: ClipboardEvent<HTMLInputElement> | DragEvent<HTMLInputElement>, text: string) {
+    const { value, selectionStart, selectionEnd } = event.currentTarget;
+    const raw = value.slice(0, selectionStart ?? value.length) + text.replace(/[\r\n]/g, "") + value.slice(selectionEnd ?? value.length);
+    const clipped = clip(raw);
+    if (clipped.truncated) {
+      event.preventDefault();
+      onInput(clipped.text, true, raw);
+    }
+  }
+  return {
+    onChange: (event: React.ChangeEvent<HTMLInputElement>) => accept(event.target.value),
+    onPaste: (event: ClipboardEvent<HTMLInputElement>) => insert(event, event.clipboardData.getData("text")),
+    onDrop: (event: DragEvent<HTMLInputElement>) => insert(event, event.dataTransfer.getData("text")),
+  };
+}
+
+function amountInputProps(onInput: (text: string, truncated?: true) => void) {
+  return { inputMode: "decimal" as const, ...limitedInputProps(clipAmountInput, onInput) };
+}
+
+function rowAmountInputProps(onInput: (text: string, truncated?: true) => void) {
+  return { inputMode: "decimal" as const, ...limitedInputProps(clipAmountInput, (_text, truncated, raw) =>
+    onInput(rowAmountInputForSave(raw), truncated)) };
+}
+
+function rowAmountDisplay(text: string, truncated?: true) {
+  return truncated ? clipAmountInput(text).text : text;
 }
 
 const RADIO_LABEL = "flex items-start gap-2 rounded-md border border-slate-300 p-3 text-sm";
@@ -201,6 +488,8 @@ export function TransactionsReview({
   initialHasUsSourceIncome,
   initialUsTaxWithheld,
   onSubmit,
+  onSaveReady,
+  onContinue,
   onBack,
   saving,
 }: {
@@ -218,8 +507,11 @@ export function TransactionsReview({
   initialYears: {
     taxYear: number;
     totalAssetsYearEnd: number;
-    contributions: number;
-    distributions: number;
+    contributions?: number;
+    distributions?: number;
+    annualAmountInputs?: AnnualAmountInputs;
+    transactionDraft?: TransactionDraft;
+    truncatedTextFields?: string[];
     otherTransactionsNote?: string;
     noReportableTransactions?: boolean;
     reportableTransactions?: unknown;
@@ -230,55 +522,62 @@ export function TransactionsReview({
   }[];
   initialHasUsSourceIncome: boolean | null;
   initialUsTaxWithheld: boolean | null;
-  onSubmit: (years: {
-    taxYear: number;
-    totalAssetsYearEnd: number;
-    contributions: number;
-    distributions: number;
-    reportableTransactions: Array<PayloadRow<WizardTransaction> | TxRow>;
-    otherTransactionsNote: string;
-    noReportableTransactions: boolean;
-    replaceReportableTransactions: boolean;
-    ownerPaidCosts: {
-      category: OwnerPaidCostCategory;
-      date: string;
-      amountCents: number;
-      note?: string;
-    }[];
-    zeroConfirmations: ZeroConfirmations;
-    nonCashTransfers: {
-      date: string;
-      direction: "in" | "out";
-      description: string;
-      fairMarketValueCents: number;
-      valuationMethod: string;
-      alsoInPartV: boolean;
-    }[];
-  }[], incomeAnswers: { hasUsSourceIncome: boolean | null; usTaxWithheld: boolean | null }) => Promise<void>;
+  onSubmit: (years: YearPatch[], incomeAnswers: IncomeAnswers) => Promise<SavedYearRows[] | undefined>;
+  onSaveReady?: RegisterStepSave;
+  onContinue?: () => Promise<void>;
   onBack: () => void;
   saving: boolean;
 }) {
   const w = useWizardText();
-  const [years, setYears] = useState<YearState[]>(() =>
+  const [years, setYearState] = useState<YearState[]>(() =>
     initialYears.map((y) => {
       const savedRows = normalizeReportableTransactions(y.reportableTransactions);
       const ownerPaidCosts = normalizeOwnerPaidCosts(y.ownerPaidCosts);
       const { rows, loans } = extractSimpleLoans(savedRows);
+      const manualTotals = y.transactionDraft?.manualTotals;
+      const annualAmountInputs: AnnualAmountInputs = {};
+      const truncatedAnnualAmounts: YearState["truncatedAnnualAmounts"] = {};
+      for (const field of ANNUAL_AMOUNT_FIELDS) {
+        const raw = y.annualAmountInputs?.[field];
+        if (raw === undefined) continue;
+        const savedTruncation = y.truncatedTextFields?.includes(`yearData.${y.taxYear}.${field}`);
+        const { text, truncated } = clipAmountInput(raw, savedTruncation ? true : undefined);
+        annualAmountInputs[field] = text;
+        if (truncated) truncatedAnnualAmounts[field] = true;
+      }
+      const savedTotal = (field: "contributions" | "distributions", category: "contribution" | "distribution") => {
+        if (annualAmountInputs[field] !== undefined || manualTotals?.[field] === false) return undefined;
+        if (y[field] === 0 && !manualTotals?.[field] && !rows.some((row) => row.category === category)) return undefined;
+        return y[field];
+      };
+      const entry = y.transactionDraft?.manualEntry;
+      const manualAmount = entry && clipAmountInput(entry.amountUsd, entry.amountInputTruncated);
+      const bulkPaste = y.transactionDraft?.bulkPaste ?? null;
       return {
         taxYear: y.taxYear,
-        totalAssetsYearEnd: y.totalAssetsYearEnd,
+        totalAssetsYearEnd: truncatedAnnualAmounts.totalAssetsYearEnd ? 0 : y.totalAssetsYearEnd,
         moneyMoved: deriveInitialAnswer({
+          explicitYes: y.transactionDraft?.moneyMoved ??
+            (y.annualAmountInputs?.contributions || y.annualAmountInputs?.distributions ? "yes" : undefined),
           noReportableTransactions: y.noReportableTransactions,
-          contributions: y.contributions,
-          distributions: y.distributions,
+          contributions: y.contributions ?? 0,
+          distributions: y.distributions ?? 0,
           reportableRowCount: savedRows.length,
           ownerPaidCostCount: ownerPaidCosts.length,
           otherTransactionsNote: y.otherTransactionsNote,
           zeroConfirmations: y.zeroConfirmations,
         }),
         transactions: rows,
-        manualContributions: y.contributions || undefined,
-        manualDistributions: y.distributions || undefined,
+        manualContributions: savedTotal("contributions", "contribution"),
+        manualDistributions: savedTotal("distributions", "distribution"),
+        annualAmountInputs,
+        truncatedAnnualAmounts,
+        manualEntry: entry && manualAmount
+          ? { ...entry, amountUsd: rowAmountInputForSave(entry.amountUsd), amountInputTruncated: manualAmount.truncated }
+          : bulkPaste !== null ? EMPTY_MANUAL_ENTRY : null,
+        bulkPaste,
+        bulkPasteTruncated: y.transactionDraft?.bulkPasteTruncated,
+        bulkPasteLimitReached: y.transactionDraft?.bulkPasteLimitReached,
         loans,
         uploadWarnings: [],
         uploadedFiles: [],
@@ -290,34 +589,88 @@ export function TransactionsReview({
       };
     }),
   );
+  const liveYears = useRef(years);
+  function setYears(update: (current: YearState[]) => YearState[]) {
+    // The save loop can read the next snapshot before React renders again.
+    const next = update(liveYears.current);
+    liveYears.current = next;
+    setYearState(next);
+  }
   const [hasUsSourceIncome, setHasUsSourceIncome] = useState<boolean | null>(
     initialHasUsSourceIncome,
   );
   const [usTaxWithheld, setUsTaxWithheld] = useState<boolean | null>(
     initialUsTaxWithheld,
   );
+  const savedConfirmations = useRef(
+    new Map(initialYears.map((year) => [year.taxYear, (year.zeroConfirmations ?? {}) as ZeroConfirmations])),
+  );
+  const snapshot = { years, hasUsSourceIncome, usTaxWithheld };
+  const saveStep = useStepSave(() => ({ ...snapshot, years: liveYears.current }), snapshot, async (values, previous) => {
+    const promotedYears = values.years.map(promoteManualEntry);
+    const yearData = promotedYears.flatMap((year, index) => {
+      const patch = changedYearFields(year, previous.years[index], savedConfirmations.current.get(year.taxYear));
+      return patch ? [patch] : [];
+    });
+    const incomeAnswers: IncomeAnswers = {};
+    if (values.hasUsSourceIncome !== previous.hasUsSourceIncome) {
+      incomeAnswers.hasUsSourceIncome = values.hasUsSourceIncome;
+    }
+    if (values.usTaxWithheld !== previous.usTaxWithheld || (values.hasUsSourceIncome !== previous.hasUsSourceIncome && !values.hasUsSourceIncome)) {
+      incomeAnswers.usTaxWithheld = values.hasUsSourceIncome ? values.usTaxWithheld : null;
+    }
+    const savedYears = [...values.years];
+    async function submitPatches(patches: YearPatch[], income: IncomeAnswers) {
+      const saved = await onSubmit(patches, income);
+      setYears((current) => current.map((year, index) => {
+        const patch = patches.find((item) => item.taxYear === year.taxYear);
+        if (!patch) return year;
+        const sent = promotedYears[index];
+        const original = values.years[index];
+        const promoted = patch.reportableTransactions !== undefined && sent !== original;
+        if (promoted) savedYears[index] = sent;
+        const live = promoted && year.manualEntry === original.manualEntry
+          ? promoteManualEntry(year) : year;
+        const stored = saved?.find((item) => item.taxYear === year.taxYear);
+        if (!stored) return live;
+        savedYears[index] = adoptSavedYearRowIds(patch, stored, sent, savedYears[index]);
+        return adoptSavedYearRowIds(patch, stored, sent, live);
+      }));
+    }
+    const needsSeparateSaves = patchBytes({ yearData, ...incomeAnswers }) > MAX_INTAKE_PATCH_BYTES;
+    if (needsSeparateSaves) {
+      const patches = yearData.flatMap((patch) => {
+        if (!patch.nonCashTransfers || patchBytes({ yearData: [patch] }) <= MAX_INTAKE_PATCH_BYTES) return [patch];
+        const { nonCashTransfers, ...otherFields } = patch;
+        return [otherFields, { taxYear: patch.taxYear, nonCashTransfers }];
+      });
+      for (let index = 0; index < patches.length; index++) {
+        await submitPatches([patches[index]], index === 0 ? incomeAnswers : {});
+      }
+    } else if (yearData.length || Object.keys(incomeAnswers).length) {
+      await submitPatches(yearData, incomeAnswers);
+    }
+    for (const year of yearData) {
+      if (year.zeroConfirmations) savedConfirmations.current.set(year.taxYear, year.zeroConfirmations);
+    }
+    return { ...values, years: savedYears };
+  }, onSaveReady);
   // Which collapsible sections are open, keyed by panelKey(). Seeded once from
   // what's already entered so saved answers are visible, then user-controlled
   // (so clearing a field doesn't snap its section shut).
   const [openPanels, setOpenPanels] = useState<Record<string, boolean>>(() => {
     const open: Record<string, boolean> = {};
     for (const y of years) {
-      if (y.loans.loan_from_owner.amountUsd || y.loans.loan_to_owner.amountUsd) {
+    if (Object.values(y.loans).some((loan) => loan.amountUsd || loan.date)) {
         open[panelKey(y.taxYear, "loans")] = true;
       }
       if (y.otherTransactionsNote.trim()) open[panelKey(y.taxYear, "other")] = true;
-      if (y.transactions.length > 0) open[panelKey(y.taxYear, "upload")] = true;
+      if (y.transactions.length > 0 || y.manualEntry || y.bulkPaste !== null) open[panelKey(y.taxYear, "upload")] = true;
     }
     return open;
   });
   const [uploading, setUploading] = useState<number | null>(null);
 
-  // Draft state for the inline "add transaction manually" form, keyed by year.
-  // null means the form is hidden for that year.
-  type Draft = { description: string; amountUsd: string; category: WizardCategory; date: string };
-  const [drafts, setDrafts] = useState<Record<number, Draft | null>>({});
-  // Bulk-paste textarea state, keyed by year. null = hidden.
-  const [bulkPaste, setBulkPaste] = useState<Record<number, string | null>>({});
   // Refs to the description input per year — so we can auto-focus after each
   // commit for rapid multi-entry.
   const descRefs = useRef<Record<number, HTMLInputElement | null>>({});
@@ -337,106 +690,96 @@ export function TransactionsReview({
     setYears((all) =>
       all.map((y) =>
         y.taxYear === taxYear
-          ? { ...y, loans: { ...y.loans, [direction]: { ...y.loans[direction], ...patch } } }
+          ? { ...y, loans: { ...y.loans, [direction]: {
+              ...y.loans[direction], ...patch, id: y.loans[direction].id ?? newRowId(),
+            } } }
           : y,
       ),
     );
   }
 
   function startDraft(taxYear: number) {
-    setDrafts((d) => ({
-      ...d,
-      [taxYear]: { description: "", amountUsd: "", category: "contribution", date: "" },
-    }));
+    updateYear(taxYear, { manualEntry: EMPTY_MANUAL_ENTRY });
     // Focus the description input after the form mounts.
     setTimeout(() => descRefs.current[taxYear]?.focus(), 0);
   }
-  function cancelDraft(taxYear: number) {
-    setDrafts((d) => ({ ...d, [taxYear]: null }));
+  function updateDraft(year: YearState, patch: Partial<ManualEntry>) {
+    setYears((all) => all.map((current) => current.taxYear === year.taxYear
+      ? { ...current, manualEntry: {
+          ...EMPTY_MANUAL_ENTRY,
+          ...current.manualEntry,
+          ...patch,
+        } }
+      : current));
   }
-  function updateDraft(taxYear: number, patch: Partial<Draft>) {
-    setDrafts((d) => ({
-      ...d,
-      [taxYear]: d[taxYear] ? { ...d[taxYear]!, ...patch } : d[taxYear],
-    }));
-  }
-  function commitDraft(taxYear: number) {
-    const draft = drafts[taxYear];
+  function commitDraft(year: YearState) {
+    const draft = year.manualEntry;
     if (!draft) return;
-    const desc = draft.description.trim();
     // Never refused (P0-4): anything typed becomes a row; an unreadable or
     // missing amount shows a warning and staff see A38.
-    if (!desc && !draft.amountUsd.trim()) return;
-    appendManualTx(taxYear, desc, draft.amountUsd.trim(), draft.category, draft.date);
-    // Reset to blank but keep the form open and refocus description for fast
-    // rapid-fire entry: type → Tab → type amount → Enter → next row.
-    setDrafts((d) => ({
-      ...d,
-      [taxYear]: { description: "", amountUsd: "", category: draft.category, date: draft.date },
-    }));
-    setTimeout(() => descRefs.current[taxYear]?.focus(), 0);
+    if (!draft.description.trim() && !draft.amountUsd.trim()) return;
+    updateYear(year.taxYear, {
+      transactions: [...year.transactions, manualTransaction(draft)],
+      manualEntry: EMPTY_MANUAL_ENTRY,
+    });
+    setTimeout(() => descRefs.current[year.taxYear]?.focus(), 0);
   }
 
-  // Shared helper used by both single-add and bulk-paste.
-  function appendManualTx(
-    taxYear: number,
-    description: string,
-    amountInput: string,
-    category: WizardCategory,
-    date = "",
-  ) {
-    // P0-4: a real date or none — never a forced 12/31 (staff see A13/A48).
-    const newTx: WizardTransaction = withAmountInput(
-      { date, description, counterparty: "", amountCents: 0, category, rule: "Manually entered" },
-      amountInput,
-    );
-    setYears((all) =>
-      all.map((y) =>
-        y.taxYear === taxYear ? { ...y, transactions: [...y.transactions, newTx] } : y,
-      ),
-    );
-  }
-
-  // Parse pasted spreadsheet rows. Accepts tab- or comma-separated, with up to
-  // 3 columns: description, amount, optional type ("contribution"/"distribution"
-  // or any text containing "dist"/"out" → distribution). One row per line.
-  // Negative amounts auto-classify as distributions even if no type column.
-  function commitBulkPaste(taxYear: number) {
-    const raw = bulkPaste[taxYear];
-    if (!raw) return;
-    const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-    // Tab-separated keeps "1.234,56"; comma-separated splits only description/amount/type.
-    let added = 0;
+  function commitBulkPaste(year: YearState) {
+    if (!year.bulkPaste) return;
+    const lines = year.bulkPaste.split(/\r?\n/);
+    const cutLine = year.bulkPasteTruncated ? lines.pop() : undefined;
+    const existingRows = transactionFields(year).reportableTransactions;
+    const available = Math.max(0, MAX_BULK_IMPORT_ROWS_PER_YEAR - existingRows.length);
+    const encoder = new TextEncoder();
+    let rowBytes = encoder.encode(JSON.stringify(existingRows)).length;
+    const remaining: string[] = [];
+    const added: WizardTransaction[] = [];
+    let limitReached = false;
     for (const line of lines) {
-      const parts = line.split(/\t|,/).map((p) => p.trim());
-      if (parts.length < 2) continue;
-      const desc = parts[0];
-      // Decimal-aware (P0-4): "1.234,56" and "1,234.56" both read correctly;
-      // an ambiguous "1.500" is kept as typed and flagged on the row instead of
-      // being silently read one way. An unreadable amount still adds the row.
-      const rawAmount = parts[1];
-      const signedNum = parseDecimalAmount(rawAmount) ?? 0;
-      if (!desc && !rawAmount) continue;
-      // Determine category: explicit 3rd column wins; else infer from sign.
-      let category: WizardCategory = "contribution";
-      const typeHint = (parts[2] ?? "").toLowerCase();
+      if (!line.trim()) continue;
+      if (limitReached || added.length === available) {
+        limitReached = true;
+        remaining.push(line);
+        continue;
+      }
+      const parts = line.split(line.includes("\t") ? "\t" : ",").map((part) => part.trim());
+      const [rawDescription, amountUsd, rawType = ""] = parts;
+      const description = rawDescription.replace(/[\0\uFFFD]/g, "").trim();
+      const type = rawType.replace(/[\0\uFFFD]/g, "").trim();
+      if (parts.length < 2 || parts.length > 3 || /^\d/.test(type) || (!description && !amountUsd)) {
+        remaining.push(line);
+        continue;
+      }
+      let category: ManualEntry["category"] = "contribution";
+      const typeHint = type.toLowerCase();
       if (typeHint.includes("loan") && (typeHint.includes("to owner") || typeHint.includes("from llc"))) {
         category = "loan_to_owner";
       } else if (typeHint.includes("loan")) {
         category = "loan_from_owner";
       } else if (typeHint.includes("dist") || typeHint.includes("out")) {
         category = "distribution";
-      } else if (typeHint.includes("contrib") || typeHint.includes("in")) {
-        category = "contribution";
-      } else {
-        category = signedNum < 0 ? "distribution" : "contribution";
       }
-      appendManualTx(taxYear, desc, rawAmount, category);
-      added++;
+      const row = manualTransaction({ description, amountUsd, category, date: "" });
+      rowBytes += encoder.encode(JSON.stringify(row)).length + 1;
+      if (rowBytes > MAX_BULK_IMPORT_ROW_BYTES) {
+        limitReached = true;
+        remaining.push(line);
+      } else {
+        added.push(row);
+      }
     }
-    if (added > 0) {
-      setBulkPaste((b) => ({ ...b, [taxYear]: null }));
-    } else {
+    if (cutLine !== undefined) remaining.push(cutLine);
+    if (added.length > 0 || limitReached) {
+      const remainder = remaining.length ? remaining.join("\n") : null;
+      const truncated = remainder !== null && remainder.length > BULK_PASTE_MAX;
+      updateYear(year.taxYear, {
+        transactions: added.length ? [...year.transactions, ...added] : year.transactions,
+        bulkPaste: truncated ? remainder.slice(0, BULK_PASTE_MAX).replace(/[\uD800-\uDBFF]$/, "") : remainder,
+        bulkPasteTruncated: truncated || cutLine !== undefined ? true : undefined,
+        bulkPasteLimitReached: limitReached ? true : undefined,
+      });
+    } else if (cutLine === undefined) {
       alert(w("Couldn't parse any rows. Use one transaction per line: description, amount [, contribution|distribution]"));
     }
   }
@@ -483,6 +826,7 @@ export function TransactionsReview({
         // can remove just this file's rows if the user deletes it.
         const tagged = data.transactions.map((t) => ({
           ...t,
+          id: newRowId(),
           bankStatementId: data.statementId,
         }));
         setYears((all) =>
@@ -491,7 +835,7 @@ export function TransactionsReview({
             const nextTxs = [...y.transactions, ...tagged];
             const netCashUsd =
               nextTxs.reduce((sum, t) => sum + t.amountCents, 0) / 100;
-            const shouldAutoFill = y.totalAssetsYearEnd === 0 && netCashUsd > 0;
+            const shouldAutoFill = y.totalAssetsYearEnd === 0 && !y.annualAmountInputs.totalAssetsYearEnd && netCashUsd > 0;
             return {
               ...y,
               transactions: nextTxs,
@@ -535,6 +879,9 @@ export function TransactionsReview({
 
   // P0-4 line-item edits (all optional, never refused).
   function updateTx(taxYear: number, idx: number, patch: Partial<WizardTransaction>) {
+    if ("originalAmountInput" in patch) {
+      patch = { ...patch, originalAmount: undefined };
+    }
     setYears((all) =>
       all.map((y) =>
         y.taxYear === taxYear
@@ -543,7 +890,7 @@ export function TransactionsReview({
               transactions: y.transactions.map((t, i) => {
                 if (i !== idx) return t;
                 const next = { ...t, ...patch };
-                return patch.amountInput !== undefined ? withAmountInput(next, patch.amountInput) : next;
+                return patch.amountInput !== undefined ? withAmountInput(next, patch.amountInput, patch.amountInputTruncated) : next;
               }),
             }
           : y,
@@ -589,9 +936,9 @@ export function TransactionsReview({
     setYears((all) =>
       all.map((y) => {
         if (y.taxYear !== taxYear) return y;
-        const nextTxs = [...y.transactions, ...fresh];
+        const nextTxs = [...y.transactions, ...fresh.map((row) => ({ ...row, id: newRowId() }))];
         const netCashUsd = nextTxs.reduce((s, t) => s + t.amountCents, 0) / 100;
-        const shouldAutoFill = y.totalAssetsYearEnd === 0 && netCashUsd > 0;
+        const shouldAutoFill = y.totalAssetsYearEnd === 0 && !y.annualAmountInputs.totalAssetsYearEnd && netCashUsd > 0;
         return {
           ...y,
           transactions: nextTxs,
@@ -654,16 +1001,21 @@ export function TransactionsReview({
     );
   }
 
-  function setManual(taxYear: number, field: "manualContributions" | "manualDistributions" | "totalAssetsYearEnd", v: number) {
-    setYears((all) =>
-      all.map((y) => {
-        if (y.taxYear !== taxYear) return y;
-        const next = { ...y, [field]: v };
-        // Manual edit of the year-end total drops the "auto-filled" badge.
-        if (field === "totalAssetsYearEnd") next.totalAssetsAutoFilled = false;
-        return next;
-      }),
-    );
+  function setManual(year: YearState, field: AnnualAmountField, text: string, truncated?: true) {
+    const cents = truncated ? null : parseUsdCents(text);
+    setYears((all) => all.map((current) => {
+      if (current.taxYear !== year.taxYear) return current;
+      const next = {
+        ...current,
+        annualAmountInputs: { ...current.annualAmountInputs, [field]: text },
+        truncatedAnnualAmounts: { ...current.truncatedAnnualAmounts, [field]: truncated },
+      };
+      if (field === "totalAssetsYearEnd") return { ...next, totalAssetsYearEnd: (cents ?? 0) / 100, totalAssetsAutoFilled: false };
+      return {
+        ...next,
+        [field === "contributions" ? "manualContributions" : "manualDistributions"]: cents === null ? undefined : cents / 100,
+      };
+    }));
   }
 
   function removeOwnerPaidCost(taxYear: number, index: number) {
@@ -681,43 +1033,43 @@ export function TransactionsReview({
 
   const yearIssues = years
     .map((y) => {
-      if (y.moneyMoved === null) {
-        return { taxYear: y.taxYear, messages: ["Answer whether any money moved between you and the LLC."] };
+      const messages = y.moneyMoved === "yes"
+        ? yesErrorMessages(yesAnswerErrors(y))
+        : y.moneyMoved === null ? ["Answer whether any money moved between you and the LLC."] : [];
+      const { contributions, distributions, contributionRowCount, distributionRowCount } = categoryTotals(y);
+      const amounts = y.moneyMoved === "no" ? [y.totalAssetsYearEnd] : [y.totalAssetsYearEnd, contributions, distributions];
+      if (amounts.some((amount) => Math.abs(amount) > MAX_ANNUAL_AMOUNT)) {
+        messages.push(ANNUAL_AMOUNT_RANGE_MESSAGE);
       }
-      if (y.moneyMoved === "no") return { taxYear: y.taxYear, messages: [] as string[] };
-      return { taxYear: y.taxYear, messages: yesErrorMessages(yesAnswerErrors(y)) };
+      for (const field of Object.keys(y.annualAmountInputs) as (keyof AnnualAmountInputs)[]) {
+        if (field !== "totalAssetsYearEnd" && y.moneyMoved !== "yes") continue;
+        if ((field === "contributions" && contributionRowCount > 0) ||
+            (field === "distributions" && distributionRowCount > 0)) continue;
+        const warning = annualAmountWarning(y, field);
+        if (warning && !messages.includes(warning)) messages.push(warning);
+      }
+      if (y.bulkPasteTruncated) messages.push(TRANSACTION_DRAFT_TRUNCATED_MESSAGE);
+      if (y.manualEntry?.amountInputTruncated || y.nonCashTransfers.some((row) =>
+        row.fairMarketValueTruncated || (row.fairMarketValueInput?.length ?? 0) > WIZARD_AMOUNT_MAX) ||
+          Object.values(y.loans).some((loan) => loan.amountInputTruncated) ||
+          y.transactions.some((row) => row.amountInputTruncated || row.originalAmountInputTruncated)) {
+        if (!messages.includes(INTAKE_AMOUNT_TRUNCATED_MESSAGE)) messages.push(INTAKE_AMOUNT_TRUNCATED_MESSAGE);
+      }
+      messages.push(...transactionDraftWarnings(pendingTransactionDraft(promoteManualEntry(y))));
+      return { taxYear: y.taxYear, messages };
     })
     .filter((row) => row.messages.length > 0);
   const transactionsIncomplete = yearIssues.length > 0;
-
-  // Never refused (owner rule, P0-4): open questions are shown as warnings and
-  // the step saves what was entered. An unanswered year claims no zero answers.
-  async function handleSubmit() {
-    const payload = years.map((y) =>
-      buildYearPayload(y.moneyMoved === "no" ? "no" : y.moneyMoved === "yes" ? "yes" : "unanswered", {
-        ...y,
-        nonCashTransfers: y.nonCashTransfers.map((row) => ({
-          date: row.date,
-          direction: row.direction,
-          description: row.description.trim(),
-          fairMarketValueCents: usdToCents(row.fairMarketValueUsd),
-          valuationMethod: row.valuationMethod.trim(),
-          alsoInPartV: row.alsoInPartV,
-        })),
-      }),
-    );
-    await onSubmit(payload, {
-      hasUsSourceIncome,
-      usTaxWithheld: hasUsSourceIncome ? usTaxWithheld : null,
-    });
-  }
 
   function setNonCashTransfers(taxYear: number, rows: NonCashTransferDraft[]) {
     updateYear(taxYear, { nonCashTransfers: rows });
   }
 
   function addNonCashTransfer(taxYear: number) {
+    const year = years.find((y) => y.taxYear === taxYear);
+    if (!year || year.nonCashTransfers.length >= MAX_NON_CASH_TRANSFERS_PER_YEAR) return;
     const row: NonCashTransferDraft = {
+      id: newRowId(),
       date: `${taxYear}-12-31`,
       direction: "in",
       description: "",
@@ -725,8 +1077,7 @@ export function TransactionsReview({
       valuationMethod: "",
       alsoInPartV: false,
     };
-    const year = years.find((y) => y.taxYear === taxYear);
-    setNonCashTransfers(taxYear, [...(year?.nonCashTransfers ?? []), row]);
+    setNonCashTransfers(taxYear, [...year.nonCashTransfers, row]);
   }
 
   function updateNonCashTransfer(
@@ -734,12 +1085,28 @@ export function TransactionsReview({
     index: number,
     patch: Partial<NonCashTransferDraft>,
   ) {
-    const year = years.find((y) => y.taxYear === taxYear);
-    if (!year) return;
-    setNonCashTransfers(
-      taxYear,
-      year.nonCashTransfers.map((row, i) => (i === index ? { ...row, ...patch } : row)),
-    );
+    setYears((current) => current.map((year) => year.taxYear === taxYear
+      ? { ...year, nonCashTransfers: year.nonCashTransfers.map((row, i) => i === index ? { ...row, ...patch } : row) }
+      : year));
+  }
+
+  function transferTextInputProps(taxYear: number, index: number, row: NonCashTransferDraft, field: NonCashTransferTextField) {
+    return limitedInputProps((raw) => clipNonCashTransferText(raw.replace(/\0/g, "\uFFFD")), (text, truncated, raw) => {
+      const unchanged = raw.trim() === row[field].trim();
+      const legacy = row.textTruncated && row.textTruncatedFields === undefined;
+      const fields = (row.textTruncatedFields ?? []).filter((key) => key !== field || unchanged);
+      if (truncated && !fields.includes(field)) fields.push(field);
+      const overflowingText = { ...row.overflowingText };
+      // One code point past the byte limit is enough for PATCH to detect the overflow.
+      if (truncated) overflowingText[field] = raw.slice(0, text.length + 2).replace(/\0/g, "\uFFFD");
+      else delete overflowingText[field];
+      updateNonCashTransfer(taxYear, index, {
+        [field]: text,
+        overflowingText,
+        textTruncated: fields.length || (legacy && unchanged) ? true : undefined,
+        textTruncatedFields: fields.length ? fields : undefined,
+      });
+    });
   }
 
   function removeNonCashTransfer(taxYear: number, index: number) {
@@ -748,10 +1115,7 @@ export function TransactionsReview({
     setNonCashTransfers(taxYear, year.nonCashTransfers.filter((_, i) => i !== index));
   }
 
-  // Empty state when the user lands here without picking tax years first.
-  // The original /edit flow gated step navigation linearly so this branch
-  // never fired; the v3 sidebar lets users jump to any step, so we explain
-  // what to do instead of rendering a blank page.
+  const continueToReview = () => void (onContinue ?? saveStep)().catch(() => undefined);
   if (years.length === 0) {
     return (
       <div className="space-y-4">
@@ -763,14 +1127,12 @@ export function TransactionsReview({
         <div className="rounded-md border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
           {w("You haven't selected any tax years yet. Head back to the ")}<strong>{w("Tax years")}</strong>{" "}
           {w("step to pick the year(s) you're filing for, then come back here.")}</div>
-        {onBack && (
-          <button
-            type="button"
-            onClick={onBack}
-            className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
-          >
-            {w("← Go to Tax years")}</button>
-        )}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <Button type="button" variant="outline" onClick={onBack}>{w("← Go to Tax years")}</Button>
+          <Button type="button" onClick={continueToReview} disabled={saving}>
+            {saving ? w("Saving…") : w("Continue to Review")}
+          </Button>
+        </div>
       </div>
     );
   }
@@ -801,6 +1163,7 @@ export function TransactionsReview({
           const loansOpen = isPanelOpen(y.taxYear, "loans");
           const otherOpen = isPanelOpen(y.taxYear, "other");
           const uploadOpen = isPanelOpen(y.taxYear, "upload");
+          const transferLimitReached = y.nonCashTransfers.length >= MAX_NON_CASH_TRANSFERS_PER_YEAR;
           return (
             <div key={y.taxYear} className="border border-slate-200 rounded-md bg-white p-4 sm:p-5">
               <p className="font-medium mb-4">{w("Tax year ")}{y.taxYear}</p>
@@ -916,17 +1279,12 @@ export function TransactionsReview({
                             ? w("Other money you put in (not listed above)")
                             : w("Money you put in (including LLC costs you paid yourself)")
                         }
-                        error={errors.contributions ? w(errors.contributions) : undefined}
+                        error={w(annualAmountWarning(y, "contributions") ?? errors.contributions ?? "") || undefined}
                       >
                         <Input
-                          type="number"
-                          min="0"
-                          step="0.01"
+                          {...amountInputProps((text, truncated) => setManual(y, "contributions", text, truncated))}
                           placeholder="0.00"
-                          value={y.manualContributions ?? ""}
-                          onChange={(e) =>
-                            setManual(y.taxYear, "manualContributions", Number(e.target.value) || 0)
-                          }
+                          value={y.annualAmountInputs.contributions ?? y.manualContributions ?? ""}
                         />
                       </Field>
                     )}
@@ -949,17 +1307,12 @@ export function TransactionsReview({
                             ? w("Including anything that came back to you when the LLC closed.")
                             : undefined
                         }
-                        error={errors.distributions ? w(errors.distributions) : undefined}
+                        error={w(annualAmountWarning(y, "distributions") ?? errors.distributions ?? "") || undefined}
                       >
                         <Input
-                          type="number"
-                          min="0"
-                          step="0.01"
+                          {...amountInputProps((text, truncated) => setManual(y, "distributions", text, truncated))}
                           placeholder="0.00"
-                          value={y.manualDistributions ?? ""}
-                          onChange={(e) =>
-                            setManual(y.taxYear, "manualDistributions", Number(e.target.value) || 0)
-                          }
+                          value={y.annualAmountInputs.distributions ?? y.manualDistributions ?? ""}
                         />
                       </Field>
                     )}
@@ -995,14 +1348,10 @@ export function TransactionsReview({
                               <div className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <label className="block text-xs font-medium text-slate-600">
                                   {w("Amount (USD)")}<Input
-                                    type="number"
-                                    min="0"
-                                    step="0.01"
+                                    type="text"
+                                    {...rowAmountInputProps((text, truncated) => setLoan(y.taxYear, direction, { amountUsd: text, amountInputTruncated: truncated }))}
                                     placeholder="0.00"
-                                    value={loan.amountUsd}
-                                    onChange={(e) =>
-                                      setLoan(y.taxYear, direction, { amountUsd: e.target.value })
-                                    }
+                                    value={rowAmountDisplay(loan.amountUsd, loan.amountInputTruncated)}
                                     aria-invalid={error ? true : undefined}
                                     className="mt-1"
                                   />
@@ -1083,14 +1432,14 @@ export function TransactionsReview({
                             See git history for the original JSX. */}
 
                         <div className="mt-3">
-                          {drafts[y.taxYear] ? (
+                          {y.manualEntry ? (
                             <div className="border border-slate-200 rounded-md p-3 bg-white">
                               <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                                 <p className="text-xs font-medium text-slate-700">
                                   {w("Add transactions — press ")}<kbd className="px-1 py-0.5 bg-white border border-slate-300 rounded text-[10px] font-mono">{w("Enter")}</kbd> {w(" after amount to add and continue")}</p>
                                 <button
                                   type="button"
-                                  onClick={() => setBulkPaste((b) => ({ ...b, [y.taxYear]: "" }))}
+                                  onClick={() => updateYear(y.taxYear, { bulkPaste: y.bulkPaste ?? "" })}
                                   className="inline-flex items-center gap-1 text-xs text-accent hover:underline"
                                 >
                                   <ClipboardPaste className="h-3 w-3" />
@@ -1101,8 +1450,8 @@ export function TransactionsReview({
                                   <label className="text-xs text-slate-500 mb-1 block">{w("Date")}</label>
                                   <Input
                                     type="date"
-                                    value={drafts[y.taxYear]!.date}
-                                    onChange={(e) => updateDraft(y.taxYear, { date: e.target.value })}
+                                    value={y.manualEntry.date}
+                                    onChange={(e) => updateDraft(y, { date: e.target.value })}
                                   />
                                 </div>
                                 <div className="sm:col-span-3">
@@ -1112,14 +1461,14 @@ export function TransactionsReview({
                                       descRefs.current[y.taxYear] = el;
                                     }}
                                     placeholder={w("e.g., Owner capital injection")}
-                                    value={drafts[y.taxYear]!.description}
+                                    value={y.manualEntry.description}
                                     onChange={(e) =>
-                                      updateDraft(y.taxYear, { description: e.target.value })
+                                      updateDraft(y, { description: e.target.value })
                                     }
                                     onKeyDown={(e) => {
                                       if (e.key === "Enter") {
                                         e.preventDefault();
-                                        commitDraft(y.taxYear);
+                                        commitDraft(y);
                                       }
                                     }}
                                   />
@@ -1127,16 +1476,13 @@ export function TransactionsReview({
                                 <div className="sm:col-span-3">
                                   <label className="text-xs text-slate-500 mb-1 block">{w("Amount (USD)")}</label>
                                   <Input
-                                    inputMode="decimal"
+                                    {...rowAmountInputProps((text, truncated) => updateDraft(y, { amountUsd: text, amountInputTruncated: truncated }))}
                                     placeholder="0.00"
-                                    value={drafts[y.taxYear]!.amountUsd}
-                                    onChange={(e) =>
-                                      updateDraft(y.taxYear, { amountUsd: e.target.value })
-                                    }
+                                    value={rowAmountDisplay(y.manualEntry.amountUsd, y.manualEntry.amountInputTruncated)}
                                     onKeyDown={(e) => {
                                       if (e.key === "Enter") {
                                         e.preventDefault();
-                                        commitDraft(y.taxYear);
+                                        commitDraft(y);
                                       }
                                     }}
                                   />
@@ -1144,10 +1490,10 @@ export function TransactionsReview({
                                 <div className="sm:col-span-3">
                                   <label className="text-xs text-slate-500 mb-1 block">{w("Type")}</label>
                                   <select
-                                    value={drafts[y.taxYear]!.category}
+                                    value={y.manualEntry.category}
                                     onChange={(e) =>
-                                      updateDraft(y.taxYear, {
-                                        category: e.target.value as WizardCategory,
+                                      updateDraft(y, {
+                                        category: e.target.value as ManualEntry["category"],
                                       })
                                     }
                                     className="w-full text-sm border border-slate-300 rounded-md px-2 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent"
@@ -1163,47 +1509,47 @@ export function TransactionsReview({
                               <div className="mt-3 flex items-center gap-2 justify-end">
                                 <button
                                   type="button"
-                                  onClick={() => cancelDraft(y.taxYear)}
+                                  onClick={() => updateYear(y.taxYear, { manualEntry: y.bulkPaste === null ? null : EMPTY_MANUAL_ENTRY })}
                                   className="text-sm px-3 py-1.5 text-slate-600 hover:text-slate-900"
                                 >
                                   {w("Done")}</button>
                                 <Button
                                   type="button"
                                   size="sm"
-                                  onClick={() => commitDraft(y.taxYear)}
+                                  onClick={() => commitDraft(y)}
                                   disabled={
-                                    !drafts[y.taxYear]!.description.trim() &&
-                                    !drafts[y.taxYear]!.amountUsd.trim()
+                                    !y.manualEntry.description.trim() &&
+                                    !y.manualEntry.amountUsd.trim()
                                   }
                                 >
                                   {w("Add to list")}</Button>
                               </div>
 
-                              {bulkPaste[y.taxYear] !== null && bulkPaste[y.taxYear] !== undefined && (
+                              {y.bulkPaste !== null && (
                                 <div className="mt-3 pt-3 border-t border-slate-200">
                                   <label className="text-xs text-slate-600 mb-1 block">
-                                    {w("Paste rows from Excel or Google Sheets — one transaction per line. Columns: ")}<span className="font-mono">{w("description, amount [, type]")}</span>{w(". Negative amounts auto-classify as distributions.")}</label>
+                                    {w("Paste rows from Excel or Google Sheets — one transaction per line. Columns: ")}<span className="font-mono">{w("description, amount [, type]")}</span>.</label>
                                   <textarea
-                                    value={bulkPaste[y.taxYear] ?? ""}
+                                    value={y.bulkPaste ?? ""}
                                     onChange={(e) =>
-                                      setBulkPaste((b) => ({ ...b, [y.taxYear]: e.target.value }))
+                                      updateYear(y.taxYear, { bulkPaste: e.target.value, bulkPasteTruncated: undefined, bulkPasteLimitReached: undefined })
                                     }
-                                    placeholder={w("Owner capital injection, 5000\nManagement fee paid out, -1200, distribution\nLoan from owner, 10000")}
+                                    placeholder={w("Owner capital injection, 5000\nManagement fee paid out, 1200, distribution\nLoan from owner, 10000")}
                                     rows={5}
                                     className="w-full text-sm font-mono border border-slate-300 rounded-md px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent"
                                   />
                                   <div className="mt-2 flex items-center gap-2 justify-end">
                                     <button
                                       type="button"
-                                      onClick={() => setBulkPaste((b) => ({ ...b, [y.taxYear]: null }))}
+                                      onClick={() => updateYear(y.taxYear, { bulkPaste: null, bulkPasteTruncated: undefined, bulkPasteLimitReached: undefined })}
                                       className="text-sm px-3 py-1.5 text-slate-600 hover:text-slate-900"
                                     >
                                       {w("Cancel")}</button>
                                     <Button
                                       type="button"
                                       size="sm"
-                                      onClick={() => commitBulkPaste(y.taxYear)}
-                                      disabled={!(bulkPaste[y.taxYear] ?? "").trim()}
+                                      onClick={() => commitBulkPaste(y)}
+                                      disabled={!(y.bulkPaste ?? "").trim()}
                                     >
                                       {w("Add all rows")}</Button>
                                   </div>
@@ -1223,8 +1569,7 @@ export function TransactionsReview({
                               <button
                                 type="button"
                                 onClick={() => {
-                                  startDraft(y.taxYear);
-                                  setBulkPaste((b) => ({ ...b, [y.taxYear]: "" }));
+                                  updateYear(y.taxYear, { manualEntry: EMPTY_MANUAL_ENTRY, bulkPaste: "" });
                                 }}
                                 className="inline-flex items-center gap-1.5 text-sm text-accent hover:underline"
                               >
@@ -1282,7 +1627,7 @@ export function TransactionsReview({
                                         : [];
                                       return (
                                       <tr
-                                        key={i}
+                                        key={tx.id ?? i}
                                         className={reportable ? "bg-accent-50/40 align-top" : "align-top"}
                                       >
                                         <td className="py-2 px-3 text-slate-600 whitespace-nowrap">
@@ -1304,11 +1649,10 @@ export function TransactionsReview({
                                         </td>
                                         <td className="py-2 px-3 text-right whitespace-nowrap">
                                           <input
-                                            inputMode="decimal"
+                                            {...rowAmountInputProps((text, truncated) => updateTx(y.taxYear, i, { amountInput: text, amountInputTruncated: truncated }))}
                                             aria-label={w("Amount in US dollars")}
                                             placeholder="0.00"
-                                            value={tx.amountInput ?? (tx.amountMissing ? "" : (Math.abs(tx.amountCents) / 100).toFixed(2))}
-                                            onChange={(e) => updateTx(y.taxYear, i, { amountInput: e.target.value })}
+                                            value={tx.amountInput !== undefined ? rowAmountDisplay(tx.amountInput, tx.amountInputTruncated) : (tx.amountMissing ? "" : (Math.abs(tx.amountCents) / 100).toFixed(2))}
                                             className="w-24 text-right font-mono text-xs border border-slate-300 rounded px-1.5 py-1 bg-white"
                                           />
                                         </td>
@@ -1322,11 +1666,10 @@ export function TransactionsReview({
                                             className="w-14 text-xs uppercase border border-slate-300 rounded px-1.5 py-1 bg-white"
                                           />{" "}
                                           <input
-                                            inputMode="decimal"
+                                            {...rowAmountInputProps((text, truncated) => updateTx(y.taxYear, i, { originalAmountInput: text || undefined, originalAmountInputTruncated: truncated }))}
                                             aria-label={w("Original amount")}
                                             placeholder={w("original")}
-                                            value={tx.originalAmountInput ?? ""}
-                                            onChange={(e) => updateTx(y.taxYear, i, { originalAmountInput: e.target.value || undefined })}
+                                            value={tx.originalAmountInput !== undefined ? rowAmountDisplay(tx.originalAmountInput, tx.originalAmountInputTruncated) : (tx.originalAmount != null ? String(tx.originalAmount) : "")}
                                             className="w-20 text-xs border border-slate-300 rounded px-1.5 py-1 bg-white"
                                           />
                                         </td>
@@ -1413,14 +1756,9 @@ export function TransactionsReview({
                   }
                 >
                   <Input
-                    type="number"
-                    min="0"
-                    step="0.01"
+                    {...amountInputProps((text, truncated) => setManual(y, "totalAssetsYearEnd", text, truncated))}
                     className="sm:max-w-xs"
-                    value={y.totalAssetsYearEnd}
-                    onChange={(e) =>
-                      setManual(y.taxYear, "totalAssetsYearEnd", Number(e.target.value) || 0)
-                    }
+                    value={y.annualAmountInputs.totalAssetsYearEnd ?? y.totalAssetsYearEnd}
                   />
                 </Field>
               </div>
@@ -1459,7 +1797,7 @@ export function TransactionsReview({
                   <div className="mt-4 space-y-4">
                     {y.nonCashTransfers.map((row, index) => (
                       <div
-                        key={index}
+                        key={row.id ?? index}
                         className="rounded-md border border-slate-200 bg-slate-50 p-3"
                       >
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1490,40 +1828,33 @@ export function TransactionsReview({
                           <label className="block text-xs font-medium text-slate-600 sm:col-span-2">
                             {w("Description of what was transferred")}<Input
                               value={row.description}
-                              onChange={(e) =>
-                                updateNonCashTransfer(y.taxYear, index, {
-                                  description: e.target.value,
-                                })
-                              }
+                              {...transferTextInputProps(y.taxYear, index, row, "description")}
                               className="mt-1"
                             />
                           </label>
                           <label className="block text-xs font-medium text-slate-600">
                             {w("Fair market value in USD")}<Input
-                              type="number"
-                              min="0"
-                              step="0.01"
-                              value={row.fairMarketValueUsd}
-                              onChange={(e) =>
-                                updateNonCashTransfer(y.taxYear, index, {
-                                  fairMarketValueUsd: e.target.value,
-                                })
-                              }
+                              type="text"
+                              {...rowAmountInputProps((text, truncated) => updateNonCashTransfer(y.taxYear, index, fairMarketValueEdit(text,
+                                truncated || (text.trim() === (row.fairMarketValueInput ?? "").trim() ? row.fairMarketValueTruncated : undefined))))}
+                              value={rowAmountDisplay(row.fairMarketValueUsd, row.fairMarketValueTruncated)}
                               className="mt-1"
                             />
+                            {row.fairMarketValueInput?.trim() && (
+                              <span className="text-amber-700">{w("Check the fair market value in USD.")}</span>
+                            )}
                           </label>
                           <label className="block text-xs font-medium text-slate-600">
                             {w("How the value was worked out")}<Input
                               value={row.valuationMethod}
-                              onChange={(e) =>
-                                updateNonCashTransfer(y.taxYear, index, {
-                                  valuationMethod: e.target.value,
-                                })
-                              }
+                              {...transferTextInputProps(y.taxYear, index, row, "valuationMethod")}
                               className="mt-1"
                             />
                           </label>
                         </div>
+                        {row.textTruncated && (
+                          <p className="mt-2 text-xs text-amber-700">{w(NON_CASH_TRANSFER_TEXT_TRUNCATED_MESSAGE)}</p>
+                        )}
                         <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                           <label className="flex items-start gap-2 text-sm text-slate-700">
                             <input
@@ -1551,9 +1882,13 @@ export function TransactionsReview({
                       type="button"
                       variant="outline"
                       size="sm"
+                      disabled={transferLimitReached}
                       onClick={() => addNonCashTransfer(y.taxYear)}
                     >
                       {w("Add another non-cash transfer")}</Button>
+                    {transferLimitReached && (
+                      <p className="text-xs text-slate-600">{w("You can add up to 500 non-cash transfers per year.")}</p>
+                    )}
                   </div>
                 )}
               </div>
@@ -1637,7 +1972,7 @@ export function TransactionsReview({
           )}
           <Button
             type="button"
-            onClick={handleSubmit}
+            onClick={continueToReview}
             disabled={saving}
           >
             {saving ? w("Saving…") : w("Continue")}

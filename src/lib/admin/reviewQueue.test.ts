@@ -1,5 +1,38 @@
 import { describe, expect, it } from "vitest";
-import { addBusinessDays, dueAt, dueLabel, isNotReleased, orderByIds, reviewQueueSql, showsDueChip, turnOf } from "./reviewQueue";
+import { addBusinessDays, dueAt, dueLabel, isNotReleased, orderByIds, reviewQueueIntake, reviewQueueSql, showsDueChip, turnOf } from "./reviewQueue";
+import type { CompletionInput } from "@/lib/completeness";
+
+it("shows intake findings and the typed drafts on paid items without a package", () => {
+  const customerDraft = { dissolvedAt: "typed date", extensionTransmittedAt: "2026-02-31" };
+  const filing: CompletionInput & { status: "PAID"; generatedPdfKey: null } = {
+    status: "PAID", generatedPdfKey: null, taxYears: [], isFinalReturn: true, isDiirsp: false,
+    llcName: null, llcEin: null, llcAddress: null, llcCity: null, llcState: null, llcZip: null,
+    llcDateIncorporated: null, llcBusinessActivity: null, llcBusinessCode: null,
+    ownerName: null, ownerAddress: null, ownerCountryCitizenship: null, ownerCountryTaxResidence: null,
+    ownerCountryBusiness: null, ownerFtin: null, ownerItin: null, ownerReferenceId: null,
+    dissolvedAt: null, reasonableCauseNarrative: null, extensionFiled: null, extensionTransmittedAt: null,
+    validationIssuesJson: { customerDraft, legacyValidationIssues: ["unrelated"] },
+  };
+  expect(reviewQueueIntake(filing)).toEqual({
+    customerDraft,
+    packageMissing: true,
+    warnings: expect.arrayContaining(["taxYears", "dissolvedAt", "extensionTransmittedAt"]),
+  });
+  expect(reviewQueueIntake({ ...filing, generatedPdfKey: "package.pdf" })).toBeNull();
+  expect(reviewQueueIntake({ ...filing, llcMemberCount: 3 })?.warnings).toContain(
+    "LLC member count: 3. This package requires a single-member LLC.",
+  );
+  const truncated = {
+    ...filing,
+    validationIssuesJson: { customerDraft: { truncatedTextFields: ["yearData.2025.otherTransactionsNote"] } },
+  };
+  const warning = "Tax year 2025, otherTransactionsNote: This answer was shortened to 20,000 characters.";
+  expect(reviewQueueIntake(truncated)?.warnings).toContain(warning);
+  expect(reviewQueueIntake({ ...truncated, status: "PDF_GENERATED", generatedPdfKey: "package.pdf" })).toMatchObject({
+    packageMissing: false,
+    warnings: [warning],
+  });
+});
 
 describe("due-by", () => {
   it("express = paidAt + 72 hours (3 days, weekends included)", () => {
@@ -66,6 +99,15 @@ describe("review queue order", () => {
     expect(paid).toBeLessThan(limit);
     expect(sql).toContain(`f."reviewApprovedAt" IS NULL`);
     expect(reviewQueueSql().values).toEqual([100]);
+  });
+
+  it("includes paid orders with failed or pending pre-flight, even without a generated PDF", () => {
+    const sql = reviewQueueSql().sql.replace(/\s+/g, " ");
+    const where = sql.slice(sql.indexOf("WHERE"), sql.indexOf("ORDER BY"));
+    expect(where).toContain(`f."status" IN ('PAID', 'PDF_GENERATED')`);
+    expect(where).toContain(`f."reviewApprovedAt" IS NULL`);
+    expect(where).not.toMatch(/preflightStatus|generatedPdfKey/);
+    expect(turnOf({ status: "PAID", reviewApprovedAt: null, signedAt: null, signedPdfKey: null }, false)).toBe("staff");
   });
 
   it("applies search/status/partner/review filters inside the SQL, before LIMIT, as bound params", () => {

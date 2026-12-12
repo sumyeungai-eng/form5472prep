@@ -15,9 +15,9 @@ const SEVEN_ITEMS = [
   { date: "2025-01-10", description: "Initial bank funding", amountInput: "5,000.00", category: "contribution", paidVia: "TRANSFER" },
   { date: "2025-02-01", description: "State formation fee", amountInput: "300", category: "contribution", paidVia: "OWNER_PAID_PERSONALLY" },
   { date: "2025-02-01", description: "Registered agent", amountInput: "49", category: "contribution", paidVia: "OWNER_PAID_PERSONALLY" },
-  { date: "2025-03-15", description: "Mailroom service", amountInput: "100.00", category: "contribution", paidVia: "OWNER_PAID_PERSONALLY", currency: "EUR", originalAmountInput: "92,00" },
+  { date: "2025-03-15", description: "Mailroom service", amountInput: "100.00", category: "contribution", paidVia: "OWNER_PAID_PERSONALLY", currency: "EUR", originalAmountInput: "92.00" },
   { date: "2025-05-01", description: "Loan to the LLC", amountInput: "2000", category: "loan_from_owner", paidVia: "TRANSFER" },
-  { date: "2025-06-30", description: "Owner draw", amountInput: "1.500,00", category: "distribution", paidVia: "TRANSFER" },
+  { date: "2025-06-30", description: "Owner draw", amountInput: "1,500.00", category: "distribution", paidVia: "TRANSFER" },
   { date: "2025-09-09", description: "Software licence resold to the LLC", amountInput: "250", category: "other", paidVia: "OTHER" },
 ];
 
@@ -171,16 +171,15 @@ describe("P0-4 Part V line items", () => {
 });
 
 describe("P0-4 customer capture helpers", () => {
-  it("parses comma and dot decimals", () => {
-    expect(parseDecimalAmount("1.234,56")).toBe(1234.56);
-    expect(parseDecimalAmount("1,234.56")).toBe(1234.56);
-    expect(parseDecimalAmount("12,50")).toBe(12.5);
-    expect(parseDecimalAmount("1,500")).toBe(1500);
-    expect(parseDecimalAmount("1.500")).toBe(1.5);
-    expect(parseDecimalAmount("€ 92,00")).toBe(92);
-    expect(parseDecimalAmount("(12)")).toBe(-12);
-    expect(parseDecimalAmount("abc")).toBeNull();
-    expect(parseDecimalAmount("1.2.3")).toBeNull();
+  it.each([["$1,234.56", 1234.56], ["1,500", 1500], ["1.500", 1.5], [".50", 0.5]])("parses %j as %s", (raw, amount) => {
+    expect(parseDecimalAmount(raw)).toBe(amount);
+  });
+
+  it.each(["100-200", "1.234,56", "12,50", "€92.00", "(12)", "-12", "abc", "1.2.3", "100$", "100 USD", "1 000", "1e3"])("keeps %j as a draft amount", (raw) => {
+    expect(parseDecimalAmount(raw)).toBeNull();
+    const draft = toPartVRow({ amountInput: raw, amountCents: 10020000 });
+    expect(draft).toMatchObject({ amountInput: raw, amountCents: null });
+    expect(partVRowWarnings(draft, 2025)).toContain("Enter the amount in US dollars.");
   });
 
   it("flags ambiguous decimals instead of silently accepting them", () => {
@@ -193,6 +192,13 @@ describe("P0-4 customer capture helpers", () => {
     expect(toPartVRow(null)).toMatchObject({ amountCents: null });
     expect(toPartVRow({ amountCents: Number.NaN, amountInput: "" })).toMatchObject({ amountCents: null });
     expect(toPartVRow({ amountInput: "200", category: "distribution" })).toMatchObject({ amountCents: -200_00 });
+  });
+
+  it("keeps the full 1,000-character amount and never reparses a stored missing amount", () => {
+    const amountInput = "100" + " ".repeat(993) + "-200";
+    expect(amountInput).toHaveLength(1_000);
+    expect(toPartVRow({ amountInput })).toMatchObject({ amountInput, amountCents: null });
+    expect(toPartVRow({ amountInput: "100" + " ".repeat(61), amountCents: null }).amountCents).toBeNull();
   });
 
   it("warns (never blocks) about the date, a missing amount, currency and the decimal hint", () => {

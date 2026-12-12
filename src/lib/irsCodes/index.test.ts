@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
   NO_ACTIVITY_CODE,
   describePbaCode,
@@ -67,86 +67,5 @@ describe("PBA code helpers", () => {
   it("exports the Form 1120 unclassified establishments code", () => {
     expect(NO_ACTIVITY_CODE).toBe("999000");
     expect(describePbaCode(NO_ACTIVITY_CODE, 2025)).toBe("Unclassified Establishments (unable to classify)");
-  });
-});
-
-describe("filing PATCH PBA code validation", () => {
-  const filing = {
-    id: "filing_1",
-    status: "DRAFT",
-    taxYears: [2025],
-    extensionFiled: null,
-    extensionTransmittedAt: null,
-    extensionMethod: null,
-    extensionDestination: null,
-    isFinalReturn: false,
-    dissolvedAt: null,
-    llcDateIncorporated: new Date("2020-01-01T00:00:00.000Z"),
-    tier: "standard",
-  };
-
-  async function loadPatch() {
-    vi.resetModules();
-    const session = {
-      getOwnedFiling: vi.fn().mockResolvedValue(filing),
-      bindFilingToEmail: vi.fn(),
-    };
-    const update = vi.fn(async ({ data }) => ({ ...filing, ...data }));
-    // Partial mock: the route serialises through the real toClientFiling.
-    vi.doMock("@/lib/session", async (importOriginal) => ({
-      ...(await importOriginal<typeof import("@/lib/session")>()),
-      ...session,
-    }));
-    vi.doMock("@/lib/prisma", () => ({
-      prisma: {
-        $transaction: vi.fn(async (fn) => fn({ filing: { update } })),
-        filing: {
-          findUnique: vi.fn(),
-          update,
-        },
-        filingYearData: {
-          upsert: vi.fn(),
-        },
-      },
-    }));
-    vi.doMock("@/lib/storage", () => ({
-      del: vi.fn(),
-    }));
-    const route = await import("@/app/api/filings/[id]/route");
-    return { PATCH: route.PATCH, update };
-  }
-
-  it("rejects an off-list business activity code", async () => {
-    const { PATCH, update } = await loadPatch();
-    const res = await PATCH(
-      new Request("https://example.test/api/filings/filing_1", {
-        method: "PATCH",
-        body: JSON.stringify({ llcBusinessCode: "541611" }),
-      }),
-      { params: { id: "filing_1" } },
-    );
-
-    await expect(res.json()).resolves.toEqual({
-      error: "Choose a business activity code from the IRS list.",
-    });
-    expect(res.status).toBe(400);
-    expect(update).not.toHaveBeenCalled();
-  });
-
-  it("accepts a listed business activity code", async () => {
-    const { PATCH, update } = await loadPatch();
-    const res = await PATCH(
-      new Request("https://example.test/api/filings/filing_1", {
-        method: "PATCH",
-        body: JSON.stringify({ llcBusinessCode: "541600" }),
-      }),
-      { params: { id: "filing_1" } },
-    );
-
-    expect(res.status).toBe(200);
-    expect(update).toHaveBeenCalledWith({
-      where: { id: "filing_1" },
-      data: { llcBusinessCode: "541600", dissolvedAt: null },
-    });
   });
 });

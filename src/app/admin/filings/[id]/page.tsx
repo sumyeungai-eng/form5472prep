@@ -38,6 +38,7 @@ import { YearBreakdown } from "./YearBreakdown";
 import { EmailLogTable } from "./EmailLogTable";
 import { LinkedReturns } from "./LinkedReturns";
 import { questionsForEmail } from "@/lib/admin/websiteQuestions";
+import { hydrateYearRowIds } from "@/lib/yearJsonRows";
 
 export const dynamic = "force-dynamic";
 
@@ -425,8 +426,7 @@ export default async function AdminFilingDetailPage({ params }: { params: { id: 
             rcsLearnedOn: year.rcsLearnedOn ? year.rcsLearnedOn.toISOString().slice(0, 10) : null,
             rcsSmallCorpParagraph: year.rcsSmallCorpParagraph,
             packageLate: packageYears.some((y) => y.taxYear === year.taxYear && y.late),
-            reportableTransactions: year.reportableTransactions,
-            nonCashTransfers: year.nonCashTransfers,
+            ...hydrateYearRowIds(year),
             ownerPaidCosts: year.ownerPaidCosts,
             zeroConfirmations: year.zeroConfirmations,
           }))}
