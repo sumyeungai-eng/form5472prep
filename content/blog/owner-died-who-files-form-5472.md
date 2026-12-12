@@ -4,7 +4,7 @@ seoTitle: "Owner Died: Who Files Form 5472?"
 description: "After a foreign LLC owner dies, separate the LLC's Form 5472, estate EIN and succession questions. See what IRS instructions resolve and leave open."
 date: 2027-03-09
 publishAt: "2027-03-09T09:00:00+00:00"
-updated: 2026-12-12
+updated: 2027-03-09
 author: "Form5472 Prep"
 tags: ["form-5472", "owner-death", "estate-succession", "estate-ein", "foreign-owned-llc"]
 draft: false

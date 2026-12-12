@@ -4,7 +4,7 @@ seoTitle: "Foreign-Owned LLC State Requirements"
 description: "Already own a US LLC? Find its state maintenance guide, separate annual reports and taxes, and keep the federal Form 5472 filing on its own calendar."
 date: 2027-02-09
 publishAt: "2027-02-09T09:00:00+00:00"
-updated: 2026-12-12
+updated: 2027-02-09
 author: "Form5472 Prep"
 tags: ["form-5472", "foreign-owned-llc", "state-requirements", "annual-compliance", "registered-agent"]
 draft: false

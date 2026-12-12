@@ -553,7 +553,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "What goes in Part VII of Form 5472?",
-        body: "Part VII applies to every filer, so answer its yes-or-no questions rather than skipping them:\n\n• Line 37: does the LLC import goods from a foreign related party? If Yes, answer lines 38a and 38b. If either answer is Yes, complete line 38c and attach a statement explaining the differences and their amounts.\n• Line 39: was the foreign parent corporation a participant in a cost sharing arrangement?\n• Lines 40a-40b: interest or royalties disallowed under section 267A.\n• Lines 41a-41d: any section 250 deduction for foreign-derived deduction eligible income (FDDEI) from transactions with the foreign related party.\n• Lines 42a-42b: related-party loans under the safe-haven interest rate rules.\n• Lines 43a-43b: not completed by a foreign-owned U.S. DE.\n\nForeign-owned DE status is not a Part VII entry; it is the checkbox on Part I, line 3. If any answer is Yes (for example a related-party loan or cost sharing), get a tax professional involved.",
+        body: "Part VII applies to every filer, so answer its yes-or-no questions rather than skipping them:\n\n• Line 37: does the LLC import goods from a foreign related party? If Yes, answer lines 38a, 38b and 38c. If 38a or 38b is Yes, attach a statement describing the differences, the reasons and the amounts.\n• Line 39: was the foreign parent corporation a participant in a cost sharing arrangement?\n• Lines 40a-40b: interest or royalties disallowed under section 267A.\n• Lines 41a-41d: any section 250 deduction for foreign-derived deduction eligible income (FDDEI) from transactions with the foreign related party.\n• Lines 42a-42b: related-party loans under the safe-haven interest rate rules.\n• Lines 43a-43b: not completed by a foreign-owned U.S. DE.\n\nForeign-owned DE status is not a Part VII entry; it is the checkbox on Part I, line 3. If any answer is Yes (for example a related-party loan or cost sharing), get a tax professional involved.",
       },
       {
         heading: "How do you sign the Form 5472 package?",
@@ -2621,7 +2621,7 @@ export const LANDING_PAGES: LandingPage[] = [
       { label: "IRC §6038A", url: "https://www.law.cornell.edu/uscode/text/26/6038A" },
     ],
     published: "2026-05-22",
-    updated: "2026-10-05",
+    updated: "2026-12-12",
     h1: `Form 5472, filed properly — from ${PRICE_STD}, everything included.`,
     intro:
       `Answer 12 questions in 15 minutes and get a Form 5472 plus pro forma Form 1120 package reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN) before fax submission to the IRS Ogden PIN Unit. Standard is ${PRICE_STD} and ready in 5-7 business days; Express is ${PRICE_EXP} and ready to sign in under 3 days.`,
@@ -3245,7 +3245,7 @@ export const LANDING_PAGES: LandingPage[] = [
       { label: "IRS: Instructions for Form 1120 (business activity codes)", url: "https://www.irs.gov/instructions/i1120" },
     ],
     published: "2026-10-07",
-    updated: "2026-10-30",
+    updated: "2026-12-12",
     h1: "Form 5472 Example: A Completed Sample With the Pro Forma 1120",
     howTo: { section: "How do you fill out Form 5472, using this example?" },
     intro:
