@@ -1,53 +1,25 @@
-import type { FormEvent, ReactElement } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { StartForm } from "./StartForm";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it, vi } from "vitest";
+import StartPage from "./page";
 
-const { push, searchParams } = vi.hoisted(() => ({
-  push: vi.fn(),
-  searchParams: vi.fn<() => URLSearchParams>(),
+vi.mock("next-intl/server", () => ({
+  getLocale: async () => "en",
+  getMessages: async () => ({}),
 }));
-
-vi.mock("react", async (importOriginal) => ({
-  ...await importOriginal<typeof import("react")>(),
-  useState: (initial: unknown) => [initial, vi.fn()],
+vi.mock("@/lib/session", () => ({
+  getCurrentUser: async () => ({ id: "user-1", email: "owner@example.test" }),
 }));
-vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push }),
-  useSearchParams: searchParams,
+vi.mock("@/lib/prisma", () => ({
+  prisma: { filing: { count: async () => 1, findMany: async () => [] } },
 }));
-vi.mock("@/components/wizard/useWizardText", () => ({
-  useWizardText: () => (text: string) => text,
-}));
-vi.mock("@/lib/analytics/meta", () => ({
-  fireMetaLead: vi.fn(),
-  hasMetaMarketingConsent: () => false,
-}));
-
-afterEach(() => {
-  vi.clearAllMocks();
-  vi.unstubAllGlobals();
-});
+vi.mock("./StartForm", () => ({ StartForm: () => <form /> }));
 
 describe("signed-in start", () => {
-  it.each([
-    ["tier=%20EXPRESS%20&src=Late-Form_5472!", "express", "late-form5472"],
-    ["tier=unsupported&src=%21", null, null],
-    ["", null, null],
-  ])("starts a filing with query %s", async (query, tier, funnelSource) => {
-    searchParams.mockReturnValue(new URLSearchParams(query));
-    const fetch = vi.fn().mockResolvedValue(Response.json({ id: "draft-1" }));
-    vi.stubGlobal("fetch", fetch);
+  it("links directly to the existing new-filing route", async () => {
+    const html = renderToStaticMarkup(await StartPage());
 
-    const form: ReactElement<{ onSubmit: (event: FormEvent) => Promise<void> }> =
-      StartForm({ signedIn: true });
-    expect(form.type).toBe("form");
-    await form.props.onSubmit({ preventDefault: vi.fn() } as unknown as FormEvent);
-
-    expect(fetch).toHaveBeenCalledExactlyOnceWith("/api/filings", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ funnelSource, tier, marketingConsent: false }),
-    });
-    expect(push).toHaveBeenCalledExactlyOnceWith("/filings/draft-1/edit");
+    expect(html).toContain('href="/filings/new"');
+    expect(html).toContain("Start a new filing");
+    expect(html).not.toContain("<form");
   });
 });

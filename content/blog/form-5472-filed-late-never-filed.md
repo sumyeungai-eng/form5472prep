@@ -126,7 +126,7 @@ If you want to handle this yourself, you need:
 - Form 5472 for each year (Part I, Part II, Part III with transactions, and Part V if applicable)
 - A well-drafted reasonable cause statement
 
-[We prepare preventative catch-up packages](/diirsp) only for tax years not covered by an IRS penalty notice, including the reasonable cause statement and IRS fax delivery, from {{price.standard}}. The [late Form 5472 filing service](/services/late-form-5472-filing-service) page shows what each year's package contains.
+[We prepare preventative catch-up packages](/diirsp) only for tax years not covered by an IRS penalty notice, including the reasonable cause statement and IRS fax delivery, from {{price.standard}}. The [late Form 5472 filing service](/services/late-form-5472-filing-service) page shows what the package contains for each year.
 
 Current service tiers and multi-year options are listed on the [pricing page](/pricing).
 

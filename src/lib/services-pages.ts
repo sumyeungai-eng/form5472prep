@@ -413,12 +413,12 @@ See the [pricing page](/pricing) for everything each plan includes.`,
     lastModified: PAGES_REWRITTEN,
     title: "Late Form 5472 Filing Service for Past Years | Form5472 Prep",
     metaDescription:
-      "Late Form 5472 filing service for missed years: a package and reasonable-cause statement for each year, reviewed and faxed to the IRS Ogden PIN Unit.",
+      "Late Form 5472 filing service for missed years: one package with a reasonable-cause statement for each year, reviewed and faxed to the IRS Ogden PIN Unit.",
     longDescription:
-      "Form5472 Prep's delinquent Form 5472 filing service for foreign-owned US single-member LLCs: one Form 5472 and pro forma 1120 package per missed year, a reasonable-cause statement for each late year under Treas. Reg. §1.6038A-4(b), a DIIRSP cover letter, PTIN-holding tax accountant review, and fax delivery to the IRS Ogden PIN Unit with a timestamped receipt for each package. No promise of penalty relief.",
+      "Form5472 Prep prepares one package for foreign-owned US single-member LLCs covering all missed tax years without an IRS penalty notice. It includes a cover letter and each year's Form 5472, pro forma Form 1120 and Part V supporting statement and its own reasonable-cause statement under Treas. Reg. §1.6038A-4(b). A tax accountant who holds an IRS PTIN reviews it. After you check and sign, we fax the package to the IRS Ogden PIN Unit and send one timestamped receipt.",
     h1: "Late Form 5472 Filing Service for Missed Years",
     shortBlurb: "Preventative filings with a reasonable-cause statement for each missed tax year without an IRS penalty notice.",
-    intro: `Our late Form 5472 filing service is for foreign owners who missed one or more years of Form 5472 that are not covered by an IRS penalty notice. **Form5472 Prep prepares a separate Form 5472 and pro forma 1120 for each eligible missed year, writes a reasonable-cause statement for each from your facts, and faxes every package to the IRS with its own receipt.**
+    intro: `Our late Form 5472 filing service is for foreign owners who missed one or more years of Form 5472 that are not covered by an IRS penalty notice. **Form5472 Prep prepares one package with each eligible missed year's Form 5472, pro forma Form 1120 and Part V supporting statement and its own reasonable-cause statement. We fax the years together to the IRS and send one timestamped receipt.**
 
 Filing late does not cancel the $25,000 [IRS penalty for late filing of Form 5472](/form-5472-penalty) under IRC §6038A(d). Whether the delay is excused is the IRS's decision, made case by case, and nobody can tell you the outcome in advance.`,
     cta: startCta("svc-late-form-5472-filing-service"),
@@ -433,13 +433,13 @@ If the IRS sent a penalty notice for a particular year, answer the notice by its
       },
       {
         heading: "What does the late Form 5472 filing service include?",
-        body: `For each missed year without an IRS penalty notice, we prepare Form 5472 and pro forma Form 1120 with that year's figures and a reasonable-cause statement. A tax accountant who holds an IRS PTIN reviews the package. You check and sign it, then we fax it to the IRS Ogden PIN Unit and send you a timestamped receipt.
+        body: `We prepare one package covering all missed tax years without an IRS penalty notice. A tax accountant who holds an IRS PTIN reviews the package. You check and sign it, then we fax the years together to the IRS Ogden PIN Unit and send you one timestamped receipt.
 
-- One Form 5472 and pro forma 1120 package for each year we prepare, with that year's figures
+- Each year's Form 5472, pro forma Form 1120 and Part V supporting statement, with that year's figures
 - A reasonable-cause statement for each preventative late filing, written from your answers about why the filing was missed
 - A cover letter for the delinquent submission
-- Review of every year's package by a tax accountant before you sign
-- Fax delivery of each package to the IRS Ogden PIN Unit, with a timestamped receipt for each
+- Review of the full package by a tax accountant who holds an IRS PTIN before you sign
+- One fax to the IRS Ogden PIN Unit and one timestamped receipt for the whole package
 
 For each year we ask for the money that moved between you and the LLC, loans, related-party payments and the year-end total assets. If amounts were in another currency, the [IRS yearly average exchange rates](/irs-yearly-average-exchange-rates) table converts them to US dollars.`,
       },
@@ -470,12 +470,12 @@ The facts often differ from year to year: when the LLC was formed, when you lear
       },
       {
         heading: "What does a three-year catch-up look like?",
-        body: `Take an LLC that was formed three tax years ago, has never filed and has received no IRS penalty notices for those years. That is three separate returns, each with its own figures, its own reasonable-cause statement and its own fax receipt, all ordered through one questionnaire.
+        body: `Take an LLC that was formed three tax years ago, has never filed and has received no IRS penalty notices for those years. We prepare one package with three years of returns, each with its own figures and reasonable-cause statement, all ordered through one questionnaire.
 
 - **The formation year:** the money you put in to set the LLC up and any setup costs you paid personally, with "Initial return" checked on that year's pro forma 1120.
 - **Each later year:** that year's contributions, distributions and loans, and the LLC's total assets at the end of that year.
 - **Three statements:** each one says what happened in its own year, from when the LLC was formed to when you learned of the filing.
-- **Three receipts:** one timestamped fax receipt per package, kept on your filing page.
+- **One receipt:** we fax all three years together and keep the timestamped receipt on your filing page.
 
 On Standard the whole catch-up costs ${STD_3Y}: ${STD} for the first year plus ${ADD} for each of the other two. Before you start, the [Form 5472 penalty calculator](/form-5472-penalty-calculator) shows the statutory exposure for the years involved.
 
@@ -491,7 +491,7 @@ Each late year's price includes its own reasonable-cause statement. See the [pri
     faqs: [
       {
         q: "How many past years can I file at once?",
-        a: `You can include all missed years that are not covered by an IRS penalty notice. Each year we prepare gets its own package and reasonable-cause statement, and each additional year adds ${ADD}.`,
+        a: `We prepare one package for all missed tax years without an IRS penalty notice. It includes each year's Form 5472, pro forma Form 1120 and Part V supporting statement and its own reasonable-cause statement. We fax the years together. Each additional year adds ${ADD}.`,
       },
       {
         q: "Will the IRS waive the $25,000 penalty?",
@@ -577,7 +577,7 @@ The LLC uses the same tax year as its owner uses for US filing or, if the owner 
         body: `They fall into three layers: the LLC's own federal information return, any US return the owner must file personally, and the filings set by the state of formation. Only the first layer is part of this service, and each layer has its own deadline.
 
 - **LLC, federal, each year with a reportable transaction:** Form 5472 with the pro forma Form 1120. Covered.
-- **LLC, federal, missed years:** the same package for each year without an IRS penalty notice, with a reasonable-cause statement. Covered by the [late Form 5472 filing service](/services/late-form-5472-filing-service).
+- **LLC, federal, missed years:** one package for missed years without an IRS penalty notice, including each year's Form 5472, pro forma Form 1120 and Part V supporting statement and its own reasonable-cause statement, faxed together. Covered by the [late Form 5472 filing service](/services/late-form-5472-filing-service).
 - **Owner, federal:** for example Form 1040-NR, if the owner has a US filing requirement of their own. Not covered; we cannot tell you whether you need one.
 - **LLC, state:** annual reports and franchise taxes set by the state of formation. The [LLC annual fees by state](/llc-annual-fees-by-state) table lists ten states. Not covered.
 - **Identification numbers:** an [EIN for the LLC](/ein) if it has none, and [ITIN application support](/itin) for an owner with a federal tax reason to need one. Separate services.
@@ -723,7 +723,7 @@ You can also fax it yourself. You need a fax service that can send to a US toll-
         heading: "How much does Form 5472 fax filing cost?",
         body: `Form5472 Prep charges no separate fax fee. The plan you pick sets the speed, not the delivery: Standard at ${STD} is ready in ${STANDARD_TURNAROUND}, Express at ${EXP} is ready to sign in ${EXPRESS_TURNAROUND}, and both are faxed with a receipt. A past year adds ${ADD}.
 
-Each past year is a separate package, so it is faxed separately and gets its own receipt. Firms filing for several client LLCs can use [white label Form 5472 filing](/services/white-label-form-5472-filing). See the [pricing page](/pricing).`,
+We prepare one package for all missed tax years without an IRS penalty notice. It includes each year's Form 5472, pro forma Form 1120 and Part V supporting statement and its own reasonable-cause statement. We fax the years together. You get one timestamped receipt. Firms filing for several client LLCs can use [white label Form 5472 filing](/services/white-label-form-5472-filing). See the [pricing page](/pricing).`,
       },
     ],
     faqs: [
@@ -804,7 +804,7 @@ It applies to every approved partner account, so there is nothing to switch on.`
 
 Either way the filing stays under your partner account, so you can review the answers before the package goes to accountant review. The client answers as themselves; you never sign in as the client.
 
-For each missed year without an IRS penalty notice, we prepare one package with its own reasonable-cause statement. Partners sign in with a secure email link, so there is no password to manage.`,
+We fax eligible missed years together in one package, with a reasonable-cause statement for each. Partners sign in with a secure email link.`,
       },
       {
         heading: "What do your clients see, and what comes to you?",
@@ -836,7 +836,7 @@ For each missed year without an IRS penalty notice, we prepare one package with 
         heading: "What happens when a client has missed years, a dormant LLC or a closed one?",
         body: `The same three situations come up in most client lists, and each runs through the partner account like an ordinary filing. You choose the years and the situation when you start the client's filing; the client still signs every return.
 
-- **Missed years.** We prepare one package with its own reasonable-cause statement for each missed year without an IRS penalty notice. Each additional year costs ${PARTNER_ADD}. See the [late Form 5472 filing service](/services/late-form-5472-filing-service).
+- **Missed years.** Missed years without an IRS penalty notice go in one fax, each with its own forms and reasonable-cause statement. Each extra year costs ${PARTNER_ADD}. See the [late Form 5472 filing service](/services/late-form-5472-filing-service).
 - **A quiet LLC.** An owner who paid the state fee or registered agent personally has usually created a reportable transaction. See [Form 5472 filing for dormant LLC owners](/services/form-5472-filing-for-dormant-llc).
 - **A dissolved LLC.** The last short year needs a final return with the final-return box checked. See the [final Form 5472 for a dissolved LLC](/services/final-form-5472-for-dissolved-llc).
 
@@ -990,7 +990,7 @@ A dormant LLC can include earlier missed years without an IRS penalty notice in 
       },
       {
         q: "Can I file a dormant year and earlier missed years together?",
-        a: `Yes. You can include missed years without an IRS penalty notice. Each year we prepare gets its own package. Each preventative late filing includes a reasonable-cause statement, and each additional year adds ${ADD}.`,
+        a: `Yes. The dormant year and earlier missed years without an IRS penalty notice go in one package, faxed together. Each year has its own Form 5472, pro forma Form 1120 and Part V supporting statement, and each missed year has its own reasonable-cause statement. Each additional year adds ${ADD}.`,
       },
     ],
     related: [],
@@ -1084,7 +1084,7 @@ The [deadline calculator](/form-5472-deadline-calculator) works out the exact da
 - **Pro forma 1120:** the short tax year from January 1 to March 20, the final-return box in item E checked, and "Foreign-owned U.S. DE" across the top.
 - **Form 5472:** the owner's details and the LLC's total assets at the end of the short year, which may be zero once the balance has gone out.
 - **Part V statement:** the USD 1,200 distribution on dissolution, plus any money the owner put in to pay closing costs.
-- **Earlier years:** any unfiled year before this one that is not covered by an IRS penalty notice, each with its own package and reasonable-cause statement.
+- **Earlier years:** earlier missed years without an IRS penalty notice go in the same package and fax as the final return, each with its own Form 5472, pro forma Form 1120 and Part V supporting statement and reasonable-cause statement.
 
 Dissolve in a different month and the due date moves with it, so the date above applies only to a March 20 dissolution.`,
       },
@@ -1197,7 +1197,7 @@ Missed earlier years add ${ADD} each on either plan. For a calendar-year LLC the
       },
       {
         q: "Can I hire someone to file Form 5472 for past years too?",
-        a: "Yes. Missed years without an IRS penalty notice can go on the same order, each with its own package and reasonable-cause statement. The [late-filing route checker](/form-5472-late-filing-checker) shows which route fits before you start.",
+        a: "Yes. We fax one package covering missed years without an IRS penalty notice, with forms and a reasonable-cause statement for each year. Check your route with the [late-filing route checker](/form-5472-late-filing-checker).",
       },
       {
         q: "Who signs the return when I hire you?",

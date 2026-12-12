@@ -33,7 +33,7 @@ const CONTACT_FAQS: { q: string; a: string }[] = [
   },
   {
     q: "I'm several years behind. Can you still help?",
-    a: `Yes. We prepare a package with its own reasonable-cause statement for each missed year that is not covered by an IRS penalty notice. The IRS may still assess penalties, so no one can promise relief. Additional past tax years are ${formatPrice(MULTI_YEAR_ADDON_CENTS)} each.`,
+    a: `Yes. We prepare one package for all missed tax years without an IRS penalty notice. It includes each year's Form 5472, pro forma Form 1120 and Part V supporting statement and its own reasonable-cause statement. We fax the years together. The IRS may still assess penalties, so no one can promise relief. Additional past tax years are ${formatPrice(MULTI_YEAR_ADDON_CENTS)} each.`,
   },
   {
     q: "I've received an IRS penalty notice — can you still help?",

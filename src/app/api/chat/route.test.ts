@@ -21,7 +21,7 @@ vi.mock("@/lib/rateLimit", () => ({
 
 afterEach(() => vi.unstubAllEnvs());
 
-it("gives chat the per-year service boundary and the preparation-error exception", async () => {
+it("gives chat the per-year service boundary and IRS letter handoff instructions", async () => {
   vi.stubEnv("ANTHROPIC_API_KEY", "test-key");
   mocks.create.mockResolvedValue({ content: [{ type: "text", text: "Which year is on the notice?" }] });
 
@@ -37,6 +37,7 @@ it("gives chat the per-year service boundary and the preparation-error exception
   expect(system).toContain(PENALTY_NOTICE_SERVICE_SCOPE);
   expect(system).toContain("A notice for one year does not rule out preventative preparation for other");
   expect(system).toContain("If our preparation may have caused the penalty");
+  expect(system).toMatch(/non-penalty IRS letter about a filing we prepared, ask only for the\s+notice number and tax year, then offer the team handoff/);
 });
 
 describe("customer filing context", () => {

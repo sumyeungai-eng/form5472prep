@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { FilingStatus } from "@prisma/client";
+import { FilingStatus, type Filing, type Prisma } from "@prisma/client";
 import { claimAccountFilings, toClientFiling, getOrCreateSessionId, getCurrentUser } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import { isTier, totalPriceCents } from "@/lib/pricing";
@@ -48,7 +48,7 @@ export async function POST(req: Request) {
   // For returning customers, copy LLC + owner details from their most recent
   // paid filing so they don't re-type EIN, address, owner FTIN, etc. Year-
   // specific fields (taxYears, amounts) and submission state stay empty.
-  let prefill: Record<string, unknown> = {};
+  let prefill: Partial<Filing> = {};
   if (user) {
     const previous = await prisma.filing.findFirst({
       where: { userId: user.id, status: { in: PAID_STATUSES } },
@@ -114,51 +114,66 @@ export async function POST(req: Request) {
     funnelSource,
     marketingConsent,
     attribution,
-    prefill: Object.keys(prefill).length > 0 ? (prefill as never) : undefined,
+    prefill: Object.keys(prefill).length > 0 ? prefill : undefined,
   });
 
   if (reused) {
-    const draftWhere = { id: filing.id, status: FilingStatus.DRAFT, taxYears: { isEmpty: true } };
-    // Each optional write can fail independently while the existing draft
-    // remains usable. Check for an empty source in the write itself so two
-    // concurrent starts cannot replace the first source recorded.
-    const updates: Promise<unknown>[] = [];
+    const userId = user?.id;
+    // Match the ownership and invite conditions in findOrCreateDraftFiling.
+    const sessionScope = userId ? { sessionId, OR: [{ userId: null }, { userId }] } : { sessionId };
+    const draftWhere: Prisma.FilingWhereInput = {
+      id: filing.id,
+      status: FilingStatus.DRAFT,
+      taxYears: { isEmpty: true },
+      partnerId: null,
+      AND: [
+        { OR: [{ inviteExpiresAt: null }, { inviteExpiresAt: { lte: new Date() } }] },
+        userId
+          ? { OR: [{ userId, OR: [{ sessionId: null }, { sessionId }] }, sessionScope] }
+          : sessionScope,
+      ],
+    };
+    const updateDraft = async (
+      field: string,
+      data: Prisma.FilingUpdateManyMutationInput,
+      guard: Prisma.FilingWhereInput = {},
+    ) => {
+      try {
+        await prisma.filing.updateMany({ where: { AND: [draftWhere, guard] }, data });
+      } catch {
+        console.warn("Optional reused filing draft update failed", { filingId: filing.id, field });
+      }
+    };
+
+    const updates: Promise<void>[] = [];
     if (requestedTier) {
-      updates.push(prisma.filing.updateMany({
-        where: draftWhere,
-        data: { tier: requestedTier, amountPaid: totalPriceCents(requestedTier, 0) },
+      updates.push(updateDraft("tier", {
+        tier: requestedTier,
+        amountPaid: totalPriceCents(requestedTier, 0),
       }));
     }
     if (funnelSource && !filing.funnelSource) {
-      updates.push(prisma.filing.updateMany({
-        where: { ...draftWhere, OR: [{ funnelSource: null }, { funnelSource: "" }] },
-        data: { funnelSource },
+      // Keep the first source even when starts overlap.
+      updates.push(updateDraft("funnelSource", { funnelSource }, {
+        OR: [{ funnelSource: null }, { funnelSource: "" }],
       }));
     }
-    await Promise.allSettled(updates);
-  }
-
-  // If we reused an existing row and have new prefill, layer it on top — but
-  // only on fields that are currently empty (don't clobber customer-entered data).
-  if (reused && Object.keys(prefill).length > 0) {
-    const overlay: Record<string, unknown> = {};
-    for (const [k, v] of Object.entries(prefill)) {
-      // @ts-expect-error dynamic key into Prisma filing row
-      if (v != null && (filing[k] == null || filing[k] === "")) overlay[k] = v;
+    // A concurrent edit must not be overwritten by prefill from another filing.
+    const emptyFields = (Object.keys(prefill) as (keyof Filing)[]).filter(
+      (field) => prefill[field] != null && (filing[field] === null || filing[field] === ""),
+    );
+    if (emptyFields.length > 0) {
+      updates.push(updateDraft(
+        "prefill",
+        Object.fromEntries(emptyFields.map((field) => [field, prefill[field]])),
+        Object.fromEntries(emptyFields.map((field) => [field, filing[field]])),
+      ));
     }
-    if (Object.keys(overlay).length > 0) {
-      await prisma.filing.update({ where: { id: filing.id }, data: overlay });
+    // Consent is monotonic on the filing.
+    if (marketingConsent && !filing.marketingConsent) {
+      updates.push(updateDraft("marketingConsent", { marketingConsent: true }));
     }
-  }
-
-  // The visitor may grant consent after an untouched draft was created.
-  // Consent is monotonic on the filing; declining still stops future browser
-  // Pixel events through the saved browser preference.
-  if (reused && marketingConsent && !filing.marketingConsent) {
-    await prisma.filing.update({
-      where: { id: filing.id },
-      data: { marketingConsent: true },
-    });
+    await Promise.all(updates);
   }
 
   return NextResponse.json({

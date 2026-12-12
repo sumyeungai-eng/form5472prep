@@ -32,7 +32,7 @@ The IRS does not publish a clean, reliable public statistic showing how often it
 
 ## What happens to an owner with five unfiled years?
 
-An owner with five unfiled years should assume each year needs its own filing package, its own Form 5472, and its own supporting statement. Filing the newest year only does not repair the earlier missing information.
+An owner with five unfiled years should account for each year's Form 5472, pro forma Form 1120 and supporting statement. Filing the newest year only does not repair the earlier missing information.
 
 Illustrative five-year status table:
 
@@ -75,14 +75,14 @@ Keep the records by tax year. A catch-up package with five years in one folder i
 
 ## How should you catch up missing Form 5472 years?
 
-The safest practical sequence is to identify every unfiled year first, then file complete packages consistently.
+Identify each unfiled year before assembling the catch-up package.
 
 1. **List every year the LLC existed.** Start with the formation year, even if the LLC had no revenue.
 2. **Identify reportable transactions by year.** Owner capital, owner draws, loans, owner-paid expenses and related-party service payments are the usual items.
-3. **Prepare each year's Form 5472 package.** Use a pro forma Form 1120, Form 5472, and a Part V statement for that year.
+3. **Prepare each year's forms.** Use a pro forma Form 1120, Form 5472 and Part V supporting statement for each year.
 4. **Use consistent owner identifiers.** If the foreign owner has no US identifying number, use a reference ID consistently from year to year as described in the instructions.
 5. **Attach a reasonable-cause statement when appropriate.** The IRS [delinquent international information return procedures](https://www.irs.gov/individuals/international-taxpayers/delinquent-international-information-return-submission-procedures) say penalties may still be assessed without considering the statement during processing, so keep a copy for later correspondence.
-6. **Fax or mail and keep proof.** Retain the confirmation for each package.
+6. **Fax or mail and keep proof.** Retain the confirmation for the whole package.
 7. **Respond separately to any IRS notice.** A late filing package and a penalty notice response are related, but they are not the same document.
 
 The point of the catch-up is not pretending the late years were timely. The point is furnishing the missing information, stopping the unfiled status from continuing, and preserving the facts needed for penalty abatement.
@@ -97,7 +97,7 @@ Skipping old years also weakens the reasonable-cause story. A filing history tha
 
 ## How can Form5472 Prep help with old years?
 
-Form5472 Prep prepares complete delinquent Form 5472 packages for foreign-owned US disregarded LLCs for years without an IRS penalty notice: pro forma Form 1120, Form 5472, Part V statement, and reasonable-cause cover letter where appropriate. The package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), and we fax it to the IRS Ogden PIN Unit at 855-887-7737 with a timestamped receipt.
+Form5472 Prep prepares one package for foreign-owned US disregarded LLCs covering all missed tax years without an IRS penalty notice. It includes one cover letter and each year's pro forma Form 1120, Form 5472, Part V supporting statement and reasonable-cause statement. A tax accountant who holds an IRS PTIN reviews the package. After you check and sign it, we fax the years together to the IRS Ogden PIN Unit at +1-855-887-7737 and send one timestamped receipt.
 
 Standard service is **{{price.standard}}** and ready in 5-7 business days. Express service is **{{price.express}}** and ready for you to check and sign in under 3 days. Each additional past tax year is **+{{price.additionalYear}}**. Fax delivery is included. EIN service is **{{price.ein}}** at [/ein](/ein), and ITIN service is **{{price.itin}}** at [/itin](/itin).
 

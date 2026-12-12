@@ -187,7 +187,7 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
     category: "before-you-order",
     question: "What's the difference between Standard and Express?",
     answer:
-      `Standard and Express differ only by turnaround. Standard is ready in ${STANDARD_TURNAROUND} at ${STD}, while Express is ready for you to check and sign in ${EXPRESS_TURNAROUND} from your order, 7 days a week, at ${EXP} and adds priority email support. We fax Express filings once you sign, the same as Standard. Both include the same documents, accountant review, and IRS fax delivery.`,
+      `Standard and Express differ in turnaround and email support. Standard is ready in ${STANDARD_TURNAROUND} at ${STD}, while Express is ready for you to check and sign in ${EXPRESS_TURNAROUND} from your order, 7 days a week, at ${EXP} and adds priority email support. We fax Express filings once you sign, the same as Standard. Both include the same documents, accountant review, and IRS fax delivery.`,
     source: "src/app/(marketing)/form-5472-filing/page.tsx:59; src/lib/pricing.ts:40; src/lib/pricing.ts:41; src/lib/pricing.ts:60; src/lib/pricing.ts:67",
   },
   {

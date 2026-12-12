@@ -59,7 +59,7 @@ const FAQS = [
   },
   {
     q: "What's the difference between Standard and Express?",
-    a: `Turnaround only. Standard is ready in ${STANDARD_TURNAROUND} at ${formatPrice(TIERS.standard.priceCents)}; Express is ready to sign in ${EXPRESS_TURNAROUND} at ${formatPrice(TIERS.express.priceCents)}. Both include the same documents and accountant review. Express buys speed and priority email support.`,
+    a: `Turnaround and email support. Standard is ready in ${STANDARD_TURNAROUND} at ${formatPrice(TIERS.standard.priceCents)}; Express is ready to sign in ${EXPRESS_TURNAROUND} at ${formatPrice(TIERS.express.priceCents)}. Both include the same documents and accountant review. Express buys speed and priority email support.`,
   },
   {
     q: "Is fax filing to the IRS really included?",
@@ -67,7 +67,7 @@ const FAQS = [
   },
   {
     q: "What if I'm two or three years late (DIIRSP)?",
-    a: `Additional past tax years are ${formatPrice(MULTI_YEAR_ADDON_CENTS)} each. For each missed tax year without an IRS penalty notice, we prepare a separate package and reasonable-cause statement. The exact totals are shown in the multi-year table above. If you're more than three years behind, email ${ORG_EMAIL} to scope it first.`,
+    a: `Additional past tax years are ${formatPrice(MULTI_YEAR_ADDON_CENTS)} each. We prepare one package for all missed tax years without an IRS penalty notice. It includes each year's Form 5472, pro forma Form 1120 and Part V supporting statement and its own reasonable-cause statement. We fax the years together. The exact totals are shown in the multi-year table above. If you're more than three years behind, email ${ORG_EMAIL} to scope it first.`,
   },
   {
     q: IRS_NOTICE_FAQ.question,
@@ -348,7 +348,7 @@ function Pricing() {
                 Filing more than one year?
               </p>
               <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                Additional past tax years are {formatPrice(MULTI_YEAR_ADDON_CENTS)} each. For each missed tax year without an IRS penalty notice, we prepare a separate package and reasonable-cause statement.
+                Additional past tax years are {formatPrice(MULTI_YEAR_ADDON_CENTS)} each. We prepare one package for all missed tax years without an IRS penalty notice. It includes the Form 5472, pro forma Form 1120, Part V supporting statement and reasonable-cause statement for each year. We fax the years together.
               </p>
             </div>
           </div>
