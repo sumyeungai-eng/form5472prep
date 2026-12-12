@@ -31,3 +31,15 @@
 
 ## Lane notes
 - Codex workspace-write can't commit in worktrees; Claude commits. Reviewers disagreed on 38c — settled by reading IRS text, not by vote.
+
+## Addendum — owner "fix all" (same day)
+- **Trustpilot (shipped f024226):** copy-to-client customers invited too; at most one invite per filing (`claimTrustpilotInvite`: EmailLog check + `IdempotencyRecord` scope `trustpilot_invite`, never expires); filings from the BCC era (accepted `fax_delivered` before `TRUSTPILOT_BCC_ERA_END` = 2026-12-12T17:25Z) count as invited; AFS send bounded at 10 s. **Contract:** the cutoff must never be in the future (test asserts) — it would block all new invites.
+- **Service-boundary copy (this push):** ~35 surfaces + chat prompt + 25 blog posts agree with the owner sentence. **Product fact all copy must match:** ONE PDF package per filing covering all selected years (one cover letter, each year's 1120 + 5472 + Part V, a reasonable-cause statement per year), faxed ONCE, one receipt. DIIRSP eligibility always qualified (no exam/investigation/IRS contact). "15 minutes" = the questionnaire only. Priority email support = Express only (pricing.ts).
+- `POST /api/filings` reused drafts: valid tier replaces tier+price; funnelSource filled only when blank; writes ownership-scoped and non-fatal. Signed-in /start unchanged (still /filings/new).
+- Reviews: Opus SHIP (wording + TP2); Astra's residual copy items fixed before push.
+
+### Still open
+- **IRS Rev. 12/2026 generator support:** spec `docs/specs/irs-f5472-rev-2026-12-template.md` — blocked until `fix/w4-intake` (uncommitted generatePackage.ts edits) lands.
+- **Intake/wizard copy** (w4-intake lane owns it): year picker, late-year explanation and review summary should say one package with a statement per missed year without a penalty notice; replace any "penalty protection" promise with "the statement requests relief"; qualify the shared late-filing feature label in src/lib/pricing.ts:63.
+- `src/lib/emailBinding.test.ts` fails on main since acb9900 (reminders-v2): the `@/lib/email` mock lacks `sendJanuaryReminderEmail` — reminders lane to fix.
+- DE/zh catalogs not updated (translation off).
