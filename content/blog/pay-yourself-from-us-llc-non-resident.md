@@ -2,7 +2,7 @@
 title: "How to Pay Yourself From a US LLC as a Non-Resident"
 description: "A non-resident owner takes distributions, not a salary. How each way of moving money is characterised and exactly where it lands on Form 5472."
 date: 2026-09-20
-updated: 2026-10-07
+updated: 2026-12-12
 author: "Form5472 Prep"
 tags: ["form-5472", "owner-distributions", "foreign-owned-llc", "disregarded-entity"]
 draft: false
@@ -42,7 +42,7 @@ Neither answer changes the information return. Form 5472 is due on the transacti
 
 Each movement has a characterisation, and each characterisation has a home on the form. Part IV holds the listed monetary categories; Part V holds the other transactions of a foreign-owned US disregarded entity, described on an attached statement.
 
-Line numbers below are those on the December 2023 revision of [Form 5472](https://www.irs.gov/pub/irs-pdf/f5472.pdf). All amounts go on the form in US dollars.
+The line numbers below follow [Form 5472 (Rev. December 2026)](https://www.irs.gov/pub/irs-pdf/f5472.pdf). Check [IRS.gov/Form5472](https://www.irs.gov/Form5472) for the revision that applies to the return you’re filing. All amounts go on the form in US dollars.
 
 | How you move the money | How it is characterised | Where it lands on Form 5472 | Evidence to keep |
 |---|---|---|---|

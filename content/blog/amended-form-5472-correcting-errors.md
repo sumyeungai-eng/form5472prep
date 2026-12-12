@@ -2,7 +2,7 @@
 title: "How to Correct a Mistake on a Filed Form 5472"
 description: "Found an error after filing Form 5472? Review corrected-package considerations, amendment labelling, supporting records and the limits of current instructions."
 date: 2026-08-15
-updated: 2026-11-24
+updated: 2026-12-12
 author: "Form5472 Prep"
 tags: ["form-5472", "amended-return", "correction", "penalty", "foreign-owned-llc"]
 draft: false
@@ -18,11 +18,11 @@ This guide covers what the IRS does and does not say, which errors are worth cor
 
 ## Is there an official way to amend Form 5472?
 
-Not a prescribed one. The [IRS Instructions for Form 5472 (Rev. December 2024)](https://www.irs.gov/instructions/i5472) contain no section on amended, corrected or superseding returns. There is no "amended" checkbox on Form 5472 itself.
+Not a prescribed one. The [IRS Instructions for Form 5472 (Rev. December 2026)](https://www.irs.gov/instructions/i5472) contain no section on amended, corrected or superseding returns. There is no "amended" checkbox on Form 5472 itself.
 
 This is worth stating plainly, because a lot of content online presents a confident step-by-step "amendment procedure" that has no source in the instructions. What exists instead is general practice, drawn from how amended returns work elsewhere in the system:
 
-- Neither [Form 5472 (Rev. December 2023)](https://www.irs.gov/pub/irs-pdf/f5472.pdf) nor [Form 1120 (2025)](https://www.irs.gov/pub/irs-pdf/f1120.pdf) has an amended-return checkbox. Form 1120 item E has Initial return, Final return, Name change and Address change boxes. An explicit **“Amended” or “Corrected” notation** is a practical way to distinguish the package, not an IRS-prescribed checkbox procedure.
+- Neither [Form 5472 (Rev. December 2026)](https://www.irs.gov/pub/irs-pdf/f5472.pdf) nor [Form 1120 (2025)](https://www.irs.gov/pub/irs-pdf/f1120.pdf) has an amended-return checkbox. Form 1120 item E has Initial return, Final return, Name change and Address change boxes. An explicit **“Amended” or “Corrected” notation** is a practical way to distinguish the package, not an IRS-prescribed checkbox procedure.
 - A **written explanation of what changed** is attached, so the Ogden PIN Unit can match the correction to the original.
 - The corrected Form 5472 is filed **complete**, not as a diff. You do not submit only the changed lines.
 
