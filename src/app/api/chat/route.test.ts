@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { PENALTY_NOTICE_SERVICE_SCOPE } from "@/lib/faq";
 import { POST } from "./route";
 
 const mocks = vi.hoisted(() => ({
@@ -19,6 +20,24 @@ vi.mock("@/lib/rateLimit", () => ({
 }));
 
 afterEach(() => vi.unstubAllEnvs());
+
+it("gives chat the per-year service boundary and the preparation-error exception", async () => {
+  vi.stubEnv("ANTHROPIC_API_KEY", "test-key");
+  mocks.create.mockResolvedValue({ content: [{ type: "text", text: "Which year is on the notice?" }] });
+
+  const response = await POST(new Request("https://example.test/api/chat", {
+    method: "POST",
+    body: JSON.stringify({
+      messages: [{ role: "user", content: "I got a penalty notice for 2023. Can I file for 2024?" }],
+    }),
+  }));
+
+  expect(response.status).toBe(200);
+  const { system } = mocks.create.mock.lastCall![0];
+  expect(system).toContain(PENALTY_NOTICE_SERVICE_SCOPE);
+  expect(system).toContain("A notice for one year does not rule out preventative preparation for other");
+  expect(system).toContain("If our preparation may have caused the penalty");
+});
 
 describe("customer filing context", () => {
   it("tells chat a failed fax is in progress and omits provider details", async () => {

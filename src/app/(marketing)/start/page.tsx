@@ -7,7 +7,6 @@ import { StartForm } from "./StartForm";
 import { SITE_URL } from "@/lib/seo";
 import { getCurrentUser } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
-import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = {
   title: "Start your filing",
@@ -61,11 +60,11 @@ export default async function StartPage() {
             Start a filing for another tax year or another LLC, or check on the filings you already have.
           </p>
           <div className="mt-5 space-y-3">
-            <Link href="/filings/new" className="block">
-              <Button size="lg" className="w-full">
-                Start a new filing
-              </Button>
-            </Link>
+            <Suspense fallback={<div className="h-11" aria-hidden />}>
+              <NextIntlClientProvider locale={locale} messages={clientMessages}>
+                <StartForm signedIn />
+              </NextIntlClientProvider>
+            </Suspense>
             <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm">
               <Link href="/dashboard" className="text-accent hover:underline">
                 Go to my filings

@@ -2,7 +2,7 @@
 title: "Form 5472 Extension: How to Get More Time (Form 7004)"
 description: "Request a Form 5472 extension with Form 7004 by the regular due date. Learn the foreign-owned disregarded LLC route, timing and pending-EIN limits."
 date: 2026-07-05
-updated: 2026-11-24
+updated: 2026-12-12
 author: "Form5472 Prep"
 tags: ["form-5472", "form-7004", "extension", "deadline", "foreign-owned-llc"]
 draft: false
@@ -64,7 +64,7 @@ The [IRS delinquent international information return procedures](https://www.irs
 
 An intake may be quick, but gathering records, resolving questions, reviewing the package and transmitting it take additional time. Reconcile owner transactions and retain supporting records. Choose between a timely extension and completing the return based on what can actually be finished by the deadline.
 
-Form5472 Prep generates the complete package (cover letter, pro forma Form 1120, Form 5472, Part V supporting statement, and a reasonable-cause statement if you're already late); it is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), and we fax it to the IRS Ogden PIN Unit with a timestamped provider transmission record. Pricing is **{{price.standard}} Standard** (ready in 5-7 business days) or **{{price.express}} Express** (ready to sign in under 3 days) — the filing, the accountant review and the package are identical, only the speed differs — with fax delivery included on both and **+{{price.additionalYear}} per additional past year** for DIIRSP catch-up. See full [pricing](/pricing) or [start your filing now](/start).
+Form5472 Prep generates the complete package (cover letter, pro forma Form 1120, Form 5472, Part V supporting statement, and a reasonable-cause statement for a late year without an IRS penalty notice); it is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), and we fax it to the IRS Ogden PIN Unit with a timestamped provider transmission record. Pricing is **{{price.standard}} Standard** (ready in 5-7 business days) or **{{price.express}} Express** (ready to sign in under 3 days) — the filing, the accountant review and the package are identical, only the speed differs — with fax delivery included on both and **+{{price.additionalYear}} per additional past year** for DIIRSP catch-up. See full [pricing](/pricing) or [start your filing now](/start).
 
 We are not a CPA firm and do not give tax advice. Form5472 Prep prepares and submits the Form 5472 and pro forma 1120 filing package; the Form 7004 extension is a separate service: you can [order Form 7004 extension filing](/form-7004-extension) or file it yourself, but either way it must be filed by the original due date.
 

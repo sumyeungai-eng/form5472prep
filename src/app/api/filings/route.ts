@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { FilingStatus } from "@prisma/client";
 import { claimAccountFilings, toClientFiling, getOrCreateSessionId, getCurrentUser } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
-import { DEFAULT_TIER, isTier, type Tier } from "@/lib/pricing";
+import { isTier, totalPriceCents } from "@/lib/pricing";
 import {
   findLatestPaidOwnerReferenceId,
   findOrCreateDraftFiling,
@@ -29,23 +29,16 @@ export async function POST(req: Request) {
 
   // Optional body params from the /file funnel: tier pre-selection + source tag.
   const body = await req.json().catch(() => ({}));
-  const requestedTier = body?.tier as string | undefined;
+  const requestedTier = typeof body?.tier === "string" && isTier(body.tier) ? body.tier : undefined;
   const marketingConsent = body?.marketingConsent === true;
   const requestedOwnerName =
     typeof body?.ownerName === "string" && body.ownerName.trim()
       ? body.ownerName.trim()
       : null;
-  // Sanitize funnelSource — user-controllable (set client-side from ?src=
-  // on /start). Cap length and restrict to slug-safe chars so a tampered
-  // request body can't store huge or weird strings in the DB / admin UI.
-  const rawSource = typeof body?.funnelSource === "string" ? body.funnelSource : null;
-  const funnelSource = rawSource
-    ? rawSource.toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 80) || null
-    : null;
-  // Service tier ("standard" | "rush" | "premium") is selected at /pricing
-  // before the customer reaches /start. Default to Standard if the param is
-  // missing or unrecognised so we never crash on an empty body.
-  const tier: Tier = isTier(requestedTier) ? requestedTier : DEFAULT_TIER;
+  // /start sends a slug from ?src=. Ignore malformed values so they cannot
+  // become the draft's first-touch source.
+  const rawSource = typeof body?.funnelSource === "string" ? body.funnelSource.toLowerCase() : "";
+  const funnelSource = /^[a-z0-9_-]{1,80}$/.test(rawSource) ? rawSource : null;
 
   // First-touch traffic attribution, captured into an httpOnly cookie by the
   // middleware on the visitor's first page view. Read-only here and never
@@ -117,12 +110,33 @@ export async function POST(req: Request) {
   const { filing, reused } = await findOrCreateDraftFiling({
     sessionId,
     userId: user?.id ?? null,
-    tier,
+    tier: requestedTier,
     funnelSource,
     marketingConsent,
     attribution,
     prefill: Object.keys(prefill).length > 0 ? (prefill as never) : undefined,
   });
+
+  if (reused) {
+    const draftWhere = { id: filing.id, status: FilingStatus.DRAFT, taxYears: { isEmpty: true } };
+    // Each optional write can fail independently while the existing draft
+    // remains usable. Check for an empty source in the write itself so two
+    // concurrent starts cannot replace the first source recorded.
+    const updates: Promise<unknown>[] = [];
+    if (requestedTier) {
+      updates.push(prisma.filing.updateMany({
+        where: draftWhere,
+        data: { tier: requestedTier, amountPaid: totalPriceCents(requestedTier, 0) },
+      }));
+    }
+    if (funnelSource && !filing.funnelSource) {
+      updates.push(prisma.filing.updateMany({
+        where: { ...draftWhere, OR: [{ funnelSource: null }, { funnelSource: "" }] },
+        data: { funnelSource },
+      }));
+    }
+    await Promise.allSettled(updates);
+  }
 
   // If we reused an existing row and have new prefill, layer it on top — but
   // only on fields that are currently empty (don't clobber customer-entered data).

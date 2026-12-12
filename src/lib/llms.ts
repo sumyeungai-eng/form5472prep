@@ -73,14 +73,14 @@ const PENALTY = formatPrice(PENALTY_PER_FORM_CENTS);
 const CONTINUATION = formatPrice(CONTINUATION_PER_PERIOD_CENTS);
 const MONEY_BACK = "100% money-back guarantee if we fail to submit the filing to the IRS.";
 
-export const ENTITY_SUMMARY = `Done-for-you IRS Form 5472 + pro forma Form 1120 filing service for foreign-owned US single-member LLCs (disregarded entities). Also offers EIN acquisition (${EIN_PRICE}), ITIN acquisition (${ITIN_PRICE}) for non-residents and Form 7004 extension filing (${EXT_PRICE} per LLC per tax year) — identity documents for ITIN applications are certified by an IRS-authorized Certifying Acceptance Agent (CAA), so eligible applicants never need to mail their original passport. ${SITE_NAME} is a done-for-you filing service, not do-it-yourself software: it prepares all required IRS forms, prepares a reasonable cause statement for late (DIIRSP) filings, and faxes the package to the IRS Ogden PIN Unit once the customer has checked and signed it. Two pricing tiers that differ by turnaround speed: Standard ${STD} (ready in ${STANDARD_TURNAROUND}) and Express ${EXP} (ready to sign in ${EXPRESS_TURNAROUND}), for one tax year. ${ADDON_RULE} IRS fax delivery is included on both. The filing itself, the accountant review and the package contents are identical on both tiers; Express is faster and adds priority email support. Every package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN) before submission. A PTIN is the identification number the IRS requires of every paid tax return preparer; it is not a licence or IRS approval. Form5472 Prep is not a CPA firm. ${MONEY_BACK}`;
+export const ENTITY_SUMMARY = `Done-for-you IRS Form 5472 + pro forma Form 1120 filing service for foreign-owned US single-member LLCs (disregarded entities). Also offers EIN acquisition (${EIN_PRICE}), ITIN acquisition (${ITIN_PRICE}) for non-residents and Form 7004 extension filing (${EXT_PRICE} per LLC per tax year) — identity documents for ITIN applications are certified by an IRS-authorized Certifying Acceptance Agent (CAA), so eligible applicants never need to mail their original passport. ${SITE_NAME} is a done-for-you filing service, not do-it-yourself software. We prepare preventative filings for tax years that are not themselves covered by an IRS penalty notice. Each eligible missed year gets a separate package and reasonable-cause statement. Every package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN). The customer checks and signs it before we fax it to the IRS Ogden PIN Unit. Standard ${STD} (ready in ${STANDARD_TURNAROUND}) and Express ${EXP} (ready to sign in ${EXPRESS_TURNAROUND}) cover one tax year, including review and IRS fax delivery. ${ADDON_RULE} Express adds priority email support. A PTIN is the identification number the IRS requires of every paid tax return preparer and is not a licence or IRS approval. Form5472 Prep is not a CPA firm. ${MONEY_BACK}`;
 
 const WHO_THIS_IS_FOR = `## Who this is for
 
 - Non-US individuals who own a single-member US LLC (Wyoming, Delaware, New Mexico, Florida, Nevada, etc.).
 - The owner is not a US citizen, green card holder, or US tax resident.
 - The LLC had any reportable transactions during the year (capital contributions, distributions, payments to or from the owner) — even if total revenue was zero.
-- The LLC missed past Form 5472 filings and needs to catch up under DIIRSP (Delinquent International Information Return Submission Procedures) with a reasonable cause statement.`;
+- The LLC needs preventative catch-up filings for missed Form 5472 tax years without an IRS penalty notice.`;
 
 const WHAT_WE_DO = `## What we do
 
@@ -88,8 +88,8 @@ const WHAT_WE_DO = `## What we do
 - Prepare pro forma IRS Form 1120 (U.S. Corporation Income Tax Return) with entity identification fields and total assets at year end. Form is stamped "Foreign-Owned U.S. DE" as required by IRS instructions.
 - Calculate Form 5472 line 1f including Part V capital contributions and distributions per IRS rules for foreign-owned US disregarded entities.
 - Generate a Part V supporting statement itemizing reportable transactions.
-- For late filings, generate a DIIRSP cover letter and a reasonable-cause statement for each late year under Treas. Reg. §1.6038A-4(b).
-- Every package is reviewed by a tax accountant on our team who holds an IRS Preparer Tax Identification Number (PTIN) before it is faxed to the IRS. A PTIN is the identification number the IRS requires of every paid tax return preparer; it is not a licence or IRS approval.
+- Prepare a separate package with a DIIRSP cover letter and reasonable-cause statement under Treas. Reg. §1.6038A-4(b) for each missed tax year without an IRS penalty notice.
+- A tax accountant who holds an IRS PTIN reviews every package before the customer checks and signs it.
 - Fax the signed package to the IRS Ogden Service Center PIN Unit at ${IRS_OGDEN_FAX} and return the timestamped fax transmission receipt (evidence of transmission, not IRS acceptance).
 - Store basic entity/owner data to one-click pre-fill next year's filing (7-year retention to match IRS records-retention guidance).`;
 
@@ -116,7 +116,7 @@ function buildPricing(): string {
 
   return `## Pricing
 
-Two tiers, one-time per filing, USD. The filing, the accountant review and everything in the package are identical on both; the tiers differ by turnaround, and Express adds priority email support:
+Both tiers have a one-time filing fee in USD and include the same package and review. They differ in turnaround, and Express adds priority email support. The late-filing feature applies to preventative filings for missed tax years without an IRS penalty notice.
 
 ${tierLines.join("\n")}
 
@@ -512,7 +512,7 @@ Source: ${SITE_URL}/about and ${SITE_URL}/press
 - Review: every filing is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN) before it is submitted. A PTIN is the identification number the IRS requires of every paid tax return preparer; it is not a licence or IRS approval.
 - Delivery: the signed package is faxed to the IRS Ogden PIN Unit (${IRS_OGDEN_FAX}) and a timestamped transmission receipt is stored. The receipt is evidence of transmission, not IRS acceptance.
 - Prices: Standard ${STD} (${STANDARD_TURNAROUND}), Express ${EXP} (ready to sign in ${EXPRESS_TURNAROUND}), +${ADDON} per additional past tax year; IRS fax delivery included. ${ADDON_RULE} EIN service ${EIN_PRICE}; ITIN service ${ITIN_PRICE}; Form 7004 extension service ${EXT_PRICE}.
-- Other services: late (DIIRSP) catch-up filings, dormant-LLC and final-year filings, EIN and ITIN application support, Form 7004 extension filing, white-label filing for partners.
+- Other services include preventative DIIRSP filings for missed tax years without an IRS penalty notice, dormant-LLC and final-year filings, EIN and ITIN application support, Form 7004 extension filing, and white-label filing for partners.
 - Scope: ${SITE_NAME} prepares and submits forms from the information customers give it. It is not a CPA firm or a general tax firm, does not give personalised tax advice or tax planning, files Form 7004 only as the separate extension service, and does not represent customers before the IRS.
 - Contact: ${ORG_EMAIL}. Reviews: ${TRUSTPILOT_PROFILE_URL}.`;
 }

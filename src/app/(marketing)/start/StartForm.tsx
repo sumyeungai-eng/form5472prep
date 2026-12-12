@@ -40,7 +40,7 @@ function readTier(params: URLSearchParams | null): string | null {
   return isTier(cleaned) ? cleaned : null;
 }
 
-export function StartForm() {
+export function StartForm({ signedIn = false }: { signedIn?: boolean }) {
   const w = useWizardText();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -50,10 +50,10 @@ export function StartForm() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function submitEmail(e: React.FormEvent) {
+  async function submitStart(e: React.FormEvent) {
     e.preventDefault();
     const trimmed = email.trim();
-    if (!trimmed.includes("@")) {
+    if (!signedIn && !trimmed.includes("@")) {
       setError(w("Enter a valid email address"));
       return;
     }
@@ -71,6 +71,10 @@ export function StartForm() {
       });
       if (!create.ok) throw new Error("Couldn't create your filing");
       const { id } = await create.json();
+      if (signedIn) {
+        router.push(`/filings/${id}/edit`);
+        return;
+      }
       const patch = await fetch(`/api/filings/${id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
@@ -137,6 +141,17 @@ export function StartForm() {
     }
   }
 
+  if (signedIn) {
+    return (
+      <form onSubmit={submitStart}>
+        {error && <p role="alert" className="mb-2 text-sm text-red-700">{error}</p>}
+        <Button type="submit" size="lg" disabled={submitting} className="w-full">
+          {submitting ? w("Starting…") : "Start a new filing"}
+        </Button>
+      </form>
+    );
+  }
+
   return (
     <div className="mt-6 space-y-5">
       <GoogleLoginButton onCredential={handleGoogleCredential} />
@@ -147,7 +162,7 @@ export function StartForm() {
         <span className="flex-1 border-t border-slate-200" />
       </div>
 
-      <form onSubmit={submitEmail} className="space-y-4">
+      <form onSubmit={submitStart} className="space-y-4">
         <Field
           label={w("Email address")}
           hint={w("We save your progress here — you'll only pay at the end.")}

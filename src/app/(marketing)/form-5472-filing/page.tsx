@@ -67,7 +67,7 @@ const FAQS = [
   },
   {
     q: "What if I'm two or three years late (DIIRSP)?",
-    a: `Additional past tax years are ${formatPrice(MULTI_YEAR_ADDON_CENTS)} each. All delinquent years go to the IRS together under DIIRSP, each with its own reasonable cause statement, and the exact totals are shown in the multi-year table above. If you're more than three years behind, email ${ORG_EMAIL} to scope it first.`,
+    a: `Additional past tax years are ${formatPrice(MULTI_YEAR_ADDON_CENTS)} each. For each missed tax year without an IRS penalty notice, we prepare a separate package and reasonable-cause statement. The exact totals are shown in the multi-year table above. If you're more than three years behind, email ${ORG_EMAIL} to scope it first.`,
   },
   {
     q: IRS_NOTICE_FAQ.question,
@@ -348,7 +348,7 @@ function Pricing() {
                 Filing more than one year?
               </p>
               <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                Additional past tax years are {formatPrice(MULTI_YEAR_ADDON_CENTS)} each; one reasonable-cause statement covers all delinquent years (DIIRSP).
+                Additional past tax years are {formatPrice(MULTI_YEAR_ADDON_CENTS)} each. For each missed tax year without an IRS penalty notice, we prepare a separate package and reasonable-cause statement.
               </p>
             </div>
           </div>

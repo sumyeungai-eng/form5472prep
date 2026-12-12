@@ -195,7 +195,7 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
     category: "before-you-order",
     question: "What's included for the price?",
     answer:
-      "The filing price includes Form 5472, pro forma Form 1120, the Part V supporting statement, review by a PTIN-holding tax accountant, a reasonable cause letter if you are late, IRS fax delivery, a timestamped receipt, filing confirmation, and a reminder before next year’s deadline.",
+      "The filing price includes Form 5472, pro forma Form 1120, the Part V supporting statement, review by a tax accountant who holds an IRS PTIN, IRS fax delivery, a timestamped receipt, filing confirmation, and a reminder before next year’s deadline. For preventative filings, it also includes a reasonable-cause statement for each missed tax year without an IRS penalty notice.",
     source: "src/app/(marketing)/form-5472-filing/page.tsx:55",
   },
   {
@@ -401,7 +401,7 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
     category: "deadlines-penalties",
     question: "The deadline already passed this year — what should I do now?",
     answer:
-      "If the Form 5472 deadline already passed, DIIRSP with a reasonable-cause statement is the standard remedy for a late Form 5472 package. If April 15 was missed without Form 7004, file the actual return under DIIRSP with the late filing package.",
+      "If the Form 5472 deadline passed without an extension, prepare a late return. DIIRSP may apply if the IRS has not contacted you about the missing return and you are not under IRS examination or investigation. We prepare preventative filings for tax years that are not themselves covered by an IRS penalty notice.",
     source: "src/app/(marketing)/form-5472-deadline-calculator/page.tsx:65; src/lib/landing-pages.ts:1715 (slug: form-5472-deadline)",
   },
   {

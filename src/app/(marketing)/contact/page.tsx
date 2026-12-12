@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/JsonLd";
 import { CONTACT_EMAIL } from "@/lib/contactEmail";
+import { PENALTY_NOTICE_SERVICE_SCOPE } from "@/lib/faq";
 import { MULTI_YEAR_ADDON_CENTS } from "@/lib/pricing";
 import {
   breadcrumbList,
@@ -32,11 +33,11 @@ const CONTACT_FAQS: { q: string; a: string }[] = [
   },
   {
     q: "I'm several years behind. Can you still help?",
-    a: `Yes. We prepare the past years together as a late filing, with one reasonable-cause statement covering every late year. The IRS may still assess penalties, so no one can promise relief. Additional past tax years are ${formatPrice(MULTI_YEAR_ADDON_CENTS)} each.`,
+    a: `Yes. We prepare a package with its own reasonable-cause statement for each missed year that is not covered by an IRS penalty notice. The IRS may still assess penalties, so no one can promise relief. Additional past tax years are ${formatPrice(MULTI_YEAR_ADDON_CENTS)} each.`,
   },
   {
     q: "I've received an IRS penalty notice — can you still help?",
-    a: "No. For a CP 215 notice or §6038A penalty letter, contact a tax attorney or enrolled agent. For any other IRS letter about a filing we prepared, send us the notice number and tax year. If an error in our own preparation ever causes a penalty, we handle the IRS response at no charge.",
+    a: `${PENALTY_NOTICE_SERVICE_SCOPE} For other penalty notices, contact an enrolled agent, CPA or attorney.`,
   },
 ];
 
@@ -76,7 +77,7 @@ const HELP_TOPICS = [
   "Late or missed tax years",
   "EIN applications without an SSN",
   "ITIN applications",
-  "IRS notices and penalties",
+  "Questions about a filing we prepared",
   "Partner and accountant enquiries",
 ];
 
@@ -102,9 +103,9 @@ export default function ContactPage() {
               Talk to us about your Form 5472 filing.
             </h1>
             <p data-speakable className="mt-5 text-lg leading-relaxed text-slate-600">
-              Whether you&apos;re filing for the first time, catching up on past years, or
-              you&apos;ve received an IRS notice — tell us the details and we&apos;ll come back
-              with a straight answer. We reply within one business day, Monday to Friday.
+              Ask us about a first-time filing, catching up on past years without an IRS penalty
+              notice, or a question about a filing we prepared. We reply within one business day,
+              Monday to Friday.
             </p>
 
             <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-slate-500">

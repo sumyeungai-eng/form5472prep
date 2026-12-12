@@ -2,7 +2,7 @@
 title: "Form 5472 for Argentina Residents with a US LLC"
 description: "No US-Argentina tax treaty is in force, and the FTIN box takes your CUIT. What Buenos Aires owners and nomads file, and what the $25,000 penalty covers."
 date: 2026-09-20
-updated: 2026-09-20
+updated: 2026-12-12
 author: "Form5472 Prep"
 tags: ["form-5472", "argentina", "foreign-owned-llc", "ftin", "digital-nomad"]
 draft: false
@@ -99,7 +99,7 @@ The regular due date for a calendar-year LLC is generally **15 April**, extended
 
 The Argentine specifics — no treaty, a CUIT or a reference ID rather than a guess, a second related party when an Argentine company sits alongside the LLC — are routine once seen, and are what makes a self-prepared package come back incomplete.
 
-Form5472 Prep prepares the whole package: Form 5472 with the identifying numbers handled correctly, the pro forma Form 1120, and the Part V statement. Each one is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN) before we fax it to the IRS Ogden PIN Unit and return the timestamped confirmation. Late years include a reasonable cause cover letter.
+Form5472 Prep prepares the whole package: Form 5472 with the identifying numbers handled correctly, the pro forma Form 1120, and the Part V statement. Each one is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN) before we fax it to the IRS Ogden PIN Unit and return the timestamped confirmation. For missed years without an IRS penalty notice, we include a reasonable-cause statement.
 
 **{{price.standard}}** Standard, ready in 5 to 7 business days. **{{price.express}}** Express, ready to sign in under 3 days. **+{{price.additionalYear}}** per additional past year. IRS fax delivery included — see [pricing](/pricing). For a breakdown of what filing costs, see [Form 5472 filing cost](/blog/form-5472-cost).
 

@@ -2,7 +2,7 @@
 title: "Form 5472 for a Dormant LLC With No Income"
 description: "Zero revenue doesn't mean no filing. A dormant foreign-owned LLC almost always still owes Form 5472 — contributions and distributions count as reportable."
 date: 2026-05-28
-updated: 2026-10-15
+updated: 2026-12-12
 author: "Form5472 Prep"
 tags: ["form-5472", "dormant-llc", "no-income", "foreign-owned-llc"]
 readingMinutes: 7
@@ -97,7 +97,7 @@ The IRS typically catches these through matching programs — if you have a US E
 
 The structured way to resolve this is the IRS's **[Delinquent International Information Return Submission Procedure](https://www.irs.gov/individuals/international-taxpayers/delinquent-international-information-return-submission-procedures) (DIIRSP)**. You file all the missing returns, attach a [reasonable cause statement](/form-5472-reasonable-cause-statement) explaining why you didn't file, and submit everything together. The IRS decides penalty relief case by case, and its DIIRSP page says penalties may still be assessed during processing without considering the statement. See our [DIIRSP guide](/diirsp) for the full walkthrough.
 
-If you want to get it done quickly: [start your filing here](/start). We prepare the pro forma Form 1120 and Form 5472 for each outstanding year, draft the reasonable cause statement, and fax the complete package to the IRS Ogden PIN Unit on your behalf. If you are filing for yourself instead, see [how to file Form 5472](/file-form-5472).
+If you want to get it done quickly: [start your filing here](/start). We prepare the pro forma Form 1120 and Form 5472 for each outstanding year without an IRS penalty notice, draft a reasonable-cause statement for that year, and fax the complete package to the IRS Ogden PIN Unit on your behalf. If you are filing for yourself instead, see [how to file Form 5472](/file-form-5472).
 
 Standard filing is {{price.standard}} (5-7 business days), Express {{price.express}} (ready to sign in under 3 days), +{{price.additionalYear}} per additional past tax year — IRS fax delivery included on both.
 

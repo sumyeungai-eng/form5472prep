@@ -6,6 +6,7 @@ import { IRS_OGDEN_FAX, IRS_OGDEN_MAIL_ADDRESS } from "@/lib/seo";
 import { EXPRESS_TURNAROUND, MULTI_YEAR_ADDON_CENTS, STANDARD_TURNAROUND, TIERS } from "@/lib/pricing";
 import { PRICES_CHECKED_ON_LABEL, PROVIDER_PRICES, perFilingRange, usd } from "@/lib/provider-prices";
 import { formatPrice } from "@/lib/utils";
+import { PENALTY_NOTICE_SERVICE_SCOPE } from "@/lib/faq";
 
 // Our own prices, derived from src/lib/pricing.ts so landing copy can never
 // drift from what checkout charges (same pattern as services-pages.ts).
@@ -438,7 +439,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "Catch up with our accountant-reviewed DIIRSP filer",
-        body: `When you have missed years, Form5472 Prep prepares a Reasonable Cause Statement for each late year. Our team writes the explanation from the facts you give us — it is never a generic template — and you check it before you sign.\n\nWe prepare the complete package for each year (cover letter, pro forma 1120, Form 5472, Part V supporting statement, reasonable cause statement). A tax accountant on our team who holds an IRS PTIN reviews everything end-to-end, then you check it and sign once on screen — that signature embeds into every required signature box. We fax to the IRS Ogden PIN Unit and email you the timestamped receipt for each year as transmission evidence.\n\n• 2-year DIIRSP catch-up: ${PRICE_STD_2Y} Standard / ${PRICE_EXP_2Y} Express (fax included)\n• 3-year DIIRSP catch-up: ${PRICE_STD_3Y} Standard / ${PRICE_EXP_3Y} Express (fax included)\n\n100% money-back guarantee if we fail to submit.`,
+        body: `Form5472 Prep prepares a reasonable-cause statement for each missed tax year that is not covered by an IRS penalty notice. Our team writes the explanation from the facts you give us — it is never a generic template — and you check it before you sign.\n\nWe prepare the complete package for each year (cover letter, pro forma 1120, Form 5472, Part V supporting statement, reasonable cause statement). A tax accountant on our team who holds an IRS PTIN reviews everything end-to-end, then you check it and sign once on screen — that signature embeds into every required signature box. We fax to the IRS Ogden PIN Unit and email you the timestamped receipt for each year as transmission evidence.\n\n• 2-year DIIRSP catch-up: ${PRICE_STD_2Y} Standard / ${PRICE_EXP_2Y} Express (fax included)\n• 3-year DIIRSP catch-up: ${PRICE_STD_3Y} Standard / ${PRICE_EXP_3Y} Express (fax included)\n\n100% money-back guarantee if we fail to submit.`,
       },
     ],
     faqs: [
@@ -460,7 +461,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         q: "I already got a CP 215 notice — is DIIRSP still an option?",
-        a: "Not for that specific year — once the IRS has assessed a penalty, you're past the DIIRSP eligibility window for that year. You'd respond to the notice with a penalty abatement request and appeal if denied. For any other unfiled years where you haven't been contacted, DIIRSP is still available. We don't handle penalty notices; a tax attorney or enrolled agent can.",
+        a: `Not for that specific year — once the IRS has assessed a penalty, you're past the DIIRSP eligibility window for that year. You'd respond to the notice with a penalty abatement request and appeal if denied. For any other unfiled years where you haven't been contacted, DIIRSP is still available. ${PENALTY_NOTICE_SERVICE_SCOPE} For other penalty notices, contact an enrolled agent, CPA or attorney.`,
       },
       {
         q: "Do I need a lawyer for DIIRSP?",
@@ -807,7 +808,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "What should you do if you've missed multiple years?",
-        body: `File ALL missed years in one DIIRSP package. Don't space them out. The IRS treats a comprehensive catch-up filing more favorably than serial late filings — one consistent reasonable cause narrative covering the whole period is stronger than separate filings each blaming the same circumstances.\n\nOur multi-year DIIRSP packages:\n\n• 2-year catch-up: ${PRICE_STD_2Y} Standard / ${PRICE_EXP_2Y} Express (fax included)\n• 3-year catch-up: ${PRICE_STD_3Y} Standard / ${PRICE_EXP_3Y} Express (fax included)\n\nThe package has one cover letter, a fully-completed Form 5472 + pro forma 1120 for each year, and a Reasonable Cause Statement for each late year, which we write from the facts you give us. Each year's return is faxed to the IRS Ogden PIN Unit, and you get a timestamped fax receipt for each one.\n\nFor 4+ missed years, run two back-to-back packages or message us and we'll coordinate.`,
+        body: `File ALL missed years in one DIIRSP package. Don't space them out. The IRS treats a comprehensive catch-up filing more favorably than serial late filings — one consistent reasonable cause narrative covering the whole period is stronger than separate filings each blaming the same circumstances.\n\nOur multi-year DIIRSP packages cover missed tax years without an IRS penalty notice:\n\n• 2-year catch-up: ${PRICE_STD_2Y} Standard / ${PRICE_EXP_2Y} Express (fax included)\n• 3-year catch-up: ${PRICE_STD_3Y} Standard / ${PRICE_EXP_3Y} Express (fax included)\n\nThe package has one cover letter, a completed Form 5472 and pro forma Form 1120 for each year we prepare, and a reasonable-cause statement for each of those years written from the facts you give us. Each year's return is faxed to the IRS Ogden PIN Unit, and you get a timestamped fax receipt for each one.\n\nFor 4+ missed years, run two back-to-back packages or message us and we'll coordinate.`,
       },
       {
         heading: "What should you include in your Reasonable Cause Statement?",
@@ -815,7 +816,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "What should you do if you've already received a CP 215 notice?",
-        body: "DIIRSP is no longer the right path for that specific year — once the IRS has formally assessed a penalty, you're in the post-assessment abatement process. Steps:\n\n1. Respond by the date shown on the notice. Separately, if the failure is still not fixed 90 days after the IRS mailed its notice of the failure, another $25,000 applies for each 30-day period or part of one (IRC §6038A(d)(2)).\n2. File the late Form 5472 + pro forma 1120 separately if not already done.\n3. Submit Form 843 (Claim for Refund and Request for Abatement) with a strong reasonable cause explanation tied to your specific facts.\n4. If Form 843 is denied, appeal to the IRS Office of Appeals.\n5. Consider engaging a tax attorney or enrolled agent — post-assessment appeals are more complex than DIIRSP and a professional adds value.\n\nWe don't currently handle CP 215 abatement appeals — only preventative DIIRSP filings. If you have a CP 215 notice already, talk to a US tax professional who handles international information return penalties.\n\nFor any other unfiled years where you haven't been contacted yet, DIIRSP is still available — file those concurrently while you handle the CP 215 for the assessed year.",
+        body: `DIIRSP is no longer the right path for that specific year — once the IRS has formally assessed a penalty, you're in the post-assessment abatement process. Steps:\n\n1. Respond by the date shown on the notice. Separately, if the failure is still not fixed 90 days after the IRS mailed its notice of the failure, another $25,000 applies for each 30-day period or part of one (IRC §6038A(d)(2)).\n2. File the late Form 5472 + pro forma 1120 separately if not already done.\n3. Submit Form 843 (Claim for Refund and Request for Abatement) with a strong reasonable cause explanation tied to your specific facts.\n4. If Form 843 is denied, appeal to the IRS Office of Appeals.\n5. Consider engaging a tax attorney or enrolled agent — post-assessment appeals are more complex than DIIRSP and a professional adds value.\n\n${PENALTY_NOTICE_SERVICE_SCOPE} For other penalty notices, contact an enrolled agent, CPA or attorney.\n\nFor any other unfiled years where you haven't been contacted yet, DIIRSP is still available — file those concurrently while you handle the CP 215 for the assessed year.`,
       },
       {
         heading: "How long until you hear back from the IRS?",
@@ -840,7 +841,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "Get caught up in 15 minutes",
-        body: `Our team prepares the entire late-filing package. Our guided intake form asks 12 questions about your LLC, owner, and year-end totals for each missed year. From your answers we prepare the cover letter, pro forma Form 1120, Form 5472 and Part V supporting statement, and our staff write the Reasonable Cause Statement from the facts you give us.\n\nA tax accountant on our team who holds an IRS Preparer Tax Identification Number (PTIN) reviews the package, then you check it and sign once on screen. We fax to the IRS Ogden PIN Unit and email you the timestamped receipt for each year as transmission evidence.\n\n• 1 year: ${PRICE_STD} Standard / ${PRICE_EXP} Express (fax included)\n• 2 years (DIIRSP): ${PRICE_STD_2Y} Standard / ${PRICE_EXP_2Y} Express (fax included)\n• 3 years (DIIRSP): ${PRICE_STD_3Y} Standard / ${PRICE_EXP_3Y} Express (fax included)\n\n100% money-back guarantee if we fail to submit your filing to the IRS.`,
+        body: `Our team prepares the complete preventative filing package for each missed year that is not covered by an IRS penalty notice. Our guided intake form asks 12 questions about your LLC, owner, and year-end totals for each year we prepare. From your answers we prepare the cover letter, pro forma Form 1120, Form 5472 and Part V supporting statement, and our staff write the Reasonable Cause Statement from the facts you give us.\n\nA tax accountant on our team who holds an IRS Preparer Tax Identification Number (PTIN) reviews the package, then you check it and sign once on screen. We fax to the IRS Ogden PIN Unit and email you the timestamped receipt for each year as transmission evidence.\n\n• 1 year: ${PRICE_STD} Standard / ${PRICE_EXP} Express (fax included)\n• 2 years (DIIRSP): ${PRICE_STD_2Y} Standard / ${PRICE_EXP_2Y} Express (fax included)\n• 3 years (DIIRSP): ${PRICE_STD_3Y} Standard / ${PRICE_EXP_3Y} Express (fax included)\n\n100% money-back guarantee if we fail to submit your filing to the IRS.`,
       },
     ],
     faqs: [
@@ -882,7 +883,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         q: "Does your service handle CP 215 abatement appeals?",
-        a: "Not currently. We handle preventative DIIRSP filings only. If you've already received a CP 215, contact a tax attorney or enrolled agent who handles international information return penalty appeals.",
+        a: `${PENALTY_NOTICE_SERVICE_SCOPE} For other penalty notices, contact an enrolled agent, CPA or attorney.`,
       },
     ],
     relatedSlugs: ["diirsp", "form-5472-penalty", "file-form-5472", "form-5472-reasonable-cause-statement", "form-5472-deadline"],
@@ -1069,7 +1070,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "How do you handle multi-year catch-up for a Wyoming LLC?",
-        body: `If you formed your Wyoming LLC in 2022 and just learned about Form 5472, you may have 2-3 unfiled years (2022, 2023, 2024). The IRS provides DIIRSP (Delinquent International Information Return Submission Procedure) as the standard catch-up path:\n\n• File all missed years together as one package.\n• Include a Reasonable Cause Statement for each late year.\n• Submit via fax to +1-855-887-7737.\n• Penalties may still be assessed; the IRS decides reasonable cause based on your facts.\n\nOur multi-year DIIRSP packages:\n• 2-year catch-up: ${PRICE_STD_2Y} Standard / ${PRICE_EXP_2Y} Express (fax included).\n• 3-year catch-up: ${PRICE_STD_3Y} Standard / ${PRICE_EXP_3Y} Express (fax included).\n\nWe write the reasonable cause statement from the facts you give us, and you check it before you sign. Every package is reviewed by a tax accountant on our team who holds an IRS PTIN before we fax it.`,
+        body: `If you formed your Wyoming LLC in 2022 and just learned about Form 5472, you may have 2-3 unfiled years (2022, 2023, 2024). The IRS provides DIIRSP (Delinquent International Information Return Submission Procedure) as the standard catch-up path:\n\n• File all missed years together as one package.\n• Include a Reasonable Cause Statement for each late year.\n• Submit via fax to +1-855-887-7737.\n• Penalties may still be assessed; the IRS decides reasonable cause based on your facts.\n\nOur multi-year DIIRSP packages cover missed tax years without an IRS penalty notice:\n• 2-year catch-up: ${PRICE_STD_2Y} Standard / ${PRICE_EXP_2Y} Express (fax included).\n• 3-year catch-up: ${PRICE_STD_3Y} Standard / ${PRICE_EXP_3Y} Express (fax included).\n\nWe write the reasonable cause statement from the facts you give us, and you check it before you sign. Every package is reviewed by a tax accountant on our team who holds an IRS PTIN before we fax it.`,
       },
       {
         heading: "What does our service do for Wyoming LLC owners?",
@@ -1191,7 +1192,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "How do you handle multi-year catch-up under DIIRSP?",
-        body: `Many Stripe Atlas founders discover Form 5472 a year or two after forming their Delaware LLC. The IRS provides DIIRSP (Delinquent International Information Return Submission Procedure) as the standard catch-up:\n\n• File all missed years together as one package.\n• Include a Reasonable Cause Statement for each late year.\n• Submit via fax to +1-855-887-7737.\n\nOur multi-year DIIRSP packages:\n• 2-year catch-up: ${PRICE_STD_2Y} Standard / ${PRICE_EXP_2Y} Express (fax included).\n• 3-year catch-up: ${PRICE_STD_3Y} Standard / ${PRICE_EXP_3Y} Express (fax included).\n\nWe write the Reasonable Cause Statement from the facts you give us, and you check it before you sign. Every package is reviewed by a tax accountant on our team who holds an IRS Preparer Tax Identification Number (PTIN) before we fax it.`,
+        body: `Many Stripe Atlas founders discover Form 5472 a year or two after forming their Delaware LLC. The IRS provides DIIRSP (Delinquent International Information Return Submission Procedure) as the standard catch-up:\n\n• File all missed years together as one package.\n• Include a Reasonable Cause Statement for each late year.\n• Submit via fax to +1-855-887-7737.\n\nOur multi-year DIIRSP packages cover missed tax years without an IRS penalty notice:\n• 2-year catch-up: ${PRICE_STD_2Y} Standard / ${PRICE_EXP_2Y} Express (fax included).\n• 3-year catch-up: ${PRICE_STD_3Y} Standard / ${PRICE_EXP_3Y} Express (fax included).\n\nWe write the Reasonable Cause Statement from the facts you give us, and you check it before you sign. Every package is reviewed by a tax accountant on our team who holds an IRS Preparer Tax Identification Number (PTIN) before we fax it.`,
       },
       {
         heading: "How do you switch from Delaware to Wyoming?",
@@ -1933,7 +1934,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "How do you catch up with DIIRSP after missed years?",
-        body: `You catch up with DIIRSP by filing late Form 5472 packages with a reasonable cause statement. Steps:\n\n1. File the late Form 5472 + pro forma 1120 for each missed year.\n2. Attach a Reasonable Cause Statement explaining why the filing was late.\n3. Submit all missed years together as one package.\n4. Fax to +1-855-887-7737 with the reasonable cause statement at the front.\n5. Keep the fax transmission receipt — it's your timestamped transmission evidence.\n\nThe IRS does not publish DIIRSP outcome data, and its DIIRSP page says penalties may be assessed during processing without considering the attached reasonable-cause statement. A specific, documented statement is the strongest basis for responding if a penalty notice (such as CP 215) follows.\n\nOur multi-year DIIRSP packages: 2 years ${PRICE_STD_2Y} Standard / ${PRICE_EXP_2Y} Express, 3 years ${PRICE_STD_3Y} Standard / ${PRICE_EXP_3Y} Express (fax included). We write the Reasonable Cause Statement from the facts you give us; a tax accountant who holds an IRS PTIN reviews it, and you check it before you sign.`,
+        body: `You catch up with DIIRSP by filing late Form 5472 packages with a reasonable cause statement. Steps:\n\n1. File the late Form 5472 + pro forma 1120 for each missed year.\n2. Attach a Reasonable Cause Statement explaining why the filing was late.\n3. Submit all missed years together as one package.\n4. Fax to +1-855-887-7737 with the reasonable cause statement at the front.\n5. Keep the fax transmission receipt — it's your timestamped transmission evidence.\n\nThe IRS does not publish DIIRSP outcome data, and its DIIRSP page says penalties may be assessed during processing without considering the attached reasonable-cause statement. A specific, documented statement is the strongest basis for responding if a penalty notice (such as CP 215) follows.\n\nOur multi-year DIIRSP packages cover missed tax years without an IRS penalty notice: 2 years ${PRICE_STD_2Y} Standard / ${PRICE_EXP_2Y} Express, 3 years ${PRICE_STD_3Y} Standard / ${PRICE_EXP_3Y} Express (fax included). We write the Reasonable Cause Statement from the facts you give us; a tax accountant who holds an IRS PTIN reviews it, and you check it before you sign.`,
       },
       {
         // GSC query "foreign-owned single member us llc form 5472 filing service
@@ -2549,7 +2550,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "Pricing for catch-up filings",
-        body: `• 1-year late filing: ${PRICE_STD} Standard (ready in 5-7 business days) or ${PRICE_EXP} Express (ready to sign in under 3 days) — same filing either way (fax included, reasonable cause statement included)\n• 2-year DIIRSP catch-up: ${PRICE_STD_2Y} Standard / ${PRICE_EXP_2Y} Express (fax included)\n• 3-year DIIRSP catch-up: ${PRICE_STD_3Y} Standard / ${PRICE_EXP_3Y} Express (fax included)\n\nFiling all missed years together with one comprehensive reasonable cause statement gives the strongest abatement argument. Don't space them out — the IRS treats a single concurrent catch-up far more favorably than serial late filings.\n\nFor 4+ missed years, run two back-to-back packages or message us and we'll coordinate.\n\n100% money-back guarantee if we fail to submit.`,
+        body: `• 1-year late filing: ${PRICE_STD} Standard (ready in 5-7 business days) or ${PRICE_EXP} Express (ready to sign in under 3 days) — same filing either way (fax included, reasonable cause statement included)\n• 2-year DIIRSP catch-up: ${PRICE_STD_2Y} Standard / ${PRICE_EXP_2Y} Express (fax included)\n• 3-year DIIRSP catch-up: ${PRICE_STD_3Y} Standard / ${PRICE_EXP_3Y} Express (fax included)\n\nFor each missed tax year without an IRS penalty notice, we prepare a separate package and reasonable-cause statement, and the years can be submitted together. A statement requests relief; the IRS decides whether to grant it.\n\nFor 4+ missed years, run two back-to-back packages or message us and we'll coordinate.\n\n100% money-back guarantee if we fail to submit.`,
       },
       {
         heading: "When should you not use the template?",
@@ -2557,7 +2558,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "Bottom line",
-        body: `A Reasonable Cause Statement is the single most important document in a DIIRSP catch-up filing. Done well, it can save you tens of thousands of dollars in penalties. Penalties ($25,000 per form per year) may still be assessed during processing, regardless of the attached statement, in which case you respond to the IRS notice.\n\nThe winning formula: specific facts, clear timeline, prompt corrective action, concise length, no vague excuses or boilerplate.\n\nOur DIIRSP packages include a Reasonable Cause Statement for each late year: we write it from the facts you give us; a tax accountant who holds an IRS PTIN reviews it, and you check it before you sign.\n\n• 2-year DIIRSP catch-up: ${PRICE_STD_2Y} Standard / ${PRICE_EXP_2Y} Express (fax included)\n• 3-year DIIRSP catch-up: ${PRICE_STD_3Y} Standard / ${PRICE_EXP_3Y} Express (fax included)\n\n100% money-back guarantee if we fail to submit your filing to the IRS.`,
+        body: `A Reasonable Cause Statement is the single most important document in a DIIRSP catch-up filing. Done well, it can save you tens of thousands of dollars in penalties. Penalties ($25,000 per form per year) may still be assessed during processing, regardless of the attached statement, in which case you respond to the IRS notice.\n\nThe winning formula: specific facts, clear timeline, prompt corrective action, concise length, no vague excuses or boilerplate.\n\nOur DIIRSP packages include a reasonable-cause statement for each missed tax year that is not covered by an IRS penalty notice: we write it from the facts you give us; a tax accountant who holds an IRS PTIN reviews it, and you check it before you sign.\n\n• 2-year DIIRSP catch-up: ${PRICE_STD_2Y} Standard / ${PRICE_EXP_2Y} Express (fax included)\n• 3-year DIIRSP catch-up: ${PRICE_STD_3Y} Standard / ${PRICE_EXP_3Y} Express (fax included)\n\n100% money-back guarantee if we fail to submit your filing to the IRS.`,
       },
     ],
     faqs: [
@@ -2587,7 +2588,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         q: "Can I submit the same reasonable cause statement for multiple years?",
-        a: "We prepare a reasonable cause statement for each late year and attach it to that year's return, with the same consistent facts across all of them, and submit every late year together. The IRS manual recommends that reasonable cause not be considered for any year until all delinquent returns have been filed.",
+        a: "We prepare a reasonable-cause statement for each late year that is not covered by an IRS penalty notice and attach it to that year’s return. We submit the preventative packages together. The IRS manual recommends that reasonable cause not be considered for any year until all delinquent returns have been filed.",
       },
       {
         q: "What if my reasonable cause is rejected?",
@@ -2595,7 +2596,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         q: "Does our service handle CP 215 abatement appeals?",
-        a: "Not currently. We handle preventative DIIRSP filings only. If you've already received a CP 215, contact a tax attorney or enrolled agent who handles international information return penalty appeals.",
+        a: `${PENALTY_NOTICE_SERVICE_SCOPE} For other penalty notices, contact an enrolled agent, CPA or attorney.`,
       },
       {
         q: "Can I sign the reasonable cause statement digitally?",
@@ -2643,7 +2644,7 @@ export const LANDING_PAGES: LandingPage[] = [
     sections: [
       {
         heading: "Who is this for?",
-        body: "This is for non-US owners, preventative catch-up filers, multiple-LLC owners, and advisors handling Form 5472. This service is built for:\n\n• Non-US owners of a US single-member LLC (Wyoming, Delaware, New Mexico, Florida — any state) who need this year's filing done correctly the first time.\n• Owners who only just discovered the requirement and are one, two, or three years behind.\n• Owners who missed a deadline and have not yet received an IRS penalty notice.\n• Owners of several LLCs who want every entity filed the same way, every year, without rebuilding the paperwork from scratch.\n• CPAs and tax attorneys filing for a foreign client who want the 5472 package prepared, reviewed, and faxed for them.\n\nIf your LLC had even one reportable transaction last year — including the wire you sent to open its US bank account — you are in scope, revenue or no revenue.",
+        body: "This is for non-US owners, preventative catch-up filers, multiple-LLC owners, and advisors handling Form 5472. This service is built for:\n\n• Non-US owners of a US single-member LLC (Wyoming, Delaware, New Mexico, Florida — any state) who need this year's filing done correctly the first time.\n• Owners who only just discovered the requirement and are one, two, or three years behind.\n• Owners who missed a deadline for a tax year with no IRS penalty notice.\n• Owners of several LLCs who want every entity filed the same way, every year, without rebuilding the paperwork from scratch.\n• CPAs and tax attorneys filing for a foreign client who want the 5472 package prepared, reviewed, and faxed for them.\n\nIf your LLC had even one reportable transaction last year — including the wire you sent to open its US bank account — you are in scope, revenue or no revenue.",
       },
       {
         heading: "What is included on either tier?",
@@ -2663,7 +2664,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "What happens if the IRS still assesses a penalty?",
-        body: "DIIRSP (Delinquent International Information Return Submission Procedure) is the IRS-published path for catch-up filings with reasonable cause requests. There's no IRS guarantee: the IRS does not publish DIIRSP outcome data, and its DIIRSP page says penalties may be assessed during processing without considering the attached reasonable-cause statement.\n\nTwo different scenarios here. If the IRS assesses a penalty because of an error in our preparation — a mistake on our end — we handle the response with the IRS at no charge. If instead the IRS assesses a penalty despite a correctly prepared, complete DIIRSP submission, contact a tax attorney or enrolled agent. We only prepare preventative late filings before the IRS sends a penalty notice; we do not appeal or negotiate penalties.\n\nOur 100% money-back guarantee covers only failure to submit your filing to the IRS. No service can guarantee an IRS outcome on a correctly filed return — that discretion sits with the IRS.",
+        body: `DIIRSP (Delinquent International Information Return Submission Procedure) is the IRS-published path for catch-up filings with reasonable cause requests. There's no IRS guarantee: the IRS does not publish DIIRSP outcome data, and its DIIRSP page says penalties may be assessed during processing without considering the attached reasonable-cause statement.\n\n${PENALTY_NOTICE_SERVICE_SCOPE} For other penalty notices, contact an enrolled agent, CPA or attorney.\n\nOur 100% money-back guarantee covers only failure to submit your filing to the IRS. No service can guarantee an IRS outcome on a correctly filed return — that discretion sits with the IRS.`,
       },
       {
         heading: "How are confidentiality and data handled?",
@@ -2677,7 +2678,7 @@ export const LANDING_PAGES: LandingPage[] = [
     faqs: [
       {
         q: "What exactly do I get for the filing fee?",
-        a: "One tax year filed end to end: Form 5472 + pro forma Form 1120 with the Part V supporting statement, review by a PTIN-holding tax accountant, a reasonable cause letter if you're filing late, fax delivery to the IRS Ogden PIN Unit, the timestamped transmission receipt as transmission evidence, and a reminder before next year's deadline. No add-ons, no separate fax fee.",
+        a: "One tax year filed end to end: Form 5472 + pro forma Form 1120 with the Part V supporting statement, review by a tax accountant who holds an IRS PTIN, a reasonable-cause statement for a preventative late filing, fax delivery to the IRS Ogden PIN Unit, the timestamped transmission receipt as transmission evidence, and a reminder before next year's deadline. No add-ons, no separate fax fee.",
       },
       {
         q: "Is there a cheaper or more expensive version of this service?",
@@ -3038,7 +3039,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "How do we file it?",
-        body: "We file it by turning your formation details, owner information, year-end assets, and related-party transactions into a complete Form 5472 package. Our staff also write a DIIRSP reasonable cause statement for missed prior years from your intake answers, then a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN) reviews the package before Ogden PIN Unit fax submission.\n\nEvery package is accountant-reviewed before we fax it to the IRS Ogden PIN Unit at +1-855-887-7737. You receive the timestamped fax receipt as transmission evidence. 100% money-back guarantee if we fail to submit.",
+        body: "We prepare Form 5472 from your formation details, owner information, year-end assets and related-party transactions. For missed years without an IRS penalty notice, we write a reasonable-cause statement from your answers. A tax accountant who holds an IRS PTIN reviews the package. You check and sign before we fax it.\n\nEvery package is accountant-reviewed before we fax it to the IRS Ogden PIN Unit at +1-855-887-7737. You receive the timestamped fax receipt as transmission evidence. 100% money-back guarantee if we fail to submit.",
       },
       {
         heading: "How do you catch up on multiple missed years?",

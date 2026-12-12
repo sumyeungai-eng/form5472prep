@@ -2,7 +2,7 @@
 title: "Form 5472 Statute of Limitations: How Far Back?"
 description: "Missing Form 5472 can keep the IRS assessment period open. See how the three-year clock starts and how to catch up old years."
 date: 2026-08-19
-updated: 2026-08-28
+updated: 2026-12-12
 author: "Form5472 Prep"
 tags: ["form-5472", "statute-of-limitations", "late-filing", "penalty", "reasonable-cause"]
 draft: false
@@ -12,7 +12,7 @@ draft: false
 
 Owners usually ask this after discovering several missed filings at once. The instinct is understandable: if the LLC was formed years ago, maybe the oldest year has aged out. For Form 5472, that is not a reliable assumption.
 
-The [IRS Instructions for Form 5472](https://www.irs.gov/instructions/i5472) state that the penalty for failure to file is **$25,000** per form, per year, and a substantially incomplete Form 5472 counts as a failure to file. If you need to catch up old years, [we prepare delinquent Form 5472 packages from {{price.standard}}](/start) with a Part V statement and fax receipt.
+The [IRS Instructions for Form 5472](https://www.irs.gov/instructions/i5472) state that the penalty for failure to file is **$25,000** per form, per year, and a substantially incomplete Form 5472 counts as a failure to file. If you need to catch up on years without an IRS penalty notice, [we prepare delinquent Form 5472 packages from {{price.standard}}](/start) with a Part V statement and fax receipt.
 
 ## What is the Form 5472 statute of limitations rule?
 
@@ -97,7 +97,7 @@ Skipping old years also weakens the reasonable-cause story. A filing history tha
 
 ## How can Form5472 Prep help with old years?
 
-Form5472 Prep prepares complete delinquent Form 5472 packages for foreign-owned US disregarded LLCs: pro forma Form 1120, Form 5472, Part V statement, and reasonable-cause cover letter where appropriate. The package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), and we fax it to the IRS Ogden PIN Unit at 855-887-7737 with a timestamped receipt.
+Form5472 Prep prepares complete delinquent Form 5472 packages for foreign-owned US disregarded LLCs for years without an IRS penalty notice: pro forma Form 1120, Form 5472, Part V statement, and reasonable-cause cover letter where appropriate. The package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), and we fax it to the IRS Ogden PIN Unit at 855-887-7737 with a timestamped receipt.
 
 Standard service is **{{price.standard}}** and ready in 5-7 business days. Express service is **{{price.express}}** and ready for you to check and sign in under 3 days. Each additional past tax year is **+{{price.additionalYear}}**. Fax delivery is included. EIN service is **{{price.ein}}** at [/ein](/ein), and ITIN service is **{{price.itin}}** at [/itin](/itin).
 

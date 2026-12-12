@@ -2,7 +2,7 @@
 title: "Form 5472 for UK Residents With a U.S. LLC"
 description: "Form 5472 for UK residents covers the annual filing package for a foreign-owned US LLC, reportable transactions, deadlines, and late-filing consequences."
 date: 2026-05-21
-updated: 2026-11-30
+updated: 2026-12-12
 author: "Form5472 Prep"
 tags: ["form-5472", "uk-residents", "foreign-owned-llc", "disregarded-entity"]
 draft: false
@@ -109,7 +109,7 @@ The mistake we see most often: people assume that because the LLC had no US inco
 
 ## Ready to get it filed?
 
-Form5472 Prep prepares your Form 5472 and pro forma Form 1120, writes the reasonable cause statement from the facts you give us if you're filing late, and faxes the signed package to the IRS Ogden PIN Unit on your behalf.
+Form5472 Prep prepares your Form 5472 and pro forma Form 1120, writes a reasonable-cause statement from your facts for any late year without an IRS penalty notice, and faxes the signed package to the IRS Ogden PIN Unit on your behalf.
 
 > **Standard filing is {{price.standard}} (5-7 business days), Express is {{price.express}} (ready to sign in under 3 days), and each additional past tax year is +{{price.additionalYear}} — IRS fax delivery included.** Takes about 15 minutes. 100% money-back guarantee if we fail to submit.
 >

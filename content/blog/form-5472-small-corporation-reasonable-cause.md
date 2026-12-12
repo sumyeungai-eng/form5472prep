@@ -2,7 +2,7 @@
 title: "Form 5472 Reasonable Cause: The Small-Corporation Rule"
 description: "A Treasury rule tells the IRS to read reasonable cause liberally for small corporations. See its three conditions and how to use them for a late Form 5472."
 date: 2026-09-30
-updated: 2026-09-30
+updated: 2026-12-12
 author: "Form5472 Prep"
 tags: ["form-5472", "reasonable-cause", "late-filing", "penalty", "foreign-owned-llc"]
 draft: false
@@ -99,7 +99,7 @@ These are illustrations of how the regulation's words map onto facts. They are n
 
 ## How does Form5472 Prep handle late filings?
 
-We prepare each missing year's pro forma Form 1120 and Form 5472, with the Part V statement, and fax the package to the IRS Ogden PIN Unit with a timestamped transmission receipt. For late years, the questionnaire asks why the filing was missed, and the package includes a reasonable cause statement built from your answers. Every filing is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN) before it is submitted. The [late Form 5472 filing service](/services/late-form-5472-filing-service) page shows what each year's package contains.
+For each missing year without an IRS penalty notice, we prepare the pro forma Form 1120 and Form 5472, with the Part V statement, and fax the package to the IRS Ogden PIN Unit with a timestamped transmission receipt. For late years, the questionnaire asks why the filing was missed, and the package includes a reasonable cause statement built from your answers. Every filing is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN) before it is submitted. The [late Form 5472 filing service](/services/late-form-5472-filing-service) page shows what each year's package contains.
 
 - **Standard:** {{price.standard}}, ready in 5–7 business days
 - **Express:** {{price.express}}, ready to sign in under 3 days
@@ -140,6 +140,6 @@ Not on its own. Lack of knowledge is one of three conditions in the small-corpor
 
 ---
 
-The small-corporation rule is the regulation's clearest statement in favour of small foreign owners who missed Form 5472, but it only works alongside complete returns and a specific, signed statement. [Start your catch-up filing](/start) to prepare every missing year with a reasonable cause statement, and read our [reasonable cause letter guide](/blog/form-5472-reasonable-cause-letter) for how to lay out the facts.
+The small-corporation rule is the regulation's clearest statement in favour of small foreign owners who missed Form 5472, but it only works alongside complete returns and a specific, signed statement. [Start your catch-up filing](/start) for missed years without an IRS penalty notice, with a reasonable-cause statement for each, and read our [reasonable cause letter guide](/blog/form-5472-reasonable-cause-letter) for how to lay out the facts.
 
 *Educational content only; not tax or legal advice.*

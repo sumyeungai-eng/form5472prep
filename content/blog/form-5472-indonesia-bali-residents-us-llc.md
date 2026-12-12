@@ -2,7 +2,7 @@
 title: "Form 5472 for Indonesia and Bali Residents with a US LLC"
 description: "Indonesia has a US tax treaty in force and issues an NPWP, yet neither removes Form 5472. See what Bali-based LLC owners report and what goes in the FTIN box."
 date: 2026-09-18
-updated: 2026-09-18
+updated: 2026-12-12
 author: "Form5472 Prep"
 tags: ["form-5472", "indonesia", "bali", "foreign-owned-llc", "ftin"]
 draft: false
@@ -95,7 +95,7 @@ The regular due date for a calendar-year entity is generally **15 April**, and F
 
 ## Getting it filed from Bali
 
-We prepare the complete package — Form 5472 with the FTIN and reference ID handled correctly, the pro forma Form 1120, and the Part V supporting statement — have it reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), and fax it to the IRS Ogden PIN Unit, returning the timestamped confirmation receipt. Late years include a reasonable cause cover letter.
+We prepare the complete package — Form 5472 with the FTIN and reference ID handled correctly, the pro forma Form 1120, and the Part V supporting statement — have it reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), and fax it to the IRS Ogden PIN Unit, returning the timestamped confirmation receipt. For missed years without an IRS penalty notice, we include a reasonable-cause statement.
 
 **{{price.standard}}** standard, ready in 5-7 business days. **{{price.express}}** express, ready to sign in under 3 days. **+{{price.additionalYear}}** per additional past tax year. IRS fax delivery included.
 
