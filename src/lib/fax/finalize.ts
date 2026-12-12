@@ -230,6 +230,7 @@ export async function finalizeFaxDelivered(
         filingId: filing.id,
         logKind: "fax_delivered",
         reviewInvite: true,
+        isPartnerFiling: Boolean(filing.partnerId || filing.partner),
       });
       result.customerEmailed = true;
       customerEmailStatus = "sent";

@@ -1,0 +1,11 @@
+date	question_id	question_type	engine	run	mode	result	mention	citation	recommendation	warning	recommendation_position	recommended_provider_count	sentiment	accuracy	cited_urls	competitor_cited	status	wrong_fact	evidence_quote	visible_search	answer_ref	model	language	location	sign_in	timestamp	notes
+	Q09	buyer	chatgpt	1	temporary / search	valid	no	no	no	no		1			https://www.doola.com/;https://www.irs.gov/	WWW.DOOLA.COM;https://doola.com/resources											Synthetic fixture row
+	Q09	buyer	chatgpt	2	temporary / search	valid	no	yes	no	no		0			https://www.form5472prep.com/compare/form-5472-filing-services?utm_source=chatgpt.com		cited		Form 5472 filing service comparison		docs/seo/aeo/tracking.tsv:19						Historical Q09 citation-only scoring example
+	Q09	buyer	chatgpt	3	temporary / search	valid	no	no	no	no		1			https://www.firstbase.io/	firstbase.io											Synthetic fixture row
+	Q09	buyer	gemini	1	new chat / search	valid	no	no	no	no		0			https://www.doola.com/	https://www.doola.com/?ref=fixture											Synthetic fixture row
+	Q09	buyer	gemini	2	new chat / search	valid	no	no	no	no		0			https://www.edetax.com/	edetax.com											Synthetic fixture row
+	Q09	buyer	gemini	3	new chat / search	failed																					No answer rendered
+	Q12	trust	chatgpt	2	temporary / search	valid	yes	yes	no	yes			discouraging		https://www.form5472prep.com/security		cited		I would not upload your passport and LLC documents to Form5472Prep until you've verified who operates the service		docs/seo/aeo/chatgpt-retest-2026-11-23.md						Historical Q12 discouraging-answer scoring example
+	V02	buyer	chatgpt	1	temporary / search	valid	yes	no	yes	no	1	2			unavailable												Synthetic fixture row
+	V02	buyer	chatgpt	2	temporary / search	valid	no	no	no	no		0															Synthetic fixture row
+	V02	buyer	chatgpt	3	temporary / search	valid	no	no	no	no		0															Synthetic fixture row

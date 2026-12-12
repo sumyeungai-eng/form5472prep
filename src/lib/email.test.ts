@@ -1,8 +1,8 @@
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { ORDER_CONFIRMATION_INTRO, sendFilingSignedAdminEmail, sendMagicLinkEmail, sendOrderConfirmationEmail } from "@/lib/email";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ORDER_CONFIRMATION_INTRO, sendFaxDeliveredEmail, sendFilingSignedAdminEmail, sendMagicLinkEmail, sendOrderConfirmationEmail } from "@/lib/email";
 import { env } from "@/lib/env";
 import { prisma } from "@/lib/prisma";
 
@@ -329,11 +329,8 @@ describe("fax delivered customer attachment", () => {
     });
     const payload = JSON.parse((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body as string);
     expect(payload.attachments).toEqual(withCopy ? [{ filename: "Synthetic LLC - Form 5472 - 2024, 2025 - filed.pdf", content: Buffer.from(bytes).toString("base64"), content_type: "application/pdf" }] : undefined);
-    if (withCopy) {
-      expect(payload).not.toHaveProperty("bcc");
-    } else {
-      expect(payload.bcc).toBe("synthetic@invite.trustpilot.com");
-    }
+    expect(payload).not.toHaveProperty("bcc");
+    expect(fetchMock).toHaveBeenCalledTimes(withCopy ? 1 : 2);
     expect(payload.html.includes("A copy of your signed forms is attached")).toBe(withCopy);
     expect(payload.text.includes("A copy of your signed forms is attached")).toBe(withCopy);
     expect(payload.html).toContain("your portal");
@@ -394,6 +391,107 @@ describe("fax delivered customer attachment", () => {
     });
     const payload = JSON.parse((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body as string);
     expect(payload.attachments).toHaveLength(size === 20 * 1024 * 1024 ? 2 : 1);
+  });
+});
+
+describe("fax delivered Trustpilot invitation", () => {
+  const afsAddress = "synthetic@invite.trustpilot.com";
+  const delivery = {
+    email: "owner@example.test",
+    recipientName: "Ana Silva",
+    llcName: "Synthetic LLC",
+    taxYears: [2025],
+    filingId: "filing_1",
+    portalLink: "https://example.test/auth/synthetic-token",
+    receiptPdfBytes: new Uint8Array([37, 80, 68, 70]),
+    reviewInvite: true,
+  };
+  const fetchMock = vi.fn<typeof fetch>();
+
+  beforeEach(() => {
+    vi.stubEnv("EMAIL_PREVIEW_DIR", "");
+    vi.stubEnv("RESEND_API_KEY", "synthetic-key");
+    vi.stubEnv("TRUSTPILOT_AFS_BCC", afsAddress);
+    fetchMock.mockReset().mockImplementation(async () => Response.json({ id: "customer-email" }));
+    vi.stubGlobal("fetch", fetchMock);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+    vi.restoreAllMocks();
+  });
+
+  it("sends the unchanged customer message and a separate data-only AFS message", async () => {
+    fetchMock.mockResolvedValueOnce(Response.json({ id: "customer-email" }));
+    fetchMock.mockResolvedValueOnce(Response.json({ id: "afs-email" }));
+    await expect(sendFaxDeliveredEmail(delivery)).resolves.toEqual({ id: "customer-email" });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    const customerBody = fetchMock.mock.calls[0][1]!.body as string;
+    const customer = JSON.parse(customerBody);
+    expect(customer.to).toBe(delivery.email);
+    expect(customer).not.toHaveProperty("bcc");
+    expect(customerBody).not.toContain("application/json+trustpilot");
+    expect(customerBody).toContain(delivery.portalLink);
+    expect(customer.attachments).toHaveLength(1);
+
+    const afs = JSON.parse(fetchMock.mock.calls[1][1]!.body as string);
+    expect(afs).toEqual({
+      from: expect.any(String),
+      reply_to: expect.any(String),
+      to: afsAddress,
+      subject: "Review invitation",
+      text: "Review invitation request.",
+      html: '<script type="application/json+trustpilot">{"recipientEmail":"owner@example.test","recipientName":"Ana Silva","referenceId":"filing_1"}</script>',
+    });
+
+    await sendFaxDeliveredEmail({ ...delivery, reviewInvite: false });
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(fetchMock.mock.calls[2][1]!.body).toBe(customerBody);
+  });
+
+  it("logs an AFS failure and returns the successful customer delivery", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    fetchMock.mockResolvedValueOnce(Response.json({ id: "customer-email" }));
+    fetchMock.mockResolvedValueOnce(new Response("AFS failure", { status: 500 }));
+
+    await expect(sendFaxDeliveredEmail(delivery)).resolves.toEqual({ id: "customer-email" });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(log).toHaveBeenCalledWith("[email] Trustpilot invitation failed", expect.any(Error));
+  });
+
+  it("skips AFS when the customer delivery fails", async () => {
+    fetchMock.mockResolvedValueOnce(new Response("Customer email failure", { status: 500 }));
+    await expect(sendFaxDeliveredEmail(delivery)).rejects.toThrow("Customer email failure");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    { label: "a branded filing", overrides: { brand: { name: "Demo Partner" } } },
+    { label: "an unbranded partner filing", overrides: { isPartnerFiling: true } },
+    { label: "an admin resend", overrides: { logKind: "fax_delivered_resend", reviewInvite: undefined } },
+  ])("skips AFS for $label", async ({ overrides }) => {
+    await sendFaxDeliveredEmail({ ...delivery, ...overrides });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("drops the AFS message if the shared mail guard detects a partner filing", async () => {
+    vi.spyOn(prisma.filing, "findUnique").mockResolvedValue({
+      id: delivery.filingId,
+      llcName: delivery.llcName,
+      partner: { email: "desk@partner.test" },
+    } as never);
+    await sendFaxDeliveredEmail(delivery);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const customer = JSON.parse(fetchMock.mock.calls[0][1]!.body as string);
+    expect(customer.to).toBe("desk@partner.test");
+    expect(customer.html).not.toContain("application/json+trustpilot");
+  });
+
+  it("skips AFS when the address is blank", async () => {
+    vi.stubEnv("TRUSTPILOT_AFS_BCC", "");
+    await sendFaxDeliveredEmail(delivery);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });
 

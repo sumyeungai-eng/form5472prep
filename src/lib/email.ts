@@ -1,6 +1,7 @@
 import { getEmailTranslator, englishEmailTranslator, emailLocale, type EmailTranslator } from "@/i18n/server";
 import { downloadFileName } from "@/lib/pdf/downloadFileName";
 import { MAX_FAX_COPY_BYTES } from "@/lib/fax/clientCopy";
+import { trustpilotInvite } from "@/lib/trustpilotInvite";
 // Transactional email. Uses Resend if RESEND_API_KEY is set; otherwise
 // falls through to console.log so dev works without an account.
 //
@@ -200,7 +201,7 @@ export async function sendEmail({ to, subject: rawSubject, html, text, replyTo, 
     await recordEmailLog({ log, to, subject, status: "failed", error: failure.message });
     throw failure;
   }
-  if (route?.action === "drop") {
+  if (route && (route.action === "drop" || log?.kind === "trustpilot_invite")) {
     await recordEmailLog({ log, to, subject, status: "dropped" });
     return { dropped: true };
   }
@@ -208,7 +209,7 @@ export async function sendEmail({ to, subject: rawSubject, html, text, replyTo, 
     ({ to, subject, html, text } = redirectForPartner({ to, subject, html, text }, route, APP_URL, escapeHtml));
     subject = singleLineSubject(subject);
     replyTo = undefined;
-    bcc = undefined; // never a Trustpilot invite on a partner filing
+    bcc = undefined;
     fromName = undefined;
   }
 
@@ -1013,38 +1014,6 @@ function formatFaxProofRows(proof: FaxProof, locale?: string | null): string {
     .join("");
 }
 
-function withTrustpilotSnippet(html: string, snippet: string | undefined): string {
-  if (!snippet) return html;
-  return html.includes("</body>") ? html.replace("</body>", `${snippet}\n</body>`) : `${html}${snippet}`;
-}
-
-// ---------- Trustpilot review invitations ----------
-//
-// Trustpilot Automatic Feedback Service: BCC'ing this address on an email makes
-// Trustpilot send the recipient one review invitation. The structured-data
-// snippet tells Trustpilot exactly who the customer is (the BCC copy would
-// otherwise be parsed for To/name) and gives a reference to dedupe on.
-// Set TRUSTPILOT_AFS_BCC="" to switch invitations off without a deploy.
-export const TRUSTPILOT_AFS_BCC_DEFAULT = "form5472prep.com+70ae06b610@invite.trustpilot.com";
-
-export function trustpilotInvite(args: {
-  recipientEmail: string;
-  recipientName?: string | null;
-  referenceId?: string | null;
-  brand?: EmailBrand;
-}): { bcc: string; snippet: string } | null {
-  const bcc = (process.env.TRUSTPILOT_AFS_BCC ?? TRUSTPILOT_AFS_BCC_DEFAULT).trim();
-  // White-label partner clients are the partner's customers: never invite
-  // them to review Form5472 Prep.
-  if (!bcc || args.brand) return null;
-  const payload: Record<string, string> = { recipientEmail: args.recipientEmail };
-  if (args.recipientName?.trim()) payload.recipientName = args.recipientName.trim();
-  if (args.referenceId) payload.referenceId = args.referenceId;
-  // Escape "<" so customer-supplied text can't close the script tag.
-  const json = JSON.stringify(payload).replace(/</g, "\\u003c");
-  return { bcc, snippet: `<script type="application/json+trustpilot">${json}</script>` };
-}
-
 export async function sendFaxDeliveredEmail(args: {
   locale?: string | null;
   email: string;
@@ -1070,16 +1039,14 @@ export async function sendFaxDeliveredEmail(args: {
   // passes "fax_delivered_resend".
   filingId?: string | null;
   logKind?: string;
-  // BCC Trustpilot so the customer gets one review invitation. Only the
-  // automatic first delivery email sets this — admin resends don't.
+  // Only automatic delivery can trigger a separate Trustpilot invitation.
   reviewInvite?: boolean;
+  // Partner affiliation also covers filings without white-label branding.
+  isPartnerFiling?: boolean;
 }) {
   const t = safeEmailTranslator(args.locale);
   const { email, recipientName, llcName, taxYears, portalLink, proof, signedPdfBytes, receiptPdfBytes, brand, isFinalReturn } = args;
   const attachCopy = !!(!args.ownerSsnLast4 && !args.ownerSsnCiphertext && signedPdfBytes && signedPdfBytes.byteLength > 0 && signedPdfBytes.byteLength <= MAX_FAX_COPY_BYTES);
-  const invite = args.reviewInvite && !attachCopy
-    ? trustpilotInvite({ recipientEmail: email, recipientName, referenceId: args.filingId, brand })
-    : null;
   const attachReceipt = !!(args.attachReceipt !== false && receiptPdfBytes && receiptPdfBytes.byteLength > 0);
   const documentsLink = args.filingId
     ? portalLinkWithNext(portalLink, `/filings/${args.filingId}#documents`)
@@ -1156,7 +1123,7 @@ export async function sendFaxDeliveredEmail(args: {
           t("faxDelivered.closingText2", { v0: llcLine, v1: nextTaxYear, v2: nextDueDateLabel }) +
           t("faxDelivered.closingText", { v0: nextTaxYear + 1 });
 
-  return sendEmail({
+  const customerDelivery = await sendEmail({
     log: { kind: args.logKind ?? "fax_delivered", filingId: args.filingId ?? null },
     to: email,
     fromName: brand?.name,
@@ -1178,21 +1145,35 @@ export async function sendFaxDeliveredEmail(args: {
       brand,
       args.locale,
     ),
-    html: withTrustpilotSnippet(
-      customerShell({ locale: args.locale,
-        heading: t("faxDelivered.heading"),
-        salutation,
-        bodyHtml,
-        cta: { label: t("faxDelivered.label"), url: documentsLink },
-        brand,
-      }),
-      invite?.snippet,
-    ),
+    html: customerShell({ locale: args.locale,
+      heading: t("faxDelivered.heading"),
+      salutation,
+      bodyHtml,
+      cta: { label: t("faxDelivered.label"), url: documentsLink },
+      brand,
+    }),
     attachments: attachCopy && signedPdfBytes
       ? [...(receiptAttachment ?? []), { filename: downloadFileName(llcName, taxYears, "filed"), content: signedPdfBytes }]
       : receiptAttachment,
-    ...(invite ? { bcc: invite.bcc } : {}),
   });
+
+  if (args.reviewInvite && !attachCopy && !args.isPartnerFiling && !customerDelivery?.dropped) {
+    try {
+      const invite = trustpilotInvite({ recipientEmail: email, recipientName, referenceId: args.filingId, brand });
+      if (invite) {
+        await sendEmail({
+          log: { kind: "trustpilot_invite", filingId: args.filingId },
+          to: invite.to,
+          subject: "Review invitation",
+          html: invite.snippet,
+          text: "Review invitation request.",
+        });
+      }
+    } catch (err) {
+      console.error("[email] Trustpilot invitation failed", err);
+    }
+  }
+  return customerDelivery;
 }
 
 // Admin notification when a new order is placed (Stripe checkout succeeded
