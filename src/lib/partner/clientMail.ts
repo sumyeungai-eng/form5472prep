@@ -34,15 +34,36 @@ export type PartnerClientRoute = {
   llcName: string | null;
 };
 
+export type ExpectedFilingRecipient = { userId: string; partnerId: string | null };
+
 export async function partnerClientRoute(
   to: string,
   log?: { kind: string; filingId?: string | null },
-): Promise<PartnerClientRoute | null> {
+  expected?: ExpectedFilingRecipient,
+): Promise<PartnerClientRoute | "recipient_changed" | null> {
   const kind = log?.kind ?? "other";
   if (EXEMPT_KINDS.has(kind) || EXEMPT_PREFIXES.some((p) => kind.startsWith(p))) return null;
 
   // Lazy, like recordEmailLog: render-only callers never load a DB client.
   const { prisma } = await import("@/lib/prisma");
+  if (expected) {
+    if (!log?.filingId) return "recipient_changed";
+    // A single statement reads both the ownership fields and the destination.
+    const [filing] = await prisma.$queryRaw<Array<{
+      id: string; llcName: string | null; userId: string | null; partnerId: string | null; partnerEmail: string | null;
+    }>>`
+      SELECT f."id", f."llcName", f."userId", f."partnerId", p."email" AS "partnerEmail"
+      FROM "Filing" f
+      LEFT JOIN "Partner" p ON p."id" = f."partnerId"
+      WHERE f."id" = ${log.filingId}
+    `;
+    if (!filing || filing.userId !== expected.userId || filing.partnerId !== expected.partnerId) {
+      return "recipient_changed";
+    }
+    if (expected.partnerId && !filing.partnerEmail?.trim()) throw new Error("Partner email unavailable");
+    return routeToPartner(kind, to, filing, filing.partnerEmail);
+  }
+
   const select = { id: true, llcName: true, partner: { select: { email: true } } } as const;
   const filing = log?.filingId
     ? await prisma.filing.findUnique({ where: { id: log.filingId }, select })
@@ -64,6 +85,11 @@ export async function partnerClientRoute(
     });
     if (own > 0) return null;
   }
+  return routeToPartner(kind, to, filing, partnerEmail);
+}
+
+function routeToPartner(kind: string, to: string, filing: { id: string; llcName: string | null }, partnerEmail: string | null) {
+  if (!partnerEmail) return null;
   // The partner bound their own address as the filing's user: already theirs.
   if (partnerEmail.trim().toLowerCase() === to.trim().toLowerCase()) return null;
 
@@ -72,7 +98,7 @@ export async function partnerClientRoute(
     partnerEmail,
     filingId: filing.id,
     llcName: filing.llcName,
-  };
+  } satisfies PartnerClientRoute;
 }
 
 // Client magic links (…/auth/<token>[?next=…]) would sign the partner in as

@@ -1,4 +1,4 @@
-import type { FilingStatus } from "@prisma/client";
+import type { FilingStatus, Prisma } from "@prisma/client";
 import { PAID_STATUSES } from "@/lib/findOrCreateDraft";
 import { prisma } from "@/lib/prisma";
 
@@ -44,8 +44,12 @@ function sameOwner(draft: CandidateDraft, paid: CandidateDraft): boolean {
   return draft.userId === null && draft.sessionId !== null && draft.sessionId === paid.sessionId;
 }
 
-export async function supersedeDraftsFor(paidFilingId: string): Promise<number> {
-  const paid = await prisma.filing.findUnique({
+export async function supersedeDraftsFor(
+  paidFilingId: string,
+  db: Prisma.TransactionClient = prisma,
+  signal?: AbortSignal,
+): Promise<number> {
+  const paid = await db.filing.findUnique({
     where: { id: paidFilingId },
     select: {
       id: true,
@@ -70,7 +74,7 @@ export async function supersedeDraftsFor(paidFilingId: string): Promise<number> 
 
   if (ownerClauses.length === 0) return 0;
 
-  const candidates = await prisma.filing.findMany({
+  const candidates = await db.filing.findMany({
     where: {
       status: "DRAFT",
       supersededAt: null,
@@ -87,17 +91,19 @@ export async function supersedeDraftsFor(paidFilingId: string): Promise<number> 
     },
   });
 
-  const supersededIds = candidates
+  const matchingDrafts = candidates
     .filter((draft) => sameOwner(draft, paid))
     .filter((draft) => sameCompanyOrNameless(draft.llcName, paid.llcName))
-    .filter((draft) => yearsCoveredByPaid(draft.taxYears, paid.taxYears))
-    .map((draft) => draft.id);
+    .filter((draft) => yearsCoveredByPaid(draft.taxYears, paid.taxYears));
 
-  if (supersededIds.length === 0) return 0;
+  if (matchingDrafts.length === 0) return 0;
 
-  const result = await prisma.filing.updateMany({
+  signal?.throwIfAborted();
+  const result = await db.filing.updateMany({
     where: {
-      id: { in: supersededIds },
+      OR: matchingDrafts.map(({ taxYears, ...identity }) => ({
+        ...identity, taxYears: { equals: taxYears },
+      })),
       status: "DRAFT",
       supersededAt: null,
     },

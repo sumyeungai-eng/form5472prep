@@ -1,187 +1,1153 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
-const mock = vi.hoisted(() => ({
-  event: vi.fn(), telegram: vi.fn(), adminTelegram: vi.fn(), applications: vi.fn(),
-  email: vi.fn(), confirmation: vi.fn(), magicLink: vi.fn(), newOrder: vi.fn(), supersede: vi.fn(),
-  promoDiscount: vi.fn(),
-  filing: { updateMany: vi.fn(), findUnique: vi.fn(), update: vi.fn() },
-  einApplication: { updateMany: vi.fn() }, itinApplication: { updateMany: vi.fn() },
-  extensionApplication: { updateMany: vi.fn() },
-}));
-vi.mock("@/lib/stripe", () => ({ stripe: () => ({ webhooks: { constructEvent: mock.event } }) }));
-vi.mock("@/lib/env", () => ({ env: { stripe: { webhookSecret: "test" }, appUrl: "https://example.test", adminEmail: "admin@example.test" } }));
-vi.mock("@/lib/prisma", () => ({ prisma: mock }));
-vi.mock("@/lib/telegram", () => ({ notifyPaidOrderTelegram: mock.telegram, sendAdminTelegram: mock.adminTelegram }));
-vi.mock("@/lib/applicationNotifications", () => ({ notifyApplicationPaid: mock.applications }));
-vi.mock("@/lib/pdf/generatePackage", () => ({ generatePackage: vi.fn() }));
-vi.mock("@/lib/storage", () => ({ putPdf: vi.fn() }));
-vi.mock("@/lib/email", () => ({ sendEmail: mock.email, sendMagicLinkEmail: mock.magicLink, sendOrderConfirmationEmail: mock.confirmation, sendNewOrderAdminEmail: mock.newOrder }));
-vi.mock("@/lib/magicLink", () => ({ makeMagicLink: () => "https://example.test/auth/token" }));
-vi.mock("@/lib/partnerBrand", () => ({ brandForFiling: vi.fn(async () => null) }));
-vi.mock("@/lib/supersedeDrafts", () => ({ supersedeDraftsFor: mock.supersede }));
-vi.mock("@/lib/pricing", async (orig) => ({
-  ...await orig<typeof import("@/lib/pricing")>(), promoDiscountCents: mock.promoDiscount,
-}));
-vi.mock("@/lib/apns", () => ({ apnsConfigured: () => false, sendAdminPush: vi.fn() }));
+import type Stripe from "stripe";
+import { PDFDocument, StandardFonts } from "pdf-lib";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { POST } from "./route";
-const req = () => new Request("https://example.com/api/stripe-webhook", { method: "POST", headers: { "stripe-signature": "sig" }, body: "{}" });
-function event(metadata: Record<string, string>, extra = {}, type = "checkout.session.completed") {
-  mock.event.mockReturnValue({ type, data: { object: { id: "cs_1", payment_intent: "pi_1", payment_status: "paid", amount_total: 14900, metadata, ...extra } } });
+import { GET as cron, maxDuration as cronMaxDuration } from "../cron/outbox/route";
+import { drainOutbox } from "@/lib/outbox/drain";
+import { recordCheckoutPayment } from "@/lib/outbox/record";
+import * as email from "@/lib/email";
+import { PackageDataError, signerTitleStampPlacement } from "@/lib/pdf/generatePackage";
+import { runTask } from "@/lib/outbox/handlers";
+import { FILING_TASKS } from "@/lib/outbox/tasks";
+import FilingDetailPage from "@/app/(app)/filings/[id]/page";
+
+type Row = Record<string, unknown>;
+type Query = {
+  where: Row;
+  data: Row | Row[];
+  select?: Row;
+};
+
+const mock = vi.hoisted(() => ({
+  event: vi.fn(), retrieve: vi.fn(), promoDiscount: vi.fn(), telegram: vi.fn(), adminTelegram: vi.fn(), generate: vi.fn(), putPdf: vi.fn(),
+  filing: { findUnique: vi.fn(), findUniqueOrThrow: vi.fn(), updateMany: vi.fn() },
+  filingChangeLog: { createMany: vi.fn() },
+  $queryRaw: vi.fn(),
+  getPdf: vi.fn(), discardPdf: vi.fn(), receipt: vi.fn(), supersede: vi.fn(),
+  user: { upsert: vi.fn() },
+  makeMagicLink: vi.fn(),
+  einApplication: { findUnique: vi.fn(), updateMany: vi.fn() },
+  itinApplication: { findUnique: vi.fn(), updateMany: vi.fn() },
+  extensionApplication: { findUnique: vi.fn(), updateMany: vi.fn() },
+  outboxTask: { createMany: vi.fn(), createManyAndReturn: vi.fn(), findFirst: vi.fn(), findUnique: vi.fn(), findMany: vi.fn(), count: vi.fn(), updateMany: vi.fn() },
+  emailLog: { findFirst: vi.fn(), create: vi.fn() },
+  $transaction: vi.fn(),
+  message: { count: vi.fn(async () => 0) },
+}));
+vi.mock("@/lib/stripe", () => ({ stripe: () => ({
+  webhooks: { constructEvent: mock.event },
+  checkout: { sessions: { retrieve: mock.retrieve } },
+  paymentIntents: { retrieve: mock.receipt },
+}) }));
+vi.mock("@/lib/env", () => ({ env: {
+  stripe: { webhookSecret: "test" }, appUrl: "https://example.test", adminEmail: "admin@example.test",
+} }));
+vi.mock("@/lib/session", () => ({
+  getFilingAccess: async () => ({ kind: "owned", filing: { id: "filing1" } }),
+  getCurrentUser: async () => ({ id: "u1" }),
+  partnerOwnsFiling: async () => null,
+}));
+vi.mock("next-intl/server", () => ({
+  getTranslations: async () => Object.assign((key: string) => key, { has: () => true }),
+  getFormatter: async () => ({ dateTime: () => "April 15" }),
+}));
+vi.mock("@/lib/pricing", async (original) => ({
+  ...await original<typeof import("@/lib/pricing")>(), promoDiscountCents: mock.promoDiscount,
+}));
+vi.mock("@/lib/prisma", () => ({ prisma: mock }));
+vi.mock("@/lib/telegram", () => ({ deliverOrderAlert: mock.telegram, sendAdminTelegram: mock.adminTelegram }));
+vi.mock("@/lib/pdf/generatePackage", async (original) => ({
+  ...await original<typeof import("@/lib/pdf/generatePackage")>(), generatePackage: mock.generate,
+}));
+vi.mock("@/lib/pdf/preflight", () => ({ runPreflight: async () => ({ ok: true, failures: [], warnings: [] }) }));
+vi.mock("@/lib/storage", () => ({ putPdf: mock.putPdf, getPdf: mock.getPdf, del: mock.discardPdf }));
+vi.mock("@/lib/magicLink", () => ({ makeMagicLink: mock.makeMagicLink }));
+vi.mock("@/lib/supersedeDrafts", () => ({ supersedeDraftsFor: mock.supersede }));
+vi.mock("@/lib/apns", () => ({ apnsConfigured: () => false }));
+
+const baseFiling = {
+  id: "filing1", updatedAt: new Date("2026-12-01"), stripeSessionId: "cs_1", stripePaymentId: null, paidAt: null,
+  status: "DRAFT", linkedToFilingId: null, generatedPdfKey: null, tier: "standard", taxYears: [2024, 2025],
+  partnerId: null, amountPaid: 0, funnelSource: null, isFinalReturn: false,
+  llcName: "Private LLC", userId: "u1", sessionId: "browser-1",
+  user: { id: "u1", email: "customer@example.test", locale: "en" },
+  llcEin: "PRIVATE-EIN", llcAddress: "1 Test St", llcCity: "Test", llcState: "DE",
+  llcZip: "00000", llcDateIncorporated: new Date("2020-01-01"), llcBusinessActivity: "Services",
+  llcBusinessCode: "123456", ownerName: "Private Owner", ownerAddress: "2 Test St",
+  ownerCountryCitizenship: "GB", ownerCountryTaxResidence: "GB", ownerCountryBusiness: "GB",
+  ownerHasFtin: false, yearData: [],
+};
+const app = { id: "app1", stripePaymentId: null, status: "RECEIVED", email: "customer@example.test",
+  fullName: "Private Owner", llcName: "Private LLC", itinReason: "a", userId: "u1", user: baseFiling.user };
+let filing: Row;
+let users: Row[];
+let applications: Record<string, Row>;
+let tasks: Row[];
+let emailLogs: Row[];
+let fetchMock: ReturnType<typeof vi.fn>;
+const pdf = new Uint8Array([1, 2, 3]);
+const unavailable = () => Object.assign(new Error("private database detail"), { code: "P1001" });
+const stripeCustomer = {
+  email: "  Stripe-Buyer@Example.Test ", address: null, name: null, phone: null,
+  tax_exempt: null, tax_ids: null, business_name: null, individual_name: null,
+} satisfies NonNullable<Stripe.Checkout.Session["customer_details"]>;
+
+function matches(row: Row, where: Row): boolean {
+  return Object.entries(where).every(([key, test]) => {
+    if (test === undefined) return true;
+    if (key === "OR") return (test as Row[]).some((choice) => matches(row, choice));
+    if (key === "AND") return (test as Row[]).every((choice) => matches(row, choice));
+    const actual = row[key];
+    if (test instanceof Date) return actual instanceof Date && actual.getTime() === test.getTime();
+    if (!test || typeof test !== "object") return actual === test;
+    const operator = test as Row;
+    if ("path" in operator) {
+      const [field] = operator.path as string[];
+      return (actual as Row | undefined)?.[field] === operator.equals;
+    }
+    if ("in" in operator) return (operator.in as unknown[]).includes(actual);
+    if ("startsWith" in operator) return String(actual).startsWith(String(operator.startsWith));
+    if ("not" in operator) {
+      const not = operator.not;
+      if (typeof not === "object" && not && "startsWith" in not) return !String(actual).startsWith(String(not.startsWith));
+      return actual !== not;
+    }
+    if ("every" in operator) return (actual as Row[]).every((entry) => matches(entry, operator.every as Row));
+    if ("some" in operator) return (actual as Row[]).some((entry) => matches(entry, operator.some as Row));
+    if ("gte" in operator) return (actual as Date) >= (operator.gte as Date);
+    if ("gt" in operator) return (actual as Date) > (operator.gt as Date);
+    if ("lt" in operator) return (actual as Date) < (operator.lt as Date);
+    if ("lte" in operator) return (actual as Date) <= (operator.lte as Date);
+    throw new Error(`Unhandled predicate ${key}`);
+  });
 }
-beforeEach(() => {
-  vi.resetAllMocks();
-  mock.telegram.mockResolvedValue(true);
-  mock.adminTelegram.mockResolvedValue(true);
-  mock.promoDiscount.mockReturnValue(0);
-  mock.einApplication.updateMany.mockResolvedValue({ count: 1 });
-  mock.itinApplication.updateMany.mockResolvedValue({ count: 1 });
-  mock.extensionApplication.updateMany.mockResolvedValue({ count: 1 });
-  mock.filing.updateMany.mockResolvedValue({ count: 0 });
+
+function update(row: Row | undefined, { where, data }: Query) {
+  if (!row || !matches(row, where)) return { count: 0 };
+  for (const [key, value] of Object.entries(data)) {
+    if (value && typeof value === "object" && "increment" in value) row[key] = Number(row[key]) + Number(value.increment);
+    else if (value && typeof value === "object" && "decrement" in value) row[key] = Number(row[key]) - Number(value.decrement);
+    else row[key] = value;
+  }
+  return { count: 1 };
+}
+
+function event(extra: Partial<Stripe.Checkout.Session> = {}, type = "checkout.session.completed") {
+  const session = {
+    id: "cs_1", payment_intent: "pi_1", payment_status: "paid", amount_total: 14900,
+    metadata: { filingId: "filing1" }, currency: "usd", livemode: true, ...extra,
+  } as Stripe.Checkout.Session;
+  mock.event.mockReturnValue({ type, data: { object: session } });
+  return session;
+}
+
+const req = () => new Request("https://example.test/api/stripe-webhook", {
+  method: "POST", headers: { "stripe-signature": "sig" }, body: "{}",
+});
+const cronRequest = (secret = "cron-secret") => new Request("https://example.test/api/cron/outbox", {
+  headers: { Authorization: `Bearer ${secret}` },
 });
 
-describe("partner overpayment", () => {
-  function paidFiling(partnerId: string | null = "p1") {
-    const filing = {
-      id: "filing1", stripeSessionId: "cs_1", tier: "standard", taxYears: [2024, 2025],
-      partnerId, amountPaid: 14800, funnelSource: null, isFinalReturn: false,
-      llcName: "Customer supplied company", user: { id: "u1", email: "customer@example.test", locale: "en" },
-      marketingConsent: false,
-    };
-    mock.filing.updateMany.mockResolvedValue({ count: 1 });
-    mock.filing.findUnique.mockResolvedValue(filing);
-    event({ filingId: "filing1" }, { amount_total: 24800, currency: "usd" });
-    return filing;
+beforeEach(() => {
+  vi.resetAllMocks();
+  vi.stubEnv("RESEND_API_KEY", "re_test");
+  vi.stubEnv("EMAIL_PREVIEW_DIR", undefined);
+  vi.stubEnv("VERCEL_ENV", undefined);
+  vi.stubEnv("CRON_SECRET", "cron-secret");
+  vi.stubEnv("TELEGRAM_BOT_TOKEN", "test");
+  vi.stubEnv("TELEGRAM_CHAT_ID", "test");
+  vi.spyOn(console, "warn").mockImplementation(() => {});
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  filing = { ...baseFiling };
+  users = [baseFiling.user];
+  applications = { ein: { ...app }, itin: { ...app }, extension: { ...app, taxYear: 2025 } };
+  tasks = [];
+  emailLogs = [];
+  fetchMock = vi.fn(async () => new Response(JSON.stringify({ id: `mail-${fetchMock.mock.calls.length}` }), { status: 200 }));
+  vi.stubGlobal("fetch", fetchMock);
+  mock.promoDiscount.mockReturnValue(0);
+  mock.telegram.mockResolvedValue(true);
+  mock.receipt.mockResolvedValue({ latest_charge: null });
+  mock.getPdf.mockResolvedValue(pdf);
+  mock.filingChangeLog.createMany.mockResolvedValue({ count: 1 });
+  mock.$queryRaw.mockImplementation(async (sql: TemplateStringsArray, id: string) => {
+    if (!sql.join("").includes('LEFT JOIN "Partner"')) return [];
+    if (filing.id !== id) return [];
+    const { llcName, userId, partnerId, partner } = filing;
+    return [{ id, llcName, userId, partnerId, partnerEmail: (partner as Row | undefined)?.email ?? null }];
+  });
+  mock.adminTelegram.mockResolvedValue(true);
+  mock.makeMagicLink.mockReturnValue("https://example.test/auth/token");
+  mock.generate.mockResolvedValue({ bytes: pdf, record: { generatorVersion: "test", commit: "test" } });
+  mock.filing.findUnique.mockImplementation(async ({ where }: Query) => matches(filing, where)
+    ? { ...filing, user: users.find(({ id }) => id === filing.userId) ?? null }
+    : null);
+  mock.filing.findUniqueOrThrow.mockImplementation(async (query: Query) => {
+    const result = await mock.filing.findUnique(query);
+    if (!result) throw new Error("Filing missing");
+    return { ...result, emailLogs: emailLogs.filter(({ status }) => status !== "failed") };
+  });
+  mock.filing.updateMany.mockImplementation(async (query: Query) => update(filing, query));
+  mock.user.upsert.mockImplementation(async ({ where, create }: { where: Row; create: Row }) => {
+    const existing = users.find((user) => matches(user, where));
+    if (existing) return existing;
+    const user = { id: `u${users.length + 1}`, locale: null, ...create };
+    users.push(user);
+    return user;
+  });
+  for (const [type, delegate] of Object.entries({
+    ein: mock.einApplication, itin: mock.itinApplication, extension: mock.extensionApplication,
+  })) {
+    delegate.findUnique.mockImplementation(async ({ where }: Query) => matches(applications[type], where) ? { ...applications[type] } : null);
+    delegate.updateMany.mockImplementation(async (query: Query) => update(applications[type], query));
   }
 
-  it("fulfils an overpaid partner order and alerts only staff with the $100 difference", async () => {
-    paidFiling();
-    expect((await POST(req())).status).toBe(200);
-    expect(mock.filing.update).toHaveBeenCalledWith({ where: { id: "filing1" }, data: { amountPaid: 24800 } });
-    expect(mock.supersede).toHaveBeenCalledWith("filing1");
-    expect(mock.confirmation).toHaveBeenCalledWith(expect.objectContaining({ filingId: "filing1", amountPaidCents: 24800 }));
-    expect(mock.magicLink).toHaveBeenCalledOnce();
-    expect(mock.newOrder).toHaveBeenCalledOnce();
-    expect(mock.email).toHaveBeenCalledOnce();
-    const alert = mock.email.mock.calls[0][0];
-    expect(alert).toMatchObject({
-      to: "admin@example.test", subject: "Partner overpaid $100.00 — refund the difference in Stripe",
-      log: { kind: "admin_partner_overpayment", filingId: "filing1" },
+  // The fake serializes transactions and rolls failed writes back. Postgres
+  // row locking and index enforcement are deferred to the later CI stage.
+  let previous = Promise.resolve();
+  mock.$transaction.mockImplementation((fn: (db: typeof mock) => Promise<unknown>) => {
+    const work = previous.then(async () => {
+      const snapshot = structuredClone({ filing, users, applications, tasks });
+      try { return await fn(mock); }
+      catch (error) {
+        ({ filing, users, applications, tasks } = snapshot);
+        throw error;
+      }
     });
-    expect(alert.log.kind).toMatch(/^admin_/);
-    expect(alert.text).toBe("Partner overpaid $100.00 — refund the difference in Stripe\nRef: filing1\nhttps://example.test/admin/filings/filing1");
-    expect(alert.html).toContain("https://example.test/admin/filings/filing1");
-    expect(mock.adminTelegram).toHaveBeenCalledWith(alert.text.split("\n"));
-    expect(JSON.stringify([alert, mock.adminTelegram.mock.calls])).not.toMatch(/Customer supplied company|customer@example.test/);
+    previous = work.then(() => {}, () => {});
+    return work;
   });
 
-  it.each([14800, 14799])("does not flag a partner payment of %i cents", async (amount_total) => {
-    paidFiling();
-    event({ filingId: "filing1" }, { amount_total });
+  mock.outboxTask.createMany.mockImplementation(async ({ data }: { data: Row[] }) => {
+    let count = 0;
+    for (const row of data) {
+      if (tasks.some((task) => task.dedupeKey === row.dedupeKey)) continue;
+      tasks.push({
+        id: `task_${String(tasks.length).padStart(2, "0")}`, status: "PENDING", attempts: 0, updatedAt: new Date(),
+        leaseToken: null, leaseExpiresAt: null, lastErrorCode: null, filingId: null, applicationId: null,
+        runAfter: new Date(), createdAt: new Date(), ...row,
+      });
+      count++;
+    }
+    return { count };
+  });
+  mock.outboxTask.createManyAndReturn.mockImplementation(async (query) => {
+    const before = tasks.length;
+    await mock.outboxTask.createMany(query);
+    return tasks.slice(before).map(({ filingId, kind, dedupeKey }) => ({ filingId, kind, dedupeKey }));
+  });
+  mock.outboxTask.findFirst.mockImplementation(async ({ where }: Query) => {
+    const row = tasks.filter((task) => matches(task, where)).sort((a, b) =>
+      Number(a.runAfter) - Number(b.runAfter) || String(a.id).localeCompare(String(b.id)),
+    )[0];
+    return row ? { ...row } : null;
+  });
+  mock.outboxTask.findUnique.mockImplementation(async ({ where }: Query) => tasks.find((task) => matches(task, where)) ?? null);
+  mock.outboxTask.findMany.mockImplementation(async ({ where }: Query) => tasks.filter((task) => matches(task, where)));
+  mock.outboxTask.count.mockImplementation(async ({ where }: Query) => tasks.filter((task) => matches(task, where)).length);
+  mock.outboxTask.updateMany.mockImplementation(async (query: Query) => ({
+    count: tasks.reduce((count, task) => count + update(task, query).count, 0),
+  }));
+  mock.emailLog.findFirst.mockImplementation(async ({ where }: Query) => emailLogs.find((entry) => matches(entry, where)) ?? null);
+  mock.emailLog.create.mockImplementation(async ({ data }: { data: Row }) => { emailLogs.push(data); return { id: "log" }; });
+  event();
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+describe("payment and durable fulfilment", () => {
+  it("rolls back the claim when task insertion fails and lets Stripe retry", async () => {
+    const supersededAt = new Date("2026-12-01");
+    const hidden = { supersededAt, supersededById: "other_filing", adminHidden: true, partnerHidden: true };
+    Object.assign(filing, hidden);
+    mock.outboxTask.createMany.mockRejectedValueOnce(unavailable());
+    expect((await POST(req())).status).toBe(500);
+    expect(filing).toMatchObject({ status: "DRAFT", stripePaymentId: null, ...hidden });
+    expect(tasks).toHaveLength(0);
+    expect(fetchMock).not.toHaveBeenCalled();
     expect((await POST(req())).status).toBe(200);
-    expect(mock.email).not.toHaveBeenCalled();
-    expect(mock.adminTelegram).not.toHaveBeenCalled();
-    expect(mock.confirmation).toHaveBeenCalledOnce();
+    expect(filing).toMatchObject({ stripePaymentId: "pi_1", supersededAt: null, supersededById: null, adminHidden: false, partnerHidden: false });
   });
 
-  it("does not flag a retail payment", async () => {
-    paidFiling(null);
+  it("acknowledges a post-commit database failure and lets cron finish the PDF and emails once", async () => {
+    mock.generate.mockRejectedValueOnce(unavailable());
     expect((await POST(req())).status).toBe(200);
-    expect(mock.email).not.toHaveBeenCalled();
-    expect(mock.adminTelegram).not.toHaveBeenCalled();
+    expect(filing).toMatchObject({ amountPaid: 14900, stripePaymentId: "pi_1", status: "PAID" });
+    expect(tasks.find((task) => task.kind === "filing.generate_pdf")).toMatchObject({
+      status: "PENDING", lastErrorCode: "database",
+    });
+    vi.spyOn(Date, "now").mockReturnValue(Date.now() + 5 * 60_000);
+    expect((await cron(cronRequest())).status).toBe(200);
+    expect(filing.status).toBe("PDF_GENERATED");
+    expect(mock.putPdf).toHaveBeenCalledExactlyOnceWith(expect.any(String), pdf, expect.any(AbortSignal));
+    expect(emailLogs.map((row) => row.kind).sort()).toEqual(["admin_new_order", "magic_link", "order_confirmation"]);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(fetchMock.mock.calls.map(([, init]) => JSON.parse(init.body).attachments)).toEqual([undefined, undefined, undefined]);
+    expect((await POST(req())).status).toBe(200);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(tasks).toHaveLength(FILING_TASKS.length);
+  });
+
+  it("uses EmailLog after the provider accepted and the DONE write failed", async () => {
+    const updateMany = mock.outboxTask.updateMany.getMockImplementation()!;
+    mock.outboxTask.updateMany.mockImplementation(async (query: Query) => {
+      const task = tasks.find(({ id }) => id === query.where.id);
+      if (task?.kind === "filing.magic_link_email" && (query.data as Row).status === "DONE") throw unavailable();
+      return updateMany(query);
+    });
+    expect((await POST(req())).status).toBe(200);
+    expect(emailLogs).toHaveLength(1);
+    expect(emailLogs[0].kind).toBe("magic_link");
+    emailLogs[0].status = "delivered";
+    mock.outboxTask.updateMany.mockImplementation(updateMany);
+    await drainOutbox({ budgetMs: 45_000, now: new Date(Date.now() + 180_000) });
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(emailLogs.filter((row) => row.kind === "magic_link")).toHaveLength(1);
+    expect(tasks.every((task) => task.status === "DONE")).toBe(true);
+  });
+
+  it("claims the same charge only once when the webhook and return lane race", async () => {
+    mock.retrieve.mockResolvedValue(event());
+    const [res, page] = await Promise.all([
+      POST(req()),
+      FilingDetailPage({ params: { id: "filing1" }, searchParams: { paid: "1" } }),
+    ]);
+    expect(page).toBeTruthy();
+    expect(mock.retrieve).toHaveBeenCalledWith("cs_1", {}, expect.any(Object));
+    expect(res.status).toBe(200);
+    expect(mock.outboxTask.createMany).toHaveBeenCalledOnce();
+    expect(tasks).toHaveLength(FILING_TASKS.length);
+    expect(mock.filing.updateMany.mock.calls.filter(([q]) => (q.data as Row).stripePaymentId)).toHaveLength(1);
+    expect(mock.$transaction.mock.calls[0][1]).toMatchObject({ maxWait: 8000 });
+    expect(emailLogs.map(({ kind }) => kind)).toContain("magic_link");
+    const magicLink = fetchMock.mock.calls.map(([, init]) => JSON.parse(init.body))
+      .find(({ html }) => html.includes("auth/token?next=%2Ffilings%2Ffiling1"));
+    expect(magicLink).toBeDefined();
+  });
+
+  it("binds the Stripe-collected email and queues both customer emails for an unbound filing", async () => {
+    filing.userId = null;
+    event({ customer_details: stripeCustomer });
+    expect((await POST(req())).status).toBe(200);
+
+    const email = "stripe-buyer@example.test";
+    expect(mock.user.upsert).toHaveBeenCalledExactlyOnceWith({ where: { email }, update: {}, create: { email } });
+    expect(filing).toMatchObject({ userId: "u2", sessionId: "browser-1", stripePaymentId: "pi_1" });
+    for (const kind of ["magic_link", "order_confirmation"]) {
+      expect(tasks.find((task) => task.kind === `filing.${kind}_email`)).toMatchObject({ filingId: "filing1", status: "DONE" });
+      expect(emailLogs.find((row) => row.kind === kind)).toMatchObject({ to: email, status: "sent" });
+    }
+    expect(mock.makeMagicLink.mock.calls).toEqual([["u2"], ["u2"]]);
+    expect(tasks.filter(({ kind }) => ["filing.magic_link_email", "filing.order_confirmation_email"].includes(String(kind))))
+      .toMatchObject(Array(2).fill({ payload: { recipientUserId: "u2", recipientEmail: email } }));
+    expect(JSON.stringify(tasks.find(({ kind }) => kind === "admin.telegram_paid_order"))).not.toContain(email);
+  });
+
+  it("uses payment-time email, amount and currency after the same owner edits their account", async () => {
+    await recordCheckoutPayment({ kind: "filing", session: event({ amount_total: 12345, currency: "aud" }), source: "redirect" });
+    users = [{ ...baseFiling.user, email: "edited@example.test" }];
+    filing.amountPaid = 98765;
+    const confirmation = vi.spyOn(email, "sendOrderConfirmationEmail");
+    await drainOutbox({ budgetMs: 40_000 });
+    expect(confirmation).toHaveBeenCalledWith(expect.objectContaining({
+      email: baseFiling.user.email, amountPaidCents: 12345, currency: "aud",
+    }));
+    const paid = fetchMock.mock.calls.map(([, options]) => JSON.parse(options.body));
+    expect(paid.some(({ text }) => text.includes("A$123.45"))).toBe(true);
+    expect(JSON.stringify(paid)).not.toMatch(/edited@example|987\.65/);
+  });
+
+  it("marks both customer emails DONE with findings after ownership changes", async () => {
+    await recordCheckoutPayment({ kind: "filing", session: event(), source: "redirect" });
+    users.push({ id: "u2", email: "new-owner@example.test" });
+    filing.userId = "u2";
+    await drainOutbox({ budgetMs: 40_000 });
+    const customerMail = tasks.filter(({ kind }) => ["filing.magic_link_email", "filing.order_confirmation_email"].includes(String(kind)));
+    expect(customerMail).toMatchObject(Array(2).fill({ status: "DONE", result: { finding: "mail_recipient_changed" } }));
+    expect(emailLogs.some(({ kind }) => kind === "magic_link" || kind === "order_confirmation")).toBe(false);
+    expect(mock.adminTelegram).toHaveBeenCalledTimes(2);
+    expect(JSON.stringify(mock.adminTelegram.mock.calls)).not.toMatch(/@example|Private/);
+  });
+
+  it("freezes application receipt values too", async () => {
+    const session = event({ metadata: { applicationType: "extension", applicationId: "app1" }, amount_total: 23500, currency: "aud" });
+    await recordCheckoutPayment({ kind: "application", session, source: "webhook" });
+    Object.assign(applications.extension, { amountPaid: 99900, email: "edited@example.test" });
+    const confirmation = vi.spyOn(email, "sendExtensionApplicationConfirmationEmail");
+    const admin = vi.spyOn(email, "sendExtensionApplicationAdminEmail");
+    await drainOutbox({ budgetMs: 40_000 });
+    const frozen = expect.objectContaining({ email: baseFiling.user.email, amountPaidCents: 23500, currency: "aud" });
+    expect(confirmation).toHaveBeenCalledWith(frozen);
+    expect(admin).toHaveBeenCalledWith(frozen);
+  });
+
+  it.each([false, true])("uses the generation result for confirmation copy without reading R2 (SSN: %s)", async (hasSsn) => {
+    filing.ownerSsnCiphertext = hasSsn ? "encrypted-placeholder" : null;
+    mock.getPdf.mockRejectedValueOnce(new Error("R2 unavailable"));
+    const send = vi.spyOn(email, "sendOrderConfirmationEmail");
+    expect((await POST(req())).status).toBe(200);
+    expect(send).toHaveBeenCalledWith(expect.objectContaining({ packageGenerated: !hasSsn }));
+    expect(mock.getPdf).not.toHaveBeenCalled();
+    const confirmation = fetchMock.mock.calls.map(([, options]) => JSON.parse(options.body))
+      .find(({ subject }) => subject === emailLogs.find(({ kind }) => kind === "order_confirmation")?.subject);
+    expect(confirmation).toBeDefined();
+    expect(confirmation.subject).toMatch(hasSsn ? /^Order confirmed/ : /^Your Form 5472 filing package is in review$/);
+    expect(confirmation.attachments).toBeUndefined();
+    expect(filing.reviewApprovedPdfKey).toBeNull();
+  });
+
+  it.each([undefined, new Date("2026-11-28")])("uses package-in-review copy for an existing legacy PDF (backfill cutoff: %s)", async (legacySince) => {
+    Object.assign(filing, { status: "PDF_GENERATED", paidAt: new Date("2026-12-01"), generatedPdfKey: "legacy-key" });
+    await recordCheckoutPayment({ kind: "filing", session: event(), source: "redirect", legacySince });
+    await drainOutbox({ budgetMs: 40_000 });
+    const confirmation = fetchMock.mock.calls.map(([, options]) => JSON.parse(options.body))
+      .find(({ subject }) => subject === emailLogs.find(({ kind }) => kind === "order_confirmation")?.subject);
+    expect(confirmation).toMatchObject({ subject: "Your Form 5472 filing package is in review" });
+    expect(confirmation.text).not.toContain("being prepared");
+    expect(confirmation.attachments).toBeUndefined();
+    expect(mock.getPdf).not.toHaveBeenCalled();
+  });
+
+  it("lets staff sends satisfy matching pending and leased mail tasks", async () => {
+    await recordCheckoutPayment({ kind: "filing", session: event(), source: "redirect" });
+    tasks = tasks.filter(({ kind }) => kind === "filing.magic_link_email" || kind === "filing.order_confirmation_email");
+    const [magic, confirmation] = tasks;
+    confirmation.status = "LEASED";
+    confirmation.leaseExpiresAt = new Date(Date.now() - 1_000);
+    const { id, email: recipient } = baseFiling.user;
+    const staffResendUserId = id;
+    await email.sendMagicLinkEmail(recipient, "https://example.test/link", "Private LLC", undefined, baseFiling.id, "en", { staffResendUserId });
+    await email.sendOrderConfirmationEmail({
+      email: recipient, filingId: baseFiling.id, llcName: baseFiling.llcName, taxYears: baseFiling.taxYears,
+      tier: "standard", amountPaidCents: 14900, faxService: true, portalLink: "https://example.test/link", staffResendUserId,
+    });
+
+    expect(emailLogs).toMatchObject([
+      { kind: "magic_link", status: "sent", idempotencyKey: magic.dedupeKey },
+      { kind: "order_confirmation", status: "sent", idempotencyKey: confirmation.dedupeKey },
+    ]);
+    await drainOutbox({ budgetMs: 40_000 });
+    expect(tasks).toMatchObject([{ status: "DONE" }, { status: "DONE" }]);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it.each(["failed send", "changed email", "completed task"])("leaves the outbox key off a staff resend for a %s", async (scenario) => {
+    await recordCheckoutPayment({ kind: "filing", session: event(), source: "redirect" });
+    const task = tasks.find(({ kind }) => kind === "filing.magic_link_email")!;
+    if (scenario === "completed task") task.status = "DONE";
+    const recipient = scenario === "changed email" ? "edited@example.test" : baseFiling.user.email;
+    const send = () => email.sendMagicLinkEmail(recipient, "https://example.test/link", "Private LLC", undefined, baseFiling.id, "en", {
+      staffResendUserId: baseFiling.user.id,
+    });
+    if (scenario === "failed send") {
+      fetchMock.mockResolvedValueOnce(new Response("unavailable", { status: 503 }));
+      await expect(send()).rejects.toThrow("Resend send failed");
+    } else {
+      await send();
+    }
+    expect(emailLogs).toHaveLength(1);
+    expect(emailLogs[0].idempotencyKey).toBeUndefined();
+  });
+
+  it("sends the payment confirmation when Stripe cannot supply a receipt URL", async () => {
+    mock.receipt.mockRejectedValueOnce(new Error("Stripe lookup unavailable"));
+    const send = vi.spyOn(email, "sendOrderConfirmationEmail");
+    expect((await POST(req())).status).toBe(200);
+    expect(send).toHaveBeenCalledWith(expect.objectContaining({ receiptUrl: null }));
+    expect(emailLogs.find(({ kind }) => kind === "order_confirmation")).toMatchObject({ status: "sent" });
+  });
+
+  it("checks EmailLog before any filing, PDF or Stripe lookup on a confirmation retry", async () => {
+    await recordCheckoutPayment({ kind: "filing", session: event(), source: "redirect" });
+    tasks = tasks.filter(({ kind }) => kind === "filing.order_confirmation_email");
+    emailLogs = [{ idempotencyKey: tasks[0].dedupeKey, status: "delivered" }];
+    mock.filing.findUnique.mockClear().mockRejectedValueOnce(unavailable());
+    await drainOutbox({ budgetMs: 40_000 });
+    expect(mock.emailLog.findFirst).toHaveBeenCalledOnce();
+    expect(mock.filing.findUnique).not.toHaveBeenCalled();
+    expect(mock.outboxTask.findUnique).not.toHaveBeenCalled();
+    expect(mock.receipt).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(tasks[0]).toMatchObject({ status: "DONE" });
+  });
+
+  it.each(["owner", "partner"])("holds a confirmation when the %s changes during the receipt lookup", async (changed) => {
+    await recordCheckoutPayment({ kind: "filing", session: event(), source: "redirect" });
+    tasks = tasks.filter(({ kind }) => kind === "filing.order_confirmation_email");
+    mock.receipt.mockImplementationOnce(async () => {
+      if (changed === "owner") filing.userId = "new-owner";
+      else Object.assign(filing, { partnerId: "new-partner", partner: { email: "new-partner@example.test" } });
+      return { latest_charge: null };
+    });
+    await drainOutbox({ budgetMs: 40_000 });
+    expect(tasks[0]).toMatchObject({ status: "DONE", result: { finding: "mail_recipient_changed" } });
+    expect(tasks[1]).toMatchObject({ kind: "admin.alert", payload: { code: "mail_recipient_changed", taskId: tasks[0].id } });
+    expect(emailLogs.some(({ kind }) => kind === "order_confirmation")).toBe(false);
+  });
+
+  it("uses the partner from the one final routing lookup for delivery", async () => {
+    Object.assign(filing, { partnerId: "p1", partner: { email: "prior@example.test" } });
+    await recordCheckoutPayment({ kind: "filing", session: event(), source: "redirect" });
+    tasks = tasks.filter(({ kind }) => kind === "filing.order_confirmation_email");
+    mock.filing.findUnique.mockClear();
+    mock.receipt.mockImplementationOnce(async () => {
+      filing.partner = { email: "current@example.test" };
+      return { latest_charge: null };
+    });
+    await drainOutbox({ budgetMs: 40_000 });
+    expect(mock.filing.findUnique).toHaveBeenCalledOnce(); // Content.
+    const routing = mock.$queryRaw.mock.calls.filter(([sql]) => sql.join("").includes('LEFT JOIN "Partner"'));
+    expect(routing).toEqual([[expect.arrayContaining([expect.stringContaining('f."userId", f."partnerId", p."email"')]), filing.id]]);
+    expect(emailLogs).toMatchObject([{ kind: "order_confirmation", to: "current@example.test", status: "sent" }]);
+  });
+
+  it.each(["missing key", "preview directory", "sandbox response", "preview response"])(
+    "retries a production outbox email with %s",
+    async (mode) => {
+      vi.stubEnv("VERCEL_ENV", "production");
+      if (mode === "missing key") vi.stubEnv("RESEND_API_KEY", undefined);
+      if (mode === "preview directory") vi.stubEnv("EMAIL_PREVIEW_DIR", "/unused-outbox-preview");
+      if (mode.endsWith("response")) {
+        fetchMock.mockResolvedValueOnce(Response.json({ [mode.split(" ")[0]]: true }));
+      }
+      await recordCheckoutPayment({ kind: "filing", session: event(), source: "redirect" });
+      tasks = tasks.filter(({ kind }) => kind === "filing.magic_link_email");
+      await drainOutbox({ budgetMs: 40_000 });
+      expect(tasks[0]).toMatchObject({ status: "PENDING", attempts: 1, lastErrorCode: "handler_failed" });
+      expect(emailLogs).toHaveLength(0);
+      expect(fetchMock).toHaveBeenCalledTimes(mode.endsWith("response") ? 1 : 0);
+    },
+  );
+
+  it.each([undefined, "preview"])("preserves the email stub outside production (VERCEL_ENV: %s)", async (env) => {
+    vi.stubEnv("VERCEL_ENV", env);
+    vi.stubEnv("RESEND_API_KEY", undefined);
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    await recordCheckoutPayment({ kind: "filing", session: event(), source: "redirect" });
+    tasks = tasks.filter(({ kind }) => kind === "filing.magic_link_email");
+    await drainOutbox({ budgetMs: 40_000 });
+    expect(tasks[0]).toMatchObject({ status: "DONE" });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("keeps the bound filing user and sends both customer emails to that user", async () => {
+    event({ customer_details: stripeCustomer });
+    expect((await POST(req())).status).toBe(200);
+
+    expect(mock.user.upsert).not.toHaveBeenCalled();
+    expect(mock.filing.updateMany.mock.calls.some(([query]) => "userId" in query.data)).toBe(false);
+    expect(filing.userId).toBe("u1");
+    for (const kind of ["magic_link", "order_confirmation"]) {
+      expect(emailLogs.find((row) => row.kind === kind)).toMatchObject({ to: baseFiling.user.email, status: "sent" });
+    }
+  });
+
+  it("acknowledges a Telegram failure and keeps the IDs-only task for retry", async () => {
+    mock.telegram.mockResolvedValue(false);
+    expect((await POST(req())).status).toBe(200);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(tasks.find((task) => task.kind === "admin.telegram_paid_order")).toMatchObject({
+      status: "PENDING", lastErrorCode: "telegram_delivery",
+    });
+    expect(JSON.stringify(mock.telegram.mock.calls)).not.toMatch(/Private|customer@example/);
+  });
+
+  it("skips generation if staff already prepared the package", async () => {
+    Object.assign(filing, { status: "PDF_GENERATED", generatedPdfKey: "staff-key" });
+    expect((await POST(req())).status).toBe(200);
+    expect(mock.generate).not.toHaveBeenCalled();
+    expect(filing.generatedPdfKey).toBe("staff-key");
+    expect(tasks.find(({ kind }) => kind === "filing.generate_pdf")?.result).toEqual({ skipped: "superseded" });
   });
 
   it.each([
-    { promo: 5000, paid: 14800, difference: null },
-    { promo: 10000, paid: 14800, difference: null },
-    { promo: 18000, paid: 14800, difference: "$80.00" },
-    { promo: 18000, paid: 6800, difference: null },
-  ])("uses the winning discount for a $promo-cent promo and $paid-cent payment", async ({ promo, paid, difference }) => {
-    const filing = paidFiling();
-    mock.filing.findUnique.mockResolvedValue({ ...filing, funnelSource: "active-promo" });
-    mock.promoDiscount.mockReturnValue(promo);
-    event({ filingId: "filing1" }, { amount_total: paid });
+    ["PDF_GENERATED", null], ["PDF_GENERATED", ""], ["SIGNATURE_PENDING", null],
+  ])("repairs a missing PDF only if the filing has not advanced (%s, key %j)", async (status, generatedPdfKey) => {
+    Object.assign(filing, { status, generatedPdfKey });
     expect((await POST(req())).status).toBe(200);
-    expect(mock.promoDiscount).toHaveBeenCalledWith("active-promo", 24800);
-    if (difference) {
-      expect(mock.email).toHaveBeenCalledWith(expect.objectContaining({
-        subject: `Partner overpaid ${difference} — refund the difference in Stripe`,
-      }));
-      expect(mock.adminTelegram).toHaveBeenCalledOnce();
+    const generation = tasks.find(({ kind }) => kind === "filing.generate_pdf");
+    if (status === "PDF_GENERATED") {
+      expect(filing.generatedPdfKey).toEqual(expect.any(String));
+      expect(generation).toMatchObject({ status: "DONE", result: { pdfKey: filing.generatedPdfKey } });
     } else {
-      expect(mock.email).not.toHaveBeenCalled();
-      expect(mock.adminTelegram).not.toHaveBeenCalled();
+      expect(mock.generate).not.toHaveBeenCalled();
+      expect(generation?.result).toEqual({ skipped: "superseded" });
     }
-    expect(mock.confirmation).toHaveBeenCalledOnce();
   });
 
-  it("continues fulfilment when both overpayment alert channels throw", async () => {
-    paidFiling();
-    mock.email.mockRejectedValue(new Error("Mail unavailable"));
-    mock.adminTelegram.mockRejectedValue(new Error("Telegram unavailable"));
+  it.each([
+    ["a missing formation date", { llcDateIncorporated: null }, "PDF_MISSING_FORMATION_DATE", false],
+    ["a PDF_GENERATED filing missing its PDF and formation date", { status: "PDF_GENERATED", llcDateIncorporated: null }, "PDF_MISSING_FORMATION_DATE", false],
+    ["a missing EIN", { llcEin: null }, "PDF_MISSING_FIELDS", false],
+    ["the multiple-member assertion", { llcMemberCount: 2 }, "PDF_INPUT_NEEDS_REVIEW", true],
+  ] as const)("finishes generation with a staff finding for %s and still sends the receipt", async (_, fields, finding, callsGenerator) => {
+    Object.assign(filing, fields);
+    if (callsGenerator) {
+      const actual = await vi.importActual<typeof import("@/lib/pdf/generatePackage")>("@/lib/pdf/generatePackage");
+      mock.generate.mockImplementationOnce(actual.generatePackage);
+    }
     expect((await POST(req())).status).toBe(200);
-    expect(mock.email).toHaveBeenCalledOnce();
+    expect(mock.putPdf).not.toHaveBeenCalled();
+    expect(filing).toMatchObject({
+      status: "status" in fields ? fields.status : "PAID", generatedPdfKey: null, preflightStatus: "failed", preflightPdfKey: null,
+      preflightFailures: [{ id: finding, message: expect.any(String) }],
+    });
+    const generation = tasks.find(({ kind }) => kind === "filing.generate_pdf")!;
+    expect(generation).toMatchObject({ status: "DONE", result: { finding }, attempts: 1, lastErrorCode: null });
+    expect(tasks.filter(({ kind }) => kind === "admin.alert")).toMatchObject([{
+      status: "DONE", filingId: "filing1", paymentRef: "pi_1",
+      payload: { code: "pdf_generation_needs_review", taskId: generation.id },
+    }]);
+    const alertLines = [
+      "PDF generation needs staff review", "Order: filing1", "Payment: pi_1", `Task: ${generation.id}`,
+      "https://example.test/admin/filings/filing1",
+    ];
+    expect(mock.adminTelegram).toHaveBeenCalledExactlyOnceWith(alertLines, expect.any(AbortSignal));
+    const messages = fetchMock.mock.calls.map(([, init]) => JSON.parse(init.body));
+    expect(messages.find(({ subject }) => subject === alertLines[0])).toMatchObject({ text: alertLines.join("\n") });
+    expect(emailLogs.find(({ kind }) => kind === "order_confirmation")).toMatchObject({ status: "sent" });
+    expect(messages.every(({ attachments }) => attachments === undefined)).toBe(true);
+
+    expect(await drainOutbox({ budgetMs: 45_000, now: new Date(Date.now() + 30 * 60_000) })).toEqual({ done: 0, failed: 0, pending: 0 });
+    expect(mock.generate).toHaveBeenCalledTimes(callsGenerator ? 1 : 0);
     expect(mock.adminTelegram).toHaveBeenCalledOnce();
-    expect(mock.confirmation).toHaveBeenCalledOnce();
-    expect(mock.newOrder).toHaveBeenCalledOnce();
+    expect(generation.attempts).toBe(1);
+  });
+
+  it("records an unsupported stored tax year as a deterministic finding", async () => {
+    filing.taxYears = [1990];
+    const actual = await vi.importActual<typeof import("@/lib/pdf/generatePackage")>("@/lib/pdf/generatePackage");
+    mock.generate.mockImplementationOnce(actual.generatePackage);
+    expect((await POST(req())).status).toBe(200);
+    expect(filing.preflightFailures).toMatchObject([{ id: "PDF_UNSUPPORTED_TAX_YEAR" }]);
+    expect(tasks.find(({ kind }) => kind === "filing.generate_pdf")).toMatchObject({ status: "DONE", attempts: 1 });
+  });
+
+  it("classifies an invalid signer-title placement as a deterministic finding", async () => {
+    const doc = await PDFDocument.create();
+    const font = await doc.embedFont(StandardFonts.Helvetica);
+    const stamp = () => signerTitleStampPlacement(
+      { left: 0, right: 20, measuredField: "title", baselineY: 0 }, font, "Sole Member",
+    );
+    expect(stamp).toThrow(PackageDataError);
+    mock.generate.mockImplementationOnce(stamp);
+    expect((await POST(req())).status).toBe(200);
+    expect(filing.preflightFailures).toMatchObject([{ id: "PDF_SIGNER_TITLE" }]);
+    expect(tasks.find(({ kind }) => kind === "filing.generate_pdf")).toMatchObject({ status: "DONE" });
+  });
+
+  it("keeps generation retryable if the transaction cannot save the staff alert", async () => {
+    filing.llcDateIncorporated = null;
+    const createMany = mock.outboxTask.createMany.getMockImplementation()!;
+    mock.outboxTask.createMany.mockImplementationOnce(createMany).mockRejectedValueOnce(unavailable());
+    expect((await POST(req())).status).toBe(200);
+    expect(filing.preflightFailures).toBeUndefined();
+    expect(tasks.find(({ kind }) => kind === "filing.generate_pdf")).toMatchObject({
+      status: "PENDING", lastErrorCode: "database",
+    });
+    expect(mock.adminTelegram).not.toHaveBeenCalled();
+
+    await drainOutbox({ budgetMs: 45_000, now: new Date(Date.now() + 5 * 60_000) });
+    expect(filing.preflightFailures).toMatchObject([{ id: "PDF_MISSING_FORMATION_DATE" }]);
+    expect(tasks.find(({ kind }) => kind === "filing.generate_pdf")).toMatchObject({
+      status: "DONE", result: { finding: "PDF_MISSING_FORMATION_DATE" }, attempts: 2,
+    });
+    expect(mock.adminTelegram).toHaveBeenCalledOnce();
+  });
+
+  it("routes partner-client mail through the white-label guard and enqueues the overpayment alert", async () => {
+    Object.assign(filing, { partnerId: "partner1", partner: { email: "partner@example.test" } });
+    event({ amount_total: 24800 });
+    expect((await POST(req())).status).toBe(200);
+    expect(tasks.find((task) => task.kind === "admin.alert")).toMatchObject({
+      payload: { code: "overpaid", differenceCents: 10000 },
+    });
+    expect(emailLogs.find(({ kind }) => kind === "order_confirmation")).toMatchObject({ to: "partner@example.test" });
+    expect(emailLogs.find(({ kind }) => kind === "magic_link")).toMatchObject({ status: "dropped" });
+    expect(JSON.stringify(mock.adminTelegram.mock.calls)).not.toMatch(/Private|customer@example/);
+  });
+
+  it("reports the partner refund alert when backfill claims a legacy payment with all other effects complete", async () => {
+    Object.assign(filing, {
+      status: "PDF_GENERATED", paidAt: new Date("2026-12-01"), generatedPdfKey: "existing", partnerId: "partner1",
+    });
+    emailLogs = ["order_confirmation", "magic_link", "admin_new_order"].map((kind) => ({ kind, status: "sent" }));
+    const session = event({ amount_total: 24800 });
+    const claim = () => recordCheckoutPayment({ kind: "filing", session, source: "redirect", legacySince: new Date("2026-11-28") });
+    const result = await claim();
+    expect(result).toMatchObject({
+      claimed: true, tasksEnqueued: 1,
+      enqueued: [{ filingId: filing.id, kind: "admin.alert", dedupeKey: "pay:pi_1:admin.alert:overpaid" }],
+    });
+    expect(tasks).toMatchObject([{ payload: { code: "overpaid", differenceCents: 10000 } }]);
+    await expect(claim()).resolves.toMatchObject({ claimed: false, tasksEnqueued: 0 });
+  });
+
+  it.each([
+    [5000, 14800, false], [10000, 14800, false], [18000, 14800, true], [18000, 6800, false],
+  ])("uses a $%i-cent promo to reconcile a %i-cent partner payment", async (promo, amount, overpaid) => {
+    Object.assign(filing, { partnerId: "partner1", funnelSource: "active-promo" });
+    mock.promoDiscount.mockReturnValue(promo);
+    event({ amount_total: amount });
+    expect((await POST(req())).status).toBe(200);
+    expect(mock.promoDiscount).toHaveBeenCalledWith("active-promo", 24800);
+    expect(tasks.some(({ kind }) => kind === "admin.alert")).toBe(overpaid);
+  });
+
+  it.each(["ein", "itin", "extension"])("records %s payment without overwriting a staff status", async (type) => {
+    const status = type === "extension" ? "CANCELLED" : "DOCS_REQUESTED";
+    applications[type].status = status;
+    event({ metadata: { applicationType: type, applicationId: "app1" } }, "checkout.session.async_payment_succeeded");
+    expect((await POST(req())).status).toBe(200);
+    expect(applications[type]).toMatchObject({ stripePaymentId: "pi_1", amountPaid: 14900, status });
+    expect(tasks.find((task) => task.kind === "admin.alert")).toMatchObject({
+      payload: { code: "paid_unexpected_status", status },
+    });
+    expect(emailLogs.map(({ kind }) => kind)).toEqual(expect.arrayContaining([
+      `admin_${type}_application`, `${type}_application_confirmation`,
+    ]));
+    expect((await POST(req())).status).toBe(200);
+    expect(mock.outboxTask.createMany).toHaveBeenCalledOnce();
+  });
+
+  it("promotes a payable application to IN_REVIEW", async () => {
+    event({ metadata: { applicationType: "extension", applicationId: "app1" } });
+    expect((await POST(req())).status).toBe(200);
+    expect(applications.extension.status).toBe("IN_REVIEW");
+    expect(tasks.some((task) => task.kind === "admin.alert")).toBe(false);
+  });
+
+  it.each([
+    ["stale_session", { stripeSessionId: "cs_new" }],
+    ["duplicate_charge", { stripePaymentId: "pi_old", status: "PAID" }],
+    ["orphaned_payment", { id: "different_filing" }],
+  ] as const)("enqueues only the staff alert for %s", async (code, fields) => {
+    Object.assign(filing, fields);
+    expect((await POST(req())).status).toBe(200);
+    expect(tasks).toHaveLength(1);
+    expect(tasks[0]).toMatchObject({ kind: "admin.alert", payload: { code } });
+    expect((await POST(req())).status).toBe(200);
+    expect(tasks).toHaveLength(1);
+    expect(fetchMock).toHaveBeenCalledOnce();
+    expect(mock.filing.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("acknowledges a paid legacy row without retroactively sending mail", async () => {
+    filing.stripePaymentId = "pi_1";
+    expect((await POST(req())).status).toBe(200);
+    expect(tasks).toHaveLength(0);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("clears draft archive markers when a webhook claims a legacy redirect payment", async () => {
+    const paidAt = new Date("2026-12-01");
+    Object.assign(filing, { status: "PAID", paidAt, adminHidden: true, supersededAt: paidAt, supersededById: "other_filing" });
+    await expect(recordCheckoutPayment({ kind: "filing", session: event(), source: "webhook" }))
+      .resolves.toMatchObject({ claimed: true });
+    expect(filing).toMatchObject({
+      status: "PAID", paidAt, stripePaymentId: "pi_1", adminHidden: false, supersededAt: null, supersededById: null,
+    });
+  });
+
+  it("claims a zero-amount checkout once", async () => {
+    Object.assign(filing, { adminHidden: true, supersededAt: new Date("2026-12-01"), supersededById: "other_filing" });
+    event({ payment_status: "no_payment_required", payment_intent: null, amount_total: 0, livemode: false });
+    expect((await POST(req())).status).toBe(200);
+    expect((await POST(req())).status).toBe(200);
+    expect(filing).toMatchObject({ stripePaymentId: "nopay:cs_1", amountPaid: 0, adminHidden: false, supersededAt: null, supersededById: null });
+    expect(mock.outboxTask.createMany).toHaveBeenCalledOnce();
+    expect(mock.telegram).not.toHaveBeenCalled();
+  });
+
+  it.each([null, {}, { applicationType: "ein" }, { applicationType: "unknown", applicationId: "absent" },
+    { applicationType: "ein", applicationId: "absent" }])(
+    "persists a deduped orphan alert for an unmatched paid session (%j)", async (metadata) => {
+      event({ metadata: metadata as Stripe.Metadata | null });
+      mock.adminTelegram.mockResolvedValue(false);
+      expect((await POST(req())).status).toBe(200);
+      expect((await POST(req())).status).toBe(200);
+      expect(tasks).toMatchObject([{
+        kind: "admin.alert", dedupeKey: "pay:pi_1:admin.alert:orphaned_payment", status: "PENDING",
+        payload: { code: "orphaned_payment", sessionId: "cs_1" },
+      }]);
+    },
+  );
+
+  it.each([
+    ["webhook", "webhook first"],
+    ["webhook", "backfill first"],
+    ["redirect", "redirect first"],
+    ["redirect", "backfill first"],
+  ] as const)("deduplicates the legacy $0 %s and backfill race (%s)", async (source, order) => {
+    const since = new Date("2026-11-28");
+    const hidden = { adminHidden: true, supersededAt: new Date("2026-12-01"), supersededById: "other_filing" };
+    Object.assign(filing, { status: "PAID", paidAt: new Date("2026-12-01"), generatedPdfKey: "existing", ...hidden });
+    emailLogs = [{ kind: "order_confirmation", status: "delivered" }, { kind: "magic_link", status: "sent" },
+      { kind: "admin_new_order", status: "failed" }];
+    const session = event({ payment_status: "no_payment_required", payment_intent: null, amount_total: 0 });
+    const redeliver = () => recordCheckoutPayment({ kind: "filing", session, source });
+    const backfill = () => recordCheckoutPayment({ kind: "filing", session, source: "redirect", legacySince: since });
+    const calls = order === "backfill first" ? [backfill(), redeliver()] : [redeliver(), backfill()];
+    const [winner, duplicate] = await Promise.all(calls);
+    expect(filing.stripePaymentId).toBe("nopay:cs_1");
+    expect(filing).toMatchObject(order === "backfill first" ? hidden : {
+      adminHidden: false, supersededAt: null, supersededById: null,
+    });
+    expect(winner).toMatchObject({ claimed: true, tasksEnqueued: 1, enqueued: [{ kind: "filing.admin_new_order_email" }] });
+    expect(duplicate).toMatchObject({ claimed: false, tasksEnqueued: 0 });
+    expect(tasks).toMatchObject([{ kind: "filing.admin_new_order_email", payload: { amountCents: 0 } }]);
+  });
+
+  it("ignores unpaid and unsigned requests", async () => {
+    event({ payment_status: "unpaid" });
+    expect((await POST(req())).status).toBe(200);
+    expect((await POST(new Request("https://example.test", { method: "POST" }))).status).toBe(400);
+    expect(mock.$transaction).not.toHaveBeenCalled();
+  });
+
+  it("alerts once per failed task across hours and keeps hourly pending alerts", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-12T04:05:00Z"));
+    const createdAt = new Date(Date.now() - 31 * 60_000);
+    const runAfter = new Date(Date.now() + 60_000);
+    await mock.outboxTask.createMany({ data: [
+      { filingId: "pending-filing", dedupeKey: "pending", createdAt, runAfter },
+      { kind: "admin.alert", paymentRef: "pi_terminal", payload: { code: "orphaned_payment" },
+        dedupeKey: "terminal", attempts: 7, createdAt },
+      { filingId: "old-failed-filing", dedupeKey: "old", updatedAt: new Date(Date.now() - 25 * 60 * 60_000), status: "FAILED" },
+      { filingId: "leased-filing", dedupeKey: "leased", createdAt, status: "LEASED", leaseExpiresAt: runAfter },
+    ] });
+    const sendTelegram = mock.adminTelegram.getMockImplementation()!;
+    mock.adminTelegram.mockResolvedValueOnce(false).mockImplementation(sendTelegram);
+    const response = await cron(cronRequest());
+    expect(tasks.find(({ dedupeKey }) => dedupeKey === "terminal")).toMatchObject({ status: "FAILED", leaseToken: null });
+    expect(await response.json()).toEqual({ done: 0, failed: 1, pending: 2, attention: 2 });
+    const attentionTasks = () => tasks.filter(({ dedupeKey }) => String(dedupeKey).startsWith("cron:outbox:attention:"));
+    const pendingAlerts = () => attentionTasks().filter(({ dedupeKey }) => !String(dedupeKey).includes(":failed:"));
+    const failedAlerts = () => attentionTasks().filter(({ dedupeKey }) => String(dedupeKey).includes(":failed:"));
+    expect(failedAlerts()).toMatchObject([{
+      kind: "admin.alert", status: "PENDING", dedupeKey: "cron:outbox:attention:failed:task_01",
+      payload: { count: 1, tasks: [{ id: "task_01" }] },
+    }]);
+    expect(pendingAlerts()).toMatchObject([{ status: "PENDING", payload: { count: 1, tasks: [{ id: "task_00" }] } }]);
+    const findAttention = mock.outboxTask.findMany.getMockImplementation()!;
+    mock.outboxTask.findMany.mockImplementationOnce(async (query) => (await findAttention(query)).reverse());
+    await cron(cronRequest());
+    expect(attentionTasks()).toMatchObject([{ status: "DONE" }, { status: "DONE" }]);
+    expect(mock.adminTelegram).toHaveBeenCalledWith(
+      expect.arrayContaining(["Attention: 1", "Task task_00 · Order pending-filing"]),
+      expect.any(AbortSignal),
+    );
+    expect(JSON.stringify(mock.adminTelegram.mock.calls)).not.toMatch(/old-failed-filing|leased-filing/);
+    await cron(cronRequest());
+    expect(mock.adminTelegram).toHaveBeenCalledTimes(3);
+    vi.setSystemTime(new Date("2026-12-12T05:05:00Z"));
+    await cron(cronRequest());
+    expect(failedAlerts()).toMatchObject([{ status: "DONE" }]);
+    expect(pendingAlerts()).toHaveLength(2);
+    expect(pendingAlerts()[0].dedupeKey).not.toBe(pendingAlerts()[1].dedupeKey);
+    await cron(cronRequest());
+    expect(mock.adminTelegram.mock.calls.filter(([lines]) => lines.includes("Task task_01"))).toHaveLength(1);
+  });
+
+  it.each([
+    [true, false], [false, true], [false, false],
+  ])("delivers IDs-only cron attention with email=%s and Telegram=%s", async (emailWorks, telegramWorks) => {
+    await mock.outboxTask.createMany({ data: [{
+      dedupeKey: "failed-effect", status: "FAILED", filingId: "order-a", payload: { private: "customer@example.test" },
+    }] });
+    await cron(cronRequest());
+    mock.adminTelegram.mockResolvedValue(telegramWorks);
+    if (!emailWorks) fetchMock.mockResolvedValueOnce(new Response("unavailable", { status: 503 }));
+    await cron(cronRequest());
+    const alert = tasks.find(({ kind }) => kind === "admin.alert");
+    expect(alert).toMatchObject({
+      status: emailWorks || telegramWorks ? "DONE" : "PENDING",
+      attempts: 1, leaseToken: null, lastErrorCode: emailWorks || telegramWorks ? null : "handler_failed",
+    });
+    expect(fetchMock).toHaveBeenCalledOnce();
+    const mail = JSON.parse(fetchMock.mock.calls[0][1].body);
+    expect(mail).toMatchObject({
+      to: "admin@example.test", subject: "Outbox needs staff attention",
+      text: "Cron: outbox\nAttention: 1\nTask task_00 · Order order-a",
+    });
+    expect(JSON.stringify(mail)).not.toContain("customer@example.test");
+    expect(mock.adminTelegram).toHaveBeenCalledWith(mail.text.split("\n"), expect.any(AbortSignal));
+  });
+
+  it.each([0, 25])("requeues the same failed attention alert after a two-channel outage (%i hours later)", async (hours) => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-12T04:05:00Z"));
+    await mock.outboxTask.createMany({ data: [{ dedupeKey: "failed-effect", status: "FAILED", filingId: "order-a" }] });
+    await cron(cronRequest());
+    const alert = tasks[1];
+    const { id, dedupeKey } = alert;
+    expect(dedupeKey).toBe("cron:outbox:attention:failed:task_00");
+    alert.attempts = 7;
+    vi.setSystemTime(Date.now() + hours * 60 * 60_000);
+    mock.adminTelegram.mockResolvedValueOnce(false);
+    fetchMock.mockResolvedValueOnce(new Response("unavailable", { status: 503 }));
+
+    const response = await cron(cronRequest());
+    expect(await response.json()).toMatchObject({ failed: 1 });
+    expect(tasks).toHaveLength(2);
+    expect(alert).toMatchObject({
+      id, dedupeKey, status: "PENDING", attempts: 0, leaseToken: null, leaseExpiresAt: null, lastErrorCode: null,
+      runAfter: new Date(Date.now() + 2 * 60_000),
+    });
+    await cron(cronRequest());
+    expect(fetchMock).toHaveBeenCalledOnce();
+
+    vi.setSystemTime(Date.now() + 2 * 60_000);
+    await cron(cronRequest());
+    expect(alert).toMatchObject({ id, dedupeKey, status: "DONE", attempts: 1 });
+    expect(tasks).toHaveLength(2);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("requires the cron secret before starting any work", async () => {
+    vi.stubEnv("CRON_SECRET", undefined);
+    expect((await cron(cronRequest())).status).toBe(401);
+    vi.stubEnv("CRON_SECRET", "cron-secret");
+    expect((await cron(cronRequest("wrong"))).status).toBe(401);
+    expect(mock.outboxTask.findFirst).not.toHaveBeenCalled();
+    expect((await cron(cronRequest())).status).toBe(200);
+  });
+
+  it("leaves a linked return alone when cron runs", async () => {
+    Object.assign(filing, { status: "PAID", linkedToFilingId: "root", stripeSessionId: null });
+    expect((await cron(cronRequest())).status).toBe(200);
+    expect(mock.filing.updateMany).not.toHaveBeenCalled();
+    expect(tasks).toHaveLength(0);
   });
 });
-describe("Stripe order alerts", () => {
-  it.each(["ein", "itin", "extension"])("completes %s emails even when Telegram fails, then requests retry", async (type) => {
-    event({ applicationType: type, applicationId: "app1" }); mock.telegram.mockResolvedValue(false);
-    expect((await POST(req())).status).toBe(500);
-    expect(mock.applications).toHaveBeenCalledWith(type, "app1");
-  });
-  it("retries Telegram on a duplicate filing event without repeating fulfillment", async () => {
-    event({ filingId: "filing1" }); mock.telegram.mockResolvedValue(false);
-    expect((await POST(req())).status).toBe(500);
-    expect(mock.telegram).toHaveBeenCalledOnce();
-    expect(mock.filing.findUnique).toHaveBeenCalledWith({ where: { id: "filing1" }, select: { stripePaymentId: true } });
-    mock.telegram.mockResolvedValue(true);
-    expect((await POST(req())).status).toBe(200);
-  });
-  it("retries application alerts without resending emails", async () => {
-    event({ applicationType: "ein", applicationId: "app1" });
-    mock.einApplication.updateMany.mockResolvedValue({ count: 0 });
-    mock.telegram.mockResolvedValue(false);
-    expect((await POST(req())).status).toBe(500);
-    expect(mock.applications).not.toHaveBeenCalled();
-  });
-  it("marks a Form 7004 extension order paid, then alerts and emails once", async () => {
-    event({ applicationType: "extension", applicationId: "ext1" }, { amount_total: 7900 });
-    expect((await POST(req())).status).toBe(200);
-    expect(mock.extensionApplication.updateMany).toHaveBeenCalledWith({
-      where: { id: "ext1", stripePaymentId: null },
-      data: { stripePaymentId: "pi_1", amountPaid: 7900, paidAt: expect.any(Date), status: "IN_REVIEW" },
+
+describe("outbox leases", () => {
+  it("reclaims an expired lease and rejects completion with the stale token", async () => {
+    const { id } = event();
+    await mock.outboxTask.createMany({ data: [{
+      kind: "admin.telegram_paid_order", filingId: filing.id, paymentRef: "pi_1",
+      dedupeKey: "pay:pi_1:admin.telegram_paid_order", payload: { live: true, sessionId: id },
+    }] });
+
+    let release!: (value: boolean) => void;
+    const sending = new Promise<void>((started) => {
+      mock.telegram.mockImplementationOnce(() => {
+        started();
+        return new Promise((resolve) => { release = resolve; });
+      });
     });
-    expect(mock.einApplication.updateMany).not.toHaveBeenCalled();
-    expect(mock.telegram).toHaveBeenCalledOnce();
-    expect(mock.applications).toHaveBeenCalledWith("extension", "ext1");
+    const stale = drainOutbox({ budgetMs: 45_000 });
+    await sending;
+    const firstToken = tasks[0].leaseToken;
+    const fresh = await drainOutbox({ budgetMs: 45_000, now: new Date(Date.now() + 121_000) });
+    release(true);
+    expect(await stale).toEqual({ done: 0, failed: 0, pending: 0 });
+    expect(fresh.done).toBe(1);
+    expect(mock.telegram).toHaveBeenCalledTimes(2);
+    expect(tasks[0]).toMatchObject({ status: "DONE", attempts: 2, leaseToken: null });
+    expect(mock.outboxTask.updateMany).toHaveBeenLastCalledWith(expect.objectContaining({
+      where: expect.objectContaining({ leaseToken: firstToken }),
+      data: expect.objectContaining({ status: "DONE" }),
+    }));
   });
-  it("is idempotent for a redelivered Form 7004 payment (no second email, Telegram still retried)", async () => {
-    event({ applicationType: "extension", applicationId: "ext1" }, { amount_total: 7900 });
-    mock.extensionApplication.updateMany.mockResolvedValue({ count: 0 });
-    const res = await POST(req());
-    expect(res.status).toBe(200);
-    expect(await res.json()).toMatchObject({ deduplicated: true });
-    expect(mock.applications).not.toHaveBeenCalled();
-    expect(mock.telegram).toHaveBeenCalledOnce();
+
+  it("publishes only the current lease's package if two generations race", async () => {
+    await recordCheckoutPayment({ kind: "filing", session: event(), source: "redirect" });
+    tasks = tasks.filter(({ kind }) => kind === "filing.generate_pdf");
+    let release!: () => void;
+    const generating = new Promise<void>((started) => {
+      mock.generate.mockImplementationOnce(() => {
+        started();
+        return new Promise((resolve) => {
+          release = () => resolve({ bytes: pdf, record: { generatorVersion: "stale", commit: "test" } });
+        });
+      });
+    });
+    const stale = drainOutbox({ budgetMs: 45_000 });
+    await generating;
+    const fresh = await drainOutbox({ budgetMs: 45_000, now: new Date(Date.now() + 121_000) });
+    release();
+    await stale;
+
+    expect(fresh.done).toBe(1);
+    expect(mock.putPdf).toHaveBeenCalledTimes(2);
+    expect(mock.putPdf.mock.calls[0][0]).not.toBe(mock.putPdf.mock.calls[1][0]);
+    expect(filing).toMatchObject({
+      status: "PDF_GENERATED", generatedPdfKey: mock.putPdf.mock.calls[0][0], generatorVersion: "test",
+      reviewApprovedAt: null, reviewApprovedBy: null, reviewApprovedPdfKey: null,
+    });
+    expect(mock.filing.updateMany.mock.calls.filter(([q]) => (q.data as Row).generatedPdfKey)).toHaveLength(1);
   });
-  it("ignores unpaid checkout completions", async () => {
-    event({ filingId: "filing1" }, { payment_status: "unpaid" });
+
+  it.each(["filing", "year row"])("retries from fresh inputs after a staff edit to the %s during upload", async (edited) => {
+    const year = { id: "y1", updatedAt: new Date("2026-12-01"), taxYear: 2024 };
+    filing.yearData = [year];
+    mock.putPdf.mockImplementationOnce(async () => {
+      if (edited === "filing") filing.updatedAt = new Date("2026-12-02");
+      else filing.yearData = [{ ...year, updatedAt: new Date("2026-12-02") }];
+    });
+    await recordCheckoutPayment({ kind: "filing", session: event(), source: "redirect" });
+    await drainOutbox({ budgetMs: 40_000 });
+    expect(filing.generatedPdfKey).toBeNull();
+    expect(mock.discardPdf).toHaveBeenCalledWith(mock.putPdf.mock.calls[0][0], expect.any(AbortSignal));
+    expect(tasks.find(({ kind }) => kind === "filing.generate_pdf")).toMatchObject({
+      status: "PENDING", attempts: 0, lastErrorCode: null, leaseToken: null,
+    });
+    await drainOutbox({ budgetMs: 40_000, now: new Date(Date.now() + 60_000) });
+    expect(mock.generate).toHaveBeenCalledTimes(2);
+    expect(filing.generatedPdfKey).toBe(mock.putPdf.mock.calls[1][0]);
+    expect(filing.generatedPdfKey).not.toBe(mock.putPdf.mock.calls[0][0]);
+  });
+
+  it("rolls back publication if the verbatim snapshot write fails", async () => {
+    mock.generate.mockResolvedValue({
+      bytes: pdf, record: { generatorVersion: "test", commit: "test", taxYears: [
+        { taxYear: 2024, rcs: { verbatim: { text: "Verbatim.", unencodable: [], chosenBy: "staff", chosenAt: null } } },
+      ] },
+    });
+    mock.filingChangeLog.createMany.mockRejectedValueOnce(unavailable());
     expect((await POST(req())).status).toBe(200);
-    expect(mock.filing.updateMany).not.toHaveBeenCalled(); expect(mock.telegram).not.toHaveBeenCalled();
+    expect(filing.generatedPdfKey).toBeNull();
+    expect(tasks.find(({ kind }) => kind === "filing.generate_pdf")).toMatchObject({ status: "PENDING", lastErrorCode: "database" });
+    await drainOutbox({ budgetMs: 40_000, now: new Date(Date.now() + 5 * 60_000) });
+    expect(mock.filingChangeLog.createMany).toHaveBeenLastCalledWith({
+      data: [expect.objectContaining({ field: "rcsVerbatimSnapshot:2024", afterJson: expect.objectContaining({ artifactKey: filing.generatedPdfKey }) })],
+    });
+    expect(filing.status).toBe("PDF_GENERATED");
   });
-  it("handles delayed payment success", async () => {
-    event({ applicationType: "itin", applicationId: "app1" }, {}, "checkout.session.async_payment_succeeded");
-    expect((await POST(req())).status).toBe(200);
-    expect(mock.telegram).toHaveBeenCalledOnce(); expect(mock.applications).toHaveBeenCalledOnce();
+
+  it("only supersedes drafts under the current task lease and inside its transaction", async () => {
+    await mock.outboxTask.createMany({ data: [{
+      kind: "filing.supersede_drafts", filingId: filing.id, paymentRef: "pi_1",
+      dedupeKey: "supersede", status: "LEASED", leaseToken: "current", leaseExpiresAt: new Date(Date.now() + 60_000),
+    }] });
+    const current = tasks[0] as unknown as Parameters<typeof runTask>[0];
+    const now = () => new Date();
+    const signal = new AbortController().signal;
+    await runTask({ ...current, leaseToken: "stale" }, now, signal, () => 10_000);
+    expect(mock.supersede).not.toHaveBeenCalled();
+    await runTask(current, now, signal, () => 10_000);
+    expect(mock.supersede).toHaveBeenCalledExactlyOnceWith(filing.id, mock, expect.any(AbortSignal));
   });
-  it("does not alert on a stale filing session", async () => {
-    event({ filingId: "filing1" }); mock.filing.updateMany.mockResolvedValue({ count: 1 });
-    mock.filing.findUnique.mockResolvedValue({ id: "filing1", stripeSessionId: "new_session" });
-    expect((await POST(req())).status).toBe(200); expect(mock.telegram).not.toHaveBeenCalled();
+
+  it.each(["R2", "Resend", "Stripe", "Telegram"])("times out a hung %s task, releases its lease and continues", async (provider) => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance", "Date"] });
+    let called!: () => void;
+    const started = new Promise<void>((resolve) => { called = resolve; });
+    const hung = () => {
+      called();
+      return new Promise<never>(() => {});
+    };
+    let kind: string;
+    switch (provider) {
+      case "R2":
+        mock.putPdf.mockImplementationOnce(hung);
+        kind = "filing.generate_pdf";
+        break;
+      case "Resend":
+        fetchMock.mockImplementationOnce(hung);
+        kind = "filing.magic_link_email";
+        break;
+      case "Stripe":
+        mock.receipt.mockImplementationOnce(hung);
+        kind = "filing.order_confirmation_email";
+        break;
+      default:
+        mock.telegram.mockImplementationOnce(hung);
+        kind = "admin.telegram_paid_order";
+    }
+    const response = POST(req());
+    await started;
+    await vi.advanceTimersByTimeAsync(provider === "R2" ? 30_001 : 10_001);
+    expect((await response).status).toBe(200);
+    expect(tasks.find((task) => task.kind === kind)).toMatchObject({
+      status: "PENDING", leaseToken: null, leaseExpiresAt: null, attempts: 1, lastErrorCode: "deadline_exceeded",
+    });
+    expect(tasks.some((task) => task.status === "DONE")).toBe(true);
+    if (provider === "R2") expect(mock.putPdf.mock.calls[0][2].aborted).toBe(true);
+    if (provider === "Resend") expect(fetchMock.mock.calls[0][1].signal.aborted).toBe(true);
+    if (provider === "Stripe") expect(mock.receipt.mock.calls[0][2].timeout).toBeLessThanOrEqual(5000);
+    if (provider === "Telegram") expect(mock.telegram.mock.calls[0][1].aborted).toBe(true);
   });
-  it("rejects unsigned requests before sending anything", async () => {
-    expect((await POST(new Request("https://example.com", { method: "POST" }))).status).toBe(400);
+
+  it("rolls back the claim and attempt when the database resolves after cancellation", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance", "Date"] });
+    await mock.outboxTask.createMany({ data: [{
+      kind: "admin.telegram_paid_order", filingId: filing.id, paymentRef: "pi_1",
+      dedupeKey: "late-claim", payload: { live: true },
+    }] });
+    const updateMany = mock.outboxTask.updateMany.getMockImplementation()!;
+    let release!: () => void;
+    let start!: () => void;
+    const claiming = new Promise<void>((resolve) => { start = resolve; });
+    mock.outboxTask.updateMany.mockImplementationOnce(async (query: Query) => {
+      await new Promise<void>((resolve) => { release = resolve; start(); });
+      return updateMany(query);
+    });
+    const drained = drainOutbox({ budgetMs: 40_000 });
+    await claiming;
+    expect(mock.$queryRaw).toHaveBeenCalledWith(
+      expect.arrayContaining([expect.stringContaining("set_config('statement_timeout'")]), "5000",
+    );
+    expect(mock.$transaction.mock.calls[0][1]).toEqual({ maxWait: 8_000, timeout: 5_000 });
+    await vi.advanceTimersByTimeAsync(5_001);
+    expect(await drained).toEqual({ done: 0, failed: 0, pending: null });
+    release();
+    await expect(mock.$transaction.mock.results[0].value).rejects.toThrow("deadline_exceeded");
+    expect(tasks[0]).toMatchObject({ status: "PENDING", attempts: 0, leaseToken: null });
     expect(mock.telegram).not.toHaveBeenCalled();
+    // The next drain claims the same task and acknowledges it under a fresh deadline.
+    mock.$queryRaw.mockClear();
+    expect((await drainOutbox({ budgetMs: 40_000 })).done).toBe(1);
+    expect(tasks[0]).toMatchObject({ status: "DONE", attempts: 1 });
+    expect(mock.$queryRaw).toHaveBeenCalledTimes(2);
+  });
+
+  it("gives PDF generation the remaining budget minus five seconds when that is below 30 seconds", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance", "Date"] });
+    await recordCheckoutPayment({ kind: "filing", session: event(), source: "redirect" });
+    tasks = tasks.filter(({ kind }) => kind === "filing.generate_pdf");
+    let uploadSignal!: AbortSignal;
+    mock.putPdf.mockImplementationOnce(async (_key, _pdf, signal: AbortSignal) => {
+      uploadSignal = signal;
+      return new Promise(() => {});
+    });
+    const drained = drainOutbox({ budgetMs: 25_000 });
+    await vi.advanceTimersByTimeAsync(19_999);
+    expect(uploadSignal.aborted).toBe(false);
+    await vi.advanceTimersByTimeAsync(2);
+    expect(uploadSignal.aborted).toBe(true);
+    expect(await drained).toEqual({ done: 0, failed: 0, pending: 1 });
+    expect(tasks[0]).toMatchObject({ status: "PENDING", attempts: 1, lastErrorCode: "deadline_exceeded" });
+  });
+
+  it("leaves PDF generation unclaimed below 20 seconds while running mail", async () => {
+    await recordCheckoutPayment({ kind: "filing", session: event(), source: "redirect" });
+    tasks = tasks.filter(({ kind }) => kind === "filing.generate_pdf" || kind === "filing.magic_link_email");
+    expect(await drainOutbox({ budgetMs: 19_999 })).toEqual({ done: 1, failed: 0, pending: 1 });
+    expect(tasks[0]).toMatchObject({ status: "PENDING", attempts: 0, leaseToken: null });
+    expect(tasks[1]).toMatchObject({ status: "DONE" });
+    expect(mock.generate).not.toHaveBeenCalled();
+  });
+
+  it("still runs cron attention when a database read hangs for the entire drain budget", async () => {
+    expect(cronMaxDuration).toBe(60);
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance", "Date"] });
+    mock.outboxTask.findFirst.mockImplementationOnce(() => new Promise(() => {}));
+    const response = cron(cronRequest());
+    await vi.advanceTimersByTimeAsync(40_001);
+    expect((await response).status).toBe(200);
+    expect(mock.outboxTask.findMany).toHaveBeenCalledOnce();
+  });
+
+  it("stops leasing when less than fifteen seconds remain", async () => {
+    expect(await drainOutbox({ budgetMs: 14_999 })).toEqual({ done: 0, failed: 0, pending: 0 });
+    expect(mock.outboxTask.findFirst).not.toHaveBeenCalled();
   });
 });

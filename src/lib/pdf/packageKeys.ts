@@ -8,8 +8,9 @@ import { prisma } from "@/lib/prisma";
 // 2026-10-31 every generation overwrote `${id}_unsigned.pdf`; legacy rows may
 // still point at that key.
 
-export function newUnsignedPdfKey(filingId: string): string {
-  return `${filingId}_unsigned_${Date.now()}.pdf`;
+export function newUnsignedPdfKey(filingId: string, generationId?: string): string {
+  const suffix = generationId ? `_${generationId}` : "";
+  return `${filingId}_unsigned_${Date.now()}${suffix}.pdf`;
 }
 
 // The reviewed upload is the client version while generatedPdfKey points at it.

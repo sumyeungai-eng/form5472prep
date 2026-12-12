@@ -4,12 +4,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 // mocked (lib/email imports it lazily, which vi.mock still intercepts) and
 // fetch is stubbed — nothing here talks to Resend or a database.
 const db = vi.hoisted(() => ({
+  findFirst: vi.fn(),
   create: vi.fn(async (_args: unknown) => ({ id: "log_1" })),
 }));
 // filing: the partner-client guard in sendEmail finds no partner filing.
 vi.mock("@/lib/prisma", () => ({
   prisma: {
-    emailLog: { create: db.create },
+    emailLog: { create: db.create, findFirst: db.findFirst },
     filing: { findUnique: async () => null, findFirst: async () => null, count: async () => 0 },
   },
 }));
@@ -54,6 +55,26 @@ describe("sendEmail → EmailLog", () => {
         error: null,
       },
     }));
+  });
+
+  it.each(["sent", "dropped", "delivered", "bounced"])("skips a task when the log is %s", async (status) => {
+    db.findFirst.mockResolvedValueOnce({ id: "existing", status });
+    await expect(sendEmail({ ...BASE, log: { kind: "order_confirmation", idempotencyKey: "task_1" } }))
+      .resolves.toEqual({ skipped: true });
+    expect(db.findFirst).toHaveBeenCalledWith({
+      where: { idempotencyKey: "task_1", status: { not: "failed" } }, select: { id: true },
+    });
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(db.create).not.toHaveBeenCalled();
+  });
+
+  it("records the task key when no matching successful send exists", async () => {
+    db.findFirst.mockResolvedValueOnce(null);
+    await sendEmail({ ...BASE, log: { kind: "order_confirmation", idempotencyKey: "task_1" } });
+    expect(db.create).toHaveBeenCalledWith(expect.objectContaining({
+      data: expect.objectContaining({ idempotencyKey: "task_1", status: "sent" }),
+    }));
+    expect(fetchMock).toHaveBeenCalledOnce();
   });
 
   it("defaults kind to 'other' with no filing when the caller passes no tag", async () => {

@@ -1087,7 +1087,15 @@ describe("resendOrderConfirmation", () => {
 
     expect(pdf.generatePackage).not.toHaveBeenCalled();
     expect(storage.putPdf).not.toHaveBeenCalled();
-    expect(email.sendOrderConfirmationEmail).toHaveBeenCalled();
+    expect(email.sendOrderConfirmationEmail).toHaveBeenCalledWith(expect.objectContaining({ staffResendUserId: "u1" }));
+  });
+
+  it("tags a staff magic-link resend with the recipient user ID", async () => {
+    db.findUnique.mockResolvedValueOnce(initialFiling);
+    await expect(runFilingAction("filing_1", "resendMagicLink", {}, { adminId: "admin_1" })).resolves.toEqual({ ok: true });
+    expect(email.sendMagicLinkEmail).toHaveBeenCalledWith(
+      "owner@example.test", expect.any(String), "Acme LLC", undefined, "filing_1", undefined, { staffResendUserId: "u1" },
+    );
   });
 
   it("regenerates the attached PDF and clears the pre-flight override", async () => {

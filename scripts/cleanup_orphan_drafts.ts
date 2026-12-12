@@ -21,7 +21,7 @@ async function main() {
   }
   if (candidates.length > 0) {
     const r = await prisma.filing.deleteMany({
-      where: { id: { in: candidates.map((c) => c.id) } },
+      where: { id: { in: candidates.map((c) => c.id) }, status: "DRAFT" },
     });
     console.log(`deleted ${r.count} row(s)`);
   }

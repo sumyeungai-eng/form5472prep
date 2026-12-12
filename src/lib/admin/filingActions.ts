@@ -1313,6 +1313,7 @@ export async function runFilingAction(
       await sendOrderConfirmationEmail({
         locale: filing.user.locale,
         email: filing.user.email,
+        staffResendUserId: filing.user.id,
         recipientName: filing.ownerName,
         filingId: filing.id,
         llcName: filing.llcName,
@@ -1371,7 +1372,9 @@ export async function runFilingAction(
         throw new FilingActionError(400, "no_customer_email", "no customer email");
       }
       const label = filing.llcName ?? `tax year ${filing.taxYears.join(", ")}`;
-      await sendMagicLinkEmail(filing.user.email, makeMagicLink(filing.user.id), label, undefined, filing.id, filing.user.locale);
+      await sendMagicLinkEmail(filing.user.email, makeMagicLink(filing.user.id), label, undefined, filing.id, filing.user.locale, {
+        staffResendUserId: filing.user.id,
+      });
       await logFilingChange({
         filingId: filing.id,
         adminId: ctx.adminId,

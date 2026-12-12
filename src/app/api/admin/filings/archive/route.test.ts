@@ -51,14 +51,15 @@ describe("POST /api/admin/filings/archive", () => {
       status: { in: ["DRAFT", "CONFIRMED", "FAILED"] },
     });
     const update = db.updateMany.mock.calls[0][0] as { where: Record<string, unknown>; data: unknown };
-    expect(update.where).toMatchObject({ id: "draft", adminHidden: false, status: { in: ["DRAFT", "CONFIRMED", "FAILED"] } });
+    expect(update.where).toMatchObject({ id: "draft", adminHidden: false, status: "DRAFT" });
     expect(update.data).toEqual({ adminHidden: true });
+    expect(db.updateMany.mock.calls[1][0]).toMatchObject({ where: { id: "done", status: "CONFIRMED" } });
     const logs = (db.createMany.mock.calls[0][0] as { data: Array<Record<string, unknown>> }).data;
     expect(logs.map((l) => l.filingId)).toEqual(["draft", "done"]);
     expect(logs[0]).toMatchObject({ field: "adminHidden", adminId: "admin_1", afterJson: { adminHidden: true } });
   });
 
-  it("does not count or log a row that became in-progress before the update", async () => {
+  it("does not archive a draft that became a finished paid order before the update", async () => {
     db.findMany.mockResolvedValue([
       { id: "draft", status: "DRAFT" },
       { id: "just_paid", status: "DRAFT" },
@@ -66,6 +67,9 @@ describe("POST /api/admin/filings/archive", () => {
     db.updateMany.mockResolvedValueOnce({ count: 1 }).mockResolvedValueOnce({ count: 0 });
     const res = await post({ ids: ["draft", "just_paid"], archive: true });
     expect(await res.json()).toEqual({ ok: true, updated: 1, skipped: 1 });
+    expect(db.updateMany).toHaveBeenNthCalledWith(2, {
+      where: { id: "just_paid", adminHidden: false, status: "DRAFT" }, data: { adminHidden: true },
+    });
     const logs = (db.createMany.mock.calls[0][0] as { data: Array<Record<string, unknown>> }).data;
     expect(logs.map((l) => l.filingId)).toEqual(["draft"]);
   });

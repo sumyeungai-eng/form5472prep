@@ -485,6 +485,7 @@ model FilingDocument {
 }
 
 model FilingYearData {
+  updatedAt              DateTime @default(now()) @updatedAt
   id                     String  @id @default(cuid())
   filingId               String
   filing                 Filing  @relation(fields: [filingId], references: [id], onDelete: Cascade)
@@ -964,7 +965,42 @@ model EmailLog {
   status      String
   error       String?
   lastEventAt DateTime?
+  idempotencyKey String?
 
+  @@index([filingId])
+  @@index([idempotencyKey])
+}
+
+// Durable post-payment work. References deliberately have no foreign keys.
+enum OutboxTaskStatus {
+  PENDING
+  LEASED
+  DONE
+  FAILED
+}
+
+model OutboxTask {
+  id              String           @id @default(cuid())
+  kind            String
+  dedupeKey       String           @unique
+  paymentRef      String
+  filingId        String?
+  applicationType String?
+  applicationId   String?
+  payload         Json
+  status          OutboxTaskStatus @default(PENDING)
+  attempts        Int              @default(0)
+  runAfter        DateTime         @default(now())
+  leaseToken      String?
+  leaseExpiresAt  DateTime?
+  lastErrorCode   String?
+  result          Json?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  @@index([status, runAfter])
+  @@index([status, leaseExpiresAt])
+  @@index([paymentRef])
   @@index([filingId])
 }
 

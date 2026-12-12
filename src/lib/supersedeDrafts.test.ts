@@ -26,6 +26,7 @@ type MockFiling = {
   partnerId: string | null;
   llcName: string | null;
   taxYears: number[];
+  stripeSessionId: string | null;
   supersededAt: Date | null;
   supersededById: string | null;
 };
@@ -41,6 +42,7 @@ function filing(overrides: Partial<MockFiling>): MockFiling {
     partnerId: null,
     llcName: null,
     taxYears: [],
+    stripeSessionId: null,
     supersededAt: null,
     supersededById: null,
     ...overrides,
@@ -61,19 +63,23 @@ function seed(rows: MockFiling[]) {
     filings.find((row) => row.id === where.id) ?? null
   ));
 
-  db.findMany.mockImplementation(({ where }: { where: { id: { not: string }; OR: Array<{ userId?: string | null; sessionId?: string }> } }) => (
+  db.findMany.mockImplementation(({ where }: { where: { id: { not: string }; status: string; OR: Array<{ userId?: string | null; sessionId?: string }> } }) => (
     filings.filter((row) => (
-      row.status === "DRAFT" &&
+      row.status === where.status &&
       row.supersededAt === null &&
       row.id !== where.id.not &&
       ownerMatches(row, where.OR)
-    ))
+    )).map(({ id, userId, sessionId, partnerId, llcName, taxYears }) => ({
+      id, userId, sessionId, partnerId, llcName, taxYears,
+    }))
   ));
 
-  db.updateMany.mockImplementation(({ where, data }: { where: { id: { in: string[] } }; data: { supersededAt: Date; supersededById: string } }) => {
+  db.updateMany.mockImplementation(({ where, data }: { where: { status: string; OR: Array<Partial<Omit<MockFiling, "taxYears">> & { taxYears: { equals: number[] } }> }; data: { supersededAt: Date; supersededById: string } }) => {
     let count = 0;
     for (const row of filings) {
-      if (where.id.in.includes(row.id) && row.status === "DRAFT" && row.supersededAt === null) {
+      if (where.OR.some(({ taxYears, ...fields }) =>
+        Object.entries(fields).every(([key, value]) => row[key as keyof MockFiling] === value) &&
+        JSON.stringify(row.taxYears) === JSON.stringify(taxYears.equals)) && row.status === where.status && row.supersededAt === null) {
         row.supersededAt = data.supersededAt;
         row.supersededById = data.supersededById;
         count++;
@@ -89,6 +95,51 @@ describe("supersedeDraftsFor", () => {
     db.findMany.mockReset();
     db.updateMany.mockReset();
     filings = [];
+  });
+
+  it("preserves drafts whose owner, company or years changed after the read", async () => {
+    const candidates = ["owner", "name", "years"].map((id) => filing({ id, userId: "user_1", llcName: "Acme LLC", taxYears: [2024] }));
+    seed([filing({ id: "paid", status: "PAID", userId: "user_1", llcName: "Acme LLC", taxYears: [2024] }), ...candidates]);
+    const write = db.updateMany.getMockImplementation()!;
+    db.updateMany.mockImplementationOnce((query) => {
+      candidates[0].userId = "new-owner";
+      candidates[1].llcName = "New LLC";
+      candidates[2].taxYears = [2025];
+      return write(query);
+    });
+    await expect(supersedeDraftsFor("paid")).resolves.toBe(0);
+  });
+
+  it("archives duplicate drafts with a Checkout session, including one opened after the read", async () => {
+    const opening = filing({ id: "opening", userId: "user_1" });
+    const open = filing({ id: "open", userId: "user_1", stripeSessionId: "cs_open" });
+    seed([filing({ id: "paid", status: "PAID", userId: "user_1" }), opening, open]);
+    const write = db.updateMany.getMockImplementation()!;
+    db.updateMany.mockImplementationOnce((query) => {
+      opening.stripeSessionId = "cs_opening";
+      return write(query);
+    });
+
+    await expect(supersedeDraftsFor("paid")).resolves.toBe(2);
+    for (const draft of [opening, open]) {
+      expect(draft).toMatchObject({ supersededAt: expect.any(Date), supersededById: "paid" });
+    }
+    expect(db.findMany.mock.calls[0][0].where).not.toHaveProperty("stripeSessionId");
+    expect(db.updateMany.mock.calls[0][0].where).not.toHaveProperty("stripeSessionId");
+  });
+
+  it("leaves a candidate visible if it becomes paid before the supersession write", async () => {
+    const candidate = filing({ id: "candidate", userId: "user_1", stripeSessionId: "cs_paid" });
+    seed([filing({ id: "paid", status: "PAID", userId: "user_1" }), candidate]);
+    const write = db.updateMany.getMockImplementation()!;
+    db.updateMany.mockImplementationOnce((query) => {
+      candidate.status = "PAID";
+      return write(query);
+    });
+
+    await expect(supersedeDraftsFor("paid")).resolves.toBe(0);
+    expect(db.updateMany.mock.calls[0][0].where).toMatchObject({ status: "DRAFT" });
+    expect(candidate).toMatchObject({ supersededAt: null, supersededById: null });
   });
 
   it("archives a nameless empty false-start draft belonging to the same user", async () => {

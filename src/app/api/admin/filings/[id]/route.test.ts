@@ -34,7 +34,8 @@ vi.mock("@/lib/admin/filingActions", () => ({
   // Same list as WEB_ADMIN_ONLY_FILING_ACTIONS (pinned in filingActions.test.ts).
   isWebAdminOnlyFilingAction: (action: string) => ["setOwnerSsn", "revealOwnerSsn"].includes(action),
 }));
-vi.mock("@/lib/prisma", () => ({ prisma: {} }));
+const db = vi.hoisted(() => ({ findUnique: vi.fn(), updateMany: vi.fn(), deleteMany: vi.fn(), transaction: vi.fn() }));
+vi.mock("@/lib/prisma", () => ({ prisma: { filing: db, $transaction: db.transaction } }));
 vi.mock("@/lib/email", () => ({ sendAbandonedDraftReminderEmail: vi.fn() }));
 vi.mock("@/lib/magicLink", () => ({ makeMagicLink: () => "https://x.test/magic" }));
 vi.mock("@/lib/unsubscribeToken", () => ({ makeUnsubscribeLink: () => "https://x.test/unsub" }));
@@ -46,6 +47,28 @@ const post = (body: unknown) =>
     params: { id: "filing_1" },
   });
 const ctxOfLastCall = () => actions.runFilingAction.mock.calls.at(-1)?.[3] as Record<string, unknown>;
+
+describe("POST /api/admin/filings/[id] draft actions", () => {
+  beforeEach(() => {
+    auth.getAdminPrincipal.mockResolvedValue({ adminId: "admin_1", via: "cookie" });
+    db.findUnique.mockResolvedValue({ id: "filing_1", status: "DRAFT" });
+  });
+
+  it.each(["hideDraft", "unhideDraft"])("fences %s on the current draft status", async (action) => {
+    db.updateMany.mockResolvedValueOnce({ count: 0 });
+    expect((await post({ action })).status).toBe(409);
+    expect(db.updateMany).toHaveBeenLastCalledWith({
+      where: { id: "filing_1", status: "DRAFT" }, data: { adminHidden: action === "hideDraft" },
+    });
+  });
+
+  it("fences draft deletion on the current draft status", async () => {
+    db.transaction.mockImplementationOnce((run) => run({ filing: db }));
+    db.deleteMany.mockResolvedValueOnce({ count: 0 });
+    expect((await post({ action: "deleteDraft" })).status).toBe(409);
+    expect(db.deleteMany).toHaveBeenCalledWith({ where: { id: "filing_1", status: "DRAFT" } });
+  });
+});
 
 describe("POST /api/admin/filings/[id] — retryFax confirmation plumbing", () => {
   beforeEach(() => {

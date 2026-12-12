@@ -14,6 +14,7 @@ export async function sendMetaPurchase(opts: {
   eventId: string;
   amountCents: number;
   sourceUrl: string;
+  signal?: AbortSignal;
 }): Promise<{ sent: boolean }> {
   if (!META_PIXEL_ID || !META_ACCESS_TOKEN || opts.amountCents <= 0) {
     return { sent: false };
@@ -41,6 +42,7 @@ export async function sendMetaPurchase(opts: {
     `https://graph.facebook.com/${META_GRAPH_VERSION}/${META_PIXEL_ID}/events?access_token=${encodeURIComponent(META_ACCESS_TOKEN)}`,
     {
       method: "POST",
+      signal: opts.signal,
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
       cache: "no-store",

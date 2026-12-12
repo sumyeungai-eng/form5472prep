@@ -37,7 +37,8 @@ export function makeKey(parts: string | string[]): string {
     .replace(/^\/+/, "");
 }
 
-export async function put(key: string, bytes: Uint8Array, contentType = "application/pdf"): Promise<string> {
+export async function put(key: string, bytes: Uint8Array, contentType = "application/pdf", signal?: AbortSignal): Promise<string> {
+  signal?.throwIfAborted();
   if (r2Enabled()) {
     await client().send(
       new PutObjectCommand({
@@ -46,23 +47,31 @@ export async function put(key: string, bytes: Uint8Array, contentType = "applica
         Body: bytes,
         ContentType: contentType,
       }),
+      { abortSignal: signal },
     );
     return key;
   }
   await fs.mkdir(LOCAL_ROOT, { recursive: true });
   const filePath = path.join(LOCAL_ROOT, key);
   await fs.mkdir(path.dirname(filePath), { recursive: true });
-  await fs.writeFile(filePath, bytes);
+  await fs.writeFile(filePath, bytes, { signal });
   return key;
 }
 
-export async function get(key: string): Promise<Uint8Array> {
+export async function get(key: string, signal?: AbortSignal): Promise<Uint8Array> {
+  signal?.throwIfAborted();
   if (r2Enabled()) {
-    const res = await client().send(new GetObjectCommand({ Bucket: env.r2.bucket, Key: key }));
-    const buf = await res.Body!.transformToByteArray();
-    return buf;
+    const { Body } = await client().send(new GetObjectCommand({ Bucket: env.r2.bucket, Key: key }), { abortSignal: signal });
+    const cancel = () => { if (Body && "destroy" in Body) Body.destroy(); };
+    signal?.addEventListener("abort", cancel, { once: true });
+    try {
+      signal?.throwIfAborted();
+      return await Body!.transformToByteArray();
+    } finally {
+      signal?.removeEventListener("abort", cancel);
+    }
   }
-  return fs.readFile(path.join(LOCAL_ROOT, key));
+  return fs.readFile(path.join(LOCAL_ROOT, key), { signal });
 }
 
 export async function exists(key: string): Promise<boolean> {
@@ -82,9 +91,10 @@ export async function exists(key: string): Promise<boolean> {
   }
 }
 
-export async function del(key: string): Promise<void> {
+export async function del(key: string, signal?: AbortSignal): Promise<void> {
+  signal?.throwIfAborted();
   if (r2Enabled()) {
-    await client().send(new DeleteObjectCommand({ Bucket: env.r2.bucket, Key: key }));
+    await client().send(new DeleteObjectCommand({ Bucket: env.r2.bucket, Key: key }), { abortSignal: signal });
     return;
   }
   await fs.unlink(path.join(LOCAL_ROOT, key));
@@ -109,5 +119,5 @@ export async function publicUrl(key: string, opts?: { expiresInSeconds?: number 
 }
 
 // Back-compat aliases used by earlier code.
-export const putPdf = (key: string, bytes: Uint8Array) => put(key, bytes, "application/pdf");
-export const getPdf = (key: string) => get(key);
+export const putPdf = (key: string, bytes: Uint8Array, signal?: AbortSignal) => put(key, bytes, "application/pdf", signal);
+export const getPdf = (key: string, signal?: AbortSignal) => get(key, signal);

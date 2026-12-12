@@ -495,6 +495,11 @@ export default async function AdminFilingsPage({
                     <div className="flex flex-wrap items-center gap-1">
                       <StatusBadge status={f.status} />
                       {f.inReview && <ReviewBadge filing={f} />}
+                      {f.status === "PAID" && !f.generatedPdfKey && f.preflightStatus === "failed" && (
+                        <span className="rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-semibold text-red-700">
+                          Pre-flight failed
+                        </span>
+                      )}
                       {f.tier === "express" && f.status !== "DRAFT" && !f.reviewApprovedAt && (
                         <span
                           className="rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-semibold text-red-700"

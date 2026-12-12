@@ -155,11 +155,11 @@ async function handleDraftAction(
   switch (action) {
     case "hideDraft":
     case "unhideDraft": {
-      await prisma.filing.update({
-        where: { id: filing.id },
+      const updated = await prisma.filing.updateMany({
+        where: { id: filing.id, status: "DRAFT" },
         data: { adminHidden: action === "hideDraft" },
-        select: { id: true },
       });
+      if (!updated.count) return NextResponse.json({ error: "filing is no longer a draft" }, { status: 409 });
       return NextResponse.json({ ok: true });
     }
 
@@ -169,9 +169,10 @@ async function handleDraftAction(
       // cascades off FilingYearData — so one delete takes the whole subtree.
       // Wrapped in a transaction anyway so that if a non-cascading relation is
       // added later, its explicit cleanup lands atomically with the row.
-      await prisma.$transaction(async (tx) => {
-        await tx.filing.delete({ where: { id: filing.id } });
-      });
+      const deleted = await prisma.$transaction((tx) =>
+        tx.filing.deleteMany({ where: { id: filing.id, status: "DRAFT" } }),
+      );
+      if (!deleted.count) return NextResponse.json({ error: "filing is no longer a draft" }, { status: 409 });
       return NextResponse.json({ ok: true });
     }
 
