@@ -200,12 +200,14 @@ export type CampaignResult = {
   dryRun: boolean;
 };
 
-const sendReminder = {
-  january: sendJanuaryReminderEmail,
-  march: sendMarchReminderEmail,
-  april: sendAprilReminderEmail,
-  september: sendSeptemberReminderEmail,
-};
+// A function, not a module-level map: reading the senders at import time breaks
+// every test that mocks @/lib/email without them.
+function reminderSender(campaign: Campaign) {
+  if (campaign === "january") return sendJanuaryReminderEmail;
+  if (campaign === "march") return sendMarchReminderEmail;
+  if (campaign === "april") return sendAprilReminderEmail;
+  return sendSeptemberReminderEmail;
+}
 
 export async function runCampaign(args: {
   campaign: Campaign;
@@ -286,7 +288,7 @@ export async function runCampaign(args: {
     try {
       // The magic-link wrapper signs the customer in before they reach /start.
       const startLink = makeMagicLink(u.userId) + "?next=" + encodeURIComponent(startPath);
-      await sendReminder[args.campaign]({
+      await reminderSender(args.campaign)({
         locale: u.locale,
         email: u.email,
         taxYearToFile: taxYear,
