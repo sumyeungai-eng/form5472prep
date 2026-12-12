@@ -1,7 +1,6 @@
 ---
 title: "Form 5472 vs Form 5471 Difference"
-seoTitle: "Form 5471 vs 5472: What’s the Difference?"
-description: "See who files Form 5471 or Form 5472, what each reports, and which form applies to a foreign-owned U.S. LLC or a U.S. owner of a foreign corporation."
+description: "Form 5472 and Form 5471 report opposite ownership directions. See who files each form, penalties, due dates and a decision tree."
 date: 2026-08-19
 updated: 2026-12-07
 author: "Form5472 Prep"

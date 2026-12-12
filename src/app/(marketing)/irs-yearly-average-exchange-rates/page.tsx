@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { JsonLd } from "@/components/JsonLd";
 import { env } from "@/lib/env";
 import { SPEAKABLE, breadcrumbList, organizationNode, pageMeta } from "@/lib/seo";
-import { seoTitle } from "@/lib/seo-title";
 import { TIERS } from "@/lib/pricing";
 import { formatPrice } from "@/lib/utils";
 import { rateFor } from "@/lib/tools/exchange-rates/convert";
@@ -22,10 +21,10 @@ import {
 import { ExchangeRateConverter } from "./ExchangeRateConverter";
 
 const PAGE_PATH = "/irs-yearly-average-exchange-rates";
-const PAGE_TITLE = "IRS Yearly Average Currency Exchange Rates";
+const PAGE_TITLE = "IRS Yearly Average Exchange Rates (2021–2025) + Converter";
 const [latestYear, previousYear] = YEARS;
 const PAGE_DESCRIPTION =
-  `Look up IRS yearly average currency exchange rates for ${latestYear}, ${previousYear} and earlier years. Use the free calculator to convert foreign currency to U.S. dollars.`;
+  "The IRS yearly average currency exchange rate table for 2021–2025, plus a free converter to translate foreign-currency amounts to or from U.S. dollars.";
 
 // This tool's own content freshness date, separate from the site-wide
 // CONTENT_LAST_REVIEWED constant in src/lib/seo.ts — the rate data was
@@ -61,7 +60,7 @@ const RATE_FAQS = [
 ] as const;
 
 export const metadata: Metadata = {
-  title: seoTitle(PAGE_TITLE),
+  title: { absolute: PAGE_TITLE },
   description: PAGE_DESCRIPTION,
   ...pageMeta({
     title: PAGE_TITLE,

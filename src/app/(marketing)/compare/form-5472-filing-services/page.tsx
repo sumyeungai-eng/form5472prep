@@ -486,7 +486,7 @@ export default function Form5472FilingServicesComparePage() {
             </h2>
             <p className="mt-3 max-w-3xl leading-relaxed text-slate-700">
               DIY or lower-cost software can suit owners who are comfortable completing and checking their own forms.
-              A CPA or enrolled agent who handles international tax may be a better fit for complex ownership, an IRS
+              An enrolled agent or other tax professional who handles international tax may be a better fit for complex ownership, an IRS
               audit, representation, or tax advice. With DIY, you handle the required attachments and delivery.
               For a foreign-owned U.S. disregarded entity, the{" "}
               <a href="https://www.irs.gov/instructions/i5472" className={linkClass}>
