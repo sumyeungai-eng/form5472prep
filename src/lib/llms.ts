@@ -4,7 +4,7 @@ import { tagSlug } from "@/lib/blog-tags";
 import { ADDON_RULE, BRAND_CAPSULES, FAQ_CATEGORIES, FAQ_ITEMS, FAQ_LAST_REVIEWED } from "@/lib/faq";
 import { SERVICE_FACT_FAQS } from "@/lib/faq";
 import { FORM5472_STATS, STAT_CATEGORIES, STATS_LAST_REVIEWED } from "@/lib/form5472-stats";
-import { EXTENSION_ANSWERS, EXTENSION_UPDATED } from "@/lib/form7004-answers";
+import { EXTENSION_ANSWERS, EXTENSION_CONTENT_UPDATED } from "@/lib/form7004-answers";
 import { getLandingPage, LANDING_PAGES, type LandingTable } from "@/lib/landing-pages";
 import { CONTINUATION_GRACE_DAYS, CONTINUATION_PER_PERIOD_CENTS, PENALTY_PER_FORM_CENTS } from "@/lib/penalty";
 import {
@@ -248,7 +248,7 @@ export function getCorpusLastUpdated(posts: PostMeta[]): string {
 
 function coreLastUpdated(posts: PostMeta[]): string {
   return latestDate([
-    getCorpusLastUpdated(posts), FAQ_LAST_REVIEWED, STATS_LAST_REVIEWED, EXTENSION_UPDATED,
+    getCorpusLastUpdated(posts), FAQ_LAST_REVIEWED, STATS_LAST_REVIEWED, EXTENSION_CONTENT_UPDATED,
     COMPARISON_UPDATED, PRICES_CHECKED_ON,
     ...indexableLandingPages().map((page) => page.updated ?? CONTENT_LAST_REVIEWED),
     ...SERVICE_PAGES.map(serviceLastReviewed),
@@ -396,7 +396,7 @@ function extensionAnswers(): string {
 }
 
 function buildExtensionDocument(): string {
-  return `# Form 5472 extension (Form 7004)\nSource: ${SITE_URL}/form-7004-extension\nLast updated: ${EXTENSION_UPDATED}\n\n${extensionAnswers()}`;
+  return `# Form 5472 extension (Form 7004)\nSource: ${SITE_URL}/form-7004-extension\nLast updated: ${EXTENSION_CONTENT_UPDATED}\n\n${extensionAnswers()}`;
 }
 
 // The brand capsules, verbatim from src/lib/faq.ts — the same words as
@@ -458,16 +458,27 @@ function markdownTable(table: LandingTable): string {
 }
 
 function buildLandingDocument(page: (typeof LANDING_PAGES)[number]): string {
+  const isInstructions = page.slug === "form-5472-instructions";
   const sections = page.sections
     .map(({ heading, body, table }) => {
-      const text = `## ${heading}\n\n${stripHtml(body)}`;
+      const markdownBody = isInstructions
+        ? body.replace("name, US address, EIN", "name, address, EIN")
+          .replace("legal name, EIN, and US address", "legal name, EIN, and address")
+        : body;
+      const text = `## ${heading}\n\n${stripHtml(markdownBody)}`;
       return table && MARKDOWN_LANDING_PATHS.includes(`/${page.slug}`)
         ? `${text}\n\n${markdownTable(table)}`
         : text;
     })
     .join("\n\n");
   const faqs = page.faqs
-    .map((faq) => `### ${faq.q}\n\n${faq.a}`)
+    .filter(({ q }) => !isInstructions || q !== "Do I need a US address to file Form 5472?")
+    .map(({ q, a }) => {
+      const answer = isInstructions
+        ? a.replace("Only the Part V supporting statement listing each reportable transaction is required. ", "")
+        : a;
+      return `### ${q}\n\n${answer}`;
+    })
     .join("\n\n");
 
   return [
@@ -658,7 +669,21 @@ export async function getPageMarkdown(path: string): Promise<string | null> {
  */
 export async function buildLlmsFullTxt(): Promise<string> {
   const posts = await getAllPosts();
-  const lastUpdated = coreLastUpdated(posts);
+  const documents: Array<{ content: string; updated?: string }> = [
+    { content: buildServiceFactsDocument() },
+    { content: buildAboutDocument() },
+    { content: buildFaqDocument(), updated: FAQ_LAST_REVIEWED },
+    { content: buildStatisticsDocument(), updated: STATS_LAST_REVIEWED },
+    { content: buildExtensionDocument(), updated: EXTENSION_CONTENT_UPDATED },
+    { content: buildPriceComparisonDocument(), updated: COMPARISON_UPDATED },
+    { content: buildToolsDocument() },
+    { content: buildEinItinDocument() },
+    ...coreLandingPages().map((page) => ({
+      content: buildLandingDocument(page),
+      updated: page.updated ?? CONTENT_LAST_REVIEWED,
+    })),
+  ];
+  const lastUpdated = latestDate(documents.map(({ updated }) => updated ?? CONTENT_LAST_REVIEWED));
   const header = [
     `# ${SITE_NAME} — Full Text (core)`,
     ENTITY_SUMMARY,
@@ -667,19 +692,7 @@ export async function buildLlmsFullTxt(): Promise<string> {
     `Full text of every service page (${SERVICE_PAGES.length} pages) and formation-provider page is in a separate file: ${SITE_URL}/llms-services.txt`,
     `Full text of every guide (${posts.length} guides) is in a separate file: ${SITE_URL}/llms-guides.txt`,
   ].join("\n\n");
-  const documents = [
-    buildServiceFactsDocument(),
-    buildAboutDocument(),
-    buildFaqDocument(),
-    buildStatisticsDocument(),
-    buildExtensionDocument(),
-    buildPriceComparisonDocument(),
-    buildToolsDocument(),
-    buildEinItinDocument(),
-    ...coreLandingPages().map(buildLandingDocument),
-  ];
-
-  return `${header}\n\n${documents.join(SECTION_SEPARATOR)}\n`;
+  return `${header}\n\n${documents.map(({ content }) => content).join(SECTION_SEPARATOR)}\n`;
 }
 
 function latestDate(dates: string[]): string {

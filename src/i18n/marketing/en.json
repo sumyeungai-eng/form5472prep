@@ -565,7 +565,7 @@
       },
       "missed-prior-years": {
         "q": "What if I've missed prior years?",
-        "a": "If you missed prior years, you can start a preventative filing for years without an IRS penalty notice. We auto-flag the filing as DIIRSP and include a reasonable cause statement requesting penalty abatement, with additional past tax years priced at {amount1} each.",
+        "a": "We prepare preventative filings for missed years without an IRS penalty notice and include a reasonable-cause statement for each missed year. To qualify for the IRS delinquent return procedures, you must have no ongoing IRS civil examination or criminal investigation and no prior IRS contact about the delinquent returns. Each additional past tax year costs {amount1}.",
         "learnMore": "See multi-year pricing"
       },
       "deadline-already-passed": {

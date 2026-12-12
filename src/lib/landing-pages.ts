@@ -3247,7 +3247,7 @@ export const LANDING_PAGES: LandingPage[] = [
       { label: "IRS: Instructions for Form 1120 (business activity codes)", url: "https://www.irs.gov/instructions/i1120" },
     ],
     published: "2026-10-07",
-    updated: "2026-12-12",
+    updated: "2026-12-13",
     h1: "Form 5472 Example: A Completed Sample With the Pro Forma 1120",
     howTo: { section: "How do you fill out Form 5472, using this example?" },
     intro:
@@ -3440,8 +3440,8 @@ export const LANDING_PAGES: LandingPage[] = [
         a: "Only as a visual reference. It is watermarked, uses placeholder identifiers such as XX-XXXXXXX, and reflects one invented fact pattern. Download the current blank Form 5472 and Form 1120 from irs.gov and enter your own LLC's facts.",
       },
       {
-        q: "Does a catch-up filing need one package per year?",
-        a: "Yes. Each tax year gets its own pro forma Form 1120 with its own Form 5472 attached, built from that year's transactions. Late packages may also carry a reasonable-cause statement under the IRS delinquent international information return procedures.",
+        q: "Can one filing package cover multiple missed years?",
+        a: "Yes. Form5472 Prep prepares one package for all selected years and faxes it once after you check and sign it. The package includes each year's pro forma Form 1120 and Form 5472, plus a separate reasonable-cause statement for each missed year without an IRS penalty notice.",
       },
     ],
     relatedSlugs: ["form-5472-instructions", "file-form-5472", "pro-forma-1120", "irs-form-5472"],

@@ -44,7 +44,7 @@ describe("sitemap Form 7004 service", () => {
     const rows = await sitemap();
     const row = rows.find((r) => new URL(r.url).pathname === "/form-7004-extension");
     expect(row).toBeDefined();
-    expect(new Date(row!.lastModified as Date | string).toISOString().slice(0, 10)).toBe("2026-10-30");
+    expect(new Date(row!.lastModified as Date | string).toISOString().slice(0, 10)).toBe("2026-12-13");
     expect(rows.some((r) => r.url.includes("/form-7004-extension/apply"))).toBe(false);
   });
 });
@@ -52,9 +52,9 @@ describe("sitemap Form 7004 service", () => {
 describe("sitemap static page dates", () => {
   it.each([
     ["/compare/form-5472-filing-services", "2026-12-13"],
-    ["/compare", "2026-10-15"],
+    ["/compare", "2026-12-13"],
     ["/about", "2026-10-26"],
-    ["/faq", "2026-10-26"],
+    ["/faq", "2026-12-13"],
     ["/security", "2026-11-24"],
     ["/form-5472-penalty", "2026-12-13"],
     ["/services/form-5472-filing-for-dormant-llc", "2026-12-13"],

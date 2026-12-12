@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { JsonLd } from "@/components/JsonLd";
 import {
   COMPARISON_UPDATED,
+  COMPARISON_UPDATED_LABEL,
   FILING_SCOPE,
   PRICES_CHECKED_ON,
   PRICES_CHECKED_ON_LABEL,
@@ -557,7 +558,7 @@ export default function Form5472FilingServicesComparePage() {
                 filing-only service
               </Link>{" "}
               with the annual plans in the <a href="#prices" className="text-accent underline">price table</a>.
-              {" "}Guide updated <time dateTime={COMPARISON_UPDATED}>{COMPARISON_UPDATED}</time>.
+              {" "}Guide updated <time dateTime={COMPARISON_UPDATED}>{COMPARISON_UPDATED_LABEL}</time>.
             </p>
           </section>
 

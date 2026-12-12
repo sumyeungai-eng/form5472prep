@@ -32,7 +32,7 @@ import { BRAND_CAPSULES as EnglishBRAND_CAPSULES, MISSED_PRIOR_YEARS_ANSWER } fr
 import { env } from "@/lib/env";
 import { getConfirmedFilingsCount, formatFilingCount } from "@/lib/stats";
 import { FaxReceiptProof } from "@/components/FaxReceiptProof";
-import { CONTENT_LAST_REVIEWED, FILING_SERVICE_ID, WEBSITE_ID, ORG_REF, SITE_NAME, howTo, organizationDocument, pageMeta, AREA_SERVED } from "@/lib/seo";
+import { CONTENT_LAST_REVIEWED, WEBSITE_ID, ORG_REF, SITE_NAME, howTo, organizationDocument, pageMeta, AREA_SERVED } from "@/lib/seo";
 import { getMarketingTranslator, type MarketingTranslator } from "@/i18n/marketing";
 import { localizedPath, type MarketingLocale } from "@/i18n/marketing/config";
 import { translateData, localizedMetadata, LocalizedJsonLd } from "@/components/marketing/translation";
@@ -950,6 +950,7 @@ function createHome(locale: "en" | MarketingLocale, t: MarketingTranslator) {
   // - FAQPage powers Google's expandable FAQ rich result + AI direct-answer pulls.
   function StructuredData() {
     const url = env.appUrl;
+    const serviceId = `${url}/#service`;
     // Organization — the single full node (enriched for knowledge-panel +
     // E-E-A-T; knowsAbout tells AI engines we are a topical source on Form 5472
     // / DIIRSP). Everything else on this page references it by ORG_REF.
@@ -971,7 +972,7 @@ function createHome(locale: "en" | MarketingLocale, t: MarketingTranslator) {
     const service = {
       "@context": "https://schema.org",
       "@type": "Service",
-      "@id": FILING_SERVICE_ID,
+      "@id": serviceId,
       serviceType: t("home.s150"),
       provider: ORG_REF,
       areaServed: AREA_SERVED,
@@ -1036,7 +1037,7 @@ function createHome(locale: "en" | MarketingLocale, t: MarketingTranslator) {
       "@type": "WebPage",
       "@id": `${url}/#webpage`,
       isPartOf: { "@id": WEBSITE_ID },
-      mainEntity: { "@id": FILING_SERVICE_ID },
+      mainEntity: { "@id": serviceId },
       publisher: ORG_REF,
       url,
       name: t("home.s156"),

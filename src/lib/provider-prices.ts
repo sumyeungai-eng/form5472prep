@@ -29,11 +29,9 @@ export const PRICES_CHECKED_ON = "2026-10-15";
 export const PRICES_CHECKED_ON_LABEL = "15 October 2026";
 // An editorial addition does not change the date of the provider checks.
 export const COMPARISON_HUB_REVIEWED = "2026-10-15";
+export const COMPARISON_HUB_UPDATED = "2026-12-13";
 export const COMPARISON_UPDATED = "2026-12-13";
-export const FILING_SCOPE = {
-  question: "How do doola and Firstbase compare if I only need Form 5472?",
-  answer: `In our ${PRICES_CHECKED_ON_LABEL} survey, doola and Firstbase both listed Form 5472 in annual packages. Firstbase also listed Forms 1099 and an extension. For Form 5472 and the pro forma Form 1120 alone, Form5472 Prep offers one-time preparation, review by a tax accountant who holds an IRS PTIN and IRS fax delivery.`,
-};
+export const COMPARISON_UPDATED_LABEL = "13 December 2026";
 export const PRICE_SURVEY_FILE = "docs/seo/form5472-price-survey-2026-10-15.md";
 
 /** How each provider describes itself (per the survey), not our judgement. */
@@ -445,6 +443,17 @@ const COMPETITORS: ProviderPrice[] = [
 ];
 
 export const PROVIDER_PRICES: readonly ProviderPrice[] = [OURS, ...COMPETITORS];
+
+function surveyedPrice(id: "doola" | "firstbase"): string {
+  const price = PROVIDER_PRICES.find((row) => row.id === id)?.oneYearPriceUsd;
+  if (price == null) throw new Error(`provider-prices: no published price for ${id}`);
+  return usd(price);
+}
+
+export const FILING_SCOPE = {
+  question: "How do doola and Firstbase compare if I only need Form 5472?",
+  answer: `In our ${PRICES_CHECKED_ON_LABEL} survey, doola listed a standalone Tax Filing-only service at ${surveyedPrice("doola")} a year. Firstbase listed a Tax Filing package at ${surveyedPrice("firstbase")} a year that also covers Forms 1099 and an extension. For Form 5472 and the pro forma Form 1120 alone, Form5472 Prep offers one-time preparation, review by a tax accountant who holds an IRS PTIN and IRS fax delivery.`,
+};
 
 /**
  * Providers whose checked page gives no Form 5472 price or quote we can cite,

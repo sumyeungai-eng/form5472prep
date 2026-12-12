@@ -16,7 +16,7 @@ export const PENALTY_NOTICE_SERVICE_SCOPE =
   "We prepare preventative filings for tax years that are not themselves covered by an IRS penalty notice. We do not offer a general notice-response, appeal or penalty-negotiation service. If an error in our own preparation causes a penalty, we handle the IRS response at no charge.";
 
 export const MISSED_PRIOR_YEARS_ANSWER =
-  `If you missed prior years, you can start a preventative filing for years without an IRS penalty notice. We auto-flag the filing as DIIRSP and include a reasonable cause statement requesting penalty abatement, with additional past tax years priced at ${ADD} each.`;
+  `We prepare preventative filings for missed years without an IRS penalty notice and include a reasonable-cause statement for each missed year. To qualify for the IRS delinquent return procedures, you must have no ongoing IRS civil examination or criminal investigation and no prior IRS contact about the delinquent returns. Each additional past tax year costs ${ADD}.`;
 
 // Snapfile is our sister brand (same team), disclosed in
 // content/blog/form-5472-filing-service-comparison.md. These are Snapfile's
@@ -616,4 +616,4 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
   },
 ] as const;
 
-export const FAQ_LAST_REVIEWED = "2026-10-26";
+export const FAQ_LAST_REVIEWED = "2026-12-13";
