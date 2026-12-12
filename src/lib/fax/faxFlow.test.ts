@@ -396,6 +396,8 @@ describe("telnyx-webhook: unsigned terminal events are confirmed with the Telnyx
       email: "owner@example.test",
       filingId: "filing_1",
       logKind: "fax_delivered",
+      reviewInvite: true,
+      isPartnerFiling: false,
       receiptPdfBytes: expect.any(Uint8Array),
       attachReceipt: true,
       proof: expect.objectContaining({ faxId: FAX_ID, pageCount: 7 }),
@@ -716,7 +718,7 @@ describe("shared finalize is exactly-once", () => {
     if (!pollWon) expect(pollBody.alreadyFinalized).toBe(1);
   });
 
-  it("partner filings: the receipt carries the partner's name; retail passes no brandLine", async () => {
+  it("identifies partner filings for receipt branding and invitation eligibility", async () => {
     const facts: FaxDeliveryFacts = {
       faxId: FAX_ID,
       submittedAtIso: "2026-09-20T10:00:00.000Z",
@@ -732,6 +734,10 @@ describe("shared finalize is exactly-once", () => {
     // partnerId only -> looked up
     await finalizeFaxDelivered(seedFiling({ partnerId: "partner_1" }) as never, facts, { source: "webhook" });
     expect(lastBrandLine()).toBe("Acme Tax Partners");
+    expect(email.sendFaxDeliveredEmail).toHaveBeenLastCalledWith(expect.objectContaining({
+      brand: undefined,
+      isPartnerFiling: true,
+    }));
 
     // partner already included by the caller -> used as-is (brand name wins)
     await finalizeFaxDelivered(
@@ -740,10 +746,12 @@ describe("shared finalize is exactly-once", () => {
       { source: "webhook" },
     );
     expect(lastBrandLine()).toBe("Brand Co");
+    expect(email.sendFaxDeliveredEmail).toHaveBeenLastCalledWith(expect.objectContaining({ isPartnerFiling: true }));
 
     // retail
     await finalizeFaxDelivered(seedFiling({ id: "filing_3" }) as never, facts, { source: "webhook" });
     expect(lastBrandLine()).toBeUndefined();
+    expect(email.sendFaxDeliveredEmail).toHaveBeenLastCalledWith(expect.objectContaining({ isPartnerFiling: false }));
   });
 
   it("a redelivered webhook after finalize is a no-op", async () => {
