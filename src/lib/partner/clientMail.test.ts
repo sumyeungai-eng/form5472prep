@@ -83,7 +83,7 @@ describe("sendEmail partner-client guard", () => {
     }));
   });
 
-  it.each(["magic_link", "january_reminder", "march_reminder", "abandoned_draft_reminder", "client_intake", "resume_filing"])(
+  it.each(["magic_link", "january_reminder", "march_reminder", "april_reminder", "september_reminder", "abandoned_draft_reminder", "client_intake", "resume_filing"])(
     "drops %s for a partner client",
     async (kind) => {
       db.findFirst.mockResolvedValue(PARTNER_FILING);
@@ -95,6 +95,25 @@ describe("sendEmail partner-client guard", () => {
       }));
     },
   );
+
+  it.each(["january_reminder", "march_reminder", "april_reminder", "september_reminder", "abandoned_draft_reminder"])(
+    "drops %s for a partner client who also has a direct filing",
+    async (kind) => {
+      db.findFirst.mockResolvedValue(PARTNER_FILING);
+      db.count.mockResolvedValue(1);
+
+      await expect(sendEmail({ ...BASE, log: { kind } })).resolves.toEqual({ dropped: true });
+      expect(fetchMock).not.toHaveBeenCalled();
+    },
+  );
+
+  it("drops a reminder tagged with a direct filing when the recipient has a partner filing", async () => {
+    db.findFirst.mockResolvedValue(PARTNER_FILING);
+    db.findUnique.mockResolvedValue(RETAIL_FILING);
+
+    await expect(sendEmail({ ...BASE, log: { kind: "september_reminder", filingId: "f_retail" } })).resolves.toEqual({ dropped: true });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
 
   it("matches the recipient by email case-insensitively when no filing is tagged", async () => {
     db.findFirst.mockResolvedValue(PARTNER_FILING);
@@ -140,10 +159,10 @@ describe("sendEmail partner-client guard", () => {
     }));
   });
 
-  it("leaves untagged mail alone for someone who is also our direct customer", async () => {
+  it("still sends a magic link to a partner client who also has a direct filing", async () => {
     db.findFirst.mockResolvedValue(PARTNER_FILING);
     db.count.mockResolvedValue(1);
-    await sendEmail({ ...BASE, log: { kind: "magic_link" } });
+    await expect(sendEmail({ ...BASE, log: { kind: "magic_link" } })).resolves.toEqual({ id: "resend-abc" });
     expect(sentBody(fetchMock).to).toBe("client@example.test");
   });
 });

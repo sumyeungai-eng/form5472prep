@@ -3,9 +3,10 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
+import type { Campaign, CampaignResult } from "@/lib/reminders";
 
 type Props = {
-  campaign: "january" | "march";
+  campaign: Campaign;
   taxYear: number;
 };
 
@@ -13,7 +14,7 @@ export function CampaignControls({ campaign, taxYear }: Props) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [busy, setBusy] = useState<"dry" | "send" | null>(null);
-  const [msg, setMsg] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
+  const [msg, setMsg] = useState<{ kind: "ok" | "err"; text: string; errors?: CampaignResult["errors"] } | null>(null);
 
   async function call(dryRun: boolean) {
     setBusy(dryRun ? "dry" : "send");
@@ -34,7 +35,7 @@ export function CampaignControls({ campaign, taxYear }: Props) {
         json.failed > 0
           ? `${label}: ${json.sent} ok, ${json.failed} failed`
           : `${label}: ${json.sent} ${json.sent === 1 ? "email" : "emails"}`;
-      setMsg({ kind: "ok", text: detail });
+      setMsg({ kind: json.errors?.length ? "err" : "ok", text: detail, errors: json.errors });
       if (!dryRun) startTransition(() => router.refresh());
     } catch (e) {
       setMsg({ kind: "err", text: e instanceof Error ? e.message : "Network error" });
@@ -78,6 +79,13 @@ export function CampaignControls({ campaign, taxYear }: Props) {
           }`}
         >
           {msg.text}
+          {!!msg.errors?.length && (
+            <ul className="mt-1 list-disc pl-4">
+              {msg.errors.map(({ userId, message }, index) => (
+                <li key={index}>{userId === "-" ? message : `${userId}: ${message}`}</li>
+              ))}
+            </ul>
+          )}
         </div>
       )}
     </div>

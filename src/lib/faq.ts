@@ -585,8 +585,8 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
     category: "after-we-file",
     question: "Will you remind me next year?",
     answer:
-      "Yes, we send a reminder in the second week of January for the next filing obligation, with a further reminder in March if it is still outstanding. The January reminder gives over three months’ notice, and for returning customers we pre-fill LLC and owner details from your most recent paid filing.",
-    source: "src/lib/email.ts:701; src/lib/pricing.ts:53; vercel.json (january-reminder + march-reminder crons); src/app/api/filings/route.ts:47",
+      "Yes, we send eligible customers reminders in January and March before the original filing deadline. Eligible customers whose filings are still outstanding may also receive a follow-up after the deadline. Eligible customers who filed a timely extension through us may receive a September reminder before the extended deadline.",
+    source: "src/lib/reminders.ts and vercel.json (january-reminder, march-reminder, april-reminder, and september-reminder crons)",
   },
   {
     id: "keep-records",

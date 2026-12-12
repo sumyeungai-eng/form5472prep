@@ -160,8 +160,20 @@ export default function PrivacyPage() {
 
       <h2>6. Marketing emails</h2>
       <p>
-        We send reminders about unfinished filings and seasonal deadline reminders. Every
-        marketing email has an unsubscribe link. Opting out of marketing emails does not affect
+        We may send reminders about unfinished filings. Customers who paid for a filing or extension
+        may receive filing reminders in January, March, and April. A prior paid filing counts
+        toward reminders only if it covers the reminder year or an earlier year. An extension
+        purchase counts toward reminders for a tax year only if it is for that year or an earlier year. EIN purchases
+        made by the end of the relevant tax year count only for an LLC with one member and an owner
+        we do not know to be a US citizen. If we know the LLC’s formation date, it must have been
+        formed by the end of that tax year. Applications with no business type or member count on
+        record may also qualify.
+        These reminders stop if we faxed your Form 7004 for that tax year and it was delivered on time.
+        Customers with such an extension may receive a September reminder before the extended deadline.
+        Seasonal reminders require an account and stop
+        once you pay for a filing for that year. We exclude accounts with partner filings from
+        these reminders.
+        Every marketing email has an unsubscribe link. Opting out of marketing emails does not affect
         emails about an order, payment, filing, account security, or support request.
       </p>
       <p>
