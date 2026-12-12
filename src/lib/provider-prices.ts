@@ -29,7 +29,6 @@ export const PRICES_CHECKED_ON = "2026-10-15";
 export const PRICES_CHECKED_ON_LABEL = "15 October 2026";
 // An editorial addition does not change the date of the provider checks.
 export const COMPARISON_HUB_REVIEWED = "2026-10-15";
-export const COMPARISON_HUB_UPDATED = "2026-12-13";
 export const COMPARISON_UPDATED = "2026-12-13";
 export const COMPARISON_UPDATED_LABEL = "13 December 2026";
 export const PRICE_SURVEY_FILE = "docs/seo/form5472-price-survey-2026-10-15.md";

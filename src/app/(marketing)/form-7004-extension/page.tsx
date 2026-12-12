@@ -16,7 +16,7 @@ const TITLE = `Form 5472 Extension (Form 7004) — ${PRICE}`;
 const DESCRIPTION = `Form 5472 extension (Form 7004) for foreign-owned LLCs, ${PRICE} per tax year: we prepare it, fax it to the IRS Ogden PIN Unit and email you the confirmation.`;
 
 // Visible "Last updated" line and the FAQPage JSON-LD dateModified share this constant.
-const LAST_UPDATED_LABEL = "October 30, 2026";
+const LAST_UPDATED_LABEL = "December 13, 2026";
 
 export const metadata: Metadata = {
   title: seoTitle(TITLE),

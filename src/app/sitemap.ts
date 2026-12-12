@@ -3,14 +3,14 @@ import { marketingLanguageAlternates } from "@/i18n/marketing/languageAlternates
 import type { MetadataRoute } from "next";
 import { FAQ_LAST_REVIEWED } from "@/lib/faq";
 import { ABOUT_LAST_REVIEWED } from "./(marketing)/about/content";
-import { EXTENSION_CONTENT_UPDATED } from "@/lib/form7004-answers";
+import { EXTENSION_UPDATED } from "@/lib/form7004-answers";
 import { DATA_RETENTION_LAST_UPDATED, SECURITY_LAST_UPDATED } from "@/app/md/policy-dates";
 import { env } from "@/lib/env";
 import { getAllPosts } from "@/lib/blog";
 import { buildTagIndex, isIndexableHub, tagHref } from "@/lib/blog-tags";
 import { COUNTRY_HUB_PATH, isCountryHubPost } from "@/lib/blog-countries";
 import { LANDING_PAGES } from "@/lib/landing-pages";
-import { COMPARISON_HUB_UPDATED, COMPARISON_UPDATED } from "@/lib/provider-prices";
+import { COMPARISON_HUB_REVIEWED, COMPARISON_UPDATED } from "@/lib/provider-prices";
 import { CONTENT_LAST_REVIEWED } from "@/lib/seo";
 import { LAST_REVIEWED_ISO as DEADLINE_REVIEWED } from "@/lib/tools/deadline/sources";
 import { LAST_REVIEWED_ISO as FILING_CHECKER_REVIEWED } from "@/lib/tools/filing-checker/sources";
@@ -34,7 +34,7 @@ const STATIC_PAGE_UPDATED: Record<string, string> = {
   "/faq": FAQ_LAST_REVIEWED,
   "/ein": "2026-09-14",
   "/itin": "2026-09-14",
-  "/form-7004-extension": EXTENSION_CONTENT_UPDATED,
+  "/form-7004-extension": EXTENSION_UPDATED,
   "/partners": "2026-09-18",
   "/contact": "2026-09-21",
   "/about": ABOUT_LAST_REVIEWED,
@@ -46,7 +46,7 @@ const STATIC_PAGE_UPDATED: Record<string, string> = {
   "/security": SECURITY_LAST_UPDATED,
   // New hub pages, written 2026-10-04.
   "/press": "2026-10-04",
-  "/compare": COMPARISON_HUB_UPDATED,
+  "/compare": COMPARISON_HUB_REVIEWED,
   // Statistics page; mirrors STATS_LAST_REVIEWED in src/lib/form5472-stats.ts.
   "/form-5472-statistics": "2026-10-05",
   "/compare/form-5472-filing-services": COMPARISON_UPDATED,

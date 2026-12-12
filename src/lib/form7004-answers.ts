@@ -37,8 +37,7 @@ export const FORM_7004_ANSWERS: ReadonlyArray<{ q: string; a: string; sources: I
   },
 ];
 
-export const EXTENSION_UPDATED = "2026-10-30";
-export const EXTENSION_CONTENT_UPDATED = "2026-12-13";
+export const EXTENSION_UPDATED = "2026-12-13";
 // First question-H2 capsule on the page (≤60 words), ahead of FORM_7004_ANSWERS;
 // also the first FAQPage entry.
 export const EXTENSION_CAPSULE = {

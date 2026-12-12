@@ -4,7 +4,7 @@ import { tagSlug } from "@/lib/blog-tags";
 import { ADDON_RULE, BRAND_CAPSULES, FAQ_CATEGORIES, FAQ_ITEMS, FAQ_LAST_REVIEWED } from "@/lib/faq";
 import { SERVICE_FACT_FAQS } from "@/lib/faq";
 import { FORM5472_STATS, STAT_CATEGORIES, STATS_LAST_REVIEWED } from "@/lib/form5472-stats";
-import { EXTENSION_ANSWERS, EXTENSION_CONTENT_UPDATED } from "@/lib/form7004-answers";
+import { EXTENSION_ANSWERS, EXTENSION_UPDATED } from "@/lib/form7004-answers";
 import { getLandingPage, LANDING_PAGES, type LandingTable } from "@/lib/landing-pages";
 import { CONTINUATION_GRACE_DAYS, CONTINUATION_PER_PERIOD_CENTS, PENALTY_PER_FORM_CENTS } from "@/lib/penalty";
 import {
@@ -248,7 +248,7 @@ export function getCorpusLastUpdated(posts: PostMeta[]): string {
 
 function coreLastUpdated(posts: PostMeta[]): string {
   return latestDate([
-    getCorpusLastUpdated(posts), FAQ_LAST_REVIEWED, STATS_LAST_REVIEWED, EXTENSION_CONTENT_UPDATED,
+    getCorpusLastUpdated(posts), FAQ_LAST_REVIEWED, STATS_LAST_REVIEWED, EXTENSION_UPDATED,
     COMPARISON_UPDATED, PRICES_CHECKED_ON,
     ...indexableLandingPages().map((page) => page.updated ?? CONTENT_LAST_REVIEWED),
     ...SERVICE_PAGES.map(serviceLastReviewed),
@@ -396,7 +396,7 @@ function extensionAnswers(): string {
 }
 
 function buildExtensionDocument(): string {
-  return `# Form 5472 extension (Form 7004)\nSource: ${SITE_URL}/form-7004-extension\nLast updated: ${EXTENSION_CONTENT_UPDATED}\n\n${extensionAnswers()}`;
+  return `# Form 5472 extension (Form 7004)\nSource: ${SITE_URL}/form-7004-extension\nLast updated: ${EXTENSION_UPDATED}\n\n${extensionAnswers()}`;
 }
 
 // The brand capsules, verbatim from src/lib/faq.ts — the same words as
@@ -674,7 +674,7 @@ export async function buildLlmsFullTxt(): Promise<string> {
     { content: buildAboutDocument() },
     { content: buildFaqDocument(), updated: FAQ_LAST_REVIEWED },
     { content: buildStatisticsDocument(), updated: STATS_LAST_REVIEWED },
-    { content: buildExtensionDocument(), updated: EXTENSION_CONTENT_UPDATED },
+    { content: buildExtensionDocument(), updated: EXTENSION_UPDATED },
     { content: buildPriceComparisonDocument(), updated: COMPARISON_UPDATED },
     { content: buildToolsDocument() },
     { content: buildEinItinDocument() },
