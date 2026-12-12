@@ -30,7 +30,7 @@ export const GET = withCronAuth("blog-release", async (issues) => {
 
   revalidateBlogIndex();
   revalidatePath("/blog/topics", "layout");
-  for (const p of released) revalidatePath(`/blog/${p.slug}`);
+  for (const p of released) { revalidatePath(`/blog/${p.slug}`); revalidatePath(`/md/blog/${p.slug}`); }
   revalidatePath("/sitemap.xml");
   revalidatePath("/feed.xml");
 

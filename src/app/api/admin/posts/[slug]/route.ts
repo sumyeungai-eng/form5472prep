@@ -20,7 +20,7 @@ export const runtime = "nodejs";
 // rename, pass both slugs so the retired URL stops serving the old copy.
 function revalidateBlog(...slugs: string[]) {
   revalidateBlogIndex();
-  for (const slug of slugs) revalidatePath(`/blog/${slug}`);
+  for (const slug of slugs) { revalidatePath(`/blog/${slug}`); revalidatePath(`/md/blog/${slug}`); }
   revalidatePath("/sitemap.xml");
   revalidatePath("/feed.xml");
 }

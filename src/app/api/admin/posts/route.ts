@@ -12,7 +12,7 @@ export const runtime = "nodejs";
 // seconds instead of waiting out the 60s ISR window (or a redeploy).
 function revalidateBlog(...slugs: string[]) {
   revalidateBlogIndex();
-  for (const slug of slugs) revalidatePath(`/blog/${slug}`);
+  for (const slug of slugs) { revalidatePath(`/blog/${slug}`); revalidatePath(`/md/blog/${slug}`); }
   revalidatePath("/sitemap.xml");
   revalidatePath("/feed.xml");
 }

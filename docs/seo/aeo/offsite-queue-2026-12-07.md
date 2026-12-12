@@ -51,7 +51,7 @@ Form 5472 for a foreign-owned disregarded LLC goes with the pro forma Form 1120 
 Words: 112
 
 ### D-D. '5471 vs 5472, which one is mine?'
-They point in opposite directions. Form 5471 is for US persons who own certain foreign corporations. Form 5472 is for a US corporation, or a foreign-owned US disregarded LLC, that has reportable transactions with a foreign owner or related party. If you are a non-US person who owns a US LLC, it is 5472 you care about, filed with a pro forma Form 1120. 5471 only enters the picture if you are a US person (citizen, green card holder or resident for tax purposes) owning a foreign company. The penalty for 5472 failures is $25,000 per form. Residency for tax purposes can change the answer, so confirm your status first.
+They point in opposite directions. Form 5471 is for certain US persons connected to a foreign corporation (for example US shareholders, officers or directors). Form 5472 is for a US corporation, or a foreign-owned US disregarded LLC, that has reportable transactions with a foreign owner or related party. If you are a non-US person who owns a US LLC, it is 5472 you care about, filed with a pro forma Form 1120. 5471 only enters the picture if you are a US person (citizen, green card holder or resident for tax purposes) owning a foreign company. The penalty for 5472 failures is $25,000 per form. Residency for tax purposes can change the answer, so confirm your status first.
 
 Words: 110
 
