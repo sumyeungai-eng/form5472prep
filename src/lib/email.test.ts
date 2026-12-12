@@ -1,18 +1,38 @@
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import type { Prisma } from "@prisma/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ORDER_CONFIRMATION_INTRO, sendFaxDeliveredEmail, sendFilingSignedAdminEmail, sendMagicLinkEmail, sendOrderConfirmationEmail } from "@/lib/email";
 import { env } from "@/lib/env";
+import { finalizeFaxDelivered, type FaxFinalizeFiling } from "@/lib/fax/finalize";
 import { prisma } from "@/lib/prisma";
+
+const { findEmailLog, createInviteClaim } = vi.hoisted(() => ({
+  findEmailLog: vi.fn<(query: { where: Prisma.EmailLogWhereInput }) => Promise<{ id: string } | null>>(async () => null),
+  createInviteClaim: vi.fn<(query: Prisma.IdempotencyRecordCreateManyArgs) => Promise<{ count: number }>>(async () => ({ count: 1 })),
+}));
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
-    emailLog: { create: vi.fn(async () => ({ id: "synthetic-log" })) },
+    emailLog: {
+      create: vi.fn(async () => ({ id: "synthetic-log" })),
+      findFirst: findEmailLog,
+    },
+    idempotencyRecord: { createMany: createInviteClaim },
     // The partner-client guard in sendEmail finds no partner filing.
-    filing: { findUnique: async () => null, findFirst: async () => null, count: async () => 0 },
+    filing: {
+      findUnique: async () => null, findFirst: async () => null, count: async () => 0,
+      updateMany: vi.fn(), update: vi.fn(),
+    },
   },
 }));
+vi.mock("@/lib/admin/mutations", () => ({ logFilingChange: vi.fn() }));
+vi.mock("@/lib/apns", () => ({ apnsConfigured: () => false }));
+vi.mock("@/lib/magicLink", () => ({ makeMagicLink: () => "https://example.test/auth/synthetic-token" }));
+vi.mock("@/lib/partnerBrand", () => ({ brandForFiling: async () => null }));
+vi.mock("@/lib/pdf/faxReceipt", () => ({ generateFaxReceiptPdf: async () => new Uint8Array([37, 80, 68, 70]) }));
+vi.mock("@/lib/storage", () => ({ putPdf: vi.fn(), get: vi.fn() }));
 
 let PREVIEW_DIR = "";
 
@@ -325,12 +345,15 @@ describe("fax delivered customer attachment", () => {
     await sendFaxDeliveredEmail({
       email: "owner@example.test", llcName: "Synthetic LLC", taxYears: [2024, 2025],
       portalLink: "https://example.test/portal", signedPdfBytes: withCopy ? bytes : undefined,
-      reviewInvite: true,
+      filingId: "filing_1", reviewInvite: true,
     });
     const payload = JSON.parse((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body as string);
     expect(payload.attachments).toEqual(withCopy ? [{ filename: "Synthetic LLC - Form 5472 - 2024, 2025 - filed.pdf", content: Buffer.from(bytes).toString("base64"), content_type: "application/pdf" }] : undefined);
     expect(payload).not.toHaveProperty("bcc");
-    expect(fetchMock).toHaveBeenCalledTimes(withCopy ? 1 : 2);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    const afs = JSON.parse((fetchMock.mock.calls[1] as unknown as [string, RequestInit])[1].body as string);
+    expect(afs.to).toBe("synthetic@invite.trustpilot.com");
+    expect(afs).not.toHaveProperty("attachments");
     expect(payload.html.includes("A copy of your signed forms is attached")).toBe(withCopy);
     expect(payload.text.includes("A copy of your signed forms is attached")).toBe(withCopy);
     expect(payload.html).toContain("your portal");
@@ -460,6 +483,83 @@ describe("fax delivered Trustpilot invitation", () => {
     expect(log).toHaveBeenCalledWith("[email] Trustpilot invitation failed", expect.any(Error));
   });
 
+  it("sends one invitation across two fax finalizations for the same filing", async () => {
+    const filing: FaxFinalizeFiling = {
+      id: delivery.filingId, status: "FAXED", faxStatus: "queued", faxJobId: "fax_1",
+      llcName: delivery.llcName, llcEin: null, ownerName: delivery.recipientName, taxYears: delivery.taxYears,
+      signedPdfKey: null, isFinalReturn: false, dissolvedAt: null,
+      userId: "user_1", user: { id: "user_1", email: delivery.email },
+    };
+    const facts = {
+      faxId: "fax_1", submittedAtIso: "2026-12-13T10:00:00Z", deliveredAtIso: "2026-12-13T10:03:00Z",
+      pageCount: 7, durationSecs: 95, from: null, to: null,
+    };
+    vi.mocked(prisma.filing.updateMany).mockResolvedValueOnce({ count: 1 }).mockResolvedValueOnce({ count: 1 });
+    const createLog = vi.mocked(prisma.emailLog.create);
+    createLog.mockClear();
+    findEmailLog.mockResolvedValueOnce(null).mockImplementationOnce(async ({ where }) => {
+      const previous = createLog.mock.calls.some(([{ data }]) =>
+        data.filingId === where.filingId && data.kind === where.kind && data.status === "sent",
+      );
+      return previous ? { id: "previous-invite" } : null;
+    });
+
+    const first = await finalizeFaxDelivered(filing, facts, { source: "webhook" });
+    // A forced re-fax puts the same filing back in FAXED with a new job ID.
+    const refax = await finalizeFaxDelivered({ ...filing, faxJobId: "fax_2" }, { ...facts, faxId: "fax_2" }, { source: "poll" });
+
+    const finalized = { claimed: true, receiptStored: true, customerEmailed: true, adminEmailed: true };
+    expect([first, refax]).toEqual([finalized, finalized]);
+    expect(findEmailLog).toHaveBeenLastCalledWith({
+      where: {
+        filingId: filing.id, kind: "trustpilot_invite",
+        OR: [{ status: "sent" }, { resendId: { not: null } }],
+      },
+      select: { id: true },
+    });
+    expect(createLog.mock.calls.map(([{ data }]) => data.kind)).toEqual([
+      "fax_delivered", "trustpilot_invite", "admin_fax_delivered", "fax_delivered", "admin_fax_delivered",
+    ]);
+    const recipients = fetchMock.mock.calls.map(([, request]) => JSON.parse(request!.body as string).to);
+    expect(recipients.filter((to) => to === afsAddress)).toHaveLength(1);
+  });
+
+  it("uses a unique filing claim when finalizations overlap before either invite is logged", async () => {
+    const started = Promise.withResolvers<void>();
+    const reserved = Promise.withResolvers<{ count: number }>();
+    createInviteClaim.mockClear().mockImplementationOnce(() => {
+      started.resolve();
+      return reserved.promise;
+    }).mockResolvedValueOnce({ count: 0 });
+
+    const first = sendFaxDeliveredEmail(delivery);
+    await started.promise;
+    await sendFaxDeliveredEmail(delivery);
+    reserved.resolve({ count: 1 });
+    await first;
+
+    expect(createInviteClaim).toHaveBeenCalledTimes(2);
+    const reservation = {
+      data: { scope: "trustpilot_invite", key: delivery.filingId, expiresAt: expect.any(Date) },
+      skipDuplicates: true,
+    };
+    expect(createInviteClaim).toHaveBeenNthCalledWith(1, reservation);
+    expect(createInviteClaim).toHaveBeenNthCalledWith(2, reservation);
+    const recipients = fetchMock.mock.calls.map(([, request]) => JSON.parse(request!.body as string).to);
+    expect(recipients.filter((to) => to === afsAddress)).toHaveLength(1);
+  });
+
+  it.each(["lookup", "claim"])("skips AFS without throwing if the dedupe %s fails", async (step) => {
+    const failure = new Error("Database unavailable");
+    const dedupe = step === "lookup" ? findEmailLog : createInviteClaim;
+    dedupe.mockRejectedValueOnce(failure);
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    await expect(sendFaxDeliveredEmail(delivery)).resolves.toEqual({ id: "customer-email" });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(warn).toHaveBeenCalledWith("[email] Trustpilot invitation dedupe failed", failure);
+  });
+
   it("skips AFS when the customer delivery fails", async () => {
     fetchMock.mockResolvedValueOnce(new Response("Customer email failure", { status: 500 }));
     await expect(sendFaxDeliveredEmail(delivery)).rejects.toThrow("Customer email failure");
@@ -469,7 +569,8 @@ describe("fax delivered Trustpilot invitation", () => {
   it.each([
     { label: "a branded filing", overrides: { brand: { name: "Demo Partner" } } },
     { label: "an unbranded partner filing", overrides: { isPartnerFiling: true } },
-    { label: "an admin resend", overrides: { logKind: "fax_delivered_resend", reviewInvite: undefined } },
+    { label: "an admin resend", overrides: { logKind: "fax_delivered_resend" } },
+    { label: "a delivery without a filing ID", overrides: { filingId: undefined } },
   ])("skips AFS for $label", async ({ overrides }) => {
     await sendFaxDeliveredEmail({ ...delivery, ...overrides });
     expect(fetchMock).toHaveBeenCalledTimes(1);

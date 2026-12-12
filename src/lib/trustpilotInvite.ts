@@ -1,8 +1,44 @@
 import type { EmailBrand } from "@/lib/partnerBrand";
+import { setTimeout } from "node:timers/promises";
 
 // Keep the existing environment variable for the AFS address. An empty value
 // switches invitations off.
 export const TRUSTPILOT_AFS_ADDRESS_DEFAULT = "form5472prep.com+70ae06b610@invite.trustpilot.com";
+
+export async function claimTrustpilotInvite(filingId: string): Promise<boolean> {
+  const deadline = new AbortController();
+  try {
+    const claim = async () => {
+      const { prisma } = await import("@/lib/prisma");
+      const previous = await prisma.emailLog.findFirst({
+        where: {
+          filingId,
+          kind: "trustpilot_invite",
+          // A Resend webhook can change the status after the send was accepted.
+          OR: [{ status: "sent" }, { resendId: { not: null } }],
+        },
+        select: { id: true },
+      });
+      if (previous || deadline.signal.aborted) return false;
+
+      // Keep the claim even if Resend's result or the audit write is lost.
+      const { count } = await prisma.idempotencyRecord.createMany({
+        data: { scope: "trustpilot_invite", key: filingId, expiresAt: new Date("9999-12-31T00:00:00Z") },
+        skipDuplicates: true,
+      });
+      return count === 1;
+    };
+    const timeout = setTimeout(5_000, undefined, { signal: deadline.signal, ref: false }).then(() => {
+      throw new Error("Trustpilot invitation dedupe timed out");
+    });
+    return await Promise.race([claim(), timeout]);
+  } catch (error) {
+    console.warn("[email] Trustpilot invitation dedupe failed", error);
+    return false;
+  } finally {
+    deadline.abort();
+  }
+}
 
 export function trustpilotInvite(args: {
   recipientEmail: string;
