@@ -39,6 +39,8 @@ vi.mock("@/lib/fax/retry", () => ({
 }));
 
 import { GET as abandonedDraftReminder } from "./abandoned-draft-reminder/route";
+import { GET as aprilReminder } from "./april-reminder/route";
+import { GET as septemberReminder } from "./september-reminder/route";
 import { GET as blogRelease } from "./blog-release/route";
 import { GET as faxStatusPoll } from "./fax-status-poll/route";
 import { GET as januaryReminder } from "./january-reminder/route";
@@ -53,6 +55,8 @@ const routes = [
   ["fax-status-poll", faxStatusPoll, mocks.findMany],
   ["january-reminder", januaryReminder, mocks.runCampaign],
   ["march-reminder", marchReminder, mocks.runCampaign],
+  ["april-reminder", aprilReminder, mocks.runCampaign],
+  ["september-reminder", septemberReminder, mocks.runCampaign],
   ["portal-smoke", portalSmoke, mocks.findFirst],
   ["support-mail-sync", supportMailSync, mocks.syncSupportMail],
   ["traffic-retention", trafficRetention, mocks.updateMany],
@@ -109,11 +113,18 @@ describe("cron failure alerts", () => {
     expect(mocks.alert).toHaveBeenCalledExactlyOnceWith(["Cron: traffic-retention", "Errors: 1", "Attention: 0"]);
   });
 
-  it.each([["january-reminder", januaryReminder], ["march-reminder", marchReminder]] as const)(
+  it.each([
+    ["january", januaryReminder],
+    ["march", marchReminder],
+    ["april", aprilReminder],
+    ["september", septemberReminder],
+  ] as const)(
     "%s reports campaign error counts without user IDs or messages",
-    async (name, get) => {
+    async (campaign, get) => {
+      const name = campaign + "-reminder";
       mocks.runCampaign.mockResolvedValue({ errors: [{ userId: "user-one", message: "Private Customer" }] });
       expect((await get(request(name))).status).toBe(200);
+      expect(mocks.runCampaign).toHaveBeenCalledExactlyOnceWith({ campaign });
       expect(mocks.alert).toHaveBeenCalledExactlyOnceWith([`Cron: ${name}`, "Errors: 1", "Attention: 0"]);
     },
   );

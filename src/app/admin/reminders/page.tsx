@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { isAdmin } from "@/lib/admin/auth";
 import { prisma } from "@/lib/prisma";
-import { findEligibleUsers, taxYearForSend } from "@/lib/reminders";
+import { findEligibleUsers, taxYearForSend, type Campaign } from "@/lib/reminders";
 import { AdminPageHeader } from "../_components/AdminPageHeader";
 import { CampaignControls } from "./CampaignControls";
 
@@ -14,9 +14,11 @@ export default async function AdminRemindersPage() {
 
   const taxYear = taxYearForSend();
 
-  const [janEligible, marEligible, optOuts, totalCustomers, recentSends] = await Promise.all([
+  const [janEligible, marEligible, aprEligible, sepEligible, optOuts, totalCustomers, recentSends] = await Promise.all([
     findEligibleUsers("january", taxYear),
     findEligibleUsers("march", taxYear),
+    findEligibleUsers("april", taxYear),
+    findEligibleUsers("september", taxYear),
     prisma.user.count({ where: { emailMarketingOptOut: true } }),
     prisma.user.count({
       where: {
@@ -38,7 +40,7 @@ export default async function AdminRemindersPage() {
     <div className="max-w-5xl mx-auto px-6 py-10">
       <AdminPageHeader
         title="Reminder campaigns"
-        description="The two annual filing-reminder campaigns and who each one will reach."
+        description="The four annual filing-reminder campaigns and who each one will reach."
       />
 
       {/* Stats — each card links to a drill-down customer list at
@@ -66,13 +68,23 @@ export default async function AdminRemindersPage() {
           value={marEligible.length.toString()}
           href="/admin/reminders/list?bucket=mar-eligible"
         />
+        <StatCard
+          label={"Eligible — Apr (" + taxYear + ")"}
+          value={aprEligible.length.toString()}
+          href="/admin/reminders/list?bucket=apr-eligible"
+        />
+        <StatCard
+          label={"Eligible — Sep (" + taxYear + ")"}
+          value={sepEligible.length.toString()}
+          href="/admin/reminders/list?bucket=sep-eligible"
+        />
       </div>
 
       {/* Campaign controls */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
         <CampaignCard
           title="January reminder"
-          subtitle={`"Time to file your ${taxYear} Form 5472" · Cron: Jan 7, 14:00 UTC`}
+          subtitle={`"Time to file your ${taxYear} Form 5472" · Cron: Jan 12, 14:00 UTC`}
           eligibleCount={janEligible.length}
           campaign="january"
           taxYear={taxYear}
@@ -82,6 +94,20 @@ export default async function AdminRemindersPage() {
           subtitle={`"30 days until April 15 deadline" · Cron: Mar 15, 14:00 UTC`}
           eligibleCount={marEligible.length}
           campaign="march"
+          taxYear={taxYear}
+        />
+        <CampaignCard
+          title="April reminder"
+          subtitle="Original deadline has passed · Cron: Apr 22, 14:00 UTC"
+          eligibleCount={aprEligible.length}
+          campaign="april"
+          taxYear={taxYear}
+        />
+        <CampaignCard
+          title="September reminder"
+          subtitle="Extended deadline is coming up · Cron: Sep 15, 14:00 UTC"
+          eligibleCount={sepEligible.length}
+          campaign="september"
           taxYear={taxYear}
         />
       </div>
@@ -166,7 +192,7 @@ function CampaignCard({
   title: string;
   subtitle: string;
   eligibleCount: number;
-  campaign: "january" | "march";
+  campaign: Campaign;
   taxYear: number;
 }) {
   return (

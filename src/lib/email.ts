@@ -9,7 +9,7 @@ import { claimTrustpilotInvite, trustpilotInvite } from "@/lib/trustpilotInvite"
 
 import { formatUsd } from "@/lib/utils";
 import { multiYearAddonCents, PARTNER_DISCOUNT_PER_ITEM_CENTS, partnerTotalPriceCents, tierInfo, totalPriceCents, type Tier } from "@/lib/pricing";
-import { effectiveDueDateUtc, filingDueDateUtc, formatDueDate } from "@/lib/schemas";
+import { effectiveDueDateUtc, filingDueDateUtc, formatDueDate, isExtensionValid } from "@/lib/schemas";
 import type { EmailBrand } from "@/lib/partnerBrand";
 import { partnerClientRoute, redirectForPartner, type PartnerClientRoute } from "@/lib/partner/clientMail";
 import { formLabel } from "@/lib/applicationSignature";
@@ -1638,7 +1638,8 @@ type ReminderArgs = {
   locale?: string | null;
   email: string;
   taxYearToFile: number; // e.g. 2025 if reminding in January 2026 about the 2025 tax year
-  previousLlcNames: string[]; // distinct LLCs the customer has filed for before
+  previousLlcNames: string[]; // distinct LLC names from prior paid orders
+  extensionTransmittedAt?: Date;
   startLink: string; // CTA to start a new filing
   unsubscribeUrl: string;
 };
@@ -1706,7 +1707,6 @@ export async function sendMarchReminderEmail(args: ReminderArgs) {
   const bodyHtml = `
     <p style="margin:0 0 16px;color:${EMAIL_STYLES.subtle};line-height:1.6;font-size:15px;">${t("marchReminder.bodyHtml", { tag0: "<strong>", tag1: "</strong>", tag2: "<strong>", tag3: "</strong>", v1: taxYearToFile, v2: escapeHtml(llcLine), v3: deadline })}</p>
     <div style="background:${EMAIL_STYLES.redBg};border:1px solid ${EMAIL_STYLES.redBorder};border-radius:8px;padding:14px 18px;margin:0 0 20px;color:${EMAIL_STYLES.redDark};font-size:14px;line-height:1.5;">${t("marchReminder.bodyHtml2", { tag0: "<strong>", tag1: "</strong>" })}</div>
-    <p style="margin:0 0 24px;color:${EMAIL_STYLES.subtle};line-height:1.6;font-size:15px;">${t("marchReminder.bodyHtml3")}</p>
   `;
 
   return sendEmail({
@@ -1723,6 +1723,70 @@ export async function sendMarchReminderEmail(args: ReminderArgs) {
       salutation: t("marchReminder.salutation"),
       bodyHtml,
       cta: { label: t("marchReminder.label", { v0: taxYearToFile }), url: startLink },
+      unsubscribeUrl,
+    }),
+    headers: {
+      "List-Unsubscribe": `<${unsubscribeUrl}>`,
+      "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+    },
+  });
+}
+
+export async function sendAprilReminderEmail(args: ReminderArgs) {
+  return sendDeadlineReminderEmail(args, "april", filingDueDateUtc(args.taxYearToFile));
+}
+
+export async function sendSeptemberReminderEmail(args: ReminderArgs) {
+  const { taxYearToFile, extensionTransmittedAt } = args;
+  if (!extensionTransmittedAt) throw new Error("September reminder requires an extension delivery date");
+  const extension = { filed: "yes", transmittedAt: extensionTransmittedAt };
+  if (!isExtensionValid(taxYearToFile, null, extension)) {
+    throw new Error("september reminder needs a valid extension");
+  }
+  const deadline = effectiveDueDateUtc(taxYearToFile, null, extension);
+  return sendDeadlineReminderEmail(args, "september", deadline);
+}
+
+function sendDeadlineReminderEmail(args: ReminderArgs, campaign: "april" | "september", dueDateUtc: number) {
+  const { locale, email, taxYearToFile, previousLlcNames, startLink, unsubscribeUrl } = args;
+  const t = safeEmailTranslator(locale);
+  const key = `${campaign}Reminder`;
+  const deadline = emailDate(formatDueDate(dueDateUtc), locale);
+  const llcLine =
+    previousLlcNames.length === 0
+      ? t(`${key}.llcLine2`)
+      : previousLlcNames.length === 1
+        ? previousLlcNames[0]
+        : t(`${key}.llcLine`, { v0: previousLlcNames.slice(0, -1).join(", "), v1: previousLlcNames[previousLlcNames.length - 1] });
+
+  const body = (llc: string) => t(`${key}.body`, { v0: taxYearToFile, v1: llc, v2: deadline });
+  const callout = t(`${key}.callout`);
+  const closing = campaign === "april" ? t("aprilReminder.closing") : "";
+  const label = t(`${key}.label`, { v0: taxYearToFile });
+  const bodyHtml = `
+    <p style="margin:0 0 16px;color:${EMAIL_STYLES.subtle};line-height:1.6;font-size:15px;">${body(escapeHtml(llcLine))}</p>
+    <div style="background:${EMAIL_STYLES.bg};border:1px solid ${EMAIL_STYLES.border};border-radius:8px;padding:14px 18px;margin:0 0 20px;color:${EMAIL_STYLES.slate};font-size:14px;line-height:1.5;">${callout}</div>
+    ${closing ? `<p style="margin:0 0 24px;color:${EMAIL_STYLES.subtle};line-height:1.6;font-size:15px;">${closing}</p>` : ""}
+  `;
+
+  return sendEmail({
+    log: { kind: `${campaign}_reminder` },
+    to: email,
+    subject: t(`${key}.subject`, { v0: taxYearToFile, v1: deadline }),
+    text: [
+      body(llcLine),
+      callout,
+      ...(closing ? [closing] : []),
+      `${label}: ${startLink}`,
+      t(`${key}.text2`).trimEnd(),
+      t(`${key}.text`, { v0: unsubscribeUrl }),
+    ].join("\n\n"),
+    html: customerShell({
+      locale,
+      heading: t(`${key}.heading`, { v0: taxYearToFile }),
+      salutation: t(`${key}.salutation`),
+      bodyHtml,
+      cta: { label, url: startLink },
       unsubscribeUrl,
     }),
     headers: {
