@@ -9,6 +9,7 @@ import { SPEAKABLE, breadcrumbList, organizationNode, pageMeta } from "@/lib/seo
 import { seoTitle } from "@/lib/seo-title";
 import { TIERS } from "@/lib/pricing";
 import { formatPrice } from "@/lib/utils";
+import { rateFor } from "@/lib/tools/exchange-rates/convert";
 import {
   EXCHANGE_RATES,
   FORM_5472_INSTRUCTIONS_URL,
@@ -22,8 +23,9 @@ import { ExchangeRateConverter } from "./ExchangeRateConverter";
 
 const PAGE_PATH = "/irs-yearly-average-exchange-rates";
 const PAGE_TITLE = "IRS Yearly Average Currency Exchange Rates";
+const [latestYear, previousYear] = YEARS;
 const PAGE_DESCRIPTION =
-  "Look up IRS yearly average currency exchange rates for 2025, 2024 and earlier years. Use the free calculator to convert foreign currency to U.S. dollars.";
+  `Look up IRS yearly average currency exchange rates for ${latestYear}, ${previousYear} and earlier years. Use the free calculator to convert foreign currency to U.S. dollars.`;
 
 // This tool's own content freshness date, separate from the site-wide
 // CONTENT_LAST_REVIEWED constant in src/lib/seo.ts — the rate data was
@@ -150,25 +152,34 @@ function Hero() {
 }
 
 function RatesTable() {
+  const latestCadRate = rateFor("CAD", latestYear);
+  const previousCadRate = rateFor("CAD", previousYear);
+
   return (
     <section id="full-table" className="border-b border-slate-100 bg-paper py-16">
       <div className="mx-auto max-w-6xl px-6">
         <div className="max-w-3xl">
           <h2 className="font-serif text-3xl font-semibold tracking-tight text-ink">
-            What are the IRS yearly average currency exchange rates for 2025?
+            What are the IRS yearly average currency exchange rates for {latestYear}?
           </h2>
           <p className="mt-4 text-sm leading-relaxed text-slate-600">
-            The 2025 IRS yearly averages give the units of each listed currency
-            per U.S. dollar. For example, the{" "}
-            <a
-              href={SOURCE_URL}
-              className="font-medium text-accent underline underline-offset-4 hover:no-underline"
-            >
-              IRS exchange-rate table
-            </a>{" "}
-            lists 1.398 Canadian dollars per U.S. dollar for 2025 and 1.370 for
-            2024. To convert to U.S. dollars, divide the foreign-currency amount
-            by the rate for that currency and year.
+            The {latestYear} IRS yearly averages give the units of each listed currency
+            per U.S. dollar.{" "}
+            {latestCadRate !== null && previousCadRate !== null && (
+              <>
+                For example, the{" "}
+                <a
+                  href={SOURCE_URL}
+                  className="font-medium text-accent underline underline-offset-4 hover:no-underline"
+                >
+                  IRS exchange-rate table
+                </a>{" "}
+                lists {latestCadRate.toFixed(3)} Canadian dollars per U.S. dollar
+                for {latestYear} and {previousCadRate.toFixed(3)} for {previousYear}.{" "}
+              </>
+            )}
+            To convert to U.S. dollars, divide the foreign-currency amount by
+            the rate for that currency and year.
           </p>
           <p className="mt-8 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-accent">
             Full table

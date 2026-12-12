@@ -34,11 +34,7 @@ const nextConfig = {
   },
   async redirects() {
     return [
-      // Let the Markdown handler return 404 for localized paths.
-      ...buildI18nRedirects().map(({ source, ...redirect }) => ({
-        ...redirect,
-        source: source.replace("/:path*", "/:path((?!.*\\.md/?$)[^/]+)*"),
-      })),
+      ...buildI18nRedirects(),
       // 2026-11-03: November blog slugs shortened to the 75-char URL limit (blog-slug-length.test.ts).
       { source: "/blog/form-1120x-foreign-owned-llc-amended-return", destination: "/blog/form-1120x-foreign-owned-llc", permanent: true },
       { source: "/blog/delaware-llc-annual-tax-2027-foreign-owner", destination: "/blog/delaware-llc-annual-tax-2027", permanent: true },
