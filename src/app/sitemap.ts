@@ -29,7 +29,7 @@ export const revalidate = 60;
 // Bump a page's date here ONLY when its visible content really changes.
 // Tool pages read the "last reviewed" constant their page already displays.
 const STATIC_PAGE_UPDATED: Record<string, string> = {
-  "/": "2026-09-30",
+  "/": "2026-12-13",
   "/pricing": "2026-12-12",
   "/faq": FAQ_LAST_REVIEWED,
   "/ein": "2026-09-14",

@@ -9,6 +9,7 @@ import { getLandingPage, LANDING_PAGES, type LandingTable } from "@/lib/landing-
 import { CONTINUATION_GRACE_DAYS, CONTINUATION_PER_PERIOD_CENTS, PENALTY_PER_FORM_CENTS } from "@/lib/penalty";
 import {
   COMPARISON_UPDATED,
+  COMPARISON_UPDATED_LABEL,
   FILING_SCOPE,
   PRICES_CHECKED_ON,
   UNVERIFIED_PROVIDERS,
@@ -464,6 +465,8 @@ function buildLandingDocument(page: (typeof LANDING_PAGES)[number]): string {
       const markdownBody = isInstructions
         ? body.replace("name, US address, EIN", "name, address, EIN")
           .replace("legal name, EIN, and US address", "legal name, EIN, and address")
+          .replace("Forgetting to attach pro forma Form 1120 — Form 5472", "Forgetting to attach Form 5472 to a pro forma Form 1120 — Form 5472")
+          .replace("Using a US address on Part I that can't receive mail", "Using an address on Part I that can't receive mail")
         : body;
       const text = `## ${heading}\n\n${stripHtml(markdownBody)}`;
       return table && MARKDOWN_LANDING_PATHS.includes(`/${page.slug}`)
@@ -541,7 +544,7 @@ function buildPriceComparisonDocument(): string {
 Source: ${SITE_URL}/compare/form-5472-filing-services
 Last reviewed: ${PRICES_CHECKED_ON}`,
     `${SITE_NAME}'s survey of providers' own pages, checked ${PRICES_CHECKED_ON}: published prices for one year of Form 5472 with the pro forma Form 1120 run from ${usd(oneYear.min)} to ${usd(oneYear.max)} across ${oneYear.count} filing services and software tools, and formation providers' annual packages that include Form 5472 list ${usd(bundles.min)} to ${usd(bundles.max)} a year. Our own service is one of the rows. Prices change, so check each provider's page before relying on a figure.`,
-    `## ${FILING_SCOPE.question}\n\n${FILING_SCOPE.answer}\n\n[Compare filing-only preparation](${SITE_URL}/services/form-5472-filing-service) · Guide updated ${COMPARISON_UPDATED}`,
+    `## ${FILING_SCOPE.question}\n\n${FILING_SCOPE.answer}\n\n[Compare filing-only preparation](${SITE_URL}/services/form-5472-filing-service) · Guide updated ${COMPARISON_UPDATED_LABEL}`,
     `## Published one-year prices, lowest first
 
 ${priced.join("\n")}`,
