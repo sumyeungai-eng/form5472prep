@@ -25,9 +25,9 @@ export function orderAlertText(order: OrderAlert): string {
   ].join("\n");
 }
 
-// false tells the webhook to request a Stripe retry AFTER normal fulfillment.
+// false lets the caller retry the notification independently of payment.
 // Never log fetch errors or Telegram bodies: they can contain the bot token.
-export async function deliverOrderAlert(order: OrderAlert): Promise<boolean> {
+export async function deliverOrderAlert(order: OrderAlert, signal?: AbortSignal): Promise<boolean> {
   const token = process.env.TELEGRAM_BOT_TOKEN;
   const chatId = process.env.TELEGRAM_CHAT_ID;
   if (!token || !chatId) return true;
@@ -44,11 +44,13 @@ export async function deliverOrderAlert(order: OrderAlert): Promise<boolean> {
       data: { leaseUntil },
     });
     if (!claim.count) return false;
+    signal?.throwIfAborted();
+    const timeout = AbortSignal.timeout(8_000);
     const response = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ chat_id: chatId, text: orderAlertText(order), link_preview_options: { is_disabled: true } }),
-      signal: AbortSignal.timeout(8_000),
+      signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
       cache: "no-store",
     });
     const result = await response.json() as { ok?: boolean };
@@ -74,17 +76,19 @@ export async function deliverOrderAlert(order: OrderAlert): Promise<boolean> {
 // Best-effort one-off ops alert (e.g. a Form 7004 fax outcome). The caller's
 // own atomic claim makes it exactly-once; never throws, never logs the error
 // (it can contain the bot token).
-export async function sendAdminTelegram(lines: string[]): Promise<boolean> {
+export async function sendAdminTelegram(lines: string[], signal?: AbortSignal): Promise<boolean> {
   const token = process.env.TELEGRAM_BOT_TOKEN;
   const chatId = process.env.TELEGRAM_CHAT_ID;
   if (!token || !chatId) return false;
   try {
     const text = lines.map(line).join("\n");
+    signal?.throwIfAborted();
+    const timeout = AbortSignal.timeout(8_000);
     const response = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ chat_id: chatId, text, link_preview_options: { is_disabled: true } }),
-      signal: AbortSignal.timeout(8_000),
+      signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
       cache: "no-store",
     });
     return response.ok;

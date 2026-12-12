@@ -9,27 +9,46 @@ import {
 import { env } from "@/lib/env";
 import { makeMagicLink } from "@/lib/magicLink";
 import { prisma } from "@/lib/prisma";
+import type { ApplicationType, PaymentMail } from "@/lib/outbox/tasks";
 
-export async function notifyApplicationPaid(type: "ein" | "itin" | "extension", applicationId: string): Promise<void> {
+export async function notifyApplicationPaid(
+  type: ApplicationType,
+  applicationId: string,
+  recipient: "admin" | "customer",
+  idempotencyKey: string,
+  payment: PaymentMail,
+  signal: AbortSignal,
+): Promise<"mail_recipient_changed" | "mail_recipient_missing" | void> {
+  const where = { id: applicationId };
+  const email = payment.recipientEmail;
+  if (!email) return "mail_recipient_missing";
+  const common = { idempotencyKey, email, signal, currency: payment.currency, amountPaidCents: payment.amountCents };
+  const admin = { ...common, adminEmail: env.adminEmail };
+  const ownerChanged = (ownerId: string | null) => ownerId !== payment.recipientUserId;
+
   if (type === "extension") {
-    await notifyExtensionPaid(applicationId);
+    const app = await prisma.extensionApplication.findUnique({ where });
+    if (!app) throw new Error("Application missing");
+    // Form 7004 has no portal page. The email carries the next steps.
+    if (recipient === "admin") {
+      await sendExtensionApplicationAdminEmail({ ...app, ...admin });
+    } else {
+      if (ownerChanged(app.userId)) return "mail_recipient_changed";
+      await sendExtensionApplicationConfirmationEmail({
+        ...common, fullName: app.fullName, llcName: app.llcName, taxYear: app.taxYear,
+      });
+    }
     return;
   }
-  if (type === "ein") {
-    const app = await prisma.einApplication.findUnique({
-      where: { id: applicationId },
-      include: { user: true },
-    });
-    if (!app) {
-      console.error("[applicationNotifications] EIN application not found", { applicationId });
-      return;
-    }
 
-    try {
+  const include = { user: true } as const;
+  if (type === "ein") {
+    const app = await prisma.einApplication.findUnique({ where, include });
+    if (!app) throw new Error("Application missing");
+    if (recipient === "admin") {
       await sendEinApplicationAdminEmail({
-        adminEmail: env.adminEmail,
+        ...admin,
         fullName: app.fullName,
-        email: app.email,
         phone: app.phone ?? undefined,
         llcName: app.llcName,
         llcState: app.llcState ?? undefined,
@@ -44,46 +63,24 @@ export async function notifyApplicationPaid(type: "ein" | "itin" | "extension", 
         ownerCitizenship: app.ownerCitizenship ?? undefined,
         ownerResidence: app.ownerResidence ?? undefined,
         notes: app.notes ?? undefined,
-        amountPaidCents: app.amountPaid,
       });
-    } catch (err) {
-      console.error("[applicationNotifications] EIN admin email failed", err);
-    }
-
-    if (!app.user) {
-      console.error("[applicationNotifications] EIN confirmation email skipped; user missing", { applicationId });
-      return;
-    }
-
-    try {
+    } else {
+      if (ownerChanged(app.userId)) return "mail_recipient_changed";
+      if (!app.user) return "mail_recipient_missing";
       await sendEinApplicationConfirmationEmail({
-        locale: app.user?.locale,
-        email: app.email,
-        fullName: app.fullName,
-        llcName: app.llcName,
-        amountPaidCents: app.amountPaid ?? 0,
-        portalLink: makeMagicLink(app.user.id),
+        ...common, locale: app.user.locale, fullName: app.fullName,
+        llcName: app.llcName, portalLink: makeMagicLink(app.user.id),
       });
-    } catch (err) {
-      console.error("[applicationNotifications] EIN confirmation email failed", err);
     }
     return;
   }
 
-  const app = await prisma.itinApplication.findUnique({
-    where: { id: applicationId },
-    include: { user: true },
-  });
-  if (!app) {
-    console.error("[applicationNotifications] ITIN application not found", { applicationId });
-    return;
-  }
-
-  try {
+  const app = await prisma.itinApplication.findUnique({ where, include });
+  if (!app) throw new Error("Application missing");
+  if (recipient === "admin") {
     await sendItinApplicationAdminEmail({
-      adminEmail: env.adminEmail,
+      ...admin,
       fullName: app.fullName,
-      email: app.email,
       phone: app.phone ?? undefined,
       dateOfBirth: app.dateOfBirth ?? undefined,
       countryOfBirth: app.countryOfBirth ?? undefined,
@@ -95,56 +92,12 @@ export async function notifyApplicationPaid(type: "ein" | "itin" | "extension", 
       passportNumber: app.passportNumber ?? undefined,
       passportExpiry: app.passportExpiry ?? undefined,
       notes: app.notes ?? undefined,
-      amountPaidCents: app.amountPaid,
     });
-  } catch (err) {
-    console.error("[applicationNotifications] ITIN admin email failed", err);
-  }
-
-  if (!app.user) {
-    console.error("[applicationNotifications] ITIN confirmation email skipped; user missing", { applicationId });
-    return;
-  }
-
-  try {
+  } else {
+    if (ownerChanged(app.userId)) return "mail_recipient_changed";
+    if (!app.user) return "mail_recipient_missing";
     await sendItinApplicationConfirmationEmail({
-      locale: app.user?.locale,
-      email: app.email,
-      fullName: app.fullName,
-      amountPaidCents: app.amountPaid ?? 0,
-      portalLink: makeMagicLink(app.user.id),
+      ...common, locale: app.user.locale, fullName: app.fullName, portalLink: makeMagicLink(app.user.id),
     });
-  } catch (err) {
-    console.error("[applicationNotifications] ITIN confirmation email failed", err);
-  }
-}
-
-// Form 7004 orders have no customer portal page yet (v1): the confirmation
-// email carries the next steps and staff email the fax confirmation later.
-async function notifyExtensionPaid(applicationId: string): Promise<void> {
-  const app = await prisma.extensionApplication.findUnique({ where: { id: applicationId } });
-  if (!app) {
-    console.error("[applicationNotifications] Form 7004 order not found", { applicationId });
-    return;
-  }
-
-  try {
-    await sendExtensionApplicationAdminEmail({ ...app, adminEmail: env.adminEmail, amountPaidCents: app.amountPaid });
-  } catch (err) {
-    console.error("[applicationNotifications] Form 7004 admin email failed", err);
-  }
-
-  try {
-    // This webhook path has no loaded User. Keep English rather than adding
-    // a locale lookup to payment fulfillment.
-    await sendExtensionApplicationConfirmationEmail({
-      email: app.email,
-      fullName: app.fullName,
-      llcName: app.llcName,
-      taxYear: app.taxYear,
-      amountPaidCents: app.amountPaid,
-    });
-  } catch (err) {
-    console.error("[applicationNotifications] Form 7004 confirmation email failed", err);
   }
 }

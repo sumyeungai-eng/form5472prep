@@ -123,9 +123,13 @@ export function postToApns(
   jwt: string,
   body: string,
   timeoutMs: number = APNS_REQUEST_TIMEOUT_MS,
+  signal?: AbortSignal,
 ): Promise<ApnsResponse> {
   return new Promise((resolve, reject) => {
+    signal?.throwIfAborted();
     const controller = new AbortController();
+    const abort = () => controller.abort();
+    signal?.addEventListener("abort", abort, { once: true });
     let settled = false;
     let client: http2.ClientHttp2Session | undefined;
 
@@ -136,6 +140,7 @@ export function postToApns(
       if (settled) return;
       settled = true;
       clearTimeout(timer);
+      signal?.removeEventListener("abort", abort);
       try {
         if (hard) client?.destroy();
         else client?.close();
@@ -220,6 +225,7 @@ export function dedupePushDevices(
 
 type SendOptions = {
   timeoutMs?: number;
+  signal?: AbortSignal;
   post?: typeof postToApns;
 };
 
@@ -251,6 +257,7 @@ export async function sendAdminPush(
         apnsEnvironment: true,
       },
     });
+    options.signal?.throwIfAborted();
     const devices = dedupePushDevices(rows);
     if (devices.length === 0) return { sent: 0, skipped: false };
 
@@ -267,7 +274,7 @@ export async function sendAdminPush(
             : "api.push.apple.com";
         let response: ApnsResponse;
         try {
-          response = await post(host, device.apnsToken, jwt, body, timeoutMs);
+          response = await post(host, device.apnsToken, jwt, body, timeoutMs, ...(options.signal ? [options.signal] : []));
         } catch (error) {
           console.error(
             `[apns] push failed for device ${device.id}: ${error instanceof Error ? error.message : "unknown error"}`,

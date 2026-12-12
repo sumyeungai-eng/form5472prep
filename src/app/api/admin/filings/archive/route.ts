@@ -40,7 +40,7 @@ export async function POST(req: Request) {
     for (const f of eligible) {
       const res = await tx.filing.updateMany({
         where: archive
-          ? { id: f.id, adminHidden: false, status: { in: [...ARCHIVABLE_STATUSES] } }
+          ? { id: f.id, adminHidden: false, status: f.status }
           : { id: f.id, adminHidden: true },
         data: { adminHidden: archive },
       });

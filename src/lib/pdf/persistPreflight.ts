@@ -13,12 +13,13 @@ export type PersistedPackageRecord = {
 // P0-3 snapshot: one FilingChangeLog row per verbatim RCS in a package whose
 // bytes were STORED under `artifactKey` (never for in-memory pre-flight runs).
 // The field name deliberately does not start with "year:": a snapshot is not a
-// package-data change and must not make pre-flight stale. Never throws: it runs
-// on the payment path; a failed write is logged, the payment is not undone.
+// package-data change and must not make pre-flight stale. An outbox transaction
+// rolls back publication on failure. Other callers keep the best-effort audit.
 export async function logVerbatimSnapshots(
   filingId: string,
   artifactKey: string,
   record: PersistedPackageRecord,
+  tx?: Prisma.TransactionClient,
 ): Promise<number> {
   const rows = (record.taxYears ?? []).flatMap((year) => {
     const verbatim = year.rcs?.verbatim;
@@ -41,6 +42,7 @@ export async function logVerbatimSnapshots(
     ];
   });
   if (rows.length === 0) return 0;
+  if (tx) return (await tx.filingChangeLog.createMany({ data: rows })).count;
   try {
     await prisma.filingChangeLog.createMany({ data: rows });
   } catch (err) {
@@ -82,24 +84,46 @@ export const CLEARED_PREFLIGHT_OVERRIDE = {
 // the old one, and an override recorded for an earlier package never carries
 // over. `data` holds the caller's other columns for the same single update
 // (generatedPdfKey, status, review reset, ...).
-export async function persistNewPackagePreflight(opts: {
+type PersistPackageOptions = {
   filingId: string;
   preflight: PreflightResult;
   record: PersistedPackageRecord;
-  data?: Prisma.FilingUpdateInput;
   checkedAt?: Date;
-}): Promise<void> {
+};
+
+type UnconditionalPackageOptions = PersistPackageOptions & { data?: Prisma.FilingUpdateInput };
+type ConditionalPackageOptions = PersistPackageOptions & {
+  data: Prisma.FilingUpdateManyMutationInput;
+  expect: Prisma.FilingWhereInput;
+  tx: Prisma.TransactionClient;
+};
+
+export function persistNewPackagePreflight(opts: UnconditionalPackageOptions): Promise<void>;
+export function persistNewPackagePreflight(opts: ConditionalPackageOptions): Promise<boolean>;
+export async function persistNewPackagePreflight(
+  opts: UnconditionalPackageOptions | ConditionalPackageOptions,
+): Promise<void | boolean> {
+  const columns = {
+    ...preflightResultColumns(opts.preflight, opts.checkedAt),
+    ...CLEARED_PREFLIGHT_OVERRIDE,
+    // Release gate: this pre-flight ran on the bytes stored under this key.
+    ...(typeof opts.data?.generatedPdfKey === "string" ? { preflightPdfKey: opts.data.generatedPdfKey } : {}),
+    generatorVersion: opts.record.generatorVersion,
+    generatorCommit: opts.record.commit,
+  };
+  if ("expect" in opts) {
+    const { count } = await opts.tx.filing.updateMany({
+      where: { id: opts.filingId, ...opts.expect },
+      data: { ...opts.data, ...columns },
+    });
+    if (count === 1 && typeof opts.data.generatedPdfKey === "string") {
+      await logVerbatimSnapshots(opts.filingId, opts.data.generatedPdfKey, opts.record, opts.tx);
+    }
+    return count === 1;
+  }
   await prisma.filing.update({
     where: { id: opts.filingId },
-    data: {
-      ...(opts.data ?? {}),
-      ...preflightResultColumns(opts.preflight, opts.checkedAt),
-      ...CLEARED_PREFLIGHT_OVERRIDE,
-      // Release gate: this pre-flight ran on the bytes stored under this key.
-      ...(typeof opts.data?.generatedPdfKey === "string" ? { preflightPdfKey: opts.data.generatedPdfKey } : {}),
-      generatorVersion: opts.record.generatorVersion,
-      generatorCommit: opts.record.commit,
-    },
+    data: { ...opts.data, ...columns },
     select: { id: true },
   });
   if (typeof opts.data?.generatedPdfKey === "string") {

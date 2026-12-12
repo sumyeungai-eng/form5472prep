@@ -7,11 +7,11 @@ import { claimTrustpilotInvite, trustpilotInvite } from "@/lib/trustpilotInvite"
 //
 // Get a key at https://resend.com — free tier sends 3,000/month.
 
-import { formatUsd } from "@/lib/utils";
+import { formatPaymentAmount, formatUsd } from "@/lib/utils";
 import { multiYearAddonCents, PARTNER_DISCOUNT_PER_ITEM_CENTS, partnerTotalPriceCents, tierInfo, totalPriceCents, type Tier } from "@/lib/pricing";
 import { effectiveDueDateUtc, filingDueDateUtc, formatDueDate, isExtensionValid } from "@/lib/schemas";
 import type { EmailBrand } from "@/lib/partnerBrand";
-import { partnerClientRoute, redirectForPartner, type PartnerClientRoute } from "@/lib/partner/clientMail";
+import { partnerClientRoute, redirectForPartner, type ExpectedFilingRecipient } from "@/lib/partner/clientMail";
 import { formLabel } from "@/lib/applicationSignature";
 import { env } from "@/lib/env";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -78,7 +78,7 @@ type SendAttachment = {
 // Audit-trail tag for the EmailLog row sendEmail() writes after every Resend
 // call. `kind` names the email ("fax_delivered", "order_confirmation", ...);
 // `filingId` ties it to a filing so the admin filing page can list it.
-export type EmailLogTag = { kind: string; filingId?: string | null };
+export type EmailLogTag = { kind: string; filingId?: string | null; idempotencyKey?: string };
 
 type SendArgs = {
   to: string;
@@ -91,6 +91,13 @@ type SendArgs = {
   headers?: Record<string, string>;
   fromName?: string;
   log?: EmailLogTag;
+  signal?: AbortSignal;
+  expectedRecipient?: ExpectedFilingRecipient;
+  staffResendUserId?: string;
+};
+
+type FilingMailDelivery = Pick<SendArgs, "signal" | "expectedRecipient" | "staffResendUserId"> & {
+  idempotencyKey?: string;
 };
 
 // How long a (best-effort) EmailLog write may hold up the caller after the
@@ -109,13 +116,15 @@ async function recordEmailLog(entry: {
   status: "sent" | "failed" | "dropped";
   resendId?: string | null;
   error?: string | null;
+  staffResend?: { userId: string; email: string };
 }): Promise<void> {
   try {
     const { prisma } = await import("@/lib/prisma");
-    const insert = (filingId: string | null) =>
+    const insert = (filingId: string | null, idempotencyKey?: string) =>
       prisma.emailLog.create({
         data: {
           kind: entry.log?.kind || "other",
+          ...(idempotencyKey ? { idempotencyKey } : {}),
           filingId,
           to: entry.to,
           subject: entry.subject,
@@ -128,17 +137,39 @@ async function recordEmailLog(entry: {
     const filingId = entry.log?.filingId ?? null;
     // A filingId that isn't a real Filing (e.g. the admin test-email route's
     // "sample") fails the foreign key (P2003): keep the audit row, unlinked.
-    const write = insert(filingId).catch((err: unknown) => {
-      if (filingId && (err as { code?: unknown } | null)?.code === "P2003") return insert(null);
-      throw err;
-    });
+    const write = async () => {
+      let idempotencyKey = entry.log?.idempotencyKey;
+      // Staff resends always attempt delivery. A successful resend can also
+      // satisfy the queued send for the same filing and recorded recipient.
+      if (entry.staffResend && filingId && !idempotencyKey) {
+        const kind = entry.log?.kind === "magic_link" ? "filing.magic_link_email" : "filing.order_confirmation_email";
+        const task = await prisma.outboxTask.findFirst({
+          where: {
+            filingId, kind, status: { in: ["PENDING", "LEASED"] },
+            AND: [
+              { payload: { path: ["recipientUserId"], equals: entry.staffResend.userId } },
+              { payload: { path: ["recipientEmail"], equals: entry.staffResend.email } },
+            ],
+          },
+          select: { dedupeKey: true },
+        }).catch(() => {
+          console.warn("[email] Could not match staff resend to an outbox task");
+          return null;
+        });
+        idempotencyKey = task?.dedupeKey;
+      }
+      return insert(filingId, idempotencyKey).catch((err: unknown) => {
+        if (filingId && (err as { code?: unknown } | null)?.code === "P2003") return insert(null, idempotencyKey);
+        throw err;
+      });
+    };
     let timer: ReturnType<typeof setTimeout> | undefined;
     const timeout = new Promise<never>((_, reject) => {
       timer = setTimeout(() => reject(new Error("EmailLog write timed out")), EMAIL_LOG_TIMEOUT_MS);
       if (typeof timer === "object" && timer && "unref" in timer) timer.unref();
     });
     try {
-      await Promise.race([write, timeout]);
+      await Promise.race([write(), timeout]);
     } finally {
       if (timer) clearTimeout(timer);
     }
@@ -174,10 +205,28 @@ export function singleLineSubject(subject: string): string {
   return flat.length > 250 ? `${flat.slice(0, 249).trimEnd()}…` : flat;
 }
 
-export async function sendEmail({ to, subject: rawSubject, html, text, replyTo, bcc, attachments, headers, fromName, log }: SendArgs) {
+export async function emailAlreadyHandled(idempotencyKey: string): Promise<boolean> {
+  const { prisma } = await import("@/lib/prisma");
+  return !!await prisma.emailLog.findFirst({
+    where: { idempotencyKey, status: { not: "failed" } },
+    select: { id: true },
+  });
+}
+
+export async function sendEmail({ to, subject: rawSubject, html, text, replyTo, bcc, attachments, headers, fromName, log, signal, expectedRecipient, staffResendUserId }: SendArgs) {
+  signal?.throwIfAborted();
+  const staffResend = staffResendUserId ? { userId: staffResendUserId, email: to } : undefined;
   let subject = singleLineSubject(rawSubject);
   const previewDir = process.env.EMAIL_PREVIEW_DIR;
+  // Outbox mail is identified by its task's EmailLog key.
+  const idempotencyKey = log?.idempotencyKey;
+  const productionTask = !!idempotencyKey && process.env.VERCEL_ENV === "production";
+  const deliveryUnavailable = () => new Error("Outbox email requires live Resend delivery");
+  if (idempotencyKey && (!previewDir || productionTask) && await emailAlreadyHandled(idempotencyKey)) {
+    return { skipped: true };
+  }
   if (previewDir) {
+    if (productionTask) throw deliveryUnavailable();
     const slug = slugifySubject(subject);
     await mkdir(previewDir, { recursive: true });
     const htmlPath = join(previewDir, `${slug}.html`);
@@ -191,9 +240,9 @@ export async function sendEmail({ to, subject: rawSubject, html, text, replyTo, 
   }
 
   // Partner clients never get mail from us; see src/lib/partner/clientMail.ts.
-  let route: PartnerClientRoute | null = null;
+  let route: Awaited<ReturnType<typeof partnerClientRoute>>;
   try {
-    route = await partnerClientRoute(to, log);
+    route = await partnerClientRoute(to, log, expectedRecipient);
   } catch (err) {
     // Fail closed, like a Resend failure: callers already handle a throw, and
     // a partner's client must never receive our mail because a lookup failed.
@@ -201,6 +250,11 @@ export async function sendEmail({ to, subject: rawSubject, html, text, replyTo, 
     await recordEmailLog({ log, to, subject, status: "failed", error: failure.message });
     throw failure;
   }
+  signal?.throwIfAborted();
+  if (route === "recipient_changed") return { recipientChanged: true };
+  const apiKey = process.env.RESEND_API_KEY;
+  if (productionTask && !apiKey) throw deliveryUnavailable();
+  // Trustpilot invites never go to a partner's client (origin/main rule kept on merge).
   if (route && (route.action === "drop" || log?.kind === "trustpilot_invite")) {
     await recordEmailLog({ log, to, subject, status: "dropped" });
     return { dropped: true };
@@ -213,7 +267,6 @@ export async function sendEmail({ to, subject: rawSubject, html, text, replyTo, 
     fromName = undefined;
   }
 
-  const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
     console.log("\n[email stub — set RESEND_API_KEY to actually send]");
     console.log("  to:     ", to);
@@ -231,10 +284,12 @@ export async function sendEmail({ to, subject: rawSubject, html, text, replyTo, 
       a.contentType ?? (a.filename.toLowerCase().endsWith(".pdf") ? "application/pdf" : "application/octet-stream"),
   }));
 
+  signal?.throwIfAborted();
   let res: Response;
   try {
     res = await fetch("https://api.resend.com/emails", {
       method: "POST",
+      ...(signal ? { signal } : {}),
       headers: {
         Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
@@ -268,11 +323,12 @@ export async function sendEmail({ to, subject: rawSubject, html, text, replyTo, 
     throw failure;
   }
   const json = await res.json();
+  if (productionTask && (json?.sandbox === true || json?.preview === true)) throw deliveryUnavailable();
   const resendId =
     json && typeof json === "object" && typeof (json as { id?: unknown }).id === "string"
       ? (json as { id: string }).id
       : null;
-  await recordEmailLog({ log, to, subject, status: "sent", resendId });
+  await recordEmailLog({ log, to, subject, status: "sent", resendId, staffResend });
   return json;
 }
 
@@ -431,7 +487,8 @@ export async function sendMagicLinkEmail(
   brand?: EmailBrand,
   // Optional: ties the EmailLog audit row to the filing this link opens.
   filingId?: string | null,
-  locale?: string | null
+  locale?: string | null,
+  { idempotencyKey, signal, expectedRecipient, staffResendUserId }: FilingMailDelivery = {},
 ) {
   const t = safeEmailTranslator(locale);
   const heading = t("magicLink.heading");
@@ -441,7 +498,10 @@ export async function sendMagicLinkEmail(
     <p style="margin:0 0 24px;color:${EMAIL_STYLES.muted};font-size:13px;">${t("magicLink.bodyHtml2")}</p>`;
 
   return sendEmail({
-    log: { kind: "magic_link", filingId: filingId ?? null },
+    signal,
+    expectedRecipient,
+    staffResendUserId,
+    log: { kind: "magic_link", filingId: filingId ?? null, ...(idempotencyKey ? { idempotencyKey } : {}) },
     to: email,
     fromName: brand?.name,
     replyTo: brand?.replyTo,
@@ -531,7 +591,7 @@ type OrderSignatureInfo = {
   instruction: string;
 };
 
-type OrderConfirmationArgs = {
+type OrderConfirmationArgs = FilingMailDelivery & {
   locale?: string | null;
   email: string;
   recipientName?: string | null;
@@ -539,6 +599,7 @@ type OrderConfirmationArgs = {
   taxYears: number[];
   tier: Tier;
   amountPaidCents: number; // total paid (may or may not include fax fee)
+  currency?: string;
   faxService: boolean; // true = we fax it; false = customer self-faxes
   portalLink: string;
   receiptUrl?: string | null; // Stripe-hosted receipt
@@ -552,9 +613,8 @@ type OrderConfirmationArgs = {
   // billed at PREMIUM_TIERS so the email must show those values to match
   // what the customer was actually charged.
   funnelSource?: string | null;
-  // Filled package — if present, we attach the PDF and list signature
-  // locations directly in the email. If null/undefined, the email goes out
-  // without an attachment (e.g. PDF generation failed and will be retried).
+  // The paid confirmation has distinct copy for a package that was generated.
+  packageGenerated?: boolean;
   pdfBytes?: Uint8Array | null;
   pdfFilename?: string;
   signatures?: OrderSignatureInfo[];
@@ -641,7 +701,8 @@ export async function sendOrderConfirmationEmail(args: OrderConfirmationArgs) {
   const adjustmentLabel = adjustmentCents < 0 ? "Discount" : "Adjustment";
   const yearsLabel = taxYears.join(", ");
   const llcLine = llcName ?? t("orderConfirmation.llcLine");
-  const hasPdf = !!pdfBytes && pdfBytes.byteLength > 0;
+  const hasPdf = args.packageGenerated ?? (!!pdfBytes && pdfBytes.byteLength > 0);
+  const paidAmount = formatPaymentAmount(amountPaidCents, args.currency);
 
   // ----- Post-purchase sequencing -----
   // Deadline line, shown high in the email so the customer can sanity-check
@@ -711,7 +772,7 @@ export async function sendOrderConfirmationEmail(args: OrderConfirmationArgs) {
           <tr><td style="padding:4px 0;color:${EMAIL_STYLES.muted};">${t("orderConfirmation.bodyHtml5")}</td><td align="right" style="padding:4px 0;">${escapeHtml(tierLabel)} — ${tierPrice}</td></tr>
           ${faxFeeRowHtml}
           ${multiYearRowHtml}${adjustmentRowHtml}
-          <tr><td style="padding:10px 0 4px;border-top:1px solid ${EMAIL_STYLES.border};font-weight:600;">${t("orderConfirmation.bodyHtml6")}</td><td align="right" style="padding:10px 0 4px;border-top:1px solid ${EMAIL_STYLES.border};font-weight:600;">${formatUsd(amountPaidCents)}</td></tr>
+          <tr><td style="padding:10px 0 4px;border-top:1px solid ${EMAIL_STYLES.border};font-weight:600;">${t("orderConfirmation.bodyHtml6")}</td><td align="right" style="padding:10px 0 4px;border-top:1px solid ${EMAIL_STYLES.border};font-weight:600;">${paidAmount}</td></tr>
         </table>
       </td></tr>
     </table>
@@ -763,7 +824,10 @@ export async function sendOrderConfirmationEmail(args: OrderConfirmationArgs) {
     t("orderConfirmation.nextImportantText");
 
   return sendEmail({
-    log: { kind: "order_confirmation", filingId: args.filingId ?? null },
+    signal: args.signal,
+    expectedRecipient: args.expectedRecipient,
+    staffResendUserId: args.staffResendUserId,
+    log: { kind: "order_confirmation", filingId: args.filingId ?? null, ...(args.idempotencyKey ? { idempotencyKey: args.idempotencyKey } : {}) },
     to: email,
     fromName: brand?.name,
     replyTo: brand?.replyTo,
@@ -784,7 +848,7 @@ export async function sendOrderConfirmationEmail(args: OrderConfirmationArgs) {
       faxFeeTextLine +
       multiYearTextLine +
       (adjustmentCents !== 0 ? `${adjustmentLabel}: ${formatUsd(adjustmentCents)}\n` : "") +
-      t("orderConfirmation.text2", { v0: formatUsd(amountPaidCents) }) +
+      t("orderConfirmation.text2", { v0: paidAmount }) +
       "\n" +
       nextStepsText + "\n" +
       nextImportantText + "\n" +
@@ -1193,6 +1257,9 @@ export async function sendFaxDeliveredEmail(args: {
 // this fires; the admin can grab the PDF from the linked filing page once
 // generation completes.
 export async function sendNewOrderAdminEmail(args: {
+  idempotencyKey?: string;
+  currency?: string;
+  signal?: AbortSignal;
   adminEmail: string;
   customerEmail: string | null;
   llcName: string | null;
@@ -1219,10 +1286,11 @@ export async function sendNewOrderAdminEmail(args: {
   const yearsLabel = taxYears.join(", ") || "(none)";
   const llcLine = llcName ?? "(no LLC name)";
   const tierLabel = tierInfo(tier).label;
-  const amountLabel = isTestOrder ? "$0.00 (TEST ORDER)" : formatUsd(amountPaidCents);
+  const amountLabel = isTestOrder ? "$0.00 (TEST ORDER)" : formatPaymentAmount(amountPaidCents, args.currency);
 
   return sendEmail({
-    log: { kind: "admin_new_order", filingId },
+    signal: args.signal,
+    log: { kind: "admin_new_order", filingId, ...(args.idempotencyKey ? { idempotencyKey: args.idempotencyKey } : {}) },
     to: adminEmail,
     // Express orders carry an under-3-days ready-to-sign promise — flag them.
     subject: `${isTestOrder ? "[Test order]" : tier === "express" ? "[New order · EXPRESS under 3 days]" : "[New order]"} ${llcLine} (${yearsLabel})`,
@@ -1886,11 +1954,12 @@ type EinApplicationEmailArgs = {
   notes?: string;
 };
 
-export async function sendEinApplicationAdminEmail(args: EinApplicationEmailArgs & { adminEmail: string; amountPaidCents?: number }) {
+export async function sendEinApplicationAdminEmail(args: EinApplicationEmailArgs & { adminEmail: string; amountPaidCents?: number; idempotencyKey?: string; signal?: AbortSignal; currency?: string }) {
   const value = (input?: string | null, fallback = "(not provided)") => input || fallback;
-  const paymentText = args.amountPaidCents && args.amountPaidCents > 0 ? `Payment: ${formatUsd(args.amountPaidCents)} received` : null;
+  const paymentText = args.amountPaidCents && args.amountPaidCents > 0 ? `Payment: ${formatPaymentAmount(args.amountPaidCents, args.currency)} received` : null;
   return sendEmail({
-    log: { kind: "admin_ein_application" },
+    signal: args.signal,
+    log: { kind: "admin_ein_application", ...(args.idempotencyKey ? { idempotencyKey: args.idempotencyKey } : {}) },
     to: args.adminEmail,
     replyTo: args.email,
     subject: `${paymentText ? "[Paid] " : ""}[EIN Application] ${args.fullName} — ${args.llcName}`,
@@ -1921,7 +1990,7 @@ export async function sendEinApplicationAdminEmail(args: EinApplicationEmailArgs
       tag: "EIN application",
       heading: "New EIN application",
       rows: [
-        ...(paymentText ? [["Payment", `${formatUsd(args.amountPaidCents ?? 0)} received`] as [string, string]] : []),
+        ...(paymentText ? [["Payment", `${formatPaymentAmount(args.amountPaidCents ?? 0, args.currency)} received`] as [string, string]] : []),
         ["Name", args.fullName],
         ["Email", args.email],
         ["Phone", value(args.phone)],
@@ -1945,6 +2014,9 @@ export async function sendEinApplicationAdminEmail(args: EinApplicationEmailArgs
 }
 
 export async function sendEinApplicationConfirmationEmail(args: {
+  idempotencyKey?: string;
+  signal?: AbortSignal;
+  currency?: string;
   locale?: string | null;
   email: string;
   fullName: string;
@@ -1953,7 +2025,7 @@ export async function sendEinApplicationConfirmationEmail(args: {
   portalLink: string;
 }) {
   const t = safeEmailTranslator(args.locale);
-  const amount = formatUsd(args.amountPaidCents);
+  const amount = formatPaymentAmount(args.amountPaidCents, args.currency);
   const body = t("einApplicationConfirmation.body8", { v0: args.llcName, v1: amount }) +
     t("einApplicationConfirmation.body7") +
     t("einApplicationConfirmation.body6") +
@@ -1965,7 +2037,8 @@ export async function sendEinApplicationConfirmationEmail(args: {
     `${args.portalLink}\n\n` +
     t("einApplicationConfirmation.footnoteHtml");
   return sendEmail({
-    log: { kind: "ein_application_confirmation" },
+    signal: args.signal,
+    log: { kind: "ein_application_confirmation", ...(args.idempotencyKey ? { idempotencyKey: args.idempotencyKey } : {}) },
     to: args.email,
     subject: t("einApplicationConfirmation.subject", { v0: args.llcName }),
     text: customerText(args.fullName, body, undefined, undefined, args.locale),
@@ -2005,11 +2078,12 @@ type ItinApplicationEmailArgs = {
   notes?: string;
 };
 
-export async function sendItinApplicationAdminEmail(args: ItinApplicationEmailArgs & { adminEmail: string; amountPaidCents?: number }) {
+export async function sendItinApplicationAdminEmail(args: ItinApplicationEmailArgs & { adminEmail: string; amountPaidCents?: number; idempotencyKey?: string; signal?: AbortSignal; currency?: string }) {
   const value = (input?: string, fallback = "(not provided)") => input || fallback;
-  const paymentText = args.amountPaidCents && args.amountPaidCents > 0 ? `Payment: ${formatUsd(args.amountPaidCents)} received` : null;
+  const paymentText = args.amountPaidCents && args.amountPaidCents > 0 ? `Payment: ${formatPaymentAmount(args.amountPaidCents, args.currency)} received` : null;
   return sendEmail({
-    log: { kind: "admin_itin_application" },
+    signal: args.signal,
+    log: { kind: "admin_itin_application", ...(args.idempotencyKey ? { idempotencyKey: args.idempotencyKey } : {}) },
     to: args.adminEmail,
     replyTo: args.email,
     subject: `${paymentText ? "[Paid] " : ""}[ITIN Application] ${args.fullName} — ${args.itinReason}`,
@@ -2037,7 +2111,7 @@ export async function sendItinApplicationAdminEmail(args: ItinApplicationEmailAr
       tag: "ITIN application",
       heading: "New ITIN application",
       rows: [
-        ...(paymentText ? [["Payment", `${formatUsd(args.amountPaidCents ?? 0)} received`] as [string, string]] : []),
+        ...(paymentText ? [["Payment", `${formatPaymentAmount(args.amountPaidCents ?? 0, args.currency)} received`] as [string, string]] : []),
         ["Name", args.fullName],
         ["Email", args.email],
         ["Phone", value(args.phone)],
@@ -2058,6 +2132,9 @@ export async function sendItinApplicationAdminEmail(args: ItinApplicationEmailAr
 }
 
 export async function sendItinApplicationConfirmationEmail(args: {
+  idempotencyKey?: string;
+  signal?: AbortSignal;
+  currency?: string;
   locale?: string | null;
   email: string;
   fullName: string;
@@ -2065,7 +2142,7 @@ export async function sendItinApplicationConfirmationEmail(args: {
   portalLink: string;
 }) {
   const t = safeEmailTranslator(args.locale);
-  const amount = formatUsd(args.amountPaidCents);
+  const amount = formatPaymentAmount(args.amountPaidCents, args.currency);
   const body = t("itinApplicationConfirmation.body7", { v0: amount }) +
     t("itinApplicationConfirmation.body6") +
     t("itinApplicationConfirmation.body5") +
@@ -2076,7 +2153,8 @@ export async function sendItinApplicationConfirmationEmail(args: {
     `${args.portalLink}\n\n` +
     t("itinApplicationConfirmation.footnoteHtml");
   return sendEmail({
-    log: { kind: "itin_application_confirmation" },
+    signal: args.signal,
+    log: { kind: "itin_application_confirmation", ...(args.idempotencyKey ? { idempotencyKey: args.idempotencyKey } : {}) },
     to: args.email,
     subject: t("itinApplicationConfirmation.subject", { v0: args.fullName }),
     text: customerText(args.fullName, body, undefined, undefined, args.locale),
@@ -2121,14 +2199,14 @@ function extensionDueText(taxYear: number | null | undefined): string | null {
   return taxYear ? formatDueDate(filingDueDateUtc(taxYear)) : null;
 }
 
-export async function sendExtensionApplicationAdminEmail(args: ExtensionApplicationEmailArgs & { adminEmail: string; amountPaidCents?: number }) {
+export async function sendExtensionApplicationAdminEmail(args: ExtensionApplicationEmailArgs & { adminEmail: string; amountPaidCents?: number; idempotencyKey?: string; signal?: AbortSignal; currency?: string }) {
   const value = (input?: string | null, fallback = "(not provided)") => input || fallback;
-  const paymentText = args.amountPaidCents && args.amountPaidCents > 0 ? `Payment: ${formatUsd(args.amountPaidCents)} received` : null;
+  const paymentText = args.amountPaidCents && args.amountPaidCents > 0 ? `Payment: ${formatPaymentAmount(args.amountPaidCents, args.currency)} received` : null;
   const address = [args.llcStreet, args.llcCity, args.llcState, args.llcZip].filter(Boolean).join(", ");
   const due = extensionDueText(args.taxYear);
   const adminUrl = `${APP_URL}/admin/applications/extension/${args.id}`;
   const rows: Array<[string, string]> = [
-    ...(paymentText ? [["Payment", `${formatUsd(args.amountPaidCents ?? 0)} received`] as [string, string]] : []),
+    ...(paymentText ? [["Payment", `${formatPaymentAmount(args.amountPaidCents ?? 0, args.currency)} received`] as [string, string]] : []),
     ["Tax year", args.taxYear ? String(args.taxYear) : "(not provided — confirm with the client)"],
     ["IRS due date (fax by)", value(due)],
     ["LLC name", value(args.llcName)],
@@ -2140,7 +2218,8 @@ export async function sendExtensionApplicationAdminEmail(args: ExtensionApplicat
     ["Notes", value(args.notes, "(none)")],
   ];
   return sendEmail({
-    log: { kind: "admin_extension_application" },
+    signal: args.signal,
+    log: { kind: "admin_extension_application", ...(args.idempotencyKey ? { idempotencyKey: args.idempotencyKey } : {}) },
     to: args.adminEmail,
     replyTo: args.email,
     subject: `${paymentText ? "[Paid] " : ""}[Form 7004] ${args.llcName || args.fullName || args.email}${args.taxYear ? ` — tax year ${args.taxYear}` : ""}`,
@@ -2165,6 +2244,9 @@ export async function sendExtensionApplicationAdminEmail(args: ExtensionApplicat
 }
 
 export async function sendExtensionApplicationConfirmationEmail(args: {
+  idempotencyKey?: string;
+  signal?: AbortSignal;
+  currency?: string;
   locale?: string | null;
   email: string;
   fullName: string;
@@ -2173,7 +2255,7 @@ export async function sendExtensionApplicationConfirmationEmail(args: {
   amountPaidCents: number;
 }) {
   const t = safeEmailTranslator(args.locale);
-  const amount = formatUsd(args.amountPaidCents);
+  const amount = formatPaymentAmount(args.amountPaidCents, args.currency);
   const salutation = args.fullName || t("extensionApplicationConfirmation.salutation");
   const llc = args.llcName || t("extensionApplicationConfirmation.llc");
   const originalDue = extensionDueText(args.taxYear);
@@ -2196,7 +2278,8 @@ export async function sendExtensionApplicationConfirmationEmail(args: {
     `${deadlineText}\n\n` +
     t("extensionApplicationConfirmation.footnoteHtml");
   return sendEmail({
-    log: { kind: "extension_application_confirmation" },
+    signal: args.signal,
+    log: { kind: "extension_application_confirmation", ...(args.idempotencyKey ? { idempotencyKey: args.idempotencyKey } : {}) },
     to: args.email,
     subject: t("extensionApplicationConfirmation.subject", { v0: llc }),
     text: customerText(salutation, body, undefined, undefined, args.locale),

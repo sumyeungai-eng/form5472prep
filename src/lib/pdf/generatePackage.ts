@@ -482,6 +482,12 @@ export class NeedsReviewError extends Error {
   }
 }
 
+export class PackageDataError extends NeedsReviewError {
+  constructor(readonly code: "PDF_UNSUPPORTED_TAX_YEAR" | "PDF_SIGNER_TITLE", message: string) {
+    super(message);
+  }
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Tax-year period end (MM/DD) for a given year in the package.
 //
@@ -868,7 +874,8 @@ async function formExists(year: number): Promise<boolean> {
   try {
     await fs.access(path.join(FORMS_DIR, `f1120--${year}.pdf`));
     return true;
-  } catch {
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
     return false;
   }
 }
@@ -916,7 +923,10 @@ async function selectForm1120Revision(
     return { revision: priorYear, fileName: `f1120--${priorYear}.pdf`, shortYearException: true };
   }
 
-  throw new Error(`No blank Form 1120 PDF is available for tax year ${year}.`);
+  if (isKnown1120Revision(year) || (isShortYear && isKnown1120Revision(priorYear))) {
+    throw new Error(`Missing Form 1120 template for tax year ${year}.`);
+  }
+  throw new PackageDataError("PDF_UNSUPPORTED_TAX_YEAR", `No blank Form 1120 PDF is available for tax year ${year}.`);
 }
 
 function relatedPartyCount(f: Filing): number {
@@ -1347,7 +1357,7 @@ export function deriveSignerTitleColumnBounds(pdf: PDFDocument, year: number): S
     .sort((a, b) => a.rect.x - b.rect.x);
 
   if (candidates.length !== 1) {
-    throw new Error(`Could not derive Form 1120 signer title column for ${year}; found ${candidates.length} candidates.`);
+    throw new PackageDataError("PDF_SIGNER_TITLE", `Could not derive Form 1120 signer title column for ${year}; found ${candidates.length} candidates.`);
   }
 
   const { fieldName, rect } = candidates[0];
@@ -1373,7 +1383,7 @@ export function signerTitleStampPlacement(
       : Math.max(SIGNER_TITLE_MIN_SIZE, (SIGNER_TITLE_MAX_SIZE * maxWidth) / naturalWidth);
   const width = font.widthOfTextAtSize(toPdfSafe(title), size);
   if (width > maxWidth) {
-    throw new Error(`Configured signer title does not fit the Form 1120 title column at ${SIGNER_TITLE_MIN_SIZE}pt.`);
+    throw new PackageDataError("PDF_SIGNER_TITLE", `Configured signer title does not fit the Form 1120 title column at ${SIGNER_TITLE_MIN_SIZE}pt.`);
   }
   return { x, y: bounds.baselineY, size, width, height: size, right: bounds.right };
 }

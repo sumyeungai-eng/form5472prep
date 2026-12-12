@@ -9,6 +9,9 @@ import FilingDetailPage from "./page";
 
 const state = vi.hoisted(() => ({
   filing: {} as Record<string, unknown>,
+  retrieve: vi.fn(),
+  recordPayment: vi.fn(),
+  drainPaymentOutbox: vi.fn(),
   filingActions: vi.fn<(props: unknown) => null>(() => null),
 }));
 vi.mock("@/lib/session", () => ({
@@ -20,9 +23,9 @@ vi.mock("@/lib/prisma", () => ({ prisma: {
   filing: { findUnique: async () => state.filing },
   message: { count: async () => 0 },
 } }));
-vi.mock("@/lib/stripe", () => ({ stripe: vi.fn() }));
-vi.mock("@/lib/supersedeDrafts", () => ({ supersedeDraftsFor: vi.fn() }));
-vi.mock("@/lib/paidAt", () => ({ stampPaidAt: vi.fn() }));
+vi.mock("@/lib/stripe", () => ({ stripe: () => ({ checkout: { sessions: { retrieve: state.retrieve } } }) }));
+vi.mock("@/lib/outbox/record", () => ({ recordCheckoutPayment: state.recordPayment }));
+vi.mock("@/lib/outbox/drain", () => ({ drainPaymentOutbox: state.drainPaymentOutbox }));
 vi.mock("@/lib/crypto/pii", () => ({ isPiiCryptoConfigured: () => true }));
 vi.mock("@/components/wizard/FilingActions", () => ({ FilingActions: state.filingActions }));
 vi.mock("@/components/FilingLocked", () => ({ FilingLocked: () => null }));
@@ -107,6 +110,38 @@ describe("filing detail filed documents", () => {
     state.filing.faxedAt = null;
     const html = await render();
     for (const route of ["faxed-pdf", "fax-receipt", "signed-pdf"]) expect(html).not.toContain(`/api/filings/f1/${route}`);
+  });
+});
+
+describe("filing payment return", () => {
+  beforeEach(() => {
+    state.recordPayment.mockReset();
+    state.drainPaymentOutbox.mockReset();
+    state.retrieve.mockReset();
+    state.filing = { id: "f1", status: "DRAFT", stripeSessionId: "cs_1", taxYears: [2025], updatedAt: new Date() };
+  });
+
+  it("shows payment processing if the payment transaction hits P1001", async () => {
+    const session = { id: "cs_1", metadata: { filingId: "f1" }, payment_status: "paid" };
+    state.retrieve.mockResolvedValue(session);
+    state.recordPayment.mockRejectedValue(Object.assign(new Error("Database unavailable"), { code: "P1001" }));
+    const html = renderToStaticMarkup(await FilingDetailPage({ params: { id: "f1" }, searchParams: { paid: "1" } }));
+    expect(html).toContain('role="status"');
+    expect(html).toContain("Your payment is being processed");
+    expect(state.recordPayment).toHaveBeenCalledWith({ kind: "filing", session, source: "redirect" });
+    expect(state.drainPaymentOutbox).not.toHaveBeenCalled();
+  });
+
+  it("reloads after recording payment without draining the outbox", async () => {
+    const session = { id: "cs_1", metadata: { filingId: "f1" }, payment_status: "paid", payment_intent: "pi_1" };
+    state.retrieve.mockResolvedValue(session);
+    state.recordPayment.mockImplementation(async () => {
+      state.filing = { ...state.filing, status: "PAID", amountPaid: 14900 };
+      return { claimed: true, tasksEnqueued: 8 };
+    });
+    const html = renderToStaticMarkup(await FilingDetailPage({ params: { id: "f1" }, searchParams: { paid: "1" } }));
+    expect(html).toContain(portal.banners.inReviewTitle);
+    expect(state.drainPaymentOutbox).not.toHaveBeenCalled();
   });
 });
 

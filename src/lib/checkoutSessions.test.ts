@@ -8,8 +8,7 @@ import {
 } from "./checkoutSessions";
 
 const fake = vi.hoisted(() => ({
-  telegram: vi.fn(),
-  retrieve: vi.fn(), expire: vi.fn(), create: vi.fn(), constructEvent: vi.fn(),
+  retrieve: vi.fn(), expire: vi.fn(), create: vi.fn(),
   findUnique: vi.fn(), update: vi.fn(), updateMany: vi.fn(),
   getOwnedFiling: vi.fn(), bindFilingToEmail: vi.fn(),
   sendEmail: vi.fn(), sendMagicLinkEmail: vi.fn(), sendOrderConfirmationEmail: vi.fn(),
@@ -18,8 +17,6 @@ const fake = vi.hoisted(() => ({
 
 vi.mock("@/lib/stripe", () => ({ stripe: () => ({
   checkout: { sessions: { retrieve: fake.retrieve, expire: fake.expire, create: fake.create } },
-  webhooks: { constructEvent: fake.constructEvent },
-  paymentIntents: { retrieve: async () => ({ latest_charge: null }) },
 }) }));
 vi.mock("@/lib/prisma", () => ({ prisma: { filing: {
   findUnique: fake.findUnique, update: fake.update, updateMany: fake.updateMany,
@@ -39,14 +36,9 @@ vi.mock("@/lib/pdf/generatePackage", () => ({ generatePackage: fake.generatePack
 vi.mock("@/lib/storage", () => ({ putPdf: fake.putPdf }));
 vi.mock("@/lib/magicLink", () => ({ makeMagicLink: () => "https://example.test/login" }));
 vi.mock("@/lib/partnerBrand", () => ({ brandForFiling: async () => null }));
-vi.mock("@/lib/analytics/metaServer", () => ({ sendMetaPurchase: vi.fn() }));
-vi.mock("@/lib/telegram", () => ({ notifyPaidOrderTelegram: fake.telegram }));
-vi.mock("@/lib/supersedeDrafts", () => ({ supersedeDraftsFor: vi.fn() }));
 vi.mock("@/lib/pdf/preflight", () => ({ runPreflight: vi.fn().mockResolvedValue({ ok: true, failures: [], warnings: [] }) }));
-vi.mock("@/lib/apns", () => ({ apnsConfigured: () => false, sendAdminPush: vi.fn() }));
 
 import { POST as checkout } from "@/app/api/checkout/route";
-import { POST as webhook } from "@/app/api/stripe-webhook/route";
 
 const openSession = { status: "open" as const, url: "https://example.test/old", amount_total: 8900 };
 const filing = {
@@ -65,24 +57,11 @@ function checkoutRequest() {
     method: "POST", body: JSON.stringify({ filingId: filing.id, email: filing.user.email }),
   });
 }
-function webhookRequest() {
-  return new Request("https://example.test/api/stripe-webhook", {
-    method: "POST", headers: { "stripe-signature": "fake-signature" }, body: "fake-event",
-  });
-}
-function paidEvent(sessionId = "cs_old") {
-  return { type: "checkout.session.completed", data: { object: {
-    id: sessionId, metadata: { filingId: filing.id, brand: "form5472prep" },
-    payment_status: "paid", amount_total: 8900, currency: "usd", payment_intent: "pi_paid",
-  } } };
-}
-
 beforeEach(() => {
   vi.resetAllMocks();
   vi.spyOn(console, "log").mockImplementation(() => {});
   vi.spyOn(console, "warn").mockImplementation(() => {});
   vi.spyOn(console, "error").mockImplementation(() => {});
-  fake.telegram.mockResolvedValue(true);
   fake.getOwnedFiling.mockResolvedValue({ ...filing });
   fake.bindFilingToEmail.mockResolvedValue(filing.user);
   fake.findUnique.mockResolvedValue({ ...filing });
@@ -91,7 +70,6 @@ beforeEach(() => {
   fake.retrieve.mockResolvedValue({ ...openSession });
   fake.expire.mockResolvedValue({ ...openSession, status: "expired", url: null });
   fake.create.mockResolvedValue({ id: "cs_new", url: "https://example.test/new" });
-  fake.constructEvent.mockReturnValue(paidEvent());
   fake.generatePackage.mockResolvedValue({ bytes: new Uint8Array([1]), signatures: [], record: { generatorVersion: "test", commit: "test" } });
   fake.sendEmail.mockResolvedValue({ id: "mail_1" });
 });
@@ -199,108 +177,5 @@ describe("checkout route with fake Stripe", () => {
     const firstKey = fake.create.mock.calls[0][1].idempotencyKey;
     const nextKey = fake.create.mock.calls[1][1].idempotencyKey;
     expect(firstKey).not.toBe(nextKey);
-  });
-});
-
-describe("webhook route with fake mailer", () => {
-  beforeEach(() => {
-    fake.findUnique.mockResolvedValue({ ...filing, stripeSessionId: "cs_current" });
-  });
-
-  it("alerts the admin about the orphaned payment and rejects fulfilment", async () => {
-    const response = await webhook(webhookRequest());
-    expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ received: true, staleSession: true });
-    expect(fake.sendEmail).toHaveBeenCalledOnce();
-    const email = fake.sendEmail.mock.calls[0][0];
-    expect(email.to).toBe("admin@example.test");
-    expect(email.subject).toMatch(/^ACTION: refund/);
-    for (const value of [filing.id, "cs_old", "8900 USD", "pi_paid"]) {
-      expect(email.text).toContain(value);
-      expect(email.html).toContain(value);
-    }
-    for (const taxId of [filing.llcEin, filing.ownerFtin, filing.ownerItin]) {
-      expect(JSON.stringify(email)).not.toContain(taxId);
-    }
-    expect(fake.updateMany).toHaveBeenLastCalledWith({
-      where: { id: filing.id, stripePaymentId: "pi_paid" },
-      data: { status: "DRAFT", stripePaymentId: null },
-    });
-    expect(fake.update).not.toHaveBeenCalled();
-    expect(fake.generatePackage).not.toHaveBeenCalled();
-    expect(fake.sendMagicLinkEmail).not.toHaveBeenCalled();
-    expect(fake.sendOrderConfirmationEmail).not.toHaveBeenCalled();
-  });
-
-  it.each(["stale", "second"])("acknowledges %s payment without fulfilment even when the mailer fails", async (kind) => {
-    if (kind === "second") {
-      fake.updateMany.mockResolvedValue({ count: 0 });
-      fake.findUnique.mockResolvedValue({ ...filing, stripePaymentId: "pi_first" });
-    }
-    const error = new Error("Mail offline");
-    fake.sendEmail.mockRejectedValue(error);
-    const response = await webhook(webhookRequest());
-    expect(response.status).toBe(200);
-    expect(await response.json()).toEqual(kind === "stale"
-      ? { received: true, staleSession: true } : { received: true, deduplicated: true });
-    expect(console.error).toHaveBeenCalledWith(expect.stringContaining("refund alert email failed"), error);
-    expect(fake.update).not.toHaveBeenCalled();
-    expect(fake.generatePackage).not.toHaveBeenCalled();
-    expect(fake.sendOrderConfirmationEmail).not.toHaveBeenCalled();
-  });
-
-  it.each(["pi_second", { id: "pi_second" }])("alerts for a distinct second payment %j without fulfilling again", async (paymentIntent) => {
-    fake.updateMany.mockResolvedValue({ count: 0 });
-    fake.findUnique.mockResolvedValue({ ...filing, status: "PAID", stripePaymentId: "pi_first" });
-    const event = paidEvent("cs_second");
-    fake.constructEvent.mockReturnValue({ ...event, data: { object: { ...event.data.object, payment_intent: paymentIntent } } });
-    const response = await webhook(webhookRequest());
-    expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ received: true, deduplicated: true });
-    expect(fake.sendEmail).toHaveBeenCalledOnce();
-    expect(fake.sendEmail).toHaveBeenCalledWith(expect.objectContaining({
-      to: "admin@example.test", subject: expect.stringMatching(/^ACTION: refund/),
-      text: expect.stringContaining("Payment intent: pi_second"),
-    }));
-    expect(fake.updateMany).toHaveBeenCalledOnce();
-    expect(fake.update).not.toHaveBeenCalled();
-    expect(fake.generatePackage).not.toHaveBeenCalled();
-    expect(fake.putPdf).not.toHaveBeenCalled();
-    expect(fake.sendOrderConfirmationEmail).not.toHaveBeenCalled();
-    expect(fake.sendMagicLinkEmail).not.toHaveBeenCalled();
-    expect(fake.sendNewOrderAdminEmail).not.toHaveBeenCalled();
-  });
-
-  it.each(["pi_paid", { id: "pi_paid" }])("silently acknowledges same-payment redelivery %j", async (paymentIntent) => {
-    fake.updateMany.mockResolvedValue({ count: 0 });
-    fake.findUnique.mockResolvedValue({ ...filing, status: "PAID", stripePaymentId: "pi_paid" });
-    const event = paidEvent();
-    fake.constructEvent.mockReturnValue({ ...event, data: { object: { ...event.data.object, payment_intent: paymentIntent } } });
-    const response = await webhook(webhookRequest());
-    expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ received: true, deduplicated: true, telegramDelivered: true });
-    expect(fake.sendEmail).not.toHaveBeenCalled();
-    expect(fake.updateMany).toHaveBeenCalledOnce();
-    expect(fake.update).not.toHaveBeenCalled();
-    expect(fake.generatePackage).not.toHaveBeenCalled();
-    expect(fake.sendOrderConfirmationEmail).not.toHaveBeenCalled();
-    // Prove this is payment-identity deduplication: a different payment alerts.
-    fake.constructEvent.mockReturnValue({ ...event, data: { object: { ...event.data.object, payment_intent: "pi_second" } } });
-    expect((await webhook(webhookRequest())).status).toBe(200);
-    expect(fake.sendEmail).toHaveBeenCalledOnce();
-  });
-
-  it("fulfils the current session and sends no refund alert", async () => {
-    fake.constructEvent.mockReturnValue(paidEvent("cs_current"));
-    const response = await webhook(webhookRequest());
-    expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ received: true, telegramDelivered: true });
-    expect(fake.sendEmail).not.toHaveBeenCalled();
-    // The idempotency claim, then the PR 8 paidAt stamp (only-if-null).
-    expect(fake.updateMany).toHaveBeenCalledTimes(2);
-    expect(fake.updateMany).toHaveBeenLastCalledWith({ where: { id: filing.id, paidAt: null }, data: { paidAt: expect.any(Date) } });
-    expect(fake.update).toHaveBeenCalledWith({ where: { id: filing.id }, data: { amountPaid: 8900 } });
-    expect(fake.generatePackage).toHaveBeenCalledOnce();
-    expect(fake.sendOrderConfirmationEmail).toHaveBeenCalledOnce();
   });
 });

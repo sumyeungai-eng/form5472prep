@@ -16,14 +16,14 @@ import { getTiersForSource } from "@/lib/pricing";
 import { effectiveDueDateUtc } from "@/lib/schemas";
 import { TrustpilotWidget } from "@/components/TrustpilotWidget";
 import { TRUSTPILOT_TEMPLATES, REVIEW_COLLECTOR_TOKEN } from "@/lib/trustpilot";
-import { supersedeDraftsFor } from "@/lib/supersedeDrafts";
+import { recordCheckoutPayment } from "@/lib/outbox/record";
 import { OwnerSsnBox } from "@/components/OwnerSsnBox";
 import { isPiiCryptoConfigured } from "@/lib/crypto/pii";
 import { ssnEntryState } from "@/lib/ownerSsn";
 import { clientMaySeeSignedPdf, releasedPdfKey } from "@/lib/pdf/packageKeys";
 import { FilingReviewSummary } from "@/components/FilingReviewSummary";
 import { SendCorrection } from "@/components/SendCorrection";
-import { stampPaidAt } from "@/lib/paidAt";
+import { isPaidCheckout } from "@/lib/outbox/tasks";
 import { clientFaxStatus, clientFilingStatus } from "@/lib/fax/clientStatus";
 
 // Statuses where the filing is paid but not yet acknowledged as complete —
@@ -36,23 +36,6 @@ const DEADLINE_VISIBLE_STATUSES = new Set([
   "SIGNED_UPLOADED",
   "FAXED",
 ]);
-
-// Verify with Stripe — NOT the bare ?paid=1 query param — that the filing's
-// Checkout Session actually completed before promoting DRAFT → PAID. The
-// stripe-webhook remains the authoritative path; this is only a fallback for
-// the brief window where the customer lands back on the page before the
-// webhook fires. Returns true only when Stripe reports payment_status "paid"
-// (or a $0 admin test session). Never trusts the client.
-async function isStripePaid(stripeSessionId: string | null): Promise<boolean> {
-  if (!stripeSessionId) return false;
-  try {
-    const session = await stripe().checkout.sessions.retrieve(stripeSessionId);
-    return session.payment_status === "paid" || session.payment_status === "no_payment_required";
-  } catch (err) {
-    console.error("[filing] Stripe session verify failed", err);
-    return false;
-  }
-}
 
 export default async function FilingDetailPage({
   params,
@@ -75,24 +58,28 @@ export default async function FilingDetailPage({
   });
   if (!filing) notFound();
 
-  // Fallback promotion after Stripe redirect, in case the webhook hasn't fired
-  // yet. SECURITY: we do NOT trust ?paid=1 alone — we re-check the actual
-  // Checkout Session with Stripe and only promote when Stripe confirms payment.
-  // This closes the bypass where any draft owner could append ?paid=1 to
-  // unlock PDF generation without paying.
-  if (searchParams.paid === "1" && filing.status === "DRAFT") {
-    if (await isStripePaid(filing.stripeSessionId)) {
-      await prisma.filing.update({
-        where: { id: filing.id },
-        data: { status: "PAID" },
-      });
-      await stampPaidAt(filing.id); // never throws; idempotent with the webhook
-      try {
-        await supersedeDraftsFor(filing.id);
-      } catch (err) {
-        console.error("[filing] supersede drafts failed", err);
+  // The return URL is only a hint. Verify the paid session and its binding
+  // before running the same payment transaction as the webhook.
+  if (searchParams.paid === "1" && filing.status === "DRAFT" && filing.stripeSessionId) {
+    let processing = false;
+    const filingId = filing.id;
+    try {
+      const session = await stripe().checkout.sessions.retrieve(
+        filing.stripeSessionId, {}, { timeout: 8_000, maxNetworkRetries: 0 },
+      );
+      if (session.metadata?.filingId === filingId && isPaidCheckout(session)) {
+        await recordCheckoutPayment({ kind: "filing", session, source: "redirect" });
+        filing = await prisma.filing.findUnique({ where: { id: filingId }, include: { yearData: true } }) ?? filing;
+        processing = filing.status === "DRAFT";
+      } else {
+        processing = session.metadata?.filingId === filingId && session.status === "complete";
       }
-      filing = { ...filing, status: "PAID" };
+    } catch {
+      console.warn("[filing] Return payment verification or recording interrupted", { filingId });
+      processing = true;
+    }
+    if (processing) {
+      return <p role="status" className="rounded-xl border border-slate-200 bg-white p-5">Your payment is being processed. Please check this page again shortly.</p>;
     }
   }
 

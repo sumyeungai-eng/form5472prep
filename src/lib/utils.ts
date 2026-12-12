@@ -13,6 +13,12 @@ export function formatUsd(cents: number): string {
   }).format(cents / 100);
 }
 
+export function formatPaymentAmount(minorUnits: number, currency = "usd"): string {
+  if (currency.toLowerCase() === "usd") return formatUsd(minorUnits);
+  const formatter = new Intl.NumberFormat("en-US", { style: "currency", currency });
+  return formatter.format(minorUnits / 10 ** (formatter.resolvedOptions().maximumFractionDigits ?? 2));
+}
+
 // Marketing-facing price: drops the ".00" on whole-dollar amounts so a tier price
 // reads as "$149" (a brand price), not "$149.00" (an invoice line). Falls back
 // to cents for any non-whole amount. Use on public pages; keep formatUsd for

@@ -40,6 +40,10 @@
     {
       "path": "/api/cron/support-mail-sync",
       "schedule": "*/10 * * * *"
+    },
+    {
+      "path": "/api/cron/outbox",
+      "schedule": "*/5 * * * *"
     }
   ]
 }
