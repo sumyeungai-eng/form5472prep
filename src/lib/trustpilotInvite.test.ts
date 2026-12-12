@@ -31,3 +31,11 @@ describe("trustpilotInvite", () => {
     expect(invite!.snippet.match(/<\/script>/g)).toHaveLength(1);
   });
 });
+
+import { TRUSTPILOT_BCC_ERA_END } from "./trustpilotInvite";
+describe("TRUSTPILOT_BCC_ERA_END", () => {
+  it("is the split-invite deploy time, never in the future (a future cutoff blocks new invites)", () => {
+    expect(TRUSTPILOT_BCC_ERA_END.toISOString()).toBe("2026-12-12T17:25:00.000Z");
+    expect(TRUSTPILOT_BCC_ERA_END.getTime()).toBeLessThan(Date.now());
+  });
+});

@@ -1,7 +1,7 @@
 import { getEmailTranslator, englishEmailTranslator, emailLocale, type EmailTranslator } from "@/i18n/server";
 import { downloadFileName } from "@/lib/pdf/downloadFileName";
 import { MAX_FAX_COPY_BYTES } from "@/lib/fax/clientCopy";
-import { trustpilotInvite } from "@/lib/trustpilotInvite";
+import { claimTrustpilotInvite, trustpilotInvite } from "@/lib/trustpilotInvite";
 // Transactional email. Uses Resend if RESEND_API_KEY is set; otherwise
 // falls through to console.log so dev works without an account.
 //
@@ -1157,17 +1157,27 @@ export async function sendFaxDeliveredEmail(args: {
       : receiptAttachment,
   });
 
-  if (args.reviewInvite && !attachCopy && !args.isPartnerFiling && !customerDelivery?.dropped) {
+  if (args.reviewInvite && args.filingId && args.logKind !== "fax_delivered_resend" &&
+      !args.isPartnerFiling && !customerDelivery?.dropped && typeof customerDelivery?.id === "string") {
     try {
       const invite = trustpilotInvite({ recipientEmail: email, recipientName, referenceId: args.filingId, brand });
-      if (invite) {
-        await sendEmail({
+      if (invite && await claimTrustpilotInvite(args.filingId)) {
+        const send = sendEmail({
           log: { kind: "trustpilot_invite", filingId: args.filingId },
           to: invite.to,
           subject: "Review invitation",
           html: invite.snippet,
           text: "Review invitation request.",
         });
+        send.catch(() => {}); // a late failure after the timeout must not go unhandled
+        // A stalled AFS send must not hold up finalize's admin notification.
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        await Promise.race([
+          send,
+          new Promise<never>((_, reject) => {
+            timer = setTimeout(() => reject(new Error("Trustpilot invitation send timed out")), 10_000);
+          }),
+        ]).finally(() => clearTimeout(timer));
       }
     } catch (err) {
       console.error("[email] Trustpilot invitation failed", err);
