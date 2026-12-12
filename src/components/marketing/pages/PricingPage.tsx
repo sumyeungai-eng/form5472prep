@@ -6,6 +6,7 @@ import {
   TIER_ORDER,
   MULTI_YEAR_ADDON_CENTS,
   MULTI_YEAR_ADDON_LABEL,
+  totalPriceCents,
   STANDARD_TURNAROUND as EnglishSTANDARD_TURNAROUND,
   EXPRESS_TURNAROUND as EnglishEXPRESS_TURNAROUND,
   EIN_PRICE_CENTS,
@@ -48,8 +49,8 @@ function createPricing(locale: "en" | MarketingLocale, t: MarketingTranslator) {
 
   // Visible "Last reviewed" date and the WebPage dateModified share this one
   // constant so they cannot drift. Bump it whenever pricing or process copy changes.
-  const PRICING_LAST_REVIEWED = "2026-10-26";
-  const PRICING_LAST_REVIEWED_LABEL = t("pricing.s004");
+  const PRICING_LAST_REVIEWED = locale === "en" ? "2026-12-12" : "2026-10-26";
+  const PRICING_LAST_REVIEWED_LABEL = locale === "en" ? "December 12, 2026" : t("pricing.s004");
 
   // The H2 cost capsule and the brand FAQ entries are the shared brand capsules
   // (src/lib/faq.ts) — the same words as /, /about, /faq and llms.txt, with
@@ -68,7 +69,9 @@ function createPricing(locale: "en" | MarketingLocale, t: MarketingTranslator) {
     },
     {
       q: t("pricing.s009"),
-      a: t("pricing.s010", { value1: formatPrice(MULTI_YEAR_ADDON_CENTS) }),
+      a: locale === "en"
+        ? `Add ${formatPrice(MULTI_YEAR_ADDON_CENTS)} per additional past year on either tier. We include a reasonable-cause statement for each late tax year we prepare under DIIRSP. We prepare preventative filings for tax years that are not themselves covered by an IRS penalty notice.`
+        : t("pricing.s010", { value1: formatPrice(MULTI_YEAR_ADDON_CENTS) }),
     },
     {
       q: t("pricing.s011"),
@@ -227,6 +230,19 @@ function createPricing(locale: "en" | MarketingLocale, t: MarketingTranslator) {
               </span>
             </span>
           </div>
+          {locale === "en" && (
+            <div className="mt-4 text-center text-sm text-slate-600">
+              <p className="font-semibold text-slate-900">Example: filing two tax years</p>
+              <ul className="mt-1 flex flex-wrap justify-center gap-x-6 gap-y-1">
+                {tierEntries.map(([slug, tier]) => (
+                  <li key={slug}>
+                    {tier.label}: {formatPrice(tier.priceCents)} + {formatPrice(MULTI_YEAR_ADDON_CENTS)} ={" "}
+                    <strong>{formatPrice(totalPriceCents(slug, 2))}</strong>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           <p className="mt-4 text-center text-sm text-slate-600">
             {t("pricing.s036")}{" "}
             <Link href={localizedPath(locale, "/blog/form-5472-cost")} className="font-medium text-accent underline underline-offset-2 hover:text-accent-700">

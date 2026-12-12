@@ -241,6 +241,13 @@ export default function ComparePage() {
             <p className="mt-2 max-w-2xl text-slate-600" data-speakable>
               {DOOLA_VS_FIRSTBASE.a}
             </p>
+            <p className="mt-3 max-w-2xl text-sm text-slate-600">
+              If you only need Form 5472 and the pro forma Form 1120,{" "}
+              <Link href="/pricing" className="font-medium text-accent underline underline-offset-4">
+                see filing-only pricing
+              </Link>
+              . Standard starts at {STD} for one tax year.
+            </p>
             <p className="mt-3 text-sm text-slate-600">
               What each plan covers, in each provider&apos;s own words:{" "}
               <Link href="/doola-form-5472" className="font-medium text-accent underline-offset-4 hover:underline">
