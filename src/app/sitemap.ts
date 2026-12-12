@@ -27,7 +27,7 @@ export const revalidate = 60;
 // Tool pages read the "last reviewed" constant their page already displays.
 const STATIC_PAGE_UPDATED: Record<string, string> = {
   "/": "2026-09-30",
-  "/pricing": "2026-09-30",
+  "/pricing": "2026-12-12",
   "/faq": "2026-09-11",
   "/ein": "2026-09-14",
   "/itin": "2026-09-14",
