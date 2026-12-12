@@ -499,7 +499,7 @@ describe("fax delivered Trustpilot invitation", () => {
     createLog.mockClear();
     findEmailLog.mockResolvedValueOnce(null).mockImplementationOnce(async ({ where }) => {
       const previous = createLog.mock.calls.some(([{ data }]) =>
-        data.filingId === where.filingId && data.kind === where.kind && data.status === "sent",
+        data.filingId === where.filingId && data.kind === "trustpilot_invite" && data.status === "sent",
       );
       return previous ? { id: "previous-invite" } : null;
     });
@@ -512,8 +512,13 @@ describe("fax delivered Trustpilot invitation", () => {
     expect([first, refax]).toEqual([finalized, finalized]);
     expect(findEmailLog).toHaveBeenLastCalledWith({
       where: {
-        filingId: filing.id, kind: "trustpilot_invite",
-        OR: [{ status: "sent" }, { resendId: { not: null } }],
+        filingId: filing.id,
+        AND: [{ OR: [{ status: "sent" }, { resendId: { not: null } }] }],
+        // Pre-split filings were invited by BCC on fax_delivered.
+        OR: [
+          { kind: "trustpilot_invite" },
+          { kind: "fax_delivered", createdAt: { lt: new Date("2026-12-12T17:15:00Z") } },
+        ],
       },
       select: { id: true },
     });

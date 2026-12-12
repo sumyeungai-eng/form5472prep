@@ -5,6 +5,12 @@ import { setTimeout } from "node:timers/promises";
 // switches invitations off.
 export const TRUSTPILOT_AFS_ADDRESS_DEFAULT = "form5472prep.com+70ae06b610@invite.trustpilot.com";
 
+// Until the split-invite deploy (main f3cf5b1), invitations rode as a BCC on the
+// fax_delivered email, so those filings have no trustpilot_invite row. Treat an
+// accepted fax_delivered email from that era as "already invited". Cost: an old
+// copy-to-client filing (never BCC'd) can't get a first invite on re-fax.
+export const TRUSTPILOT_BCC_ERA_END = new Date("2026-12-12T17:15:00Z");
+
 export async function claimTrustpilotInvite(filingId: string): Promise<boolean> {
   const deadline = new AbortController();
   try {
@@ -13,9 +19,12 @@ export async function claimTrustpilotInvite(filingId: string): Promise<boolean> 
       const previous = await prisma.emailLog.findFirst({
         where: {
           filingId,
-          kind: "trustpilot_invite",
           // A Resend webhook can change the status after the send was accepted.
-          OR: [{ status: "sent" }, { resendId: { not: null } }],
+          AND: [{ OR: [{ status: "sent" }, { resendId: { not: null } }] }],
+          OR: [
+            { kind: "trustpilot_invite" },
+            { kind: "fax_delivered", createdAt: { lt: TRUSTPILOT_BCC_ERA_END } },
+          ],
         },
         select: { id: true },
       });
