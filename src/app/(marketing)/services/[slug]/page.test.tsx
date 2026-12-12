@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import ServicePageRoute from "./page";
+import { FILING_SERVICE_ID, ORG_ID, WEBSITE_ID } from "@/lib/seo";
 import { SERVICE_PAGES, toPlainText } from "@/lib/services-pages";
 
 const caption = "Example only: illustrative receipt with fictional data";
@@ -15,6 +16,17 @@ const textOf = (html: string) => html
 
 describe("/services/[slug] additions", () => {
   const render = (slug: string) => renderToStaticMarkup(<ServicePageRoute params={{ slug }} />);
+
+  it("links the flagship service to the home page graph", () => {
+    const html = render("form-5472-filing-service");
+    const nodes = Array.from(html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g), m => JSON.parse(m[1]));
+    expect(nodes.find(node => node["@type"] === "Service")).toMatchObject({
+      "@id": FILING_SERVICE_ID, provider: { "@id": ORG_ID },
+    });
+    expect(nodes.find(node => node["@type"] === "WebPage")).toMatchObject({
+      mainEntity: { "@id": FILING_SERVICE_ID }, isPartOf: { "@id": WEBSITE_ID },
+    });
+  });
 
   it("places an accessible fictional receipt immediately after the fax-receipt explanation", () => {
     const html = render("form-5472-fax-filing-service");

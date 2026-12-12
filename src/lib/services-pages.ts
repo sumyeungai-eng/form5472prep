@@ -894,7 +894,8 @@ You pay these partner prices for each filing at checkout, and what you charge yo
     },
     secondaryKeywords: ["form 5472 for llc with no activity"],
     category: "situations",
-    lastModified: PAGES_REWRITTEN,
+    lastModified: "2026-12-13",
+    lastReviewed: "2026-12-13",
     title: "Form 5472 Filing for Dormant LLC Owners | Form5472 Prep",
     metaDescription:
       "Form 5472 filing for dormant LLC owners: when an LLC with no activity still files, which owner-paid costs count, and how we prepare and fax it.",
@@ -920,8 +921,10 @@ Reportable transactions include amounts paid or received in connection with form
 - **Loans or reimbursements** between you and the LLC.`,
       },
       {
-        heading: "What does Form 5472 filing for dormant LLC owners involve?",
-        body: `A year with little activity still needs the full filing package, which a tax accountant who holds an IRS PTIN reviews, you sign online and we fax to the IRS Ogden PIN Unit with a timestamped receipt.
+        heading: "Who handles Form 5472 filing for dormant LLC owners with no sales?",
+        body: `Form5472 Prep can prepare Form 5472 and the pro forma Form 1120 for a foreign-owned US single-member LLC with no sales. An owner’s capital contribution can trigger filing even in a quiet year. A tax accountant who holds an IRS PTIN reviews the package before you sign and we fax it to the IRS.
+
+After transmission, you receive a timestamped fax receipt. Keep it with the following parts of your filing.
 
 - the pro forma Form 1120 cover marked "Foreign-owned U.S. DE",
 - Form 5472 with the owner's details and the transactions that did happen, such as a fee you paid for the LLC,

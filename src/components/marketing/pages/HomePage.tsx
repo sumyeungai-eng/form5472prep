@@ -32,7 +32,7 @@ import { BRAND_CAPSULES as EnglishBRAND_CAPSULES, MISSED_PRIOR_YEARS_ANSWER } fr
 import { env } from "@/lib/env";
 import { getConfirmedFilingsCount, formatFilingCount } from "@/lib/stats";
 import { FaxReceiptProof } from "@/components/FaxReceiptProof";
-import { CONTENT_LAST_REVIEWED, ORG_REF, SITE_NAME, howTo, organizationDocument, pageMeta, AREA_SERVED } from "@/lib/seo";
+import { CONTENT_LAST_REVIEWED, FILING_SERVICE_ID, WEBSITE_ID, ORG_REF, SITE_NAME, howTo, organizationDocument, pageMeta, AREA_SERVED } from "@/lib/seo";
 import { getMarketingTranslator, type MarketingTranslator } from "@/i18n/marketing";
 import { localizedPath, type MarketingLocale } from "@/i18n/marketing/config";
 import { translateData, localizedMetadata, LocalizedJsonLd } from "@/components/marketing/translation";
@@ -960,7 +960,7 @@ function createHome(locale: "en" | MarketingLocale, t: MarketingTranslator) {
     const website = {
       "@context": "https://schema.org",
       "@type": "WebSite",
-      "@id": `${url}/#website`,
+      "@id": WEBSITE_ID,
       url,
       name: SITE_NAME,
       alternateName: ["Form5472Prep", "form5472prep.com"],
@@ -971,6 +971,7 @@ function createHome(locale: "en" | MarketingLocale, t: MarketingTranslator) {
     const service = {
       "@context": "https://schema.org",
       "@type": "Service",
+      "@id": FILING_SERVICE_ID,
       serviceType: t("home.s150"),
       provider: ORG_REF,
       areaServed: AREA_SERVED,
@@ -1033,6 +1034,10 @@ function createHome(locale: "en" | MarketingLocale, t: MarketingTranslator) {
     const webPage = {
       "@context": "https://schema.org",
       "@type": "WebPage",
+      "@id": `${url}/#webpage`,
+      isPartOf: { "@id": WEBSITE_ID },
+      mainEntity: { "@id": FILING_SERVICE_ID },
+      publisher: ORG_REF,
       url,
       name: t("home.s156"),
       dateModified: CONTENT_LAST_REVIEWED,

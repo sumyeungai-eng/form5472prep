@@ -2,7 +2,7 @@
 title: "Foreign-Owned US LLC Filing Checklist"
 description: "A practical federal and state compliance checklist for a foreign-owned U.S. single-member LLC, including Form 5472, BOI, FBAR, and state-status checks."
 date: 2026-08-15
-updated: 2026-09-11
+updated: 2026-12-13
 author: "Form5472 Prep"
 tags: ["form-5472", "foreign-owned-llc", "compliance", "boi", "filing-guide"]
 draft: false
@@ -74,6 +74,8 @@ If you pay overseas service providers, use our [foreign-contractor documentation
 ### Does a foreign-owned U.S. LLC with no income have to file anything?
 
 It can. Form 5472 is about reportable related-party transactions, not simply income. State obligations and account reporting are separate questions.
+
+If your LLC had no sales, check who funded the account. An owner’s opening deposit can be a reportable contribution. See [Form 5472 filing for a dormant LLC](/services/form-5472-filing-for-dormant-llc) for examples of quiet years with and without reportable transactions.
 
 ### Can I e-file the Form 5472 package for a foreign-owned U.S. DE?
 

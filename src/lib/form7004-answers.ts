@@ -36,3 +36,13 @@ export const FORM_7004_ANSWERS: ReadonlyArray<{ q: string; a: string; sources: I
     sources: [I7004],
   },
 ];
+
+export const EXTENSION_UPDATED = "2026-10-30";
+// First question-H2 capsule on the page (≤60 words), ahead of FORM_7004_ANSWERS;
+// also the first FAQPage entry.
+export const EXTENSION_CAPSULE = {
+  q: "How do I get an extension for Form 5472?",
+  a: "File Form 7004 by the original due date of the pro forma Form 1120: 15 April for a calendar-year LLC. Because Form 5472 is attached to that return, a valid Form 7004 gives an automatic 6-month extension for both, to 15 October. A foreign-owned LLC enters Form 1120 code 12 and faxes Form 7004 to the IRS Ogden PIN Unit.",
+  sources: [I7004, I5472],
+};
+export const EXTENSION_ANSWERS = [EXTENSION_CAPSULE, ...FORM_7004_ANSWERS];

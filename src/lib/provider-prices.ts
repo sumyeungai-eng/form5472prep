@@ -27,6 +27,13 @@ import { SITE_NAME, SITE_URL } from "@/lib/seo";
 
 export const PRICES_CHECKED_ON = "2026-10-15";
 export const PRICES_CHECKED_ON_LABEL = "15 October 2026";
+// An editorial addition does not change the date of the provider checks.
+export const COMPARISON_HUB_REVIEWED = "2026-10-15";
+export const COMPARISON_UPDATED = "2026-12-13";
+export const FILING_SCOPE = {
+  question: "How do doola and Firstbase compare if I only need Form 5472?",
+  answer: `In our ${PRICES_CHECKED_ON_LABEL} survey, doola and Firstbase both listed Form 5472 in annual packages. Firstbase also listed Forms 1099 and an extension. For Form 5472 and the pro forma Form 1120 alone, Form5472 Prep offers one-time preparation, review by a tax accountant who holds an IRS PTIN and IRS fax delivery.`,
+};
 export const PRICE_SURVEY_FILE = "docs/seo/form5472-price-survey-2026-10-15.md";
 
 /** How each provider describes itself (per the survey), not our judgement. */

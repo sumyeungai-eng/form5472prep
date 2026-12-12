@@ -13,7 +13,7 @@ vi.mock("@/lib/prisma", () => ({
 
 import { ADDON_RULE, BRAND_CAPSULES, FAQ_ITEMS } from "./faq";
 import { SERVICE_FACT_FAQS } from "./faq";
-import { FORM_7004_ANSWERS } from "./form7004-answers";
+import { EXTENSION_ANSWERS } from "./form7004-answers";
 import { LANDING_PAGES } from "./landing-pages";
 import {
   buildLlmsFullTxt,
@@ -30,7 +30,7 @@ import {
   TIERS,
   TIER_ORDER,
 } from "./pricing";
-import { IRS_OGDEN_FAX, IRS_OGDEN_MAIL_ADDRESS, SITE_URL } from "./seo";
+import { MARKDOWN_GUIDE_PATHS, IRS_OGDEN_FAX, IRS_OGDEN_MAIL_ADDRESS, SITE_URL } from "./seo";
 import { serviceLastReviewed, SERVICE_PAGES, servicePath } from "./services-pages";
 import { formatPrice } from "./utils";
 
@@ -85,7 +85,29 @@ describe("llms.txt Form 7004 service", () => {
   });
 
   it("carries the /form-7004-extension capsules verbatim as quick answers", () => {
-    for (const { q, a } of FORM_7004_ANSWERS) expect(llmsTxt).toContain(`### ${q}\n\n${a}`);
+    for (const { q, a } of EXTENSION_ANSWERS) {
+      for (const text of [llmsTxt, llmsFull]) expect(text).toContain(`### ${q}\n\n${a}`);
+    }
+  });
+
+  it("links every focused guide and states the correct cover and retention rules", () => {
+    for (const path of MARKDOWN_GUIDE_PATHS) expect(llmsTxt).toContain(`${SITE_URL}${path}.md`);
+    for (const text of [llmsTxt, llmsFull]) {
+      expect(text).toContain("attaches Form 5472 to a pro forma Form 1120");
+      expect(text).toContain("items B and E on page 1");
+      expect(text).toContain("up to 7 years. We delete them sooner if you ask.");
+      expect(text).not.toMatch(/one-click pre-fill|next year's filing pre-fills/);
+    }
+  });
+
+  it("keeps references with each landing document and the worked examples in core", () => {
+    for (const page of LANDING_PAGES.filter((p) => !p.noindex)) {
+      const corpus = PROVIDER_LANDING_SLUGS.has(page.slug) ? llmsServices : llmsFull;
+      const document = corpus.split(`Source: ${SITE_URL}/${page.slug}\n`)[1]?.split("\n\n---\n\n")[0];
+      for (const source of page.sources ?? []) expect(document, page.slug).toContain(source.url);
+    }
+    expect(llmsFull).toContain("Penalty examples and response paths");
+    expect(llmsFull).not.toContain("File immediately under DIIRSP");
   });
 });
 
@@ -179,6 +201,8 @@ describe("llms.txt facts come from code", () => {
     expect(llmsTxt).toContain(`${SITE_URL}/llms-services.txt`);
     expect(llmsTxt).toMatch(/^### /m); // guides grouped by topic
     expect(Buffer.byteLength(llmsTxt)).toBeLessThan(70_000);
+    const production = llmsTxt.replaceAll(SITE_URL, "https://www.form5472prep.com");
+    expect(Buffer.byteLength(production)).toBeLessThan(70_000);
   });
 });
 

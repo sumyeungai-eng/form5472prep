@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import { FORM_7004_ANSWERS } from "@/lib/form7004-answers";
+import { EXTENSION_ANSWERS } from "@/lib/form7004-answers";
 import Form7004ExtensionPage from "./page";
 
 // Plan 2026-10-30 P0-6 / P1-1: question-H2 capsules, the exact phrase in the
@@ -22,12 +22,15 @@ const jsonLd = Array.from(html.matchAll(/<script type="application\/ld\+json">([
 
 describe("/form-7004-extension", () => {
   it("every JSON-LD block parses, including the Service offer", () => {
+    const service = jsonLd.find((d) => d["@type"] === "Service");
+    expect(service["@id"]).toBe(`${service.url}#service`);
+    expect(service.url).toMatch(/\/form-7004-extension$/);
     expect(jsonLd.map((d) => d["@type"])).toEqual(["Service", "FAQPage", "BreadcrumbList"]);
   });
 
   it("puts each capsule under its own question H2", () => {
     const h2s = Array.from(html.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)).map((m) => decode(m[1]));
-    for (const { q, a } of FORM_7004_ANSWERS) {
+    for (const { q, a } of EXTENSION_ANSWERS) {
       expect(h2s).toContain(q);
       expect(decode(html)).toContain(a);
     }

@@ -233,6 +233,7 @@ export const LANDING_PAGES: LandingPage[] = [
       "The Form 5472 penalty is $25,000 under IRC §6038A(d). How to ask the IRS to remove it, what counts as reasonable cause, first-time abatement, and appeals.",
     sources: [
       { label: "IRS: Instructions for Form 5472", url: "https://www.irs.gov/instructions/i5472" },
+      { label: "IRS: Delinquent international information return procedures", url: "https://www.irs.gov/individuals/international-taxpayers/delinquent-international-information-return-submission-procedures" },
       { label: "IRM 20.1.9: International penalties", url: "https://www.irs.gov/irm/part20/irm_20-001-009" },
       { label: "IRM 20.1.1: Penalty relief (incl. 20.1.1.3.3.2.1 First Time Abate)", url: "https://www.irs.gov/irm/part20/irm_20-001-001r" },
       { label: "IRS: Penalty relief", url: "https://www.irs.gov/payments/penalty-relief" },
@@ -242,7 +243,7 @@ export const LANDING_PAGES: LandingPage[] = [
       { label: "IRC §6038A", url: "https://www.law.cornell.edu/uscode/text/26/6038A" },
     ],
     published: "2026-05-19",
-    updated: "2026-11-04",
+    updated: "2026-12-13",
     h1: "The Form 5472 $25,000 Penalty Explained",
     intro:
       "Under IRC §6038A(d), a late or substantially incomplete Form 5472 carries a $25,000 penalty per form, per year, plus $25,000 per 30-day period or part of one when failure continues more than 90 days after the IRS mails notice. This guide covers how relief works: reasonable cause, first-time abatement and appeals.",
@@ -252,7 +253,7 @@ export const LANDING_PAGES: LandingPage[] = [
         // (2026-11-04); was the Moz prompt "what is the form 5472 penalty and
         // how can i avoid it?" (2026-10-12).
         heading: "What is the IRS penalty for filing Form 5472 late?",
-        body: "The Form 5472 penalty is $25,000 per form for each tax year under IRC §6038A(d), and a substantially incomplete form counts as not filed. You avoid it by filing a complete Form 5472 and pro forma Form 1120 on time, in the prescribed manner, and keeping the required records. Form5472 Prep faxes each package with a timestamped receipt.\n\nThe penalty applies to each failure to file a required Form 5472 when due and in the manner prescribed, or to keep the required records. The IRS instructions say a substantially incomplete Form 5472 counts as a failure to file.\n\nIf the failure continues for more than 90 days after the IRS mails a notice, an additional $25,000 applies for each 30-day period, or part of one, that it continues. The IRS manual says this continuation penalty has no maximum and that the initial penalty is asserted once per related party per tax year (IRM 20.1.9.5.4). For tax years beginning before January 1, 2018, both amounts were $10,000.\n\nThe penalty is for the missing information, not for unpaid tax, so it can apply to an LLC that owes no US income tax. Estimate your own exposure with the [Form 5472 penalty calculator](/form-5472-penalty-calculator).",
+        body: "The Form 5472 penalty is $25,000 per form for each tax year under IRC §6038A(d), and a substantially incomplete form counts as not filed. To reduce that risk, file the complete return on time using the IRS filing instructions and keep the required records.\n\nIf the failure continues for more than 90 days after the IRS mails a notice, an additional $25,000 applies for each 30-day period, or part of one, that it continues. The IRS manual says this continuation penalty has no maximum and that the initial penalty is asserted once per related party per tax year (IRM 20.1.9.5.4). For tax years beginning before January 1, 2018, both amounts were $10,000.\n\nThe penalty is for the missing information, not for unpaid tax, so it can apply to an LLC that owes no US income tax. Estimate your own exposure with the [Form 5472 penalty calculator](/form-5472-penalty-calculator).",
       },
       {
         heading: "How is the penalty calculated?",
@@ -269,11 +270,11 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "What is the continuation penalty?",
-        body: "If the failure to file Form 5472 continues more than 90 days after the IRS mails a notice, an additional $25,000 penalty applies for each 30-day period, or part of one, that it continues. There is no statutory cap — penalties can stack indefinitely.\n\nExample timeline: Day 0, you miss the April 15 deadline. Day 270, the IRS assesses $25,000 (billed on a CP 215, Notice of Penalty Charge) and mails notice of the failure. Day 360, the 90-day period after that notice ends. From Day 361, each 30-day period or part of one adds $25,000. By Day 540 that is six periods: $25,000 + 6 × $25,000 = $175,000 for that single year if you keep ignoring the notices.\n\nThis is why catching up quickly under DIIRSP — even years late — is dramatically cheaper than waiting for an IRS notice and then dragging your feet.",
+        body: "If the failure to file Form 5472 continues more than 90 days after the IRS mails a notice, an additional $25,000 penalty applies for each 30-day period, or part of one, that it continues. There is no statutory cap — penalties can stack indefinitely.\n\nExample timeline: Day 0, you miss the April 15 deadline. Day 270, the IRS assesses $25,000 (billed on a CP 215, Notice of Penalty Charge) and mails notice of the failure. Day 360, the 90-day period after that notice ends. From Day 361, each 30-day period or part of one adds $25,000. By Day 540 that is six periods: $25,000 + 6 × $25,000 = $175,000 for that single year if you keep ignoring the notices.\n\nCheck the date and tax year on any IRS notice. The [late-filing route checker](/form-5472-late-filing-checker) distinguishes missed returns from a penalty the IRS has already assessed.",
       },
       {
-        heading: "How do you avoid the penalty entirely?",
-        body: `1. File on time — by April 15 of the year following the tax year, or by October 15 if you filed Form 7004 for an extension by April 15.\n2. File completely — Parts I, II, III, IV, V, and VII of Form 5472, plus the pro forma Form 1120 with the \"Foreign-Owned U.S. DE\" stamp, plus the Part V supporting statement.\n3. File by the right method — fax to ${IRS_OGDEN_FAX} or mail to ${IRS_OGDEN_MAIL_ADDRESS}. The IRS instructions say a foreign-owned US DE cannot file Form 5472 electronically.\n4. Keep your fax transmission receipt — it records provider-reported transmission, not IRS acceptance. The current instructions do not describe a routine acceptance acknowledgment for this faxed package.\n5. Use a US address that can actually receive mail in case the IRS sends a notice.`,
+        heading: "How can I reduce the risk of a Form 5472 penalty?",
+        body: `To reduce the risk of a Form 5472 penalty, keep records of reportable transactions and file a complete return on time. A foreign-owned US disregarded entity attaches Form 5472 to a pro forma Form 1120 and sends both by fax or mail as directed in the IRS Instructions for Form 5472.\n\n1. Check your due date with the [deadline calculator](/form-5472-deadline-calculator). If you need more time, request a [Form 7004 extension](/form-7004-extension) by the original due date.\n2. Complete the applicable parts of Form 5472, attach the required statements and mark the pro forma Form 1120 “Foreign-owned U.S. DE”.\n3. Fax the package at 300 DPI or higher to the IRS at ${IRS_OGDEN_FAX}, or mail it to ${IRS_OGDEN_MAIL_ADDRESS}. The IRS instructions say a foreign-owned US DE cannot file Form 5472 electronically.\n4. Keep your fax transmission receipt — it records provider-reported transmission, not IRS acceptance. The current instructions do not describe a routine acceptance acknowledgment for this faxed package.\n5. Check the LLC’s mail for IRS correspondence and response deadlines.`,
       },
       {
         heading: "How do I ask the IRS to remove (abate) a Form 5472 penalty?",
@@ -292,23 +293,23 @@ export const LANDING_PAGES: LandingPage[] = [
         body: "If the IRS denies your written request to remove the penalty, you may be able to request a conference with the IRS Independent Office of Appeals. The IRS says you generally have 30 days from the date of the rejection letter, and the letter gives the exact deadline.\n\nFor international information return penalties such as this one, the IRS manual says Appeals provides a prepayment, post-assessment appeal process, and an accelerated process for certain international penalties (IRM 20.1.9.1.5). IRS Publication 4576 gives an overview of the penalty appeals process.\n\nThe IRS says to send an explanation of the detailed facts and circumstances with your appeal request. Anyone other than you can discuss the penalty with the IRS only with an authorization such as Form 2848 or Form 8821 (IRM 20.1.9.1.5). An appeal is a review, not a guaranteed result.",
       },
       {
-        heading: "How do you get the penalty abated under DIIRSP?",
-        body: "If you've already missed filings, the IRS Delinquent International Information Return Submission Procedure (DIIRSP) lets you submit late returns with a Reasonable Cause Statement requesting penalty abatement. The statement must:\n\n• Explain specifically why the form wasn't filed on time.\n• Show that you acted in good faith and exercised ordinary business care and prudence.\n• Describe the circumstances honestly and specifically. The IRS manual says relying on another person to file is not, by itself, reasonable cause.\n• Confirm that you're now filing all delinquent returns concurrently and have taken steps to ensure future compliance.\n\nThe IRS does NOT guarantee abatement. The IRS does not publish DIIRSP outcome data, and its DIIRSP page says penalties may be assessed during processing without considering the attached reasonable-cause statement. A specific, documented statement is the strongest basis for responding if a penalty notice (such as CP 215) follows.",
+        heading: "When can I use DIIRSP for a late Form 5472?",
+        body: "The IRS Delinquent International Information Return Submission Procedures (DIIRSP) apply only if you are not under IRS civil examination or criminal investigation and the IRS has not contacted you about the missing returns. You may attach a reasonable-cause statement to each late return. The IRS may still assess penalties.\n\nRead the delinquent return procedures linked under Official sources before filing. If the IRS has already contacted you, follow the instructions and deadlines in its correspondence. Keep the returns, supporting records and any statements you submitted.",
       },
       {
         heading: "What triggers the penalty besides missing the filing deadline?",
-        body: "Most foreign LLC owners assume the $25,000 penalty only applies to non-filers. It doesn't. The IRS treats these failures the same way:\n\n• Filing only Form 5472 without the pro forma Form 1120.\n• Filing Form 5472 without the Part V supporting statement when Part V has entries.\n• Filing with substantially incomplete information (e.g. Part IV blank when you took distributions).\n• Filing through a method the IRS doesn't accept (e-file attempts, email, wrong fax number).\n• Filing in the wrong tax year or with the wrong EIN.\n\nA careless DIY filing can trigger the same $25,000 penalty as not filing at all. This is the main reason we have a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN) review every filing on our service before it gets faxed.",
+        body: "The IRS treats a substantially incomplete Form 5472 as a failure to file. The penalty can also apply if you fail to keep required records or use the wrong filing method. For a foreign-owned US disregarded entity, the IRS accepts fax or mail for this filing.\n\nCheck the [Form 5472 instructions](/form-5472-instructions) before sending. If you report contributions or distributions in Part V, include the statement describing those transactions. Keep a copy of the complete package and evidence of transmission.",
       },
       {
-        heading: "What are real-world penalty scenarios?",
-        body: "Scenario A — first-time owner, just missed: Carlos (Mexico) formed his Wyoming LLC in 2024 to run an Amazon FBA store. He learned about Form 5472 in May 2025, one month after the deadline. He files immediately under DIIRSP with a reasonable cause statement explaining first-time foreign owner unawareness. No outcome is guaranteed.\n\nScenario B — multi-year catch-up: Mei (Hong Kong) has had a Delaware LLC since 2022 and never filed. In 2026 she discovers the obligation. She files 2022, 2023, 2024, and 2025 together in one package, with a reasonable-cause statement for each year. No outcome is guaranteed: penalties may still be assessed during processing, and her documented statements can support a response.\n\nScenario C — ignored an IRS notice: Ahmed (UAE) received a CP 215 in July 2024 for missing tax year 2022 and didn't respond. By 2026 his single-year penalty has stacked to $100,000+ through the 30-day continuation rule. He still needs to file, plus negotiate the assessed penalty — much harder than scenarios A and B.\n\nThe takeaway: act fast. Even multi-year catch-ups are vastly cheaper than waiting for an IRS notice and then delaying.",
+        heading: "What if I missed several years and got a notice for only one?",
+        body: "Check which tax year the IRS penalty notice covers and follow its response instructions for that year. Form5472 Prep offers [preventative filing for missed years](/services/late-form-5472-filing-service) without a penalty notice. A filing for another year does not answer the notice or change its deadline.\n\nForm5472 Prep prepares one package covering all selected years, with a separate reasonable-cause statement for each missed year without a penalty notice. After you sign, we fax the package once and provide one transmission receipt. We do not offer general notice response or IRS representation.",
         table: {
           caption: "Penalty examples and response paths",
           columns: ["Scenario", "Exposure", "What to do"],
           rows: [
-            ["One month late", "Penalty may still be assessed", "File immediately under DIIRSP"],
-            ["Four missed years", "Four-year penalty exposure", "File all years together"],
-            ["Ignored CP 215", "$100,000+ stacked penalty", "See a tax attorney or enrolled agent"],
+            ["One month late", "Penalty may still be assessed", "Check for IRS contact before choosing a filing route"],
+            ["Several missed years", "Exposure depends on the required forms", "Check transactions and notices for each year"],
+            ["CP 215 received", "Continuation penalties may apply", "Check the response deadline and seek professional advice"],
           ],
         },
       },
@@ -318,13 +319,13 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "Does the penalty apply to multi-member LLCs?",
-        body: "Form 5472 also applies to US corporations that are 25%+ owned by a foreign person, but the filing is different and outside the scope of our service. The $25,000 penalty applies the same way for those filings under IRC § 6038A — but the actual forms include real income and tax calculations, not just a pro forma 1120.\n\nIf your LLC has more than one member, our guided intake form will flag you out at the pre-flight step. You'll need a CPA familiar with foreign-owned partnerships (Form 8865) or corporations (Form 5472 + full Form 1120). The good news: we handle the most common foreign-owned LLC case (single-member, foreign-owned, disregarded for tax) at flat rates.",
+        body: "Check the LLC’s federal tax classification first. The pro forma Form 1120 procedure described here covers a foreign-owned US disregarded entity. Form5472 Prep handles single-member LLCs using that procedure. If your LLC has multiple members, ask a tax professional which reporting rules apply.\n\nSee [filing requirements by entity type](/foreign-owned-llc-tax) and the exceptions in the IRS Instructions for Form 5472.",
       },
     ],
     faqs: [
       {
         q: "Is the $25,000 penalty per LLC or per year?",
-        a: "Both. It's $25,000 per Form 5472 you should have filed — and each LLC files one form per tax year. If you own 2 LLCs and missed 3 years on each, that's 6 forms × $25,000 = $150,000.",
+        a: "Count the required Forms 5472 for each tax year. One LLC can have several reportable related parties and need a separate form for each. The initial penalty is $25,000 per required form under IRC §6038A(d).",
       },
       {
         q: "Is there a deadline to appeal a Form 5472 penalty?",
@@ -332,7 +333,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         q: "Will the IRS waive the penalty automatically?",
-        a: "No. You must affirmatively request abatement with a Reasonable Cause Statement filed alongside the late return. The IRS doesn't apply waivers on its own.",
+        a: "Do not assume the IRS will waive the penalty. A reasonable-cause statement requests relief. The IRS can assess the penalty during processing and ask you to submit your explanation again.",
       },
       {
         q: "Has the IRS actually enforced this?",
@@ -340,7 +341,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         q: "If I file under DIIRSP, am I guaranteed the penalty is waived?",
-        a: "No, DIIRSP is not a guarantee. The IRS does not publish DIIRSP outcome data, and its DIIRSP page says penalties may be assessed during processing without considering the attached reasonable-cause statement. A specific, documented statement is the strongest basis for responding if a penalty notice (such as CP 215) follows.",
+        a: "No. The IRS may assess penalties before considering a reasonable-cause statement. DIIRSP applies only if you are not under IRS examination or investigation and the IRS has not contacted you about the missing returns.",
       },
       {
         q: "What's a CP 15 or CP 215 notice?",
@@ -348,15 +349,15 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         q: "How is the penalty different from US income tax?",
-        a: "Totally different. Most foreign-owned single-member LLCs owe $0 in US federal income tax (their income is foreign-source). The $25,000 is an information-return penalty under IRC § 6038A — not a tax bill. It's punishment for not filing the disclosure, regardless of whether tax is owed.",
+        a: "Form 5472 reports related-party transactions. The penalty under IRC §6038A(d) can apply even if the LLC owes no US income tax.",
       },
       {
         q: "If I file an extension, does that delay the penalty risk?",
-        a: "Yes. Filing Form 7004 by April 15 extends both the 1120 and the attached Form 5472 to October 15. As long as you file by the extended deadline, no penalty. Miss October 15 and you're in the same penalty position as missing April 15 without an extension.",
+        a: "A valid Form 7004 filed by the original deadline generally gives you six more months to file the pro forma Form 1120 and attached Form 5472. The requirements for complete information and recordkeeping still apply.",
       },
       {
         q: "Does the IRS apply the penalty to dormant LLCs?",
-        a: "Yes, if you had at least one reportable transaction. A truly dormant LLC (no bank account, zero activity) may have an argument that no filing was required — but the bar is very low. Most LLCs with even one wire to fund operations cross it.",
+        a: "A foreign-owned US disregarded LLC can have a filing obligation even with no sales. Check for reportable transactions, including owner contributions or distributions, before deciding whether a return was required for the year.",
       },
       {
         q: "Can I pay the penalty and skip the filing?",

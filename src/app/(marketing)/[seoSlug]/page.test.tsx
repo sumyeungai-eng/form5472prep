@@ -64,6 +64,18 @@ describe("landing page structured data matches the visible page", () => {
 });
 
 describe("landing page wording", () => {
+  it("distinguishes late filing eligibility from a notice for one year", () => {
+    const { html } = rendered.find(({ page }) => page.slug === "form-5472-penalty")!;
+    const visible = textOf(html.replace(/<script[^>]*>.*?<\/script>/g, ""));
+    expect(visible).toContain("not under IRS civil examination or criminal investigation");
+    expect(visible).toContain("IRS has not contacted you about the missing returns");
+    expect(visible).toContain("a separate reasonable-cause statement for each missed year without a penalty notice");
+    expect(visible).toContain("we fax the package once");
+    expect(html).toContain('href="/form-5472-late-filing-checker"');
+    expect(html).toContain('href="/services/late-form-5472-filing-service"');
+    expect(html).toContain('href="https://www.irs.gov/individuals/international-taxpayers/delinquent-international-information-return-submission-procedures"');
+  });
+
   it.each(rendered.map((r) => [r.page.slug, r] as const))("%s: names Form5472 Prep and never an online filer", (_slug, { html }) => {
     expect(html).toContain("Form5472 Prep prepares every form");
     expect(html).not.toMatch(/online filer/i);

@@ -3,11 +3,16 @@ import { getPathMatch } from "next/dist/shared/lib/router/utils/path-match";
 import { prepareDestination } from "next/dist/shared/lib/router/utils/prepare-destination";
 import { renderToStaticMarkup } from "react-dom/server";
 import nextConfig from "../../next.config.mjs";
+import ComparisonPage from "@/app/(marketing)/compare/form-5472-filing-services/page";
 import DataRetentionPage from "@/app/(marketing)/data-retention/page";
 import { GET } from "@/app/md/[...path]/route";
 import { getAllPosts } from "@/lib/blog";
+import { EXTENSION_ANSWERS } from "@/lib/form7004-answers";
+import { FORM5472_STATS } from "@/lib/form5472-stats";
+import { LANDING_PAGES } from "@/lib/landing-pages";
+import { COMPARISON_UPDATED, FILING_SCOPE, PRICES_CHECKED_ON, pricedProviders } from "@/lib/provider-prices";
 import { TIER_ORDER, TIERS } from "@/lib/pricing";
-import { SITE_URL } from "@/lib/seo";
+import { MARKDOWN_GUIDE_PATHS, SITE_URL, pageMeta } from "@/lib/seo";
 import { SERVICE_PAGES, servicePath } from "@/lib/services-pages";
 import { formatPrice } from "@/lib/utils";
 
@@ -85,6 +90,7 @@ describe("public Markdown pages", () => {
   it("serves each public page and live file-backed post without raw price tokens", async () => {
     const posts = await getAllPosts();
     const paths = [
+      ...MARKDOWN_GUIDE_PATHS,
       "/index", "/pricing", "/faq", "/about", "/compare",
       "/compare/form-5472-filing-services", "/data-retention", "/security",
       ...SERVICE_PAGES.map((page) => servicePath(page.slug)),
@@ -100,6 +106,55 @@ describe("public Markdown pages", () => {
       expect(markdown, path).toContain(`Source: ${SITE_URL}${path === "/index" ? "/" : path}`);
       expect(markdown, path).not.toContain("{{price.");
     }));
+  });
+
+  it.each(MARKDOWN_GUIDE_PATHS)("discovers %s from canonical HTML and keeps its alternate noindex", async (path) => {
+    const { alternates } = pageMeta({ path, title: "", description: "" });
+    expect(alternates?.canonical).toBe(SITE_URL + path);
+    expect(alternates?.types?.["text/markdown"]).toBe(`${SITE_URL}${path}.md`);
+    const response = await requestMarkdown(`${path}.md`);
+    expect(response.headers.get("X-Robots-Tag")).toBe("noindex");
+    const text = await response.text();
+    const guide = LANDING_PAGES.find((page) => `/${page.slug}` === path);
+    if (guide) {
+      expect(guide.noindex).toBeFalsy();
+      for (const source of guide.sources ?? []) expect(text).toContain(source.url);
+      for (const { table } of guide.sections) {
+        if (!table) continue;
+        expect(text).toContain(table.caption);
+        for (const row of [table.columns, ...table.rows]) expect(text).toContain(`| ${row.join(" | ")} |`);
+      }
+    } else if (path === "/form-7004-extension") {
+      for (const { q, a, sources } of EXTENSION_ANSWERS) {
+        expect(text).toContain(`### ${q}\n\n${a}`);
+        for (const source of sources) expect(text).toContain(source.url);
+      }
+    } else {
+      for (const stat of FORM5472_STATS) {
+        expect(text).toContain(stat.sourceUrl);
+        expect(text).toContain(stat.period);
+      }
+    }
+  });
+
+  it("retains links on service pages and distinguishes provider checks from service scope", async () => {
+    for (const service of SERVICE_PAGES) {
+      const text = await (await requestMarkdown(`${servicePath(service.slug)}.md`)).text();
+      for (const source of service.irsSources) expect(text).toContain(source.url);
+      for (const section of service.sections) expect(text).toContain(section.body);
+    }
+    const text = await (await requestMarkdown("/compare/form-5472-filing-services.md")).text();
+    const html = renderToStaticMarkup(ComparisonPage());
+    expect(html).toContain(FILING_SCOPE.answer);
+    expect(html).toContain(`"dateModified":"${COMPARISON_UPDATED}"`);
+    expect(html).toContain(`dateTime="${PRICES_CHECKED_ON}"`);
+    expect(text).toContain(FILING_SCOPE.answer);
+    expect(text).toContain(`Last reviewed: ${PRICES_CHECKED_ON}`);
+    for (const provider of pricedProviders()) {
+      expect(text).toContain(provider.filingMethodNote);
+      expect(text).toContain(provider.extraYearNote);
+      expect(text).toContain(provider.sourceUrl);
+    }
   });
 
   it("uses the public blog reader to resolve prices for database posts", async () => {
@@ -124,7 +179,7 @@ describe("public Markdown pages", () => {
   });
 
   it.each([
-    "/admin.md", "/dashboard.md", "/filings/123.md", "/api/checkout.md",
+    "/pro-form-5472.md", "/form-7004-extension/apply.md", "/admin.md", "/dashboard.md", "/filings/123.md", "/api/checkout.md",
     "/partner.md", "/start.md", "/sign-in.md", "/contact.md", "/does-not-exist.md",
     "/blog.md", "/blog/does-not-exist.md", "/services/does-not-exist.md", "/blog/../pricing.md",
     "/blog/markdown-test-draft.md", "/blog/markdown-test-future-schedule.md",
