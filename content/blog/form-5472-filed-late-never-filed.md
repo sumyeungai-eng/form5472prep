@@ -2,7 +2,7 @@
 title: "Filed Late or Never Filed Form 5472? Here's What to Do Now"
 description: "Late Form 5472 filings can trigger a $25,000 penalty per form and year. Learn how DIIRSP, complete catch-up returns, and reasonable cause requests work."
 date: 2026-05-28
-updated: 2026-11-04
+updated: 2026-12-12
 author: "Form5472 Prep"
 tags: ["form-5472", "late-filing", "diirsp", "penalty-abatement", "foreign-owned-llc"]
 readingMinutes: 8
