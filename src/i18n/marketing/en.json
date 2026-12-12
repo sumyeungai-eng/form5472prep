@@ -565,7 +565,7 @@
       },
       "missed-prior-years": {
         "q": "What if I've missed prior years?",
-        "a": "If you missed prior years, you can pick all the years you need to file when you start. We auto-flag the filing as DIIRSP and include a reasonable cause statement requesting penalty abatement, with additional past tax years priced at {amount1} each.",
+        "a": "If you missed prior years, you can start a preventative filing for years without an IRS penalty notice. We auto-flag the filing as DIIRSP and include a reasonable cause statement requesting penalty abatement, with additional past tax years priced at {amount1} each.",
         "learnMore": "See multi-year pricing"
       },
       "deadline-already-passed": {
@@ -574,7 +574,7 @@
       },
       "irs-notice-help": {
         "q": "I've received an IRS penalty notice — can you still help?",
-        "a": "No. We handle preventative late filings, made before the IRS sends a penalty notice. If you have already received a CP 215 notice or a §6038A penalty letter, contact a tax attorney or enrolled agent who handles international information return penalties. Separately, if an error in our own preparation ever causes a penalty, we handle the IRS response at no charge.",
+        "a": "We prepare preventative filings for tax years that are not themselves covered by an IRS penalty notice. We do not offer a general notice-response, appeal or penalty-negotiation service. If an error in our own preparation causes a penalty, we handle the IRS response at no charge.",
         "learnMore": "Contact support"
       },
       "ein-needed-for-form-5472": {
@@ -656,7 +656,7 @@
       },
       "irs-received-filing-proof": {
         "q": "How do I know the IRS received my filing?",
-        "a": "Inspect the provider receipt for the destination, timestamp, page count and reported transmission result. Keep it with the exact submitted package. That record is transmission evidence, not an IRS-issued acknowledgment of processing or acceptance. If delivery is uncertain or an IRS notice arrives, contact us and follow the notice's instructions and deadline."
+        "a": "Inspect the provider receipt for the destination, timestamp, page count and reported transmission result. Keep it with the exact submitted package. That record is transmission evidence, not an IRS-issued acknowledgment of processing or acceptance. If delivery is uncertain, contact us. If you receive an IRS notice, follow its instructions and deadline."
       },
       "irs-confirmation": {
         "q": "Will the IRS send me a confirmation?",

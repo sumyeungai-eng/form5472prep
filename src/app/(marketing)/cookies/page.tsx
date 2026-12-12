@@ -30,7 +30,7 @@ export default function CookiesPage() {
       <ul>
         <li>
           <strong>fs_session:</strong> keeps an anonymous customer filing linked to the same
-          browser before sign-in so the filing wizard can continue across page loads.
+          browser before sign-in so the filing intake form can continue across page loads.
         </li>
         <li>
           <strong>fs_user:</strong> keeps a signed-in customer connected to their account after

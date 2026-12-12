@@ -167,12 +167,12 @@ export const SOURCES: Record<SourceKey, QuotedSource> = {
 /** Reference list shown in the "How we decide" section, in reading order. */
 export const METHOD_SOURCES: ReadonlyArray<Source & { note: string }> = [
   {
-    label: "Instructions for Form 5472 (Rev. December 2026)",
+    label: "Instructions for Form 5472",
     url: I5472,
     note: "Definitions of reportable transaction and related party; Parts IV, V and VI; penalties.",
   },
   {
-    label: "Form 5472 (Rev. December 2026)",
+    label: "Form 5472",
     url: "https://www.irs.gov/pub/irs-pdf/f5472.pdf",
     note: "Wording of Part V (foreign-owned U.S. DEs) and Part VI (nonmonetary transactions).",
   },

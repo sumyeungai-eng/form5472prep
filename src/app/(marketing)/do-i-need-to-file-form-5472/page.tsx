@@ -377,7 +377,7 @@ function HowWeDecide() {
         </div>
         <p className="mt-6 text-sm text-slate-600">
           <span className="font-semibold text-slate-800">Last reviewed {LAST_REVIEWED_LABEL}</span>{" "}
-          against the Form 5472 instructions (Rev. 12/2024), the Form 1120 and Form 1065 instructions,
+          against the Form 5472 instructions, the Form 1120 and Form 1065 instructions,
           IRC §6038A and the Treasury regulations linked above. General information, not tax advice.
         </p>
       </div>

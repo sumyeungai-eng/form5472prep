@@ -101,7 +101,7 @@ export const LANDING_PAGES: LandingPage[] = [
       { label: "Treas. Reg. §1.6038A-2", url: "https://www.ecfr.gov/current/title-26/chapter-I/subchapter-A/part-1/subject-group-ECFRe4c8b1cb2ac9d43/section-1.6038A-2" },
     ],
     published: "2026-05-19",
-    updated: "2026-11-04",
+    updated: "2026-12-12",
     h1: "How to File IRS Form 5472",
     intro:
       `Foreign-owned US single-member LLCs file Form 5472 attached to a pro forma Form 1120 by April 15 each year, by fax or mail to the IRS Ogden PIN Unit; it cannot be e-filed. Form5472 Prep prepares the package from a 15-minute questionnaire, a tax accountant who holds an IRS PTIN reviews it, and we fax it, from ${PRICE_STD}.`,
@@ -490,14 +490,14 @@ export const LANDING_PAGES: LandingPage[] = [
     keyword: "form 5472 instructions",
     title: "Form 5472 Instructions (2026) — Plain-English Walkthrough",
     metaDescription:
-      "Form 5472 instructions (Rev. December 2024) in plain English for foreign-owned US LLCs: step-by-step entries for each part, common mistakes, how to file.",
+      "Form 5472 instructions (revised December 2026) in plain English for foreign-owned US LLCs: step-by-step entries for each part, common mistakes, how to file.",
     sources: [
       { label: "IRS: Instructions for Form 5472 (Rev. December 2026)", url: "https://www.irs.gov/instructions/i5472" },
       { label: "IRS: Form 5472 and applicable revisions", url: "https://www.irs.gov/forms-pubs/about-form-5472" },
       { label: "Treas. Reg. §1.6038A-2", url: "https://www.ecfr.gov/current/title-26/chapter-I/subchapter-A/part-1/subject-group-ECFRe4c8b1cb2ac9d43/section-1.6038A-2" },
     ],
     published: "2026-05-19",
-    updated: "2026-10-30",
+    updated: "2026-12-12",
     h1: "Form 5472 Instructions: Plain-English Walkthrough",
     howTo: { section: "How do you fill out Form 5472 step by step?" },
     intro:
@@ -553,7 +553,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "What goes in Part VII of Form 5472?",
-        body: "Part VII applies to every filer, so answer its yes-or-no questions rather than skipping them:\n\n• Line 37: does the LLC import goods from a foreign related party? Lines 38a-38c follow only if Yes.\n• Line 39: was the foreign parent corporation a participant in a cost sharing arrangement?\n• Lines 40a-40b: interest or royalties disallowed under section 267A.\n• Lines 41a-41d: any section 250 deduction for foreign-derived deduction eligible income (FDDEI) from transactions with the foreign related party.\n• Lines 42a-42b: related-party loans under the safe-haven interest rate rules.\n• Lines 43a-43b: not completed by a foreign-owned U.S. DE.\n\nForeign-owned DE status is not a Part VII entry; it is the checkbox on Part I, line 3. If any answer is Yes (for example a related-party loan or cost sharing), get a tax professional involved.",
+        body: "Part VII applies to every filer, so answer its yes-or-no questions rather than skipping them:\n\n• Line 37: does the LLC import goods from a foreign related party? If Yes, answer lines 38a and 38b. If either answer is Yes, complete line 38c and attach a statement explaining the differences and their amounts.\n• Line 39: was the foreign parent corporation a participant in a cost sharing arrangement?\n• Lines 40a-40b: interest or royalties disallowed under section 267A.\n• Lines 41a-41d: any section 250 deduction for foreign-derived deduction eligible income (FDDEI) from transactions with the foreign related party.\n• Lines 42a-42b: related-party loans under the safe-haven interest rate rules.\n• Lines 43a-43b: not completed by a foreign-owned U.S. DE.\n\nForeign-owned DE status is not a Part VII entry; it is the checkbox on Part I, line 3. If any answer is Yes (for example a related-party loan or cost sharing), get a tax professional involved.",
       },
       {
         heading: "How do you sign the Form 5472 package?",
@@ -1450,7 +1450,7 @@ export const LANDING_PAGES: LandingPage[] = [
       { label: "IRS: Instructions for Form 1120", url: "https://www.irs.gov/instructions/i1120" },
     ],
     published: "2026-05-19",
-    updated: "2026-09-11",
+    updated: "2026-12-12",
     h1: "Pro Forma Form 1120 — Plain-English Guide",
     intro:
       "Foreign-owned US single-member LLCs file pro forma Form 1120 as the procedural envelope for Form 5472 in the full IRS package. In this context, \"pro forma\" means most of Form 1120 stays blank, with entity identification fields completed and \"Foreign-Owned U.S. DE\" stamped at the top.",
@@ -1879,7 +1879,7 @@ export const LANDING_PAGES: LandingPage[] = [
       { label: "IRC §6038A", url: "https://www.law.cornell.edu/uscode/text/26/6038A" },
     ],
     published: "2026-05-22",
-    updated: "2026-11-04",
+    updated: "2026-12-12",
     h1: "IRS Form 5472 — the complete guide for foreign-owned LLCs",
     intro:
       "Foreign-owned US single-member LLCs treated as disregarded entities generally file Form 5472 with a pro forma Form 1120 for each tax year with a reportable related-party transaction. A missed filing can trigger a $25,000 penalty per form, per year. A tax accountant who holds an IRS PTIN reviews every package we prepare.",
@@ -2136,7 +2136,7 @@ export const LANDING_PAGES: LandingPage[] = [
       { label: "IRS: About Form 5472", url: "https://www.irs.gov/forms-pubs/about-form-5472" },
     ],
     published: "2026-05-22",
-    updated: "2026-10-15",
+    updated: "2026-12-12",
     h1: "Where to File Form 5472: Fax Number and Mailing Address",
     intro:
       `Where to file Form 5472 depends on who files it. A foreign-owned US disregarded entity faxes Form 5472 and its pro forma Form 1120 to the IRS at ${IRS_OGDEN_FAX} or mails them to the IRS Ogden PIN Unit. The IRS says these filers cannot e-file and must not use the ordinary Form 1120 addresses.`,
@@ -2667,7 +2667,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "How are confidentiality and data handled?",
-        body: "Confidentiality and data are handled through encryption, filing record storage, receipt retention, and limited advertising measurement as described in our [Privacy Policy](/privacy).\n\n• Your filing data is encrypted in transit (HTTPS) and at rest (database + storage).\n• Uploaded bank statement files (CSV or Excel) and every categorized transaction row are kept with your filing records; deleted on request. Removing a statement in the wizard deletes its database record, not the stored file.\n• Your signed forms, the exact PDF we fax to the IRS, and the fax receipt are kept in your account for up to 7 years so you can download them; ask us and we delete them sooner.\n• We retain the fax confirmation receipt + the basic entity/owner info needed to pre-fill next year's filing.\n• Email correspondence about your filing is kept with your filing records and deleted on request.\n• We do not sell your data. We share limited hashed identifiers with advertising partners to measure ads as described in our [Privacy Policy](/privacy); we share a one-way hash of your email address with Meta only if you allow Meta advertising cookies.\n• Standard data-retention policy applies — see Data Retention page.",
+        body: "Confidentiality and data are handled through encryption, filing record storage, receipt retention, and limited advertising measurement as described in our [Privacy Policy](/privacy).\n\n• Your filing data is encrypted in transit (HTTPS) and at rest (database + storage).\n• Uploaded bank statement files (CSV or Excel) and every categorized transaction row are kept with your filing records; deleted on request. Removing a statement in the intake form deletes its database record, not the stored file.\n• Your signed forms, the exact PDF we fax to the IRS, and the fax receipt are kept in your account for up to 7 years so you can download them; ask us and we delete them sooner.\n• We retain the fax confirmation receipt + the basic entity/owner info needed to pre-fill next year's filing.\n• Email correspondence about your filing is kept with your filing records and deleted on request.\n• We do not sell your data. We share limited hashed identifiers with advertising partners to measure ads as described in our [Privacy Policy](/privacy); we share a one-way hash of your email address with Meta only if you allow Meta advertising cookies.\n• Standard data-retention policy applies — see Data Retention page.",
       },
       {
         heading: "Get started",
