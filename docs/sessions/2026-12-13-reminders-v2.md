@@ -59,3 +59,4 @@ as "sent" in the result; German March "Ihr/Ihre Form 5472" inconsistency; `Remin
 - Line-based grep cannot check nested JSON copy; parse the catalogs instead.
 - Reviewers kept finding new edge cases each round; an explicit "Bar" and an "Already decided" list in the brief is what made them converge.
 - CI runs the FULL suite. The first push (acb9900) went red: a module-level map of the reminder senders broke ~10 tests that mock `@/lib/email` without them. Fixed by resolving the sender inside `runCampaign`. Before pushing a change to a widely-mocked module, run the full suite (or grep every `vi.mock`/`vi.doMock` of it).
+- Follow-up (owner said yes): CI ran Node 20, but `src/lib/email.test.ts` (another session's Trustpilot change, de977e1) uses `Promise.withResolvers` (Node 22+), so every push went red. Bumped `.github/workflows/ci.yml` to Node 22; production (Vercel) Node setting is separate and untouched.
