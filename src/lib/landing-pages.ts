@@ -177,7 +177,7 @@ export const LANDING_PAGES: LandingPage[] = [
         body: "After you file Form 5472, the current instructions do not describe a routine acceptance acknowledgment for the faxed package. Keep the exact submitted package, destination, timestamp, page count, provider receipt and any IRS correspondence together because silence establishes neither delivery nor acceptance.\n\nDo not send a duplicate solely because you have heard nothing. If a notice arrives, follow its instructions and response deadline; a transmission record does not guarantee a penalty will be removed. See [receipt confirmation and next steps](/blog/form-5472-irs-receipt-confirmation-status).",
       },
       {
-        heading: "Skip the work — file in 15 minutes",
+        heading: "Skip the work — answer our questions in 15 minutes",
         body: `Form5472 Prep's questionnaire asks 12 simple questions about your LLC, owner, and year-end totals. We prepare the entire package (cover letter, pro forma 1120, Form 5472, Part V supporting statement, reasonable cause statement if late). A tax accountant who holds an IRS PTIN reviews it, you check it and sign once on screen, then we fax it to the IRS Ogden PIN Unit and email you the timestamped fax receipt.\n\nOur [Form 5472 filing service](/services/form-5472-filing-service) covers every step above. Pricing: ${PRICE_STD} Standard (ready in 5-7 business days) or ${PRICE_EXP} Express (ready to sign in under 3 days) — same filing either way. IRS fax delivery included. +${PRICE_ADDON} per additional past year. 100% money-back guarantee if we fail to submit your filing.`,
       },
     ],
@@ -713,7 +713,7 @@ export const LANDING_PAGES: LandingPage[] = [
         }
       },
       {
-        heading: "File the federal piece in 15 minutes",
+        heading: "Answer the federal questions in 15 minutes",
         body: "If your LLC fits the supported foreign-owned single-member disregarded-entity service, the guided intake helps organize the information needed for Form 5472 and pro forma Form 1120. Preparation and delivery take the turnaround stated in your selected plan, rather than the time spent completing the intake.\n\nReview [current pricing](/pricing), then [start your filing](/start). Resolve uncertain personal tax, state, FBAR or entity-classification questions separately so that ordering one service is not mistaken for completing every obligation."
       }
     ],
@@ -1615,7 +1615,7 @@ export const LANDING_PAGES: LandingPage[] = [
         body: "Some states require their own corporate income tax return separate from the federal 1120. Whether you owe a state 1120 depends on the state of formation and where you conduct business:\n\n• Wyoming: no state corporate income tax. No state 1120.\n• Delaware: no state corporate income tax on LLCs that don't conduct business in DE. Just the $400 franchise tax.\n• Florida: no state corporate income tax (LLCs taxed as DEs).\n• Nevada: no state corporate income tax.\n• Texas: franchise tax but $0 due for most small LLCs; report still required.\n• New Mexico: no state income tax on disregarded LLCs.\n• California, New York, others: state corporate income tax may apply if your LLC has any nexus with the state.\n\nFor the popular foreign-owner states (Wyoming, Delaware, NM, FL, NV), no state 1120 equivalent is required. Just the federal pro forma 1120.",
       },
       {
-        heading: "Get it done in 15 minutes",
+        heading: "Answer the questions in about 15 minutes",
         body: `Our team prepares the pro forma 1120 + Form 5472 package from your answers. You answer 12 questions in a guided intake form, we prepare the PDF, a tax accountant on our team who holds an IRS Preparer Tax Identification Number (PTIN) reviews everything, and you check it and sign one page on screen (the signature embeds into every required signature box) before we fax it to the IRS.\n\nPricing: ${PRICE_STD} Standard (ready in 5-7 business days) or ${PRICE_EXP} Express (ready to sign in under 3 days) — identical filing, IRS fax delivery included. +${PRICE_ADDON} per additional past year for multi-year DIIRSP catch-up. 100% money-back guarantee if we fail to submit your filing.`,
       },
     ],
@@ -2648,7 +2648,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "What is included on either tier?",
-        body: "Both tiers cover one tax year with the same forms, review, fax delivery, receipt and annual reminder. Express adds a faster turnaround and priority email support.\n\n• Filled IRS Form 5472 + pro forma Form 1120 with the \"Foreign-Owned U.S. DE\" stamp and the Part V supporting statement.\n• Review by a tax accountant on our team before anything leaves our hands — no autopilot.\n• Reasonable Cause Statement for late filings under DIIRSP, drafted around your facts.\n• Fax delivery to the IRS Ogden PIN Unit (+1-855-887-7737) included — no separate fax fee.\n• The timestamped fax-provider transmission receipt emailed to you and stored in your portal: your transmission evidence.\n• Filing confirmation and priority email support from start to receipt.\n• A reminder in the second week of January so the following year's deadline doesn't slip past you.\n• 100% money-back guarantee if we fail to submit.\n\nYou sign once on screen in your portal — no printing, no scanning, no mailing anything yourself.",
+        body: "Both tiers cover one tax year with the same forms, review, fax delivery, receipt and annual reminder. Express adds a faster turnaround and priority email support.\n\n• Filled IRS Form 5472 + pro forma Form 1120 with the \"Foreign-Owned U.S. DE\" stamp and the Part V supporting statement.\n• Review by a tax accountant on our team before anything leaves our hands — no autopilot.\n• Reasonable Cause Statement for late filings under DIIRSP, drafted around your facts.\n• Fax delivery to the IRS Ogden PIN Unit (+1-855-887-7737) included — no separate fax fee.\n• The timestamped fax-provider transmission receipt emailed to you and stored in your portal: your transmission evidence.\n• Filing confirmation, plus email support from start to receipt (priority support on Express).\n• A reminder in the second week of January so the following year's deadline doesn't slip past you.\n• 100% money-back guarantee if we fail to submit.\n\nYou sign once on screen in your portal — no printing, no scanning, no mailing anything yourself.",
       },
       {
         heading: "Why should you get this $25,000 filing right?",
@@ -2872,7 +2872,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "How do you catch up on multiple missed years?",
-        body: "If your Firstbase-formed LLC predates your current tax-filing coverage, or you only discovered the 5472 rule after one or more missed years, DIIRSP is the standard catch-up path for late international information returns. We fax the eligible years together in one package, with the forms and a reasonable-cause statement for each year.\n\nForm5472 Prep is an independent service and is not affiliated with, endorsed by, or connected to Firstbase.",
+        body: "For a Firstbase-formed LLC with missed years, DIIRSP is the usual catch-up path if you are not under IRS examination or investigation and the IRS has not contacted you about those returns. We fax the eligible years together in one package, with the forms and a reasonable-cause statement for each year.\n\nForm5472 Prep is an independent service and is not affiliated with, endorsed by, or connected to Firstbase.",
       },
     ],
     faqs: [
@@ -3209,7 +3209,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "How do you catch up on multiple missed years?",
-        body: "If your LLC has been around for multiple years and the 5472 package was never filed, DIIRSP is the usual voluntary catch-up route when the IRS has not already contacted you. We prepare and fax all eligible years together in one package, with forms and a reasonable-cause statement requesting relief for each year.\n\nForm5472 Prep is an independent service and is not affiliated with, endorsed by, or connected to Northwest Registered Agent.",
+        body: "For an LLC with missed years, DIIRSP is the usual catch-up route if you are not under IRS examination or investigation and the IRS has not contacted you about those returns. We prepare and fax all eligible years together in one package, with forms and a reasonable-cause statement requesting relief for each year.\n\nForm5472 Prep is an independent service and is not affiliated with, endorsed by, or connected to Northwest Registered Agent.",
       },
     ],
     faqs: [
