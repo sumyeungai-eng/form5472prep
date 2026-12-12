@@ -6,13 +6,20 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as mail from "./email";
 import * as i18n from "@/i18n/server";
 import englishHashes from "./__fixtures__/email-english-sha256.json";
+import { irsFilingDate } from "./reminders";
 
 const languageSwitch = vi.hoisted(() => ({ enabled: true }));
 vi.mock("@/config/i18n-switch.mjs", async original => ({
   ...await original<typeof import("@/config/i18n-switch.mjs")>(),
   get I18N_ENABLED() { return languageSwitch.enabled; },
 }));
-beforeEach(() => { languageSwitch.enabled = true; });
+beforeEach(() => {
+  languageSwitch.enabled = true;
+  const log = console.log;
+  vi.spyOn(console, "log").mockImplementation((...args) => {
+    if (!String(args[0]).startsWith("[email preview] ")) log(...args);
+  });
+});
 
 vi.mock("@/lib/prisma", () => ({ prisma: {
   emailLog: { create: vi.fn(async () => ({ id: "log" })) },
@@ -31,7 +38,7 @@ function cases(locale?: string) {
   const a = { ...common, locale };
   const order = { ...a, tier: "express" as const, amountPaidCents: 39800, faxService: true, receiptUrl: "https://stripe.com/receipt", dueDateText: "April 15, 2026", isFinalReturn: true, requiresReasonableCause: true };
   const fax = { ...a, proof, signedPdfBytes: new Uint8Array([1]), receiptPdfBytes: new Uint8Array([2]) };
-  const reminder = { email: a.email, locale, taxYearToFile: 2025, previousLlcNames: ["Example LLC", "Other LLC"], startLink: a.portalLink, unsubscribeUrl: "https://form5472prep.com/unsubscribe/token" };
+  const reminder = { email: a.email, locale, taxYearToFile: 2025, previousLlcNames: ["Example LLC", "Other LLC"], extensionTransmittedAt: new Date(proof.deliveredAt), startLink: a.portalLink, unsubscribeUrl: "https://form5472prep.com/unsubscribe/token" };
   const draft = { ...a, resumeLink: a.portalLink, unsubscribeUrl: reminder.unsubscribeUrl };
   return {
     magic: () => mail.sendMagicLinkEmail(a.email, a.portalLink, a.llcName, a.brand, a.filingId, locale),
@@ -48,6 +55,8 @@ function cases(locale?: string) {
     applicationMessage: () => mail.sendNewApplicationMessageCustomerEmail({ ...a, kind: "EIN", subjectLabel: a.llcName, bodyExcerpt: "Please confirm <this>." }),
     january: () => mail.sendJanuaryReminderEmail(reminder),
     march: () => mail.sendMarchReminderEmail(reminder),
+    april: () => mail.sendAprilReminderEmail(reminder),
+    september: () => mail.sendSeptemberReminderEmail(reminder),
     draft: () => mail.sendAbandonedDraftReminderEmail(draft),
     draftFinal: () => mail.sendAbandonedDraftReminderEmail({ ...draft, variant: "final" }),
     ein: () => mail.sendEinApplicationConfirmationEmail({ ...a, amountPaidCents: 14900 }),
@@ -109,6 +118,59 @@ describe("customer email languages", () => {
       "您的 Partner & Co 申报 — 访问链接", "请检查并签署您的表格", "EIN 申请已收到 — Example LLC",
     ]);
     for (const payload of payloads) expect(payload.subject).not.toMatch(/[\r\n]/);
+  });
+
+  it("renders the rolled original and extended deadlines with one-click unsubscribe", async () => {
+    vi.stubEnv("RESEND_API_KEY", "test-key");
+    const fetcher = vi.spyOn(globalThis, "fetch").mockImplementation(
+      async () => Response.json({ id: "sent" }),
+    );
+    const args = {
+      email: common.email,
+      locale: "en",
+      taxYearToFile: 2027,
+      previousLlcNames: ["Example & Co LLC"],
+      extensionTransmittedAt: new Date("2028-04-18T00:00:00Z"),
+      startLink: common.portalLink,
+      unsubscribeUrl: "https://form5472prep.com/unsubscribe/token",
+    };
+    await mail.sendAprilReminderEmail(args);
+    await mail.sendSeptemberReminderEmail(args);
+    await expect(mail.sendSeptemberReminderEmail({
+      ...args,
+      extensionTransmittedAt: irsFilingDate(new Date("2028-04-19T15:00:00Z")),
+    })).rejects.toThrow("september reminder needs a valid extension");
+
+    const payloads = fetcher.mock.calls.map(([, options]) => JSON.parse(options!.body as string));
+    expect(payloads.map((payload) => payload.subject)).toEqual([
+      "The April 18, 2028 deadline for your 2027 Form 5472 has passed",
+      "Your 2027 Form 5472 extended deadline: October 16, 2028",
+    ]);
+    expect(payloads[1].html).toContain("We faxed your Form 7004 extension request for the 2027 Form 5472 for Example &amp; Co LLC on time. If it is accepted, your extended deadline is October 16, 2028.");
+    expect(payloads[1].text).toContain("We faxed your Form 7004 extension request for the 2027 Form 5472 for Example & Co LLC on time. If it is accepted, your extended deadline is October 16, 2028.");
+    for (const payload of payloads) {
+      expect(payload.html).toContain("Example &amp; Co LLC");
+      expect(payload.text).toContain("Example & Co LLC");
+      expect(payload.headers).toEqual({
+        "List-Unsubscribe": `<${args.unsubscribeUrl}>`,
+        "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+      });
+    }
+  });
+
+  it("states the March deadline date without a day count", async () => {
+    vi.stubEnv("RESEND_API_KEY", "test-key");
+    const fetcher = vi.spyOn(globalThis, "fetch").mockImplementation(
+      async () => Response.json({ id: "sent" }),
+    );
+    await cases("en").march();
+
+    const payload = JSON.parse(fetcher.mock.calls[0][1]!.body as string);
+    expect(payload.subject).toBe("Your 2025 Form 5472 is due April 15, 2026");
+    expect(payload.html).toContain("Your 2025 Form 5472 deadline is coming up");
+    expect(payload.html).toContain("is due <strong>April 15, 2026</strong>");
+    expect(payload.text).toContain("is due April 15, 2026");
+    expect(payload.text).not.toContain("30");
   });
 
   it.each(["factory", "message"])("still attempts an English send when the translator %s throws", async (failure) => {

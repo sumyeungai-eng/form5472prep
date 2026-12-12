@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { FilingStatus } from "@prisma/client";
 import { isAdmin } from "@/lib/admin/auth";
 import { prisma } from "@/lib/prisma";
-import { findEligibleUsers, taxYearForSend } from "@/lib/reminders";
+import { findEligibleUsers, taxYearForSend, type Campaign } from "@/lib/reminders";
 import { AdminPageHeader } from "../../_components/AdminPageHeader";
 
 export const dynamic = "force-dynamic";
@@ -10,14 +10,20 @@ export const dynamic = "force-dynamic";
 // Bucket → (heading, subtitle, query). Each StatCard on the reminders
 // dashboard links here with ?bucket=… so the operator can audit which
 // customers fall into each pool.
-type Bucket = "past" | "opted-out" | "jan-eligible" | "mar-eligible";
+const ELIGIBLE_CAMPAIGNS = {
+  "jan-eligible": "january",
+  "mar-eligible": "march",
+  "apr-eligible": "april",
+  "sep-eligible": "september",
+} satisfies Record<string, Campaign>;
+
+type Bucket = "past" | "opted-out" | keyof typeof ELIGIBLE_CAMPAIGNS;
 
 const BUCKET_META: Record<Bucket, { title: string; subtitle: string }> = {
   past: {
     title: "Past customers",
     subtitle:
-      "Every user whose account has at least one paid filing in any tax year. " +
-      "This is the universe the Jan + Mar reminder campaigns draw from.",
+      "Every user whose account has at least one paid filing in any tax year.",
   },
   "opted-out": {
     title: "Opted out",
@@ -28,14 +34,20 @@ const BUCKET_META: Record<Bucket, { title: string; subtitle: string }> = {
   "jan-eligible": {
     title: "Eligible — January reminder",
     subtitle:
-      "Past customers who have NOT yet been sent this year's January reminder " +
-      "AND have not already filed for the current tax year.",
+      "Customers eligible for the January filing reminder for the selected tax year.",
   },
   "mar-eligible": {
     title: "Eligible — March reminder",
     subtitle:
-      "Past customers who have NOT yet been sent this year's March reminder " +
-      "AND have not already filed for the current tax year.",
+      "Customers eligible for the March filing reminder for the selected tax year.",
+  },
+  "apr-eligible": {
+    title: "Eligible — April reminder",
+    subtitle: "Customers eligible for the post-deadline reminder for the selected tax year.",
+  },
+  "sep-eligible": {
+    title: "Eligible — September reminder",
+    subtitle: "Extension customers eligible for the extended-deadline reminder for the selected tax year.",
   },
 };
 
@@ -117,11 +129,11 @@ async function loadRows(bucket: Bucket, taxYear: number): Promise<Row[]> {
     }));
   }
 
-  // jan-eligible / mar-eligible — reuse the cron's own selection logic so
+  // Reuse the cron's own selection logic so
   // the list here matches exactly what the cron will send. Then hydrate
   // with optedOut + remindersSent for display (the eligibility query
   // already excludes opted-out, but we surface the column for context).
-  const campaign = bucket === "jan-eligible" ? "january" : "march";
+  const campaign = ELIGIBLE_CAMPAIGNS[bucket];
   const eligible = await findEligibleUsers(campaign, taxYear);
   const ids = eligible.map((e) => e.userId);
   const hydrated = await prisma.user.findMany({
