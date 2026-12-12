@@ -517,7 +517,7 @@ describe("fax delivered Trustpilot invitation", () => {
         // Pre-split filings were invited by BCC on fax_delivered.
         OR: [
           { kind: "trustpilot_invite" },
-          { kind: "fax_delivered", createdAt: { lt: new Date("2026-12-12T17:15:00Z") } },
+          { kind: "fax_delivered", createdAt: { lt: new Date("2026-12-12T17:25:00Z") } },
         ],
       },
       select: { id: true },

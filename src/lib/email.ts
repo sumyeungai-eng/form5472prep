@@ -1162,13 +1162,22 @@ export async function sendFaxDeliveredEmail(args: {
     try {
       const invite = trustpilotInvite({ recipientEmail: email, recipientName, referenceId: args.filingId, brand });
       if (invite && await claimTrustpilotInvite(args.filingId)) {
-        await sendEmail({
+        const send = sendEmail({
           log: { kind: "trustpilot_invite", filingId: args.filingId },
           to: invite.to,
           subject: "Review invitation",
           html: invite.snippet,
           text: "Review invitation request.",
         });
+        send.catch(() => {}); // a late failure after the timeout must not go unhandled
+        // A stalled AFS send must not hold up finalize's admin notification.
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        await Promise.race([
+          send,
+          new Promise<never>((_, reject) => {
+            timer = setTimeout(() => reject(new Error("Trustpilot invitation send timed out")), 10_000);
+          }),
+        ]).finally(() => clearTimeout(timer));
       }
     } catch (err) {
       console.error("[email] Trustpilot invitation failed", err);

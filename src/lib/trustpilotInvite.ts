@@ -9,7 +9,7 @@ export const TRUSTPILOT_AFS_ADDRESS_DEFAULT = "form5472prep.com+70ae06b610@invit
 // fax_delivered email, so those filings have no trustpilot_invite row. Treat an
 // accepted fax_delivered email from that era as "already invited". Cost: an old
 // copy-to-client filing (never BCC'd) can't get a first invite on re-fax.
-export const TRUSTPILOT_BCC_ERA_END = new Date("2026-12-12T17:15:00Z");
+export const TRUSTPILOT_BCC_ERA_END = new Date("2026-12-12T17:25:00Z");
 
 export async function claimTrustpilotInvite(filingId: string): Promise<boolean> {
   const deadline = new AbortController();
