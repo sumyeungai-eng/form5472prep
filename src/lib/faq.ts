@@ -12,6 +12,12 @@ const FOUNDED = String(organizationNode().foundingDate);
 // as our cost ("~$99"). Every surface that states it says it this way.
 export const ADDON_RULE = `The ${ADD} add-on applies only to each additional past tax year, never to the first year.`;
 
+export const PENALTY_NOTICE_SERVICE_SCOPE =
+  "We prepare preventative filings for tax years that are not themselves covered by an IRS penalty notice. We do not offer a general notice-response, appeal or penalty-negotiation service. If an error in our own preparation causes a penalty, we handle the IRS response at no charge.";
+
+export const MISSED_PRIOR_YEARS_ANSWER =
+  `If you missed prior years, you can start a preventative filing for years without an IRS penalty notice. We auto-flag the filing as DIIRSP and include a reasonable cause statement requesting penalty abatement, with additional past tax years priced at ${ADD} each.`;
+
 // Snapfile is our sister brand (same team), disclosed in
 // content/blog/form-5472-filing-service-comparison.md. These are Snapfile's
 // prices, not ours — read off snapfile.tax/pricing on the date below; re-check
@@ -386,8 +392,7 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
     id: "missed-prior-years",
     category: "deadlines-penalties",
     question: "What if I've missed prior years?",
-    answer:
-      `If you missed prior years, you can pick all the years you need to file when you start. We auto-flag the filing as DIIRSP and include a reasonable cause statement requesting penalty abatement, with additional past tax years priced at ${ADD} each.`,
+    answer: MISSED_PRIOR_YEARS_ANSWER,
     learnMore: { href: "/pricing", label: "See multi-year pricing" },
     source: "src/app/(marketing)/page.tsx:52; src/app/(marketing)/pricing/page.tsx:46; src/app/(marketing)/form-5472-filing/page.tsx:67; src/lib/pricing.ts:86",
   },
@@ -403,10 +408,9 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
     id: "irs-notice-help",
     category: "deadlines-penalties",
     question: "I've received an IRS penalty notice — can you still help?",
-    answer:
-      "No. We handle preventative late filings, made before the IRS sends a penalty notice. If you have already received a CP 215 notice or a §6038A penalty letter, contact a tax attorney or enrolled agent who handles international information return penalties. Separately, if an error in our own preparation ever causes a penalty, we handle the IRS response at no charge.",
+    answer: PENALTY_NOTICE_SERVICE_SCOPE,
     learnMore: { href: "/contact", label: "Contact support" },
-    source: "src/app/(marketing)/form-5472-filing/page.tsx:71; src/app/(marketing)/contact/page.tsx:38; src/lib/landing-pages.ts:644",
+    source: "Owner-approved service scope (2026-12-12).",
   },
   {
     id: "ein-needed-for-form-5472",
@@ -565,7 +569,7 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
     category: "after-we-file",
     question: "How do I know the IRS received my filing?",
     answer:
-      "Inspect the provider receipt for the destination, timestamp, page count and reported transmission result. Keep it with the exact submitted package. That record is transmission evidence, not an IRS-issued acknowledgment of processing or acceptance. If delivery is uncertain or an IRS notice arrives, contact us and follow the notice's instructions and deadline.",
+      "Inspect the provider receipt for the destination, timestamp, page count and reported transmission result. Keep it with the exact submitted package. That record is transmission evidence, not an IRS-issued acknowledgment of processing or acceptance. If delivery is uncertain, contact us. If you receive an IRS notice, follow its instructions and deadline.",
     source: "src/components/FaxReceiptProof.tsx:10; src/lib/email.ts:719",
   },
   {

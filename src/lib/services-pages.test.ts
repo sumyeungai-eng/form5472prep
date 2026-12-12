@@ -44,7 +44,12 @@ const AUDIENCE_PAGES = new Set([
   "form-5472-for-accountants",
   "form-5472-for-bookkeepers",
 ]);
-const PARTNER_PRICE_PAGES = new Set(["white-label-form-5472-filing", "form-5472-for-accountants"]);
+const PARTNER_PRICE_DETAILS = {
+  "white-label-form-5472-filing": "How much does white label Form 5472 filing cost?",
+  "form-5472-for-accountants": "What does each client filing cost?",
+  "form-5472-for-bookkeepers": "Should you refer the owner or open a partner account?",
+};
+const PARTNER_PRICE_PAGES = new Set(Object.keys(PARTNER_PRICE_DETAILS));
 const wordCount = (s: string) => s.split(/\s+/).filter((w) => /[A-Za-z0-9]/.test(w)).length;
 
 function firstSentence(markup: string): string {
@@ -268,10 +273,18 @@ describe("services pages: on-page rules", () => {
       });
 
       if (PARTNER_PRICE_PAGES.has(page.slug)) {
-        it("quotes partner unit prices without promising volume pricing or parity with direct prices", () => {
-          const priceCopy = page.slug === "form-5472-for-accountants"
-            ? page.faqs.find((faq) => faq.q === "What does each client filing cost?")!.a
-            : page.sections.find((section) => section.heading === "How much does white label Form 5472 filing cost?")!.body;
+        it("labels partner prices in the opening and in the pricing details", () => {
+          const heading = PARTNER_PRICE_DETAILS[page.slug as keyof typeof PARTNER_PRICE_DETAILS];
+          const priceCopy = page.faqs.find((faq) => faq.q === heading)?.a
+            ?? page.sections.find((section) => section.heading === heading)!.body;
+          const opening = firstBlock(page.intro);
+          expect(opening).toContain(`Approved partners pay ${formatPrice(partnerTotalPriceCents("standard", 1))} for Standard`);
+          expect(opening).toContain(`${formatPrice(partnerTotalPriceCents("express", 1))} for Express`);
+          expect(opening).toContain(`${formatPrice(MULTI_YEAR_ADDON_CENTS - PARTNER_DISCOUNT_PER_ITEM_CENTS)} per additional past tax year`);
+          if (page.slug !== "white-label-form-5472-filing") {
+            expect(opening).toContain("[retail prices](/pricing)");
+            expect(priceCopy).toContain("[retail prices](/pricing)");
+          }
           expect(priceCopy).toContain(formatPrice(partnerTotalPriceCents("standard", 1)));
           expect(priceCopy).toContain(formatPrice(partnerTotalPriceCents("express", 1)));
           expect(priceCopy).toContain(formatPrice(MULTI_YEAR_ADDON_CENTS - PARTNER_DISCOUNT_PER_ITEM_CENTS));

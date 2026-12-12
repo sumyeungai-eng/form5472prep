@@ -2,7 +2,7 @@
 title: "Form 5472: Formation Costs and Registered Agent Fees"
 description: "Owner-paid formation costs and registered-agent fees can trigger Form 5472. See what is reportable, where it goes, and what records to keep."
 date: 2026-08-25
-updated: 2026-12-07
+updated: 2026-12-12
 author: "Form5472 Prep"
 tags: ["form-5472", "formation-costs", "registered-agent", "part-v"]
 draft: false
@@ -75,6 +75,8 @@ Do not store only a screenshot showing a total. The [Form 5472 recordkeeping che
 4. **Convert each foreign-currency amount.** Use a documented, consistent exchange-rate method.
 5. **Prepare Part V and line 1f totals.** Reconcile the attached statement to the form’s gross related-party value.
 6. **File Form 5472 with the pro forma Form 1120.** A foreign-owned US disregarded entity must fax or mail the package; it cannot e-file.
+
+See the [completed Form 5472 example](/form-5472-example) for how owner-funded transactions appear in a filing package.
 
 Form5472 Prep prepares the package, arranges review by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), submits the signed filing to the IRS, and returns a timestamped receipt.
 

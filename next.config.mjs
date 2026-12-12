@@ -28,7 +28,7 @@ const nextConfig = {
         { source: "/md/:path*", destination: "/md/not-found" },
       ],
       afterFiles: [
-        { source: "/:path*.md", destination: "/md/:path*" },
+        { source: "/:path((?!(?:api|admin|portal)(?:/|\\.md/?$)).+)\\.md", destination: "/md/:path" },
       ],
     };
   },

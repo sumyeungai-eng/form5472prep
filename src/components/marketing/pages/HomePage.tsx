@@ -28,7 +28,7 @@ import {
   ITIN_PRICE_CENTS,
 } from "@/lib/pricing";
 import { formatPrice } from "@/lib/utils";
-import { BRAND_CAPSULES as EnglishBRAND_CAPSULES } from "@/lib/faq";
+import { BRAND_CAPSULES as EnglishBRAND_CAPSULES, MISSED_PRIOR_YEARS_ANSWER } from "@/lib/faq";
 import { env } from "@/lib/env";
 import { getConfirmedFilingsCount, formatFilingCount } from "@/lib/stats";
 import { FaxReceiptProof } from "@/components/FaxReceiptProof";
@@ -56,7 +56,7 @@ function createHome(locale: "en" | MarketingLocale, t: MarketingTranslator) {
     { q: BRAND_CAPSULES.express.question, a: BRAND_CAPSULES.express.answer },
     {
       q: t("home.s001"),
-      a: t("home.s002", { value1: formatPrice(MULTI_YEAR_ADDON_CENTS) }),
+      a: locale === "en" ? MISSED_PRIOR_YEARS_ANSWER : t("home.s002", { value1: formatPrice(MULTI_YEAR_ADDON_CENTS) }),
     },
     {
       q: t("home.s003"),
@@ -752,6 +752,7 @@ function createHome(locale: "en" | MarketingLocale, t: MarketingTranslator) {
 
     const guides = [
       { href: "/file-form-5472", text: t("home.s127") },
+      { href: "/form-5472-instructions", text: t("chrome.s049") },
       { href: "/form-5472-penalty", text: t("home.s128", { amount1: "$25,000" }) },
       { href: "/diirsp", text: t("home.s129") },
       { href: "/pro-forma-1120", text: t("home.s130") },

@@ -20,6 +20,7 @@ import {
   buildLlmsServicesTxt,
   buildLlmsTxt,
   ENTITY_SUMMARY,
+  getPageMarkdown,
   PROVIDER_LANDING_SLUGS,
 } from "./llms";
 import {
@@ -90,6 +91,12 @@ describe("llms.txt Form 7004 service", () => {
 });
 
 describe("llms.txt facts come from code", () => {
+  it("describes statement removal using the intake form terminology", () => {
+    for (const text of [llmsTxt, llmsFull]) {
+      expect(text).toContain("Removing a statement in the intake form deletes its database record, not the stored file.");
+    }
+  });
+
   it("includes all three new service questions with the visible FAQ answers", () => {
     expect(SERVICE_FACT_FAQS.map((item) => item.question)).toEqual([
       "Is Form5472 Prep's Express filing ready in 24 hours?",

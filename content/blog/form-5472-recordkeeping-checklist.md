@@ -2,7 +2,7 @@
 title: "Form 5472 Recordkeeping Checklist"
 description: "Keep records that trace every Form 5472 related-party total to a source document. Download a clearly hypothetical owner-transfer ledger example."
 date: 2026-09-05
-updated: 2026-12-07
+updated: 2026-12-12
 author: "Form5472 Prep"
 tags: ["form-5472", "recordkeeping", "foreign-owned-llc", "checklist"]
 draft: false
@@ -73,5 +73,7 @@ No. Keep it as transmission evidence with the exact package, schedules, and sour
 ## The bottom line
 
 Good records create a chain from source document to ledger to reported amount. Build the packet before the deadline, then [see current Form5472 Prep options](/pricing) if you want help with the supported filing workflow.
+
+Use the [Form 5472 instructions](/form-5472-instructions) to see where the figures from your records go on the form.
 
 *Educational content only; not tax or legal advice.*

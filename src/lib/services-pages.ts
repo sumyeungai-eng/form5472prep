@@ -42,6 +42,7 @@
 import { MULTI_YEAR_ADDON_CENTS, PARTNER_DISCOUNT_PER_ITEM_CENTS, partnerTotalPriceCents, STANDARD_TURNAROUND, EXPRESS_TURNAROUND, TIERS } from "@/lib/pricing";
 import { formatPrice } from "@/lib/utils";
 import { parseLandingBody } from "@/lib/landing-body";
+import { PENALTY_NOTICE_SERVICE_SCOPE } from "@/lib/faq";
 
 export const SERVICES_HUB_PATH = "/services";
 export const SERVICES_LAST_REVIEWED = "2026-10-15";
@@ -417,7 +418,7 @@ See the [pricing page](/pricing) for everything each plan includes.`,
       "Form5472 Prep's delinquent Form 5472 filing service for foreign-owned US single-member LLCs: one Form 5472 and pro forma 1120 package per missed year, a reasonable-cause statement for each late year under Treas. Reg. §1.6038A-4(b), a DIIRSP cover letter, PTIN-holding tax accountant review, and fax delivery to the IRS Ogden PIN Unit with a timestamped receipt for each package. No promise of penalty relief.",
     h1: "Late Form 5472 Filing Service for Missed Years",
     shortBlurb: "Catch-up filings for one or more missed years, with a reasonable-cause statement for each.",
-    intro: `Our late Form 5472 filing service is for foreign owners who missed one or more years of Form 5472 and want every missing year on record. **Form5472 Prep prepares a separate Form 5472 and pro forma 1120 for each missed year, writes a reasonable-cause statement for each from your facts, and faxes every package to the IRS with its own receipt.**
+    intro: `Our late Form 5472 filing service is for foreign owners who missed one or more years of Form 5472. **Form5472 Prep prepares a separate Form 5472 and pro forma 1120 for each eligible missed year, writes a reasonable-cause statement for each from your facts, and faxes every package to the IRS with its own receipt.**
 
 Filing late does not cancel the $25,000 [IRS penalty for late filing of Form 5472](/form-5472-penalty) under IRC §6038A(d). Whether the delay is excused is the IRS's decision, made case by case, and nobody can tell you the outcome in advance.`,
     cta: startCta("svc-late-form-5472-filing-service"),
@@ -428,7 +429,7 @@ Filing late does not cancel the $25,000 [IRS penalty for late filing of Form 547
 
 If that fits, the IRS says to file the delinquent returns "through normal filing procedures". For a foreign-owned LLC we read that as the pro forma 1120 with Form 5472 attached, sent as the Form 5472 instructions direct. That reading is ours: the DIIRSP page does not mention disregarded entities by name.
 
-If you already have an IRS notice, that is a different situation. Answer the notice by its deadline. Our free [late-filing checker](/form-5472-late-filing-checker) shows which route fits your facts.`,
+If the IRS sent a penalty notice for a particular year, answer the notice by its deadline. Our free [late-filing checker](/form-5472-late-filing-checker) shows which route fits your facts.`,
       },
       {
         heading: "What does the late Form 5472 filing service include?",
@@ -498,7 +499,7 @@ Each late year's price includes its own reasonable-cause statement. See the [pri
       },
       {
         q: "What if I already received an IRS notice?",
-        a: "Then the DIIRSP eligibility wording no longer fits, because the IRS has contacted you. Respond to the notice by its deadline. The [late-filing checker](/form-5472-late-filing-checker) shows the routes. We don't handle penalty notices; contact a tax attorney.",
+        a: PENALTY_NOTICE_SERVICE_SCOPE,
       },
       {
         q: "Do I need old bank statements?",
@@ -843,7 +844,7 @@ Accountants weighing a referral against a partner account can start with [Form 5
       },
       {
         heading: "How much does white label Form 5472 filing cost?",
-        body: `Form5472 Prep charges partners ${PARTNER_STD} for a Standard filing ready in ${STANDARD_TURNAROUND}, ${PARTNER_EXP} for Express, ready to sign in ${EXPRESS_TURNAROUND}, and ${PARTNER_ADD} for each extra past year, IRS fax included, with no platform fee.
+        body: `With an approved partner account, Form5472 Prep charges ${PARTNER_STD} for Standard, ready to sign in ${STANDARD_TURNAROUND}, and ${PARTNER_EXP} for Express, ready to sign in ${EXPRESS_TURNAROUND}. Each additional past tax year is ${PARTNER_ADD}. IRS fax delivery is included and there is no platform fee.
 
 You pay these partner prices for each filing at checkout, and what you charge your own client is up to you. Apply through the [partner program](/partners).`,
       },
@@ -1196,7 +1197,7 @@ Missed earlier years add ${ADD} each on either plan. For a calendar-year LLC the
       },
       {
         q: "Can I hire someone to file Form 5472 for past years too?",
-        a: "Yes. Each missed year is added to the same order and gets its own package and reasonable-cause statement. The [late-filing route checker](/form-5472-late-filing-checker) shows which route fits before you start.",
+        a: "Yes. Missed years without an IRS penalty notice can go on the same order, each with its own package and reasonable-cause statement. The [late-filing route checker](/form-5472-late-filing-checker) shows which route fits before you start.",
       },
       {
         q: "Who signs the return when I hire you?",
@@ -1402,7 +1403,7 @@ Other returns stay with your firm or the client: partnership returns, a full For
       },
       {
         q: "What does each client filing cost?",
-        a: `Form5472 Prep charges partners ${PARTNER_STD} on Standard (${STANDARD_TURNAROUND}), ${PARTNER_EXP} on Express (ready to sign in ${EXPRESS_TURNAROUND}), and ${PARTNER_ADD} per additional past year, IRS fax delivery included. These prices apply to every partner filing.`,
+        a: `Partner prices are ${PARTNER_STD} for Standard, ${PARTNER_EXP} for Express and ${PARTNER_ADD} per additional past tax year, with IRS fax delivery included. Referred clients who order directly pay [retail prices](/pricing).`,
       },
       {
         q: "Can my firm enter the client's information?",
@@ -1485,7 +1486,7 @@ Close the year early. For a calendar-year LLC the filing is due April 15, and th
         heading: "Should you refer the owner or open a partner account?",
         body: `For one or two clients, refer the owner to [start a filing](/start?src=svc-form-5472-for-bookkeepers) with your totals in hand. If you keep the books for several foreign-owned LLCs, a [partner account](/partners) lets you start and track every client's filing from one dashboard. We never email a partner's client; [white label Form 5472 filing](/services/white-label-form-5472-filing) explains what clients see.
 
-Whoever starts it, a client filing is priced per tax year. Standard, at ${STD}, is ready in ${STANDARD_TURNAROUND}; Express, at ${EXP}, is ready to sign in ${EXPRESS_TURNAROUND}; each past year added to the order is ${ADD}.`,
+Owners who order directly pay [retail prices](/pricing). Approved partners pay ${PARTNER_STD} for Standard, ${PARTNER_EXP} for Express and ${PARTNER_ADD} per additional past tax year.`,
       },
       {
         heading: "What do we not take over?",
@@ -1550,7 +1551,7 @@ const SERVICE_OPENINGS: Record<string, string> = {
   "form-5472-fax-filing-service":
     `Form 5472 fax filing service delivers your package. Our team prepares from guided intake: about 15 minutes; a tax accountant who holds an IRS PTIN assesses it; check online, then sign. We fax it to the IRS Ogden PIN Unit, then supply its fax receipt. Standard: ${STANDARD_TURNAROUND} until ready to sign; Express needs ${EXPRESS_TURNAROUND}. Standard ${STD}; choose Express ${EXP}; additional past years cost ${ADD}; no subscription. For pro forma 1120 filers: foreign-owned single-member LLCs only; no IRS representation, planning or tax advice; not a CPA firm.`,
   "white-label-form-5472-filing":
-    `White label Form 5472 filing serves firms. Send intake and sign links; we never email your clients. Intake is guided: about 15 minutes; our team prepares packages; a tax accountant who holds an IRS PTIN provides review; clients check online, then sign. We fax packages to IRS Ogden PIN Unit; send the fax receipt. Signing ready: Standard ${STANDARD_TURNAROUND}/Express ${EXPRESS_TURNAROUND}. Standard ${STD}/Express ${EXP}; add past years ${ADD}; no subscription. Pro forma 1120 only: foreign-owned single-member LLCs; no planning/tax advice; not a CPA firm; no IRS representation.`,
+    `White label Form 5472 filing serves firms. Send intake and sign links; we never email your clients. Intake is guided: about 15 minutes; our team prepares packages; a tax accountant who holds an IRS PTIN provides review; clients check online, then sign. We fax packages to IRS Ogden PIN Unit; send the fax receipt. Standard is ready to sign in ${STANDARD_TURNAROUND} and Express is ready to sign in ${EXPRESS_TURNAROUND}. Approved partners pay ${PARTNER_STD} for Standard, ${PARTNER_EXP} for Express and ${PARTNER_ADD} per additional past tax year. There is no subscription. Pro forma 1120 only: foreign-owned single-member LLCs; no planning/tax advice; not a CPA firm; no IRS representation.`,
   "form-5472-filing-for-dormant-llc":
     `Form 5472 filing for dormant LLC owners covers quiet years. Guided intake needs about 15 minutes; our team prepares for review by a tax accountant who holds an IRS PTIN. You check and sign online; we fax your return to IRS Ogden PIN Unit, sending a fax receipt. Signing readiness: Standard takes ${STANDARD_TURNAROUND}, or Express ${EXPRESS_TURNAROUND}. Standard costs ${STD}; Express ${EXP}; extra past years ${ADD}; subscription-free. Only pro forma 1120 packages for single-member foreign-owned LLCs; no IRS representation or tax advice/planning; not a CPA firm.`,
   "final-form-5472-for-dissolved-llc":
@@ -1560,9 +1561,9 @@ const SERVICE_OPENINGS: Record<string, string> = {
   "form-5472-preparer":
     `A Form 5472 preparer can complete your package. Complete guided intake in about 15 minutes. Our team prepares returns; a tax accountant who holds an IRS PTIN undertakes review. You check online before signing; we fax the return to IRS Ogden PIN Unit and supply your fax receipt. For signing, allow Standard ${STANDARD_TURNAROUND}; Express turnaround: ${EXPRESS_TURNAROUND}. Charges: ${STD} Standard/${EXP} Express, additional past years at ${ADD}; no subscription. Pro forma 1120 for foreign-owned single-member LLCs only; not a CPA firm; tax planning/advice and IRS representation excluded.`,
   "form-5472-for-accountants":
-    `Form 5472 for accountants can outsource preparation. About 15 minutes of guided intake; our team prepares filings; a tax accountant who holds an IRS PTIN handles review; clients check and sign online. We fax each package to IRS Ogden PIN Unit; you get a fax receipt. Ready to sign: Standard needs ${STANDARD_TURNAROUND}; Express signing takes ${EXPRESS_TURNAROUND}. Standard ${STD}; ${EXP} buys Express; additional past years ${ADD}; subscription-free. Limited to single-member foreign-owned LLC pro forma 1120 filings; not a CPA firm; excludes planning, tax advice and IRS representation.`,
+    `Form 5472 for accountants covers outsourced preparation. We prepare from your intake. A tax accountant who holds an IRS PTIN reviews the package. Clients check and sign, then we fax it and provide a receipt. Standard is ready to sign in ${STANDARD_TURNAROUND} and Express is ready to sign in ${EXPRESS_TURNAROUND}. Approved partners pay ${PARTNER_STD} for Standard, ${PARTNER_EXP} for Express and ${PARTNER_ADD} per additional past tax year. Direct orders use [retail prices](/pricing). There is no subscription. We prepare pro forma 1120 packages for foreign-owned single-member LLCs. We are not a CPA firm and offer no tax advice, planning or IRS representation.`,
   "form-5472-for-bookkeepers":
-    `Form 5472 for bookkeepers can use ledger totals. Guided intake: about 15 minutes; our team prepares forms; a tax accountant who holds an IRS PTIN performs review; owners check and sign online. We fax filings to IRS Ogden PIN Unit and return the fax receipt. Standard ready for signing in ${STANDARD_TURNAROUND}; Express for ${EXPRESS_TURNAROUND}. Standard at ${STD}, Express at ${EXP}; additional past years are ${ADD}; no subscription. For foreign-owned single-member LLCs’ pro forma 1120 filings only; not a CPA firm; IRS representation and tax advice/planning excluded.`,
+    `Form 5472 for bookkeepers can use ledger totals. Guided intake: about 15 minutes; our team prepares forms; a tax accountant who holds an IRS PTIN performs review; owners check and sign online. We fax filings to IRS Ogden PIN Unit and return the fax receipt. Standard is ready to sign in ${STANDARD_TURNAROUND} and Express is ready to sign in ${EXPRESS_TURNAROUND}. Approved partners pay ${PARTNER_STD} for Standard, ${PARTNER_EXP} for Express and ${PARTNER_ADD} per additional past tax year. Direct orders use [retail prices](/pricing). There is no subscription. For foreign-owned single-member LLCs’ pro forma 1120 filings only; not a CPA firm; IRS representation and tax advice/planning excluded.`,
 };
 
 for (const page of SERVICE_PAGES) {

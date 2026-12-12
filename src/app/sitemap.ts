@@ -1,11 +1,13 @@
 import { MARKETING_LOCALES_INDEXABLE, MARKETING_LOCALES, LOCALIZED_MARKETING_PATHS, localizedPath } from "@/i18n/marketing/config";
 import { marketingLanguageAlternates } from "@/i18n/marketing/languageAlternates";
 import type { MetadataRoute } from "next";
+import { DATA_RETENTION_LAST_UPDATED } from "@/app/md/policy-dates";
 import { env } from "@/lib/env";
 import { getAllPosts } from "@/lib/blog";
 import { buildTagIndex, isIndexableHub, tagHref } from "@/lib/blog-tags";
 import { COUNTRY_HUB_PATH, isCountryHubPost } from "@/lib/blog-countries";
 import { LANDING_PAGES } from "@/lib/landing-pages";
+import { PRICES_CHECKED_ON } from "@/lib/provider-prices";
 import { CONTENT_LAST_REVIEWED } from "@/lib/seo";
 import { LAST_REVIEWED_ISO as DEADLINE_REVIEWED } from "@/lib/tools/deadline/sources";
 import { LAST_REVIEWED_ISO as FILING_CHECKER_REVIEWED } from "@/lib/tools/filing-checker/sources";
@@ -37,15 +39,14 @@ const STATIC_PAGE_UPDATED: Record<string, string> = {
   "/terms": "2026-09-21",
   "/privacy": "2026-09-21",
   "/cookies": "2026-09-21",
-  "/data-retention": "2026-09-21",
+  "/data-retention": DATA_RETENTION_LAST_UPDATED,
   "/security": "2026-09-21",
   // New hub pages, written 2026-10-04.
   "/press": "2026-10-04",
   "/compare": "2026-10-04",
   // Statistics page; mirrors STATS_LAST_REVIEWED in src/lib/form5472-stats.ts.
   "/form-5472-statistics": "2026-10-05",
-  // Price comparison; mirrors PRICES_CHECKED_ON in src/lib/provider-prices.ts.
-  "/compare/form-5472-filing-services": "2026-10-05",
+  "/compare/form-5472-filing-services": PRICES_CHECKED_ON,
 };
 
 const TOOL_PAGE_REVIEWED: Record<string, string> = {
