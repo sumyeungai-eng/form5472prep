@@ -27,8 +27,10 @@ const request = (authorization = "Bearer cron-secret") => new Request(
   "https://www.form5472prep.com/api/cron/portal-smoke", { headers: { authorization } },
 );
 const filing = { id: "filing-one", userId: "user-one", sessionId: "existing-anonymous-session" };
+const refLine = expect.stringMatching(/^Ref: [0-9a-f]{8}$/);
 const filingAlert = (reason: string) => [
-  "Cron: portal-smoke", "Errors: 1", "Attention: 0", `PDF_GENERATED: ${reason}`, "Filing IDs:", "filing-one",
+  "Cron: portal-smoke", "Errors: 1", "Attention: 0", "Retryable: 0", refLine,
+  `PDF_GENERATED: ${reason}`, "Filing IDs:", "filing-one",
 ];
 const renderFailures = [
   ['<html id="__next_error__"></html>', "__next_error__"],
@@ -135,7 +137,7 @@ describe("GET /api/cron/portal-smoke", () => {
     expect(response.status).toBe(500);
     expect(await response.json()).toEqual({ checked: 1, failures: [{ status: "PDF_GENERATED", reason: message }] });
     expect(mocks.sendAdminTelegram).toHaveBeenCalledExactlyOnceWith(filingAlert(message));
-    expect(warn).toHaveBeenCalledExactlyOnceWith(`[portal-smoke] PDF_GENERATED: ${reason}`);
+    expect(warn).toHaveBeenCalledExactlyOnceWith(expect.stringContaining(`PDF_GENERATED: ${message}`));
   });
 
   it("does not alert on translations or serialized marker properties in a healthy RSC payload", async () => {
@@ -155,12 +157,12 @@ describe("GET /api/cron/portal-smoke", () => {
       .mockResolvedValueOnce(new Response(null, { status: 502 }));
     const response = await GET(request());
     expect(await response.json()).toEqual({ checked: 2, failures: [
-      { status: "PDF_GENERATED", reason: "Status lookup or page request failed" },
+      { status: "PDF_GENERATED", reason: "Page request failed" },
       { status: "SIGNATURE_PENDING", reason: "HTTP 502" },
     ] });
     expect(mocks.sendAdminTelegram).toHaveBeenCalledExactlyOnceWith([
-      "Cron: portal-smoke", "Errors: 2", "Attention: 0",
-      "PDF_GENERATED: Status lookup or page request failed", "SIGNATURE_PENDING: HTTP 502",
+      "Cron: portal-smoke", "Errors: 2", "Attention: 0", "Retryable: 0", refLine,
+      "PDF_GENERATED: Page request failed", "SIGNATURE_PENDING: HTTP 502",
       "Filing IDs:", "filing-one", "filing-two",
     ]);
     const headers = new Headers(vi.mocked(fetch).mock.calls[1][1]?.headers);
@@ -181,8 +183,25 @@ describe("GET /api/cron/portal-smoke", () => {
     mocks.findFirst.mockRejectedValueOnce(new Error("query contains private@example.com"));
     expect((await GET(request())).status).toBe(500);
     expect(mocks.sendAdminTelegram).toHaveBeenCalledExactlyOnceWith([
-      "Cron: portal-smoke", "Errors: 1", "Attention: 0", "PDF_GENERATED: Status lookup or page request failed",
+      "Cron: portal-smoke", "Errors: 1", "Attention: 0", "Retryable: 0", refLine, "PDF_GENERATED: Status lookup failed",
     ]);
+  });
+
+  it("retries the first transient database read, logs recovery, and does not page", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    let lookupAttempts = 0;
+    mocks.findFirst.mockImplementation(async ({ where }) => {
+      if (where.status !== "PDF_GENERATED") return null;
+      if (lookupAttempts++ === 0) throw { code: "P1002" };
+      return filing;
+    });
+
+    const response = await GET(request());
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ checked: 1, failures: [] });
+    expect(lookupAttempts).toBe(2);
+    expect(mocks.sendAdminTelegram).not.toHaveBeenCalled();
+    expect(warn).toHaveBeenCalledExactlyOnceWith(expect.stringContaining("Database lookup recovered after retry"));
   });
 
   it("refuses to send customer credentials over HTTP in production", async () => {

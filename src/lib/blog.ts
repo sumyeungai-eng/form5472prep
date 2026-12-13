@@ -4,6 +4,7 @@ import matter from "gray-matter";
 import readingTime from "reading-time";
 import type { Post as PostRow } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { dbConnectivityErrorCode } from "@/lib/dbRetry";
 import { PriceTokenError, renderPriceTokens } from "@/lib/blog-price-tokens";
 
 // Hybrid blog: markdown files on disk + a Postgres `Post` table.
@@ -414,11 +415,21 @@ function fromRow(row: PostRow): Post {
 // which file-backed slugs to hide. Returns null (not []) when the database is
 // unreachable, so callers can tell "no rows" apart from "no database" and
 // degrade to files only instead of silently dropping published posts.
+function logDbFallback(error: unknown, op: "findMany" | "findUnique", slug?: string) {
+  const code = dbConnectivityErrorCode(error);
+  const safeSlug = slug && slug.length <= 80 && SLUG_RE.test(slug) ? slug : "none";
+  if (code) {
+    console.warn(`[blog] db-fallback code=${code} op=${op} slug=${safeSlug}`);
+  } else {
+    console.error(`[blog] unexpected database error op=${op} slug=${safeSlug}`, error);
+  }
+}
+
 async function listRows(): Promise<PostRow[] | null> {
   try {
     return await prisma.post.findMany();
   } catch (err) {
-    console.error("[blog] database unavailable, falling back to files only:", err);
+    logDbFallback(err, "findMany");
     return null;
   }
 }
@@ -427,7 +438,7 @@ async function readRow(slug: string): Promise<PostRow | null | undefined> {
   try {
     return await prisma.post.findUnique({ where: { slug } });
   } catch (err) {
-    console.error(`[blog] database unavailable reading "${slug}", falling back to file:`, err);
+    logDbFallback(err, "findUnique", slug);
     // `undefined` = couldn't ask; `null` = asked, no such row.
     return undefined;
   }
