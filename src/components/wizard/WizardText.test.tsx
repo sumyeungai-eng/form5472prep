@@ -41,6 +41,15 @@ describe("wizard display copy never blocks the form", () => {
     expect(createWizardText(german, "de")(source)).toBe("Ihre Frist ist der April 15, 2026; diese Erklärung ist fristgerecht.");
     expect(source).toBe("Your filing deadline is April 15, 2026 — this return is on time.");
   });
+  it.each([
+    ["year 2024 is late", "2024"],
+    ["years 2023, 2024 are late", "2023, 2024"],
+  ])("looks up a pending extension with earlier late years (%s)", (earlier, years) => {
+    const source = `We'll confirm your extension status for 2025 by email before filing. The earlier ${earlier}. We include a reasonable-cause statement for each missed year without an IRS penalty notice.`;
+    const w = createWizardText({ years: { weLlConfirmYourExtensionStatusFor: "{latestYear}: {count, plural, one {# year} other {# years}} ({years})" } }, "de");
+    expect(w(source)).toBe(`2025: ${years.includes(",") ? "2 years" : "1 year"} (${years})`);
+    expect(createWizardText()(source)).toBe(source);
+  });
   it("localizes amount, paste import and transfer notices in every wizard language", async () => {
     for (const locale of LOCALES.filter((locale) => locale !== "en")) {
       const messages = (await import(`../../../messages/${locale}/wizard.json`)).default;

@@ -87,7 +87,7 @@ export function Sidebar({
         <p>
           {w("Foreign-owned U.S. disregarded entities file a pro forma Form 1120 with Form 5472 attached. This workflow does not e-file.")}</p>
         <p className="mt-2">
-          {w("After payment, we generate the forms and a PTIN-holding tax accountant reviews your package. You then sign in the portal, and we fax it to the IRS Ogden PIN Unit.")}</p>
+          {w("After payment, we prepare your package. A tax accountant who holds an IRS PTIN reviews it. You check and sign it, then we fax the signed package to the IRS once.")}</p>
       </div>
     </aside>
   );

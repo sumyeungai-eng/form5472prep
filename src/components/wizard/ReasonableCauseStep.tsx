@@ -145,7 +145,7 @@ export function ReasonableCauseStep({
       <div>
         <h2 className="text-xl font-semibold">{w("Reasonable cause statement")}</h2>
         <p className="text-sm text-slate-500 mt-1">
-          {w("This return is being filed after its due date, so the IRS needs a short explanation. Pick the reason that fits best, or choose “Other” and write your own.")}</p>
+          {w("A reasonable-cause statement asks the IRS for penalty relief. The IRS decides. DIIRSP applies only if the IRS hasn't contacted you about the missed returns and you're under neither IRS civil examination nor criminal investigation. We prepare preventative filings only for years without an IRS penalty notice. We don't offer general notice responses, appeals or penalty negotiations. If our preparation error causes a penalty, we handle the IRS response at no charge. Pick a reason or choose “Other” to write your own.")}</p>
       </div>
 
       <div className="space-y-4">

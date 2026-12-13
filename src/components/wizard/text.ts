@@ -48,7 +48,7 @@ export function createWizardText(messages?: Messages, locale?: string) {
   function w(source: string, values?: Values): string {
     let key = keys.get(source);
     let args = values;
-    const late = !key && !values ? source.match(/^We'll confirm your extension status for (.+?) by email before anything is filed\. The earlier year(s?) (.+?) (?:are|is) being filed after (?:their due dates|its due date), so a reasonable-cause statement is included for (?:them|it)\.$/) : null;
+    const late = !key && !values ? source.match(/^We'll confirm your extension status for (.+?) by email before filing\. The earlier year(s?) (.+?) (?:are|is) late\. We include a reasonable-cause statement for each missed year without an IRS penalty notice\.$/) : null;
     if (late) {
       key = "years.weLlConfirmYourExtensionStatusFor";
       args = { latestYear: late[1], count: late[2] ? 2 : 1, years: late[3] };

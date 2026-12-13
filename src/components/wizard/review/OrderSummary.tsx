@@ -60,7 +60,7 @@ export function OrderSummary({
             {llcName || w("Your LLC")}
           </p>
           <p className="mt-0.5 text-sm text-slate-600">
-            {w("Form 5472 + pro forma 1120")}{yearsLabel ? w(" · {v0}", { v0: w(yearsLabel) }) : ""}
+            {w("Form 5472 + pro forma 1120 for each year")}{yearsLabel ? w(" · {v0}", { v0: w(yearsLabel) }) : ""}
           </p>
         </div>
 
@@ -173,7 +173,7 @@ function TrustList() {
       </li>
       <li className="flex gap-2">
         <ShieldCheck aria-hidden className="mt-0.5 h-3.5 w-3.5 flex-none text-emerald-600" />
-        <span>{w("Every order is reviewed by a PTIN-holding tax accountant before submission to the IRS.")}</span>
+        <span>{w("Reviewed by a tax accountant who holds an IRS PTIN.")}</span>
       </li>
       <li className="flex gap-2">
         <Printer aria-hidden className="mt-0.5 h-3.5 w-3.5 flex-none text-slate-500" />

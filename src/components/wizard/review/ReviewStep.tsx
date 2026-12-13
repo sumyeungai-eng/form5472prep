@@ -230,7 +230,7 @@ export function ReviewStep({
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600">
           {isClient
             ? w("Confirm everything looks right.")
-            : w("Confirm everything looks right. After payment we'll generate the filled PDFs and email you an access link.")}
+            : w("After payment, we prepare one package with a Form 5472 and pro forma 1120 for each selected year. We include a reasonable-cause statement for each missed year without an IRS penalty notice.")}
         </p>
       </header>
 
@@ -285,7 +285,7 @@ export function ReviewStep({
                     {tierSaving ? w("Updating…") : ""}
                   </span>
                 }
-                description={w("Both plans include the same package and the same accountant review — the only difference is how fast it goes out. You can switch until you pay.")}
+                description={w("Both plans include the same package and accountant review. Choose how soon your package is ready to sign. You can switch until you pay.")}
               />
               <div className="mt-4">
                 <TierChooser
@@ -308,7 +308,7 @@ export function ReviewStep({
           <section aria-labelledby="review-delivery-title">
             <SectionHeading id="review-delivery-title" icon={Send} title={w("Delivery to the IRS")} />
             <p className="mt-4 rounded-xl border border-paper-edge bg-paper p-4 text-sm leading-relaxed text-slate-700">
-              {w("We fax your signed package to the IRS Ogden PIN Unit and return the timestamped fax receipt as proof of when your package reached the IRS. Fax delivery is included on every plan — no separate fee.")}</p>
+              {w("A tax accountant who holds an IRS PTIN reviews your package. You check and sign it, then we fax the signed package to the IRS Ogden PIN Unit once and send you a timestamped receipt.")}</p>
           </section>
           )}
         </div>
