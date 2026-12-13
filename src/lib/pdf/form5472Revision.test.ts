@@ -192,6 +192,17 @@ describe("Form 5472 template revisions", () => {
     expect(printed[addressField(10)]?.text).toBe("United States");
   }, 20_000);
 
+  it.each([["UK", "United Kingdom"], ["GB", "United Kingdom"], ["ca", "Canada"], ["HK", "Hong Kong"], ["Canada", "Canada"]])(
+    "prints a foreign country %j in full on Rev. 2026", async (code, full) => {
+      const { bytes, record } = await generatePackage(filingToPackageInput({
+        ...filing2026, llcAddressIsRegisteredAgentOnly: true,
+        ownerAddressStreet: "10 Example Avenue", ownerAddressCity: "Ottawa", ownerAddressState: "Ontario",
+        ownerAddressCountry: code, ownerAddressPostal: "K1A 0B1",
+      }), finalised2026);
+      const printed = await readPrintedFields(bytes, record, 2026, { form5472: [addressField(10)] });
+      expect(printed[addressField(10)]?.text).toBe(full);
+    }, 20_000);
+
   it("rejects the Rev. 2026 template filled with the legacy map, even with a correct record", async () => {
     const { bytes, record } = await generatePackage(filingToPackageInput(filing2026), finalised2026);
     const wrongForm = await PDFDocument.load(await readFile("public/forms/f5472-rev-2026-12.pdf"));

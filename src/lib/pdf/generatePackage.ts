@@ -695,9 +695,21 @@ function llcCountryForForms(f: Filing): string {
     : (f.llcCountry || "USA");
 }
 
+// Rev 2026 line 1a wants the country in full; expand bare 2-letter codes.
+const REGION_NAMES = new Intl.DisplayNames(["en"], { type: "region" });
+const REGION_OVERRIDES: Record<string, string> = { UK: "United Kingdom", HK: "Hong Kong", MO: "Macao" };
 function llcCountryForForm5472Rev2026(f: Filing): string {
   const country = normalizeCountry(llcCountryForForms(f));
-  return isUsMailingCountry(country) ? "United States" : country;
+  if (isUsMailingCountry(country)) return "United States";
+  if (!/^[A-Za-z]{2}$/.test(country)) return country;
+  const code = country.toUpperCase();
+  if (REGION_OVERRIDES[code]) return REGION_OVERRIDES[code];
+  try {
+    const name = REGION_NAMES.of(code);
+    return name && name !== code ? name : country;
+  } catch {
+    return country;
+  }
 }
 
 function llcCityStateZipForForms(f: Filing): string {
