@@ -133,9 +133,7 @@ See our [complete guide to filing late Form 5472 returns](/blog/form-5472-filed-
 
 **Do I need a US address to file Form 5472?**
 
-No. Your Canadian address goes on Part II as the foreign shareholder's address.
-
-Use the LLC's principal office or place of business on the pro forma Form 1120 and Form 5472 Part I, line 1a. That's where the LLC is actually run, which can be outside the US. Spell out the country name and use an address that can receive IRS mail. Leave the state registered agent's address off the forms. ([IRS Form 1120 instructions](https://www.irs.gov/instructions/i1120))
+No. Your Canadian address goes on Part II as the foreign shareholder's address. Use the LLC's principal office or place of business on the pro forma Form 1120 and Form 5472 Part I, line 1a. That's where the LLC is actually run, which can be outside the US. Spell out the country name and use an address that can receive IRS mail. Leave the state registered agent's address off the forms. ([IRS Form 1120 instructions](https://www.irs.gov/instructions/i1120))
 
 **My US LLC has a Canadian accountant. Can they file Form 5472?**
 

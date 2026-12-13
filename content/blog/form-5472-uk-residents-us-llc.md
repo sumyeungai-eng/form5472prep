@@ -161,9 +161,7 @@ Yes. Your LLC must have an Employer Identification Number (EIN) to file Form 547
 
 **Do I need a US address for the LLC?**
 
-You can use a UK address for the federal filing if that's where the LLC is run. State formation records have their own registered-agent requirements.
-
-Use the LLC's principal office or place of business on the pro forma Form 1120 and Form 5472 Part I, line 1a. That's where the LLC is actually run, which can be outside the US. Spell out the country name and use an address that can receive IRS mail. Leave the state registered agent's address off the forms. ([IRS Form 1120 instructions](https://www.irs.gov/instructions/i1120))
+You can use a UK address for the federal filing if that's where the LLC is run. State formation records have their own registered-agent requirements. Use the LLC's principal office or place of business on the pro forma Form 1120 and Form 5472 Part I, line 1a. That's where the LLC is actually run, which can be outside the US. Spell out the country name and use an address that can receive IRS mail. Leave the state registered agent's address off the forms. ([IRS Form 1120 instructions](https://www.irs.gov/instructions/i1120))
 
 ---
 
