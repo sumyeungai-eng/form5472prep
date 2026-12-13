@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { withCronAuth } from "@/lib/cronAuth";
+import { dbConnectivityErrorCode, withDbRetry } from "@/lib/dbRetry";
 import { prisma } from "@/lib/prisma";
 import { env } from "@/lib/env";
+import { opsErrorClass } from "@/lib/errorAlert";
 import { makeUserToken } from "@/lib/session";
 import { renderFailureReason } from "./renderFailure";
 
@@ -19,17 +21,29 @@ export const GET = withCronAuth("portal-smoke", async (issues) => {
   const results = await Promise.all(STATUSES.map(async (status) => {
     let filingId: string | undefined;
     let checked = 0;
-    function fail(reason: string) {
+    let statusLoaded = false;
+    function fail(reason: string, errorClass = "PortalSmokeFailure") {
       issues.errors++;
       if (filingId) issues.filingIds.add(filingId);
+      issues.errorDetails.push({ filingId, errorClass, message: `${status}: ${reason}` });
       return { checked, failure: { status, reason } };
     }
     try {
-      const filing = await prisma.filing.findFirst({
+      let retriedCode: ReturnType<typeof dbConnectivityErrorCode>;
+      const filing = await withDbRetry(() => prisma.filing.findFirst({
         where: { status, partnerId: null },
         orderBy: { updatedAt: "desc" },
         select: { id: true, userId: true, sessionId: true },
+      }), {
+        shouldRetry: (err) => dbConnectivityErrorCode(err) !== undefined,
+        onRetry: (err) => { retriedCode = dbConnectivityErrorCode(err); },
       });
+      statusLoaded = true;
+      if (retriedCode) {
+        issues.errorDetails.push({
+          filingId: filing?.id, errorClass: retriedCode, message: `${status}: Database lookup recovered after retry`,
+        });
+      }
       // A status without any real filings has no page to exercise.
       if (!filing) return { checked, failure: null };
       filingId = filing.id;
@@ -65,13 +79,13 @@ export const GET = withCronAuth("portal-smoke", async (issues) => {
       // the full stream and reject its error markers or a locked-account page.
       const html = await response.text();
       const reason = renderFailureReason(html);
-      if (reason) {
-        console.warn(`[portal-smoke] ${status}: ${reason}`);
-        return fail(`Customer page did not finish rendering successfully (marker: ${reason})`);
-      }
+      if (reason) return fail(`Customer page did not finish rendering successfully (marker: ${reason})`);
       return { checked, failure: null };
-    } catch {
-      return fail("Status lookup or page request failed");
+    } catch (err) {
+      return fail(
+        statusLoaded ? "Page request failed" : "Status lookup failed",
+        statusLoaded ? opsErrorClass(err) : dbConnectivityErrorCode(err) ?? opsErrorClass(err),
+      );
     }
   }));
 
