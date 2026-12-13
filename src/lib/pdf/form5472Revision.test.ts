@@ -65,7 +65,7 @@ describe("Form 5472 template revisions", () => {
   }, 20_000);
 
   it.each([
-    ["U.S.", false, ["123 Market Street Suite 400", "", "Miami", "FL", "USA", "33101"]],
+    ["U.S.", false, ["123 Market Street Suite 400", "", "Miami", "FL", "United States", "33101"]],
     ["foreign", true, ["10 Example Avenue, Suite 302", "", "Ottawa", "Ontario", "Canada", "K1A 0B1"]],
   ] as const)("prints every TY2026 write with a %s address and passes preflight", async (_country, agentOnly, address) => {
     // Exercise the registered-agent intake option with a structured owner address.
@@ -171,6 +171,27 @@ describe("Form 5472 template revisions", () => {
     expect((await runPreflight(record, bytes)).failures).toEqual([]);
   }, 20_000);
 
+  it("fits the full LLC name, city, and United Kingdom on Rev. 2026", async () => {
+    const llcName = "International Maritime Renewable Energy Infrastructure and Commercial Development Holdings Group LLC";
+    const llcCity = "Newcastle upon Tyne Metropolitan Borough";
+    const { bytes, record } = await generatePackage(filingToPackageInput({
+      ...filing2026, llcName, llcCity, llcState: "Tyne and Wear", llcCountry: "United Kingdom", llcZip: "NE1 1AA",
+    }), finalised2026);
+    const printed = await readPrintedFields(bytes, record, 2026, {
+      form5472: [addressField(5), addressField(8), addressField(10)],
+    });
+    expect(printed[addressField(5)]?.text).toBe(llcName);
+    expect(printed[addressField(8)]?.text).toBe(llcCity);
+    expect(printed[addressField(10)]?.text).toBe("United Kingdom");
+    expect((await validatePackage(bytes, record)).failures).toEqual([]);
+  }, 20_000);
+
+  it.each(["USA", "US", "", "  "])("prints %j as United States on Rev. 2026", async (llcCountry) => {
+    const { bytes, record } = await generatePackage(filingToPackageInput({ ...filing2026, llcCountry }), finalised2026);
+    const printed = await readPrintedFields(bytes, record, 2026, { form5472: [addressField(10)] });
+    expect(printed[addressField(10)]?.text).toBe("United States");
+  }, 20_000);
+
   it("rejects the Rev. 2026 template filled with the legacy map, even with a correct record", async () => {
     const { bytes, record } = await generatePackage(filingToPackageInput(filing2026), finalised2026);
     const wrongForm = await PDFDocument.load(await readFile("public/forms/f5472-rev-2026-12.pdf"));
@@ -199,7 +220,7 @@ describe("Form 5472 template revisions", () => {
     ]));
   }, 20_000);
 
-  it("uses both revisions in a mixed-year package", async () => {
+  it("uses both revisions in a mixed-year package and flags horizontal overflow only on Rev. 2026", async () => {
     const { bytes, record } = await generatePackage(filingToPackageInput({
       ...filing2026,
       llcDateIncorporated: F1.llcDateIncorporated,
@@ -219,5 +240,23 @@ describe("Form 5472 template revisions", () => {
     expect(legacy[legacyEin]?.text).toBe(F1.llcEin);
     expect(current[currentEin]?.text).toBe(F1.llcEin);
     expect((await validatePackage(bytes, record)).failures).toEqual([]);
+
+    const pkg = await PDFDocument.load(bytes);
+    const form = pkg.getForm();
+    const formStarts = record.pageOrder.filter((page) => page.label === "Form 5472");
+    for (const { taxYear, startPage } of formStarts) {
+      const overflow = form.createTextField(`overflow-${taxYear}`);
+      // 64.03pt of text fits the outer box but exceeds the 63pt printable clip.
+      overflow.addToPage(pkg.getPage(startPage - 1), { x: 36, y: 30, width: 66, height: 12, borderWidth: 1 });
+      overflow.setText("United Kingdom");
+      overflow.setFontSize(9);
+    }
+    form.flatten();
+    const rev2026Page = formStarts.find((page) => page.taxYear === 2026)!.startPage;
+    const { failures } = await validatePackage(await pkg.save(), record);
+    expect(failures).toEqual([{
+      id: "A39",
+      message: expect.stringMatching(new RegExp(`^Page ${rev2026Page}:.*United Kingdom.*63\\.00pt printable width`)),
+    }]);
   }, 20_000);
 });
