@@ -459,15 +459,9 @@ function markdownTable(table: LandingTable): string {
 }
 
 function buildLandingDocument(page: (typeof LANDING_PAGES)[number]): string {
-  const isInstructions = page.slug === "form-5472-instructions";
   const sections = page.sections
     .map(({ heading, body, table }) => {
-      const markdownBody = isInstructions
-        ? body.replace("name, US address, EIN", "name, address, EIN")
-          .replace("legal name, EIN, and US address", "legal name, EIN, and address")
-          .replace("Forgetting to attach pro forma Form 1120 — Form 5472", "Forgetting to attach Form 5472 to a pro forma Form 1120 — Form 5472")
-          .replace("Using a US address on Part I that can't receive mail", "Using an address on Part I that can't receive mail")
-        : body;
+      const markdownBody = body;
       const text = `## ${heading}\n\n${stripHtml(markdownBody)}`;
       return table && MARKDOWN_LANDING_PATHS.includes(`/${page.slug}`)
         ? `${text}\n\n${markdownTable(table)}`
@@ -475,11 +469,8 @@ function buildLandingDocument(page: (typeof LANDING_PAGES)[number]): string {
     })
     .join("\n\n");
   const faqs = page.faqs
-    .filter(({ q }) => !isInstructions || q !== "Do I need a US address to file Form 5472?")
     .map(({ q, a }) => {
-      const answer = isInstructions
-        ? a.replace("Only the Part V supporting statement listing each reportable transaction is required. ", "")
-        : a;
+      const answer = a;
       return `### ${q}\n\n${answer}`;
     })
     .join("\n\n");
