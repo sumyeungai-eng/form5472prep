@@ -994,8 +994,8 @@
     "readyForYouToCheckAndSign": "不到3天即可核對並簽署，每週7天服務",
     "priorityEmailSupport": "優先電郵支援",
     "50LaunchPromotion": "上線優惠$50",
-    "pendingExtension": "Pending. We'll confirm your extension before filing. We include a reasonable-cause statement for each missed year without an IRS penalty notice.",
-    "lateIncluded": "Yes. We include a reasonable-cause statement for each missed year without an IRS penalty notice.",
+    "pendingExtension": "Pending. We'll confirm your extension before filing.",
+    "lateIncluded": "Yes. Reasonable-cause statement included.",
     "finishFailedStatus": "出現問題（{v0}）。請重試。"
   },
   "save": {

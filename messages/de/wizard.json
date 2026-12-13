@@ -994,8 +994,8 @@
     "readyForYouToCheckAndSign": "In unter 3 Tagen zur Prüfung und Unterschrift bereit, 7 Tage pro Woche",
     "priorityEmailSupport": "Bevorzugte E-Mail-Unterstützung",
     "50LaunchPromotion": "50 $ Einführungsrabatt",
-    "pendingExtension": "Pending. We'll confirm your extension before filing. We include a reasonable-cause statement for each missed year without an IRS penalty notice.",
-    "lateIncluded": "Yes. We include a reasonable-cause statement for each missed year without an IRS penalty notice.",
+    "pendingExtension": "Pending. We'll confirm your extension before filing.",
+    "lateIncluded": "Yes. Reasonable-cause statement included.",
     "finishFailedStatus": "Etwas ist schiefgegangen ({v0}). Bitte versuchen Sie es erneut."
   },
   "save": {

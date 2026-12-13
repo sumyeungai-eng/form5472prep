@@ -28,13 +28,13 @@ export function FilingDetails({ filing }: { filing: ReviewStepFiling }) {
       {filing.extensionFiled === "not_sure" ? (
         <Row
           label={w("Late filing")}
-          value={w("Pending. We'll confirm your extension before filing. We include a reasonable-cause statement for each missed year without an IRS penalty notice.")}
+          value={w("Pending. We'll confirm your extension before filing.")}
           muted
         />
       ) : (
         <Row
           label={w("Late filing")}
-          value={filing.isDiirsp ? w("Yes. We include a reasonable-cause statement for each missed year without an IRS penalty notice.") : w("No")}
+          value={filing.isDiirsp ? w("Yes. Reasonable-cause statement included.") : w("No")}
         />
       )}
       {filing.isDiirsp && (

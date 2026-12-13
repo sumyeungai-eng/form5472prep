@@ -994,8 +994,8 @@
     "readyForYouToCheckAndSign": "Ready for you to check and sign in under 3 days, 7 days a week",
     "priorityEmailSupport": "Priority email support",
     "50LaunchPromotion": "$50 launch promotion",
-    "pendingExtension": "Pending. We'll confirm your extension before filing. We include a reasonable-cause statement for each missed year without an IRS penalty notice.",
-    "lateIncluded": "Yes. We include a reasonable-cause statement for each missed year without an IRS penalty notice.",
+    "pendingExtension": "Pending. We'll confirm your extension before filing.",
+    "lateIncluded": "Yes. Reasonable-cause statement included.",
     "finishFailedStatus": "Something went wrong ({v0}). Please try again."
   },
   "save": {
