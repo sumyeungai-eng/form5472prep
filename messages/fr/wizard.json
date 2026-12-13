@@ -745,7 +745,7 @@
   },
   "rcs": {
     "reasonableCauseStatement": "Déclaration de reasonable cause",
-    "thisReturnIsBeingFiledAfterIts": "A reasonable-cause statement asks the IRS for penalty relief. The IRS decides. DIIRSP applies only if the IRS hasn't contacted you about the missed returns and you're under neither IRS civil examination nor criminal investigation. We prepare preventative filings only for years without an IRS penalty notice. We don't offer general notice responses, appeals or penalty negotiations. If our preparation error causes a penalty, we handle the IRS response at no charge. Pick a reason or choose “Other” to write your own.",
+    "thisReturnIsBeingFiledAfterIts": "The statement asks the IRS for penalty relief; the IRS decides. The IRS delinquent return procedures (DIIRSP) apply only if the IRS hasn't contacted you about these returns and you aren't under IRS civil examination or criminal investigation. We cover years without an IRS penalty notice, not notice responses, appeals or penalty negotiations. If our preparation error causes a penalty, we handle the IRS response at no charge.",
     "taxYear": "Année fiscale ",
     "useTheSameAnswersAs": "Utiliser les mêmes réponses que pour ",
     "whyWasTheFilingFor": "Pourquoi la déclaration pour ",
@@ -769,7 +769,8 @@
     "explainYear": "Expliquez pourquoi la déclaration pour {v0} a été manquée.",
     "confirmNoNoticeYear": "Confirmez ne pas avoir reçu de notification de l’IRS concernant cette déclaration pour {v0}.",
     "shortExplanation": "Rédigez une courte explication.",
-    "fewWords": "Ajoutez quelques mots sur ce qui s’est passé."
+    "fewWords": "Ajoutez quelques mots sur ce qui s’est passé.",
+    "pickAReasonForEachMissedYear": "Pick a reason for each missed year, or choose “Other” to write your own."
   },
   "transactions": {
     "youLentTheLLC": "Vous avez prêté à la LLC",
@@ -981,7 +982,6 @@
     "taxYear": "{v0, select, s {Années fiscales} other {Année fiscale}} {v1}",
     "standardFiling": "Déclaration standard",
     "readyIn57BusinessDays": "Prêt en 5 à 7 jours ouvrés",
-    "preparedAndFiledIn57Business": "Préparé et déposé en 5 à 7 jours ouvrés",
     "reviewedByAPTINHoldingTaxAccountant": "Examiné par un professionnel fiscal titulaire d’un PTIN avant le dépôt",
     "form5472ProForma1120Prepared": "Form 5472 + pro forma 1120 préparés",
     "iRSOgdenFaxDeliveryTimestampedReceipt": "Fax à l’IRS Ogden + reçu horodaté",

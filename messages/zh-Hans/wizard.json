@@ -745,7 +745,7 @@
   },
   "rcs": {
     "reasonableCauseStatement": "reasonable cause（合理理由）声明",
-    "thisReturnIsBeingFiledAfterIts": "A reasonable-cause statement asks the IRS for penalty relief. The IRS decides. DIIRSP applies only if the IRS hasn't contacted you about the missed returns and you're under neither IRS civil examination nor criminal investigation. We prepare preventative filings only for years without an IRS penalty notice. We don't offer general notice responses, appeals or penalty negotiations. If our preparation error causes a penalty, we handle the IRS response at no charge. Pick a reason or choose “Other” to write your own.",
+    "thisReturnIsBeingFiledAfterIts": "The statement asks the IRS for penalty relief; the IRS decides. The IRS delinquent return procedures (DIIRSP) apply only if the IRS hasn't contacted you about these returns and you aren't under IRS civil examination or criminal investigation. We cover years without an IRS penalty notice, not notice responses, appeals or penalty negotiations. If our preparation error causes a penalty, we handle the IRS response at no charge.",
     "taxYear": "税务年度 ",
     "useTheSameAnswersAs": "使用相同的答案，参照年度： ",
     "whyWasTheFilingFor": "为什么未按时申报以下年度： ",
@@ -769,7 +769,8 @@
     "explainYear": "请解释{v0}年度未按时申报的原因。",
     "confirmNoNoticeYear": "请确认未收到IRS有关{v0}年度申报的通知。",
     "shortExplanation": "请简短说明。",
-    "fewWords": "请简述发生了什么。"
+    "fewWords": "请简述发生了什么。",
+    "pickAReasonForEachMissedYear": "Pick a reason for each missed year, or choose “Other” to write your own."
   },
   "transactions": {
     "youLentTheLLC": "您借款给LLC",
@@ -981,7 +982,6 @@
     "taxYear": "税务年度{v0, select, other {}} {v1}",
     "standardFiling": "标准申报",
     "readyIn57BusinessDays": "5–7个工作日完成准备",
-    "preparedAndFiledIn57Business": "5–7个工作日准备并提交",
     "reviewedByAPTINHoldingTaxAccountant": "提交前由持有PTIN的税务人员审核",
     "form5472ProForma1120Prepared": "准备Form 5472 + pro forma 1120",
     "iRSOgdenFaxDeliveryTimestampedReceipt": "IRS Ogden传真提交及带时间戳回执",
