@@ -10,6 +10,14 @@
       "schedule": "0 14 15 3 *"
     },
     {
+      "path": "/api/cron/april-reminder",
+      "schedule": "0 14 22 4 *"
+    },
+    {
+      "path": "/api/cron/september-reminder",
+      "schedule": "0 14 15 9 *"
+    },
+    {
       "path": "/api/cron/abandoned-draft-reminder",
       "schedule": "0 14 * * *"
     },

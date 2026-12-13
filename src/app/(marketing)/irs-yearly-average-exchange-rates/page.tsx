@@ -8,6 +8,7 @@ import { env } from "@/lib/env";
 import { SPEAKABLE, breadcrumbList, organizationNode, pageMeta } from "@/lib/seo";
 import { TIERS } from "@/lib/pricing";
 import { formatPrice } from "@/lib/utils";
+import { rateFor } from "@/lib/tools/exchange-rates/convert";
 import {
   EXCHANGE_RATES,
   FORM_5472_INSTRUCTIONS_URL,
@@ -21,6 +22,7 @@ import { ExchangeRateConverter } from "./ExchangeRateConverter";
 
 const PAGE_PATH = "/irs-yearly-average-exchange-rates";
 const PAGE_TITLE = "IRS Yearly Average Exchange Rates (2021–2025) + Converter";
+const [latestYear, previousYear] = YEARS;
 const PAGE_DESCRIPTION =
   "The IRS yearly average currency exchange rate table for 2021–2025, plus a free converter to translate foreign-currency amounts to or from U.S. dollars.";
 
@@ -149,11 +151,36 @@ function Hero() {
 }
 
 function RatesTable() {
+  const latestCadRate = rateFor("CAD", latestYear);
+  const previousCadRate = rateFor("CAD", previousYear);
+
   return (
     <section id="full-table" className="border-b border-slate-100 bg-paper py-16">
       <div className="mx-auto max-w-6xl px-6">
         <div className="max-w-3xl">
-          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-accent">
+          <h2 className="font-serif text-3xl font-semibold tracking-tight text-ink">
+            What are the IRS yearly average currency exchange rates for {latestYear}?
+          </h2>
+          <p className="mt-4 text-sm leading-relaxed text-slate-600">
+            The {latestYear} IRS yearly averages give the units of each listed currency
+            per U.S. dollar.{" "}
+            {latestCadRate !== null && previousCadRate !== null && (
+              <>
+                For example, the{" "}
+                <a
+                  href={SOURCE_URL}
+                  className="font-medium text-accent underline underline-offset-4 hover:no-underline"
+                >
+                  IRS exchange-rate table
+                </a>{" "}
+                lists {latestCadRate.toFixed(3)} Canadian dollars per U.S. dollar
+                for {latestYear} and {previousCadRate.toFixed(3)} for {previousYear}.{" "}
+              </>
+            )}
+            To convert to U.S. dollars, divide the foreign-currency amount by
+            the rate for that currency and year.
+          </p>
+          <p className="mt-8 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-accent">
             Full table
           </p>
           <h2 className="mt-3 font-serif text-3xl font-semibold tracking-tight text-ink">

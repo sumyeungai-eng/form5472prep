@@ -40,6 +40,12 @@ export const AREA_SERVED = { "@type": "Place", name: "Worldwide" } as const;
 // never a differently-spelled id (e.g. `${SITE_URL}#organization`, no slash).
 export const ORG_ID = `${SITE_URL}/#organization`;
 export const ORG_REF = { "@id": ORG_ID } as const;
+export const WEBSITE_ID = `${SITE_URL}/#website`;
+export const FILING_SERVICE_ID = `${SITE_URL}/services/form-5472-filing-service#service`;
+
+// Only reviewed guides with a public Markdown document in llms.ts.
+export const MARKDOWN_LANDING_PATHS = ["/form-5472-instructions", "/form-5472-example", "/form-5472-penalty"];
+export const MARKDOWN_GUIDE_PATHS = [...MARKDOWN_LANDING_PATHS, "/form-5472-statistics", "/form-7004-extension"];
 
 // Date the evergreen service pages (home, pricing, EIN, ITIN, partners,
 // about) and the programmatic landing pages were last reviewed for accuracy.
@@ -102,12 +108,20 @@ export function pageMeta(input: PageMetaInput): Metadata {
           modifiedTime: input.modifiedTime,
         }
       : {};
+  const hasMarkdown =
+    ["/", "/pricing", "/faq", "/about", "/compare", "/compare/form-5472-filing-services"].includes(input.path) ||
+    MARKDOWN_GUIDE_PATHS.includes(input.path) ||
+    /^\/services\/[a-z0-9-]+$/.test(input.path) ||
+    (/^\/blog\/[a-z0-9-]+$/.test(input.path) && Date.parse(input.publishedTime ?? "") <= Date.now());
 
   return {
     alternates: {
       canonical,
       ...(input.languages ? { languages: input.languages } : {}),
-      types: { "application/rss+xml": `${SITE_URL}/feed.xml` },
+      types: {
+        "application/rss+xml": `${SITE_URL}/feed.xml`,
+        ...(hasMarkdown ? { "text/markdown": `${SITE_URL}${input.path === "/" ? "/index" : input.path}.md` } : {}),
+      },
     },
     ...(input.robots ? { robots: input.robots } : {}),
     openGraph: {

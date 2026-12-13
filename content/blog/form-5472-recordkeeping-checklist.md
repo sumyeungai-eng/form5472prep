@@ -2,7 +2,7 @@
 title: "Form 5472 Recordkeeping Checklist"
 description: "Keep records that trace every Form 5472 related-party total to a source document. Download a clearly hypothetical owner-transfer ledger example."
 date: 2026-09-05
-updated: 2026-09-11
+updated: 2026-12-12
 author: "Form5472 Prep"
 tags: ["form-5472", "recordkeeping", "foreign-owned-llc", "checklist"]
 draft: false
@@ -40,7 +40,7 @@ The sample is a hypothetical full-calendar-year planning example, including an O
 
 The two cash groups explain a $3,115.50 net increase in the LLC's bank balance from these sample transfers alone. **That net movement is not the Form 5472 reportable total.** Preserve the separate amounts, including the owner-paid cost that never appeared as a payment from the LLC bank. Classify the original payment and subsequent reimbursement consistently with the records; do not silently erase both because they offset economically.
 
-Match each entry to the named source document, resolve any loan or contribution uncertainty, and only then map the categories to the applicable form and statement. For gaps in the source file, use the [reasonable-estimates guide](/blog/form-5472-reasonable-estimates-small-amounts) rather than inventing missing figures.
+Match each entry to the named source document, resolve any loan or contribution uncertainty, and only then map the categories to the applicable form and statement. For gaps in the source file, use the [reasonable-estimates guide](/blog/form-5472-reasonable-estimates-small-amounts) rather than inventing missing figures. Use these examples of [Form 5472 reportable transactions](/blog/form-5472-reportable-transactions-examples) to check how you classified the entries in your ledger.
 
 ## How long should records be kept?
 
@@ -73,5 +73,7 @@ No. Keep it as transmission evidence with the exact package, schedules, and sour
 ## The bottom line
 
 Good records create a chain from source document to ledger to reported amount. Build the packet before the deadline, then [see current Form5472 Prep options](/pricing) if you want help with the supported filing workflow.
+
+Use the [Form 5472 instructions](/form-5472-instructions) to see where the figures from your records go on the form.
 
 *Educational content only; not tax or legal advice.*

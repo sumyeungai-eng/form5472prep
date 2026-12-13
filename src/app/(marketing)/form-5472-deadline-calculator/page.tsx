@@ -107,6 +107,20 @@ export default function Form5472DeadlineCalculatorPage() {
     <main className="bg-white">
       <DeadlineStructuredData />
       <Hero />
+      <section className="mx-auto max-w-3xl px-6 py-8">
+        <h2 className="font-semibold text-ink">What to do next</h2>
+        <p className="mt-2 leading-relaxed text-slate-600">
+          If your regular due date is still ahead and you need more time, see how to{" "}
+          <Link href="/form-7004-extension" className="font-medium text-accent underline underline-offset-4">
+            request a Form 7004 extension
+          </Link>
+          . If your filing deadline has already passed, see the{" "}
+          <Link href="/late-form-5472" className="font-medium text-accent underline underline-offset-4">
+            guide to filing Form 5472 late
+          </Link>
+          .
+        </p>
+      </section>
       <HowWeCalculate />
       <EmbedThisCalculator
         embedPath="/embed/form-5472-deadline-calculator"

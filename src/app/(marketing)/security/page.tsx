@@ -1,4 +1,5 @@
 import { LegalLayout } from "@/components/LegalLayout";
+import { SECURITY_LAST_UPDATED } from "@/app/md/policy-dates";
 import { SITE_URL } from "@/lib/seo";
 
 export const metadata = {
@@ -7,14 +8,17 @@ export const metadata = {
     "How Form5472 Prep protects customer information, including bank transaction data accessed via Plaid, government identifiers, signatures, and tax filing records.",
   alternates: {
     canonical: "/security",
-    types: { "application/rss+xml": `${SITE_URL}/feed.xml` },
+    types: {
+      "application/rss+xml": `${SITE_URL}/feed.xml`,
+      "text/markdown": `${SITE_URL}/security.md`,
+    },
   },
   robots: { index: true, follow: true },
 };
 
 export default function SecurityPage() {
   return (
-    <LegalLayout title="Information Security Policy" lastUpdated="2026-11-24">
+    <LegalLayout title="Information Security Policy" lastUpdated={SECURITY_LAST_UPDATED}>
       <h2>Is it safe to upload my passport and LLC documents?</h2>
       <p>
         Yes. We protect the passport details and LLC documents you submit with encryption

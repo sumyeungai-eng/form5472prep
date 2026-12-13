@@ -14,7 +14,7 @@ draft: false
 
 This guide covers death and estate succession. A sale or transfer between living owners is the subject of our [change-of-ownership guide](/blog/form-5472-change-of-ownership). If the LLC needs its information-return package, [start the Form 5472 filing](/start) with the existing records and identify the death and succession documents available.
 
-The starting point is the [IRS Instructions for Form 5472, revised December 2024](https://www.irs.gov/instructions/i5472): a reporting corporation generally files when it has reportable transactions with a related party. A foreign-owned US disregarded entity is included in that reporting regime. Death requires a review of the owner, classification and transactions; it does not supply a special exemption.
+The starting point is the [IRS Instructions for Form 5472, revised December 2026](https://www.irs.gov/instructions/i5472): a reporting corporation generally files when it has reportable transactions with a related party. A foreign-owned US disregarded entity is included in that reporting regime. Death requires a review of the owner, classification and transactions; it does not supply a special exemption.
 
 ## Who is the foreign shareholder after the owner dies?
 

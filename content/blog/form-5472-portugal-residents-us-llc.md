@@ -2,7 +2,7 @@
 title: "Form 5472 for Portugal Residents with a US LLC"
 description: "Portugal residents with a US LLC file Form 5472 and a pro forma 1120. Your NIF goes in the FTIN box, and NHR is closed — here is what replaced it."
 date: 2026-09-18
-updated: 2026-09-18
+updated: 2026-12-12
 author: "Form5472 Prep"
 tags: ["form-5472", "portugal", "foreign-owned-llc", "ftin", "digital-nomad"]
 draft: false
@@ -115,7 +115,7 @@ The regular due date for a calendar-year entity is generally 15 April; Form 7004
 
 The Portuguese details — NIF, Portuguese address, euro conversion, a second form where your Lda. transacted with the LLC — are what turn a DIY attempt into a substantially incomplete form.
 
-We prepare Form 5472, the pro forma Form 1120 and the Part V statement, have the package reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), and fax it to the IRS Ogden PIN Unit, returning the timestamped receipt. Late years include a reasonable cause letter.
+We prepare Form 5472, the pro forma Form 1120 and the Part V statement, have the package reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), and fax it to the IRS Ogden PIN Unit, returning the timestamped receipt. For missed years without an IRS penalty notice, we include a reasonable-cause statement.
 
 **{{price.standard}}** standard, ready in 5–7 business days. **{{price.express}}** express, ready to sign in under 3 days. **+{{price.additionalYear}}** per additional past tax year. IRS fax delivery included.
 

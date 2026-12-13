@@ -36,7 +36,7 @@ import {
 export const FEDERAL_SOURCES = {
   i5472: {
     url: "https://www.irs.gov/instructions/i5472",
-    label: "IRS — Instructions for Form 5472 (Rev. December 2024)",
+    label: "IRS — Instructions for Form 5472",
   },
   i1120: {
     url: "https://www.irs.gov/instructions/i1120",

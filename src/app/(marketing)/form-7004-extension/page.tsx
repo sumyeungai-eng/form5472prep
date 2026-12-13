@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { ArrowRight, CalendarClock, CheckCircle2, FileText, Printer, Mail } from "lucide-react";
 import { JsonLd } from "@/components/JsonLd";
 import { env } from "@/lib/env";
-import { FORM_7004_ANSWERS } from "@/lib/form7004-answers";
+import { EXTENSION_ANSWERS as ANSWERS, EXTENSION_UPDATED as LAST_UPDATED } from "@/lib/form7004-answers";
 import { EXTENSION_PRICE_CENTS } from "@/lib/pricing";
 import { AREA_SERVED, breadcrumbList, organizationNode, pageMeta } from "@/lib/seo";
 import { seoTitle } from "@/lib/seo-title";
@@ -16,8 +16,7 @@ const TITLE = `Form 5472 Extension (Form 7004) — ${PRICE}`;
 const DESCRIPTION = `Form 5472 extension (Form 7004) for foreign-owned LLCs, ${PRICE} per tax year: we prepare it, fax it to the IRS Ogden PIN Unit and email you the confirmation.`;
 
 // Visible "Last updated" line and the FAQPage JSON-LD dateModified share this constant.
-const LAST_UPDATED = "2026-10-30";
-const LAST_UPDATED_LABEL = "October 30, 2026";
+const LAST_UPDATED_LABEL = "December 13, 2026";
 
 export const metadata: Metadata = {
   title: seoTitle(TITLE),
@@ -28,18 +27,6 @@ export const metadata: Metadata = {
     path: "/form-7004-extension",
   }),
 };
-
-// First question-H2 capsule on the page (≤60 words), ahead of FORM_7004_ANSWERS;
-// also the first FAQPage entry.
-const EXTENSION_CAPSULE = {
-  q: "How do I get an extension for Form 5472?",
-  a: "File Form 7004 by the original due date of the pro forma Form 1120: 15 April for a calendar-year LLC. Because Form 5472 is attached to that return, a valid Form 7004 gives an automatic 6-month extension for both, to 15 October. A foreign-owned LLC enters Form 1120 code 12 and faxes Form 7004 to the IRS Ogden PIN Unit.",
-  sources: [
-    { label: "Instructions for Form 7004 (IRS)", url: "https://www.irs.gov/instructions/i7004" },
-    { label: "Instructions for Form 5472 (IRS)", url: "https://www.irs.gov/instructions/i5472" },
-  ],
-};
-const ANSWERS = [EXTENSION_CAPSULE, ...FORM_7004_ANSWERS];
 
 const steps = [
   {
@@ -274,6 +261,8 @@ function StructuredData() {
   const service = {
     "@context": "https://schema.org",
     "@type": "Service",
+    "@id": `${url}#service`,
+    url,
     serviceType: "Form 7004 extension filing for foreign-owned US LLCs",
     name: "Form 7004 Extension Filing for Foreign-Owned US LLCs",
     provider: organizationNode(),

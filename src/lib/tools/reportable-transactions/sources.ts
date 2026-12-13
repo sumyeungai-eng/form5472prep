@@ -1,9 +1,9 @@
 // Primary sources behind the reportable-transactions checker — this file is
 // the research record. Every rule in ./transactions.ts cites one or more of
 // these keys, and each `quote` was copied verbatim (ellipses mark omissions)
-// from the URL beside it on 2026-09-29:
-//   - Instructions for Form 5472, Rev. 12/2024 (irs.gov/instructions/i5472)
-//   - Form 5472, Rev. December 2023 (irs.gov/pub/irs-pdf/f5472.pdf)
+// from the URL beside it during the original review on 2026-09-29:
+//   - Instructions for Form 5472 (irs.gov/instructions/i5472)
+//   - Form 5472 (irs.gov/pub/irs-pdf/f5472.pdf)
 //   - Treas. Reg. §§1.6038A-1, 1.6038A-2, 1.482-1 — text read via the eCFR
 //     renderer API and matched against Cornell LII (eCFR's HTML pages block
 //     scripted fetches; the #p-… anchors come from eCFR's own markup)
@@ -167,12 +167,12 @@ export const SOURCES: Record<SourceKey, QuotedSource> = {
 /** Reference list shown in the "How we decide" section, in reading order. */
 export const METHOD_SOURCES: ReadonlyArray<Source & { note: string }> = [
   {
-    label: "Instructions for Form 5472 (Rev. December 2024)",
+    label: "Instructions for Form 5472",
     url: I5472,
     note: "Definitions of reportable transaction and related party; Parts IV, V and VI; penalties.",
   },
   {
-    label: "Form 5472 (Rev. December 2023)",
+    label: "Form 5472",
     url: "https://www.irs.gov/pub/irs-pdf/f5472.pdf",
     note: "Wording of Part V (foreign-owned U.S. DEs) and Part VI (nonmonetary transactions).",
   },

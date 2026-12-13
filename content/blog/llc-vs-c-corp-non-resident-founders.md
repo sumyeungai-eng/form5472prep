@@ -2,7 +2,7 @@
 title: "LLC vs C Corp for Non-Resident Founders"
 description: "An LLC is simpler for many bootstrapped non-US founders; a C corp often fits US venture funding. Compare tax, filings, dividends and exits."
 date: 2026-08-28
-updated: 2026-08-28
+updated: 2026-12-07
 author: "Form5472 Prep"
 tags: ["form-5472", "non-resident-founder", "c-corporation", "foreign-owned-llc", "entity-choice"]
 draft: false
@@ -87,7 +87,7 @@ A corporation earns profit and plans a dividend to its foreign shareholder. The 
 
 Yes, Form 5472 can apply to both, but the filing package differs. A foreign-owned US disregarded LLC generally files when it had any Part IV, Part V, or Part VI reportable transaction with its foreign owner or another related party. Formation funding, contributions, distributions, loans, reimbursements, and specified related-party payments can count under Treasury Regulation §1.6038A-2.
 
-A domestic C corporation generally tests Form 5472 when it is at least 25% foreign-owned and had a reportable transaction with a foreign related party. Ordinary unrelated customer revenue is not transformed into a related-party transaction merely because the shareholder is foreign.
+A domestic C corporation generally tests Form 5472 when it is at least 25% foreign-owned and had a reportable transaction with a foreign related party. Ordinary unrelated customer revenue is not transformed into a related-party transaction merely because the shareholder is foreign. The [difference between Form 5471 and Form 5472](/blog/form-5472-vs-form-5471) matters when comparing a U.S. company with foreign owners to a foreign company with U.S. owners.
 
 For a calendar-year **2025 tax year**, the due date was **15 April 2026**, or **15 October 2026** with a timely Form 7004 extension. A disregarded LLC writes “Foreign-owned U.S. DE” across its pro forma Form 1120 and cannot e-file the package. It faxes at **300 DPI or higher** to **855-887-7737**, or mails the Ogden PIN Unit at the address in the Form 5472 instructions. A corporation follows its Form 1120 filing method. For the fax number and address, see [where to file Form 5472](/form-5472-fax-number).
 

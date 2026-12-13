@@ -2,7 +2,7 @@
 title: "Form 5472 for UAE and Dubai Residents with a US LLC"
 description: "No US-UAE tax treaty and no UAE personal tax ID change how Dubai owners file Form 5472. See what goes in the FTIN box and what the $25,000 penalty means."
 date: 2026-08-15
-updated: 2026-10-07
+updated: 2026-12-12
 author: "Form5472 Prep"
 tags: ["form-5472", "uae", "dubai", "foreign-owned-llc", "ftin"]
 draft: false
@@ -110,7 +110,7 @@ Sending an international fax from the UAE is a genuine friction point. Most Duba
 
 The UAE specifics — no treaty, no personal tax ID, AED conversion, a free-zone company as a second related party — are all routine once you have seen them before. They are also exactly the details that make a DIY filing come back as substantially incomplete.
 
-[Form5472 Prep](/) prepares the complete package — Form 5472 with the reference ID handled correctly, the pro forma Form 1120, and the Part V supporting statement — has it reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), and faxes it to the IRS Ogden PIN Unit, returning the timestamped confirmation receipt. Late years include a reasonable cause cover letter.
+[Form5472 Prep](/) prepares the complete package — Form 5472 with the reference ID handled correctly, the pro forma Form 1120, and the Part V supporting statement — has it reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), and faxes it to the IRS Ogden PIN Unit, returning the timestamped confirmation receipt. For missed years without an IRS penalty notice, we include a reasonable-cause statement.
 
 **{{price.standard}}** standard, ready in 5-7 business days. **{{price.express}}** express, ready for you to check and sign in under 3 days. **+{{price.additionalYear}}** per additional past tax year. IRS fax delivery included — you never have to send a fax from the UAE.
 

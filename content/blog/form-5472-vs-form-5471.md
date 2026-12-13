@@ -2,7 +2,7 @@
 title: "Form 5472 vs Form 5471 Difference"
 description: "Form 5472 and Form 5471 report opposite ownership directions. See who files each form, penalties, due dates and a decision tree."
 date: 2026-08-19
-updated: 2026-08-19
+updated: 2026-12-07
 author: "Form5472 Prep"
 tags: ["form-5472", "form-5471", "foreign-owned-llc", "cfc", "comparison"]
 draft: false
@@ -15,6 +15,8 @@ The names are similar enough to cause expensive mistakes. Form 5472 looks inward
 The penalty difference is real: the [IRS Instructions for Form 5472](https://www.irs.gov/instructions/i5472) state a **$25,000** penalty for a missing Form 5472, while the [IRS Instructions for Form 5471](https://www.irs.gov/instructions/i5471) state a **$10,000** penalty under section 6038(b) for failure to furnish required information for each annual accounting period of each foreign corporation. If your US LLC is foreign-owned and needs the simpler filing, [we prepare Form 5472 packages from {{price.standard}}](/start).
 
 ## What is the basic Form 5472 vs Form 5471 difference?
+
+[Form 5471](https://www.irs.gov/instructions/i5471) reports information about a foreign corporation when a U.S. person meets a filing requirement. [Form 5472](https://www.irs.gov/instructions/i5472) reports specified related-party transactions, such as when a foreign owner contributes capital to a wholly owned U.S. disregarded LLC. Start with the entity's country and the owner's U.S. tax status to determine which rules to check.
 
 Form 5472 reports transactions involving a US reporting corporation and related parties. Form 5471 reports ownership and activity of foreign corporations by specified US persons.
 

@@ -10,7 +10,7 @@ import {
   STANDARD_TURNAROUND,
   TIERS,
 } from "@/lib/pricing";
-import { PRICES_CHECKED_ON_LABEL, PROVIDER_PRICES, usd } from "@/lib/provider-prices";
+import { COMPARISON_HUB_REVIEWED, PRICES_CHECKED_ON_LABEL, PROVIDER_PRICES, usd } from "@/lib/provider-prices";
 import { SERVICES_HUB_PATH } from "@/lib/services-pages";
 import { ORG_REF, SITE_NAME, SITE_URL, SPEAKABLE, breadcrumbList, organizationDocument, pageMeta } from "@/lib/seo";
 import { seoTitle } from "@/lib/seo-title";
@@ -24,7 +24,7 @@ import { formatPrice } from "@/lib/utils";
 
 const PATH = "/compare";
 // Visible "Last reviewed" line and JSON-LD dateModified share this constant.
-const LAST_REVIEWED = "2026-10-15";
+const LAST_REVIEWED = COMPARISON_HUB_REVIEWED;
 const LAST_REVIEWED_LABEL = "October 15, 2026";
 const H1 = "Compare Form 5472 filing services";
 const DESCRIPTION =
@@ -240,6 +240,13 @@ export default function ComparePage() {
             </h2>
             <p className="mt-2 max-w-2xl text-slate-600" data-speakable>
               {DOOLA_VS_FIRSTBASE.a}
+            </p>
+            <p className="mt-3 max-w-2xl text-sm text-slate-600">
+              If you only need Form 5472 and the pro forma Form 1120,{" "}
+              <Link href="/pricing" className="font-medium text-accent underline underline-offset-4">
+                see filing-only pricing
+              </Link>
+              . Standard starts at {STD} for one tax year.
             </p>
             <p className="mt-3 text-sm text-slate-600">
               What each plan covers, in each provider&apos;s own words:{" "}

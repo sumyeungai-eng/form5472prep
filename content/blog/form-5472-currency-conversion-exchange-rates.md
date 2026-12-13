@@ -2,7 +2,7 @@
 title: "Form 5472 Exchange Rates: Converting to US Dollars"
 description: "Form 5472 amounts must be in US dollars with an exchange-rate schedule. Learn when to use spot or consistent published rates."
 date: 2026-08-19
-updated: 2026-08-19
+updated: 2026-12-07
 author: "Form5472 Prep"
 tags: ["form-5472", "exchange-rates", "foreign-currency", "recordkeeping"]
 draft: false
@@ -53,7 +53,7 @@ The conversion depends on how the rate is quoted. On the IRS yearly-average tabl
 
 Original element: the "direction test" prevents inverted exchange rates. Ask which result is economically plausible before filing. If EUR 10,000 converts near USD 11,287 using a 0.886 EUR-per-USD rate, multiplying instead would produce USD 8,860, which is directionally wrong under the IRS table convention because one euro was worth more than one U.S. dollar on that yearly-average basis.
 
-For sources quoted as U.S. dollars per foreign-currency unit, the arithmetic reverses. A rate source that says 1 GBP = 1.318 USD would use multiplication. The rate source and convention matter as much as the number.
+Use the [IRS yearly average currency rates](/irs-yearly-average-exchange-rates) table to look up the rate by currency and year before doing the calculation. For sources quoted as U.S. dollars per foreign-currency unit, the arithmetic reverses. A rate source that says 1 GBP = 1.318 USD would use multiplication. The rate source and convention matter as much as the number.
 
 ## What should the exchange-rate attachment show?
 

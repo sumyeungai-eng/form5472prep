@@ -4,7 +4,7 @@ seoTitle: "Form 1120X for a Foreign-Owned LLC"
 description: "Form 1120-X amends corporate returns; its pro forma role is unresolved. Compare correction choices, IRS routes and penalty limits for foreign-owned LLCs."
 date: 2026-11-17
 publishAt: "2026-11-17T09:00:00+00:00"
-updated: 2026-11-17
+updated: 2026-12-12
 author: "Form5472 Prep"
 tags: ["form-5472", "form-1120x", "amended-return", "pro-forma-1120", "foreign-owned-llc"]
 draft: false
@@ -45,7 +45,7 @@ General Form 1120 amendment wording is broad. However, the reviewed Form 1120-X 
 
 ## Can you amend Form 5472?
 
-Form 5472 reports related-party transactions. A corrected information package is a practical preparer recommendation, but the Form 5472 instructions (Rev. December 2024) contain no amended-return procedure. Form 5472 (Rev. December 2023) has no amended-return checkbox. Form 1120 item E lists Initial return, Final return, Name change and Address change, with no amended box. Correcting Form 5472 requires correcting the information return itself. For package assembly, use the [guide to correcting a filed Form 5472](/blog/amended-form-5472-correcting-errors).
+Form 5472 reports related-party transactions. A corrected information package is a practical preparer recommendation, but the Form 5472 instructions (Rev. December 2026) contain no amended-return procedure. Form 5472 (Rev. December 2026) has no amended-return checkbox. Form 1120 item E lists Initial return, Final return, Name change and Address change, with no amended box. Correcting Form 5472 requires correcting the information return itself. For package assembly, use the [guide to correcting a filed Form 5472](/blog/amended-form-5472-correcting-errors).
 
 ## What if the LLC filed a full Form 1120 by mistake?
 
@@ -88,7 +88,7 @@ Section 6501(c)(8) does not itself establish a Form 5472 penalty deadline or cre
 
 ## Does correcting remove the $25,000 penalty exposure?
 
-A correction does not guarantee penalty cancellation. The IRS assesses $25,000 on a reporting corporation that fails to file Form 5472 when due and in the prescribed manner (Instructions for Form 5472, Rev. December 2024). The instructions treat a substantially incomplete return as unfiled and also cover required-records failures.
+A correction does not guarantee penalty cancellation. The IRS assesses $25,000 on a reporting corporation that fails to file Form 5472 when due and in the prescribed manner (Instructions for Form 5472, Rev. December 2026). The instructions treat a substantially incomplete return as unfiled and also cover required-records failures.
 
 Continued failure beyond 90 days after IRS notification carries an additional $25,000 per related party for each subsequent 30-day period or fraction (Form 5472 instructions). Correction does not itself start or reset the notice-based clock.
 

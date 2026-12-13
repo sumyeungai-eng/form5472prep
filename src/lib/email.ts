@@ -1,6 +1,7 @@
 import { getEmailTranslator, englishEmailTranslator, emailLocale, type EmailTranslator } from "@/i18n/server";
 import { downloadFileName } from "@/lib/pdf/downloadFileName";
 import { MAX_FAX_COPY_BYTES } from "@/lib/fax/clientCopy";
+import { claimTrustpilotInvite, trustpilotInvite } from "@/lib/trustpilotInvite";
 // Transactional email. Uses Resend if RESEND_API_KEY is set; otherwise
 // falls through to console.log so dev works without an account.
 //
@@ -8,7 +9,7 @@ import { MAX_FAX_COPY_BYTES } from "@/lib/fax/clientCopy";
 
 import { formatUsd } from "@/lib/utils";
 import { multiYearAddonCents, PARTNER_DISCOUNT_PER_ITEM_CENTS, partnerTotalPriceCents, tierInfo, totalPriceCents, type Tier } from "@/lib/pricing";
-import { effectiveDueDateUtc, filingDueDateUtc, formatDueDate } from "@/lib/schemas";
+import { effectiveDueDateUtc, filingDueDateUtc, formatDueDate, isExtensionValid } from "@/lib/schemas";
 import type { EmailBrand } from "@/lib/partnerBrand";
 import { partnerClientRoute, redirectForPartner, type PartnerClientRoute } from "@/lib/partner/clientMail";
 import { formLabel } from "@/lib/applicationSignature";
@@ -200,7 +201,7 @@ export async function sendEmail({ to, subject: rawSubject, html, text, replyTo, 
     await recordEmailLog({ log, to, subject, status: "failed", error: failure.message });
     throw failure;
   }
-  if (route?.action === "drop") {
+  if (route && (route.action === "drop" || log?.kind === "trustpilot_invite")) {
     await recordEmailLog({ log, to, subject, status: "dropped" });
     return { dropped: true };
   }
@@ -208,7 +209,7 @@ export async function sendEmail({ to, subject: rawSubject, html, text, replyTo, 
     ({ to, subject, html, text } = redirectForPartner({ to, subject, html, text }, route, APP_URL, escapeHtml));
     subject = singleLineSubject(subject);
     replyTo = undefined;
-    bcc = undefined; // never a Trustpilot invite on a partner filing
+    bcc = undefined;
     fromName = undefined;
   }
 
@@ -1013,38 +1014,6 @@ function formatFaxProofRows(proof: FaxProof, locale?: string | null): string {
     .join("");
 }
 
-function withTrustpilotSnippet(html: string, snippet: string | undefined): string {
-  if (!snippet) return html;
-  return html.includes("</body>") ? html.replace("</body>", `${snippet}\n</body>`) : `${html}${snippet}`;
-}
-
-// ---------- Trustpilot review invitations ----------
-//
-// Trustpilot Automatic Feedback Service: BCC'ing this address on an email makes
-// Trustpilot send the recipient one review invitation. The structured-data
-// snippet tells Trustpilot exactly who the customer is (the BCC copy would
-// otherwise be parsed for To/name) and gives a reference to dedupe on.
-// Set TRUSTPILOT_AFS_BCC="" to switch invitations off without a deploy.
-export const TRUSTPILOT_AFS_BCC_DEFAULT = "form5472prep.com+70ae06b610@invite.trustpilot.com";
-
-export function trustpilotInvite(args: {
-  recipientEmail: string;
-  recipientName?: string | null;
-  referenceId?: string | null;
-  brand?: EmailBrand;
-}): { bcc: string; snippet: string } | null {
-  const bcc = (process.env.TRUSTPILOT_AFS_BCC ?? TRUSTPILOT_AFS_BCC_DEFAULT).trim();
-  // White-label partner clients are the partner's customers: never invite
-  // them to review Form5472 Prep.
-  if (!bcc || args.brand) return null;
-  const payload: Record<string, string> = { recipientEmail: args.recipientEmail };
-  if (args.recipientName?.trim()) payload.recipientName = args.recipientName.trim();
-  if (args.referenceId) payload.referenceId = args.referenceId;
-  // Escape "<" so customer-supplied text can't close the script tag.
-  const json = JSON.stringify(payload).replace(/</g, "\\u003c");
-  return { bcc, snippet: `<script type="application/json+trustpilot">${json}</script>` };
-}
-
 export async function sendFaxDeliveredEmail(args: {
   locale?: string | null;
   email: string;
@@ -1070,16 +1039,14 @@ export async function sendFaxDeliveredEmail(args: {
   // passes "fax_delivered_resend".
   filingId?: string | null;
   logKind?: string;
-  // BCC Trustpilot so the customer gets one review invitation. Only the
-  // automatic first delivery email sets this — admin resends don't.
+  // Only automatic delivery can trigger a separate Trustpilot invitation.
   reviewInvite?: boolean;
+  // Partner affiliation also covers filings without white-label branding.
+  isPartnerFiling?: boolean;
 }) {
   const t = safeEmailTranslator(args.locale);
   const { email, recipientName, llcName, taxYears, portalLink, proof, signedPdfBytes, receiptPdfBytes, brand, isFinalReturn } = args;
   const attachCopy = !!(!args.ownerSsnLast4 && !args.ownerSsnCiphertext && signedPdfBytes && signedPdfBytes.byteLength > 0 && signedPdfBytes.byteLength <= MAX_FAX_COPY_BYTES);
-  const invite = args.reviewInvite && !attachCopy
-    ? trustpilotInvite({ recipientEmail: email, recipientName, referenceId: args.filingId, brand })
-    : null;
   const attachReceipt = !!(args.attachReceipt !== false && receiptPdfBytes && receiptPdfBytes.byteLength > 0);
   const documentsLink = args.filingId
     ? portalLinkWithNext(portalLink, `/filings/${args.filingId}#documents`)
@@ -1156,7 +1123,7 @@ export async function sendFaxDeliveredEmail(args: {
           t("faxDelivered.closingText2", { v0: llcLine, v1: nextTaxYear, v2: nextDueDateLabel }) +
           t("faxDelivered.closingText", { v0: nextTaxYear + 1 });
 
-  return sendEmail({
+  const customerDelivery = await sendEmail({
     log: { kind: args.logKind ?? "fax_delivered", filingId: args.filingId ?? null },
     to: email,
     fromName: brand?.name,
@@ -1178,21 +1145,45 @@ export async function sendFaxDeliveredEmail(args: {
       brand,
       args.locale,
     ),
-    html: withTrustpilotSnippet(
-      customerShell({ locale: args.locale,
-        heading: t("faxDelivered.heading"),
-        salutation,
-        bodyHtml,
-        cta: { label: t("faxDelivered.label"), url: documentsLink },
-        brand,
-      }),
-      invite?.snippet,
-    ),
+    html: customerShell({ locale: args.locale,
+      heading: t("faxDelivered.heading"),
+      salutation,
+      bodyHtml,
+      cta: { label: t("faxDelivered.label"), url: documentsLink },
+      brand,
+    }),
     attachments: attachCopy && signedPdfBytes
       ? [...(receiptAttachment ?? []), { filename: downloadFileName(llcName, taxYears, "filed"), content: signedPdfBytes }]
       : receiptAttachment,
-    ...(invite ? { bcc: invite.bcc } : {}),
   });
+
+  if (args.reviewInvite && args.filingId && args.logKind !== "fax_delivered_resend" &&
+      !args.isPartnerFiling && !customerDelivery?.dropped && typeof customerDelivery?.id === "string") {
+    try {
+      const invite = trustpilotInvite({ recipientEmail: email, recipientName, referenceId: args.filingId, brand });
+      if (invite && await claimTrustpilotInvite(args.filingId)) {
+        const send = sendEmail({
+          log: { kind: "trustpilot_invite", filingId: args.filingId },
+          to: invite.to,
+          subject: "Review invitation",
+          html: invite.snippet,
+          text: "Review invitation request.",
+        });
+        send.catch(() => {}); // a late failure after the timeout must not go unhandled
+        // A stalled AFS send must not hold up finalize's admin notification.
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        await Promise.race([
+          send,
+          new Promise<never>((_, reject) => {
+            timer = setTimeout(() => reject(new Error("Trustpilot invitation send timed out")), 10_000);
+          }),
+        ]).finally(() => clearTimeout(timer));
+      }
+    } catch (err) {
+      console.error("[email] Trustpilot invitation failed", err);
+    }
+  }
+  return customerDelivery;
 }
 
 // Admin notification when a new order is placed (Stripe checkout succeeded
@@ -1647,7 +1638,8 @@ type ReminderArgs = {
   locale?: string | null;
   email: string;
   taxYearToFile: number; // e.g. 2025 if reminding in January 2026 about the 2025 tax year
-  previousLlcNames: string[]; // distinct LLCs the customer has filed for before
+  previousLlcNames: string[]; // distinct LLC names from prior paid orders
+  extensionTransmittedAt?: Date;
   startLink: string; // CTA to start a new filing
   unsubscribeUrl: string;
 };
@@ -1715,7 +1707,6 @@ export async function sendMarchReminderEmail(args: ReminderArgs) {
   const bodyHtml = `
     <p style="margin:0 0 16px;color:${EMAIL_STYLES.subtle};line-height:1.6;font-size:15px;">${t("marchReminder.bodyHtml", { tag0: "<strong>", tag1: "</strong>", tag2: "<strong>", tag3: "</strong>", v1: taxYearToFile, v2: escapeHtml(llcLine), v3: deadline })}</p>
     <div style="background:${EMAIL_STYLES.redBg};border:1px solid ${EMAIL_STYLES.redBorder};border-radius:8px;padding:14px 18px;margin:0 0 20px;color:${EMAIL_STYLES.redDark};font-size:14px;line-height:1.5;">${t("marchReminder.bodyHtml2", { tag0: "<strong>", tag1: "</strong>" })}</div>
-    <p style="margin:0 0 24px;color:${EMAIL_STYLES.subtle};line-height:1.6;font-size:15px;">${t("marchReminder.bodyHtml3")}</p>
   `;
 
   return sendEmail({
@@ -1732,6 +1723,70 @@ export async function sendMarchReminderEmail(args: ReminderArgs) {
       salutation: t("marchReminder.salutation"),
       bodyHtml,
       cta: { label: t("marchReminder.label", { v0: taxYearToFile }), url: startLink },
+      unsubscribeUrl,
+    }),
+    headers: {
+      "List-Unsubscribe": `<${unsubscribeUrl}>`,
+      "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+    },
+  });
+}
+
+export async function sendAprilReminderEmail(args: ReminderArgs) {
+  return sendDeadlineReminderEmail(args, "april", filingDueDateUtc(args.taxYearToFile));
+}
+
+export async function sendSeptemberReminderEmail(args: ReminderArgs) {
+  const { taxYearToFile, extensionTransmittedAt } = args;
+  if (!extensionTransmittedAt) throw new Error("September reminder requires an extension delivery date");
+  const extension = { filed: "yes", transmittedAt: extensionTransmittedAt };
+  if (!isExtensionValid(taxYearToFile, null, extension)) {
+    throw new Error("september reminder needs a valid extension");
+  }
+  const deadline = effectiveDueDateUtc(taxYearToFile, null, extension);
+  return sendDeadlineReminderEmail(args, "september", deadline);
+}
+
+function sendDeadlineReminderEmail(args: ReminderArgs, campaign: "april" | "september", dueDateUtc: number) {
+  const { locale, email, taxYearToFile, previousLlcNames, startLink, unsubscribeUrl } = args;
+  const t = safeEmailTranslator(locale);
+  const key = `${campaign}Reminder`;
+  const deadline = emailDate(formatDueDate(dueDateUtc), locale);
+  const llcLine =
+    previousLlcNames.length === 0
+      ? t(`${key}.llcLine2`)
+      : previousLlcNames.length === 1
+        ? previousLlcNames[0]
+        : t(`${key}.llcLine`, { v0: previousLlcNames.slice(0, -1).join(", "), v1: previousLlcNames[previousLlcNames.length - 1] });
+
+  const body = (llc: string) => t(`${key}.body`, { v0: taxYearToFile, v1: llc, v2: deadline });
+  const callout = t(`${key}.callout`);
+  const closing = campaign === "april" ? t("aprilReminder.closing") : "";
+  const label = t(`${key}.label`, { v0: taxYearToFile });
+  const bodyHtml = `
+    <p style="margin:0 0 16px;color:${EMAIL_STYLES.subtle};line-height:1.6;font-size:15px;">${body(escapeHtml(llcLine))}</p>
+    <div style="background:${EMAIL_STYLES.bg};border:1px solid ${EMAIL_STYLES.border};border-radius:8px;padding:14px 18px;margin:0 0 20px;color:${EMAIL_STYLES.slate};font-size:14px;line-height:1.5;">${callout}</div>
+    ${closing ? `<p style="margin:0 0 24px;color:${EMAIL_STYLES.subtle};line-height:1.6;font-size:15px;">${closing}</p>` : ""}
+  `;
+
+  return sendEmail({
+    log: { kind: `${campaign}_reminder` },
+    to: email,
+    subject: t(`${key}.subject`, { v0: taxYearToFile, v1: deadline }),
+    text: [
+      body(llcLine),
+      callout,
+      ...(closing ? [closing] : []),
+      `${label}: ${startLink}`,
+      t(`${key}.text2`).trimEnd(),
+      t(`${key}.text`, { v0: unsubscribeUrl }),
+    ].join("\n\n"),
+    html: customerShell({
+      locale,
+      heading: t(`${key}.heading`, { v0: taxYearToFile }),
+      salutation: t(`${key}.salutation`),
+      bodyHtml,
+      cta: { label, url: startLink },
       unsubscribeUrl,
     }),
     headers: {

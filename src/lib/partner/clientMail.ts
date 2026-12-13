@@ -15,14 +15,20 @@ const EXEMPT_KINDS = new Set([
   "website_question_reply",
 ]);
 
+const REMINDER_KINDS = [
+  "january_reminder",
+  "march_reminder",
+  "april_reminder",
+  "september_reminder",
+  "abandoned_draft_reminder",
+];
+
 // Dropped rather than redirected: marketing, login links and links the client
 // would have asked for themselves. Any other kind (including future ones) is
 // redirected, so the default never reaches the client.
 const DROP_KINDS = new Set([
+  ...REMINDER_KINDS,
   "magic_link",
-  "january_reminder",
-  "march_reminder",
-  "abandoned_draft_reminder",
   "client_intake",
   "resume_filing",
 ]);
@@ -44,20 +50,27 @@ export async function partnerClientRoute(
   // Lazy, like recordEmailLog: render-only callers never load a DB client.
   const { prisma } = await import("@/lib/prisma");
   const select = { id: true, llcName: true, partner: { select: { email: true } } } as const;
-  const filing = log?.filingId
-    ? await prisma.filing.findUnique({ where: { id: log.filingId }, select })
-    : // shortcut: a partner client stays flagged forever; add the 12-month
-      // post-partnership window once Partner records an end date.
-      await prisma.filing.findFirst({
+  const isReminder = REMINDER_KINDS.includes(kind);
+  // shortcut: a partner client stays flagged forever; add the 12-month
+  // post-partnership window once Partner records an end date.
+  const recipientFiling = !log?.filingId || isReminder
+    ? await prisma.filing.findFirst({
         where: { partnerId: { not: null }, user: { email: { equals: to.trim(), mode: "insensitive" } } },
         orderBy: { createdAt: "desc" },
         select,
-      });
+      })
+    : null;
+  const filing = recipientFiling ?? (log?.filingId
+    ? await prisma.filing.findUnique({ where: { id: log.filingId }, select })
+    : null);
 
   const partnerEmail = filing?.partner?.email;
   if (!filing || !partnerEmail) return null;
-  // Untagged mail to someone who also has a filing of their own with us
-  // (login links, reminders): they are our customer too, so it goes as normal.
+  if (isReminder && recipientFiling) {
+    return { action: "drop", partnerEmail, filingId: filing.id, llcName: filing.llcName };
+  }
+
+  // Other untagged mail goes through when the recipient also has a direct filing.
   if (!log?.filingId) {
     const own = await prisma.filing.count({
       where: { partnerId: null, user: { email: { equals: to.trim(), mode: "insensitive" } } },

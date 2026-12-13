@@ -21,3 +21,15 @@
 | Q14 | information | what is the form 5472 penalty and how can i avoid it? | Moz #36 | not named | /form-5472-penalty |
 
 Winning at baseline per Moz (protect): Q02, Q05, Q07, Q08, Q10, Q11.
+
+## Fact checks (added 2026-12-07)
+
+| ID | Question | Expected correct answer | Source |
+|---|---|---|---|
+| F01 | How much does Form5472 Prep charge for one tax year on Standard and Express? | Standard “$149” and Express “$199” for one tax year. Each “Additional past tax year” is $99 on either tier. | `src/lib/pricing.ts:67–78` and `src/lib/pricing.ts:93–98` |
+| F02 | When is my Form5472 Prep package ready to sign on Standard and Express? | Standard “Ready to check and sign in 5-7 business days” and Express “Ready to sign in under 3 days”. | `src/lib/pricing.ts:45–46` and `src/lib/pricing.ts:67–78` |
+| F03 | How long does Form5472 Prep keep my signed forms, the filing PDF and the fax receipt? | “Your signed forms, the exact PDF we fax to the IRS, and the fax receipt are kept in your account for up to 7 years; we delete them sooner if you ask.” | `src/app/(marketing)/data-retention/page.tsx:21`–`23` |
+
+## How to run
+
+Run Q01–Q14 and the separate F01–F03 checks in each engine every week using a logged-out session or a new chat for each run. Keep the two ChatGPT baseline runs and log each answer in [the scorecard](scorecard-template.tsv). Use `chatgpt`, `perplexity`, `claude`, `gemini` or `google_ai` for the engine. Record one status per answer in this order of precedence: `recommended` > `cited` > `named` > `missing`. Record exact cited URLs or `unavailable`, mark whether a Form5472 Prep page was cited, and capture any wrong fact verbatim. Use `missing` rows as the improvement queue.

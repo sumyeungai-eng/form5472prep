@@ -4,7 +4,8 @@
   "alternates": {
     "canonical": "http://localhost:3000/pricing",
     "types": {
-      "application/rss+xml": "http://localhost:3000/feed.xml"
+      "application/rss+xml": "http://localhost:3000/feed.xml",
+      "text/markdown": "http://localhost:3000/pricing.md"
     }
   },
   "openGraph": {

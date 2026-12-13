@@ -22,7 +22,7 @@ export const FORM_7004_ANSWERS: ReadonlyArray<{ q: string; a: string; sources: I
   },
   {
     q: "When is Form 7004 due for a foreign-owned LLC?",
-    a: "By the regular due date of the pro forma Form 1120 and Form 5472, generally the 15th day of the 4th month after the tax year ends: 15 April for a calendar-year LLC, or the next business day after a weekend or legal holiday. A Form 7004 filed later extends nothing; a valid one usually gives 6 more months.",
+    a: "File by the regular due date of the pro forma Form 1120 and Form 5472, generally the 15th day of the 4th month after year-end (15 April for a calendar-year LLC). If the 15th falls on a weekend or legal holiday, the deadline moves to the next business day. A valid extension usually gives you 6 more months.",
     sources: [I7004, I1120],
   },
   {
@@ -36,3 +36,13 @@ export const FORM_7004_ANSWERS: ReadonlyArray<{ q: string; a: string; sources: I
     sources: [I7004],
   },
 ];
+
+export const EXTENSION_UPDATED = "2026-12-13";
+// First question-H2 capsule on the page (≤60 words), ahead of FORM_7004_ANSWERS;
+// also the first FAQPage entry.
+export const EXTENSION_CAPSULE = {
+  q: "How do I get an extension for Form 5472?",
+  a: "File Form 7004 by 15 April for calendar-year LLCs. A valid extension generally moves both forms’ deadline to 15 October. If either date falls on a weekend or legal holiday, use the next business day. Enter Form 1120 code 12 and fax or mail Form 7004 to the IRS Ogden PIN Unit listed in the Form 5472 instructions.",
+  sources: [I7004, I5472, I1120],
+};
+export const EXTENSION_ANSWERS = [EXTENSION_CAPSULE, ...FORM_7004_ANSWERS];

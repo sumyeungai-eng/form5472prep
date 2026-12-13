@@ -2,7 +2,7 @@
 title: "Form 5472 for Italy Residents With a US LLC"
 description: "Italian owners of US LLCs may need Form 5472 after owner transactions. See the codice fiscale, treaty, deadline, and filing rules."
 date: 2026-08-25
-updated: 2026-08-25
+updated: 2026-12-07
 author: "Form5472 Prep"
 tags: ["form-5472", "italy", "foreign-owned-llc", "codice-fiscale"]
 draft: false
@@ -67,7 +67,7 @@ Use a transaction-level workpaper rather than an annual net number.
 | USD amount | Calculated and reported gross |
 | Evidence | Bank transfer and capital memo |
 
-The contribution and any later distribution should appear as distinct lines. See the [currency-conversion guide](/blog/form-5472-currency-conversion-exchange-rates) for a consistent exchange-rate method and the [owner-transactions guide](/blog/form-5472-owner-loans-contributions-reimbursements) for classification examples.
+The contribution and any later distribution should appear as distinct lines. See the [currency-conversion guide](/blog/form-5472-currency-conversion-exchange-rates) for a consistent exchange-rate method and the [owner-transactions guide](/blog/form-5472-owner-loans-contributions-reimbursements) for classification examples. The [IRS exchange rates for 2025](/irs-yearly-average-exchange-rates) include a euro average you can reference if an annual rate fits your records.
 
 ## How is an Italy-owned LLC filing completed?
 

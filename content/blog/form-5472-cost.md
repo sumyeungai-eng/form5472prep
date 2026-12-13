@@ -2,7 +2,7 @@
 title: "Form 5472 Filing Cost: IRS Fees, DIY and Paid Help"
 description: "Form 5472 has no IRS filing fee. Compare the real preparation, delivery, recordkeeping, and scope costs of DIY and paid filing help."
 date: 2026-07-05
-updated: 2026-09-11
+updated: 2026-12-07
 author: "Form5472 Prep"
 tags: ["form-5472", "cost", "pricing", "foreign-owned-llc", "filing-guide"]
 draft: false
@@ -20,7 +20,7 @@ The IRS may assess a $25,000 penalty for failing to file Form 5472 when due and 
 | **Tax professional** | Professional time and the stated preparation scope | Entity-type experience, whether advice is included, delivery responsibility, and treatment of late years |
 | **Specialist filing service** | The listed package and add-ons | Current price, included tax years, record review, attachments, delivery, and the copy/evidence returned to you |
 
-Provider fees are not interchangeable. A quote may cover only a completed form, or it may include fact collection, attachments, delivery, and later-year work. Obtain the current price and written scope before comparing services. For five providers' published prices side by side, see [Form 5472 filing service prices compared](/blog/form-5472-filing-service-comparison).
+Provider fees are not interchangeable. A quote may cover only a completed form, or it may include fact collection, attachments, delivery, and later-year work. Obtain the current price and written scope before comparing services. For five providers' published prices side by side, see [Form 5472 filing service prices compared](/blog/form-5472-filing-service-comparison). The [Form 5472 filing service guide](/irs-form-5472) describes the steps from intake through IRS delivery.
 
 ## What is in a Form 5472 package?
 

@@ -172,7 +172,7 @@ export const FORM5472_STATS: Form5472Stat[] = [
     detail:
       "The instructions say to file a separate Form 5472 for each foreign or U.S. related party, and the continuation penalty applies with respect to each related party for which a failure occurs.",
     figure: "1 form per related party",
-    sourceLabel: "IRS Instructions for Form 5472 (Rev. 12/2024)",
+    sourceLabel: "IRS Instructions for Form 5472",
     sourceUrl: I5472,
     period: "Instructions revised December 2024",
     category: "penalties",
@@ -312,7 +312,7 @@ export const FORM5472_STATS: Form5472Stat[] = [
     detail:
       "The Form 5472 instructions say the only information required on the pro forma Form 1120 is the entity's name and address and items B and E on the first page.",
     figure: "Items B and E",
-    sourceLabel: "IRS Instructions for Form 5472 (Rev. 12/2024)",
+    sourceLabel: "IRS Instructions for Form 5472",
     sourceUrl: I5472,
     period: "Instructions revised December 2024",
     category: "deadlines",
@@ -323,7 +323,7 @@ export const FORM5472_STATS: Form5472Stat[] = [
     detail:
       "Foreign-owned US disregarded entities use a dedicated fax number or mailing address (IRS Ogden PIN Unit) listed in the Form 5472 instructions, not the regular Form 1120 addresses.",
     figure: "300 DPI",
-    sourceLabel: "IRS Instructions for Form 5472 (Rev. 12/2024)",
+    sourceLabel: "IRS Instructions for Form 5472",
     sourceUrl: I5472,
     period: "Instructions revised December 2024",
     category: "deadlines",
@@ -336,7 +336,7 @@ export const FORM5472_STATS: Form5472Stat[] = [
     detail:
       "The same IRS estimate adds 3 hours 4 minutes for learning about the law or the form and 3 hours 30 minutes for preparing and sending it. Business taxpayers' burden is reported under OMB number 1545-0123 instead.",
     figure: "17 hr 42 min",
-    sourceLabel: "IRS Instructions for Form 5472 (Rev. 12/2024), Paperwork Reduction Act notice",
+    sourceLabel: "IRS Instructions for Form 5472, Paperwork Reduction Act notice",
     sourceUrl: I5472,
     period: "Instructions revised December 2024",
     category: "records",

@@ -21,7 +21,7 @@ import {
 import { TIERS, TIER_ORDER } from "@/lib/pricing";
 import { slugify } from "@/lib/blog";
 import { formatPrice } from "@/lib/utils";
-import { ORG_REF, SITE_NAME, SITE_URL, SPEAKABLE, breadcrumbList, howTo, organizationDocument, pageMeta } from "@/lib/seo";
+import { ORG_REF, WEBSITE_ID, SITE_NAME, SITE_URL, SPEAKABLE, breadcrumbList, howTo, organizationDocument, pageMeta } from "@/lib/seo";
 import { ServiceRichText } from "../ServiceRichText";
 
 // Bottom-of-funnel service pages under the /services hub. Copy, keywords and
@@ -321,7 +321,7 @@ function ServiceStructuredData({ page }: { page: ServicePage }) {
     description: page.metaDescription,
     dateModified: serviceLastReviewed(page),
     inLanguage: "en-US",
-    isPartOf: { "@type": "WebSite", name: SITE_NAME, url: SITE_URL },
+    isPartOf: { "@type": "WebSite", "@id": WEBSITE_ID, name: SITE_NAME, url: SITE_URL },
     mainEntity: { "@id": `${url}#service` },
     publisher: ORG_REF,
     speakable: SPEAKABLE,

@@ -28,11 +28,11 @@ import {
   ITIN_PRICE_CENTS,
 } from "@/lib/pricing";
 import { formatPrice } from "@/lib/utils";
-import { BRAND_CAPSULES as EnglishBRAND_CAPSULES } from "@/lib/faq";
+import { BRAND_CAPSULES as EnglishBRAND_CAPSULES, MISSED_PRIOR_YEARS_ANSWER } from "@/lib/faq";
 import { env } from "@/lib/env";
 import { getConfirmedFilingsCount, formatFilingCount } from "@/lib/stats";
 import { FaxReceiptProof } from "@/components/FaxReceiptProof";
-import { CONTENT_LAST_REVIEWED, ORG_REF, SITE_NAME, howTo, organizationDocument, pageMeta, AREA_SERVED } from "@/lib/seo";
+import { CONTENT_LAST_REVIEWED, WEBSITE_ID, ORG_REF, SITE_NAME, howTo, organizationDocument, pageMeta, AREA_SERVED } from "@/lib/seo";
 import { getMarketingTranslator, type MarketingTranslator } from "@/i18n/marketing";
 import { localizedPath, type MarketingLocale } from "@/i18n/marketing/config";
 import { translateData, localizedMetadata, LocalizedJsonLd } from "@/components/marketing/translation";
@@ -56,7 +56,7 @@ function createHome(locale: "en" | MarketingLocale, t: MarketingTranslator) {
     { q: BRAND_CAPSULES.express.question, a: BRAND_CAPSULES.express.answer },
     {
       q: t("home.s001"),
-      a: t("home.s002", { value1: formatPrice(MULTI_YEAR_ADDON_CENTS) }),
+      a: locale === "en" ? MISSED_PRIOR_YEARS_ANSWER : t("home.s002", { value1: formatPrice(MULTI_YEAR_ADDON_CENTS) }),
     },
     {
       q: t("home.s003"),
@@ -752,6 +752,7 @@ function createHome(locale: "en" | MarketingLocale, t: MarketingTranslator) {
 
     const guides = [
       { href: "/file-form-5472", text: t("home.s127") },
+      { href: "/form-5472-instructions", text: t("chrome.s049") },
       { href: "/form-5472-penalty", text: t("home.s128", { amount1: "$25,000" }) },
       { href: "/diirsp", text: t("home.s129") },
       { href: "/pro-forma-1120", text: t("home.s130") },
@@ -949,6 +950,7 @@ function createHome(locale: "en" | MarketingLocale, t: MarketingTranslator) {
   // - FAQPage powers Google's expandable FAQ rich result + AI direct-answer pulls.
   function StructuredData() {
     const url = env.appUrl;
+    const serviceId = `${url}/#service`;
     // Organization — the single full node (enriched for knowledge-panel +
     // E-E-A-T; knowsAbout tells AI engines we are a topical source on Form 5472
     // / DIIRSP). Everything else on this page references it by ORG_REF.
@@ -959,7 +961,7 @@ function createHome(locale: "en" | MarketingLocale, t: MarketingTranslator) {
     const website = {
       "@context": "https://schema.org",
       "@type": "WebSite",
-      "@id": `${url}/#website`,
+      "@id": WEBSITE_ID,
       url,
       name: SITE_NAME,
       alternateName: ["Form5472Prep", "form5472prep.com"],
@@ -970,6 +972,7 @@ function createHome(locale: "en" | MarketingLocale, t: MarketingTranslator) {
     const service = {
       "@context": "https://schema.org",
       "@type": "Service",
+      "@id": serviceId,
       serviceType: t("home.s150"),
       provider: ORG_REF,
       areaServed: AREA_SERVED,
@@ -1032,6 +1035,10 @@ function createHome(locale: "en" | MarketingLocale, t: MarketingTranslator) {
     const webPage = {
       "@context": "https://schema.org",
       "@type": "WebPage",
+      "@id": `${url}/#webpage`,
+      isPartOf: { "@id": WEBSITE_ID },
+      mainEntity: { "@id": serviceId },
+      publisher: ORG_REF,
       url,
       name: t("home.s156"),
       dateModified: CONTENT_LAST_REVIEWED,

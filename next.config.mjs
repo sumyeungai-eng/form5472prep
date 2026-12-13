@@ -11,16 +11,24 @@ const onPortal = PORTAL_HOSTNAME ? [{ type: "host", value: PORTAL_HOSTNAME.repla
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  experimental: {
+    outputFileTracingIncludes: { "/md/\\[\\.\\.\\.path\\]": ["./content/blog/*.md"] },
+  },
   async rewrites() {
-    if (!onPortal) return { beforeFiles: [] };
     return {
       beforeFiles: [
-        { source: "/robots.txt", has: onPortal, destination: "/portal/robots" },
-        {
-          source: "/:path((?!invite/|filings/[^/]+/(?:edit|sign)$|api/|_next/|__nextjs|portal/).*)",
-          has: onPortal,
-          destination: "/portal/not-found",
-        },
+        ...(onPortal ? [
+          { source: "/robots.txt", has: onPortal, destination: "/portal/robots" },
+          {
+            source: "/:path((?!invite/|filings/[^/]+/(?:edit|sign)$|api/|_next/|__nextjs|portal/).*)",
+            has: onPortal,
+            destination: "/portal/not-found",
+          },
+        ] : []),
+        { source: "/md/:path*", destination: "/md/not-found" },
+      ],
+      afterFiles: [
+        { source: "/:path((?!(?:api|admin|portal)(?:/|\\.md/?$)).+)\\.md", destination: "/md/:path" },
       ],
     };
   },

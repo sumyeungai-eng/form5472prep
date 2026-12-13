@@ -304,7 +304,7 @@ function HowWeDecide() {
         </div>
         <p className="mt-6 text-sm text-slate-600">
           <span className="font-semibold text-slate-800">Last reviewed {LAST_REVIEWED_LABEL}</span>{" "}
-          against the IRS pages, Form 5472 instructions (Rev. 12/2024), statute and regulation linked
+          against the IRS pages, Form 5472 instructions, statute and regulation linked
           above.
         </p>
       </div>
