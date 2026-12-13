@@ -23,3 +23,8 @@
 - Pre-existing: A10 flags Jan-1 formation-year packages (Initial Return box vs `isInitialYear=false`, generatePackage ~2663).
 - Cited-page follow-ups needing owner OK: /form-5472-instructions step 6 (unconditional Part V statement), /pro-forma-1120 "CP-575 gives a US address".
 - Shipped today separately: /form-5472-instructions correction (main 32f668b, live).
+
+## Shipped 2026-12-14
+- After "1st 5472" landed W2 outbox + W4 on main (cfd84c8), x-irsform (630374e) and x-intakecopy (ba24dfb) were merged in worktree `~/Developer/f5472-wt/x-ship`. generatePackage.ts merged without conflict (canUsePriorRevision + missingPackageRequiredFields tax-year entry from main kept); only home/pricing snapshots conflicted, regenerated, diff = the RCS pricing label only.
+- Verified: full vitest 6290 passed / 1 skipped; tsc clean; build green (own `npm ci` + `prisma generate` — the shared node_modules in moz-1104-fix has a pre-outbox Prisma client; do not symlink it for outbox-era branches).
+- Still owner-gated: TY2026 regeneration DB check (SQL in this log's open items); TY2026 Form 1120 template once IRS publishes the final form.
