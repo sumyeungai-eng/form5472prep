@@ -1,0 +1,298 @@
+{
+  "form1120": [
+    {
+      "form": "1120-2025",
+      "field": "topmostSubform[0].Page1[0].PgHeader[0].f1_1[0]",
+      "value": "01/01"
+    },
+    {
+      "form": "1120-2025",
+      "field": "topmostSubform[0].Page1[0].PgHeader[0].f1_2[0]",
+      "value": "12/31"
+    },
+    {
+      "form": "1120-2025",
+      "field": "topmostSubform[0].Page1[0].PgHeader[0].f1_3[0]",
+      "value": "25"
+    },
+    {
+      "form": "1120-2025",
+      "field": "topmostSubform[0].Page1[0].NameFieldsReadOrder[0].f1_4[0]",
+      "value": "Example Holdings LLC",
+      "fontSize": 10
+    },
+    {
+      "form": "1120-2025",
+      "field": "topmostSubform[0].Page1[0].NameFieldsReadOrder[0].f1_5[0]",
+      "value": "123 Market Street Suite 400",
+      "fontSize": 10
+    },
+    {
+      "form": "1120-2025",
+      "field": "topmostSubform[0].Page1[0].NameFieldsReadOrder[0].f1_7[0]",
+      "value": "Miami",
+      "fontSize": 10
+    },
+    {
+      "form": "1120-2025",
+      "field": "topmostSubform[0].Page1[0].NameFieldsReadOrder[0].f1_8[0]",
+      "value": "FL",
+      "fontSize": 10
+    },
+    {
+      "form": "1120-2025",
+      "field": "topmostSubform[0].Page1[0].NameFieldsReadOrder[0].f1_9[0]",
+      "value": "USA",
+      "fontSize": 10
+    },
+    {
+      "form": "1120-2025",
+      "field": "topmostSubform[0].Page1[0].NameFieldsReadOrder[0].f1_10[0]",
+      "value": "33101",
+      "fontSize": 10
+    },
+    {
+      "form": "1120-2025",
+      "field": "topmostSubform[0].Page1[0].f1_11[0]",
+      "value": "12-3456789"
+    },
+    {
+      "form": "1120-2025",
+      "field": "topmostSubform[0].Page1[0].f1_12[0]",
+      "value": "01/01/2020"
+    },
+    {
+      "form": "1120-2025",
+      "field": "topmostSubform[0].Page1[0].f1_13[0]",
+      "value": "1000"
+    }
+  ],
+  "form5472": [
+    {
+      "form": "5472-2025",
+      "field": "topmostSubform[0].Page1[0].Pg1Header[0].f1_1[0]",
+      "value": "01/01"
+    },
+    {
+      "form": "5472-2025",
+      "field": "topmostSubform[0].Page1[0].Pg1Header[0].f1_2[0]",
+      "value": "2025"
+    },
+    {
+      "form": "5472-2025",
+      "field": "topmostSubform[0].Page1[0].Pg1Header[0].f1_3[0]",
+      "value": "12/31"
+    },
+    {
+      "form": "5472-2025",
+      "field": "topmostSubform[0].Page1[0].Pg1Header[0].f1_4[0]",
+      "value": "2025"
+    },
+    {
+      "form": "5472-2025",
+      "field": "topmostSubform[0].Page1[0].Line1a[0].f1_5[0]",
+      "value": "Example Holdings LLC"
+    },
+    {
+      "form": "5472-2025",
+      "field": "topmostSubform[0].Page1[0].Line1a[0].f1_6[0]",
+      "value": "123 Market Street Suite 400"
+    },
+    {
+      "form": "5472-2025",
+      "field": "topmostSubform[0].Page1[0].Line1a[0].f1_7[0]",
+      "value": "Miami, FL 33101, USA"
+    },
+    {
+      "form": "5472-2025",
+      "field": "topmostSubform[0].Page1[0].f1_8[0]",
+      "value": "12-3456789"
+    },
+    {
+      "form": "5472-2025",
+      "field": "topmostSubform[0].Page1[0].f1_9[0]",
+      "value": "1000"
+    },
+    {
+      "form": "5472-2025",
+      "field": "topmostSubform[0].Page1[0].f1_10[0]",
+      "value": "Investment holding"
+    },
+    {
+      "form": "5472-2025",
+      "field": "topmostSubform[0].Page1[0].f1_11[0]",
+      "value": "523900"
+    },
+    {
+      "form": "5472-2025",
+      "field": "topmostSubform[0].Page1[0].Line1f_ReadOrder[0].f1_12[0]",
+      "value": "12500"
+    },
+    {
+      "form": "5472-2025",
+      "field": "topmostSubform[0].Page1[0].f1_13[0]",
+      "value": "1"
+    },
+    {
+      "form": "5472-2025",
+      "field": "topmostSubform[0].Page1[0].f1_14[0]",
+      "value": "12500"
+    },
+    {
+      "form": "5472-2025",
+      "field": "topmostSubform[0].Page1[0].f1_15[0]",
+      "value": "0"
+    },
+    {
+      "form": "5472-2025",
+      "field": "topmostSubform[0].Page1[0].f1_16[0]",
+      "value": "United States"
+    },
+    {
+      "form": "5472-2025",
+      "field": "topmostSubform[0].Page1[0].f1_17[0]",
+      "value": "01/01/2020"
+    },
+    {
+      "form": "5472-2025",
+      "field": "topmostSubform[0].Page1[0].f1_18[0]",
+      "value": "United States"
+    },
+    {
+      "form": "5472-2025",
+      "field": "topmostSubform[0].Page1[0].f1_19[0]",
+      "value": "United States"
+    },
+    {
+      "form": "5472-2025",
+      "field": "topmostSubform[0].Page1[0].c1_3[0]",
+      "value": true
+    },
+    {
+      "form": "5472-2025",
+      "field": "topmostSubform[0].Page1[0].c1_4[0]",
+      "value": true
+    },
+    {
+      "form": "5472-2025",
+      "field": "topmostSubform[0].Page1[0].f1_20[0]",
+      "value": "Example Owner, 88 Queen Road Central, Suite 1200, Central, 999077, Hong Kong"
+    },
+    {
+      "form": "5472-2025",
+      "field": "topmostSubform[0].Page1[0].f1_22[0]",
+      "value": "EXAMPLEOWNER1"
+    },
+    {
+      "form": "5472-2025",
+      "field": "topmostSubform[0].Page1[0].f1_23[0]",
+      "value": "HK1234567"
+    },
+    {
+      "form": "5472-2025",
+      "field": "topmostSubform[0].Page1[0].f1_24[0]",
+      "value": "Hong Kong"
+    },
+    {
+      "form": "5472-2025",
+      "field": "topmostSubform[0].Page1[0].f1_25[0]",
+      "value": "Hong Kong"
+    },
+    {
+      "form": "5472-2025",
+      "field": "topmostSubform[0].Page1[0].f1_26[0]",
+      "value": "Hong Kong"
+    },
+    {
+      "form": "5472-2025",
+      "field": "topmostSubform[0].Page2[0].c2_1[0]",
+      "value": true
+    },
+    {
+      "form": "5472-2025",
+      "field": "topmostSubform[0].Page2[0].c2_4[0]",
+      "value": true
+    },
+    {
+      "form": "5472-2025",
+      "field": "topmostSubform[0].Page2[0].f2_1[0]",
+      "value": "Example Owner, 88 Queen Road Central, Suite 1200, Central, 999077, Hong Kong"
+    },
+    {
+      "form": "5472-2025",
+      "field": "topmostSubform[0].Page2[0].f2_3[0]",
+      "value": "EXAMPLEOWNER1"
+    },
+    {
+      "form": "5472-2025",
+      "field": "topmostSubform[0].Page2[0].f2_4[0]",
+      "value": "HK1234567"
+    },
+    {
+      "form": "5472-2025",
+      "field": "topmostSubform[0].Page2[0].f2_5[0]",
+      "value": "Investment holding"
+    },
+    {
+      "form": "5472-2025",
+      "field": "topmostSubform[0].Page2[0].f2_6[0]",
+      "value": "523900"
+    },
+    {
+      "form": "5472-2025",
+      "field": "topmostSubform[0].Page2[0].f2_7[0]",
+      "value": "Hong Kong"
+    },
+    {
+      "form": "5472-2025",
+      "field": "topmostSubform[0].Page2[0].f2_8[0]",
+      "value": "Hong Kong"
+    },
+    {
+      "form": "5472-2025",
+      "field": "topmostSubform[0].Page2[0].f2_24[0]",
+      "value": "0"
+    },
+    {
+      "form": "5472-2025",
+      "field": "topmostSubform[0].Page2[0].f2_40[0]",
+      "value": "0"
+    },
+    {
+      "form": "5472-2025",
+      "field": "topmostSubform[0].Page2[0].PartV[0].c2_6[0]",
+      "value": true
+    },
+    {
+      "form": "5472-2025",
+      "field": "topmostSubform[0].Page3[0].c3_1[1]",
+      "value": true
+    },
+    {
+      "form": "5472-2025",
+      "field": "topmostSubform[0].Page3[0].c3_4[1]",
+      "value": true
+    },
+    {
+      "form": "5472-2025",
+      "field": "topmostSubform[0].Page3[0].c3_5[1]",
+      "value": true
+    },
+    {
+      "form": "5472-2025",
+      "field": "topmostSubform[0].Page3[0].c3_6[1]",
+      "value": true
+    },
+    {
+      "form": "5472-2025",
+      "field": "topmostSubform[0].Page3[0].c3_7[1]",
+      "value": true
+    },
+    {
+      "form": "5472-2025",
+      "field": "topmostSubform[0].Page3[0].c3_8[1]",
+      "value": true
+    }
+  ],
+  "failures": []
+}

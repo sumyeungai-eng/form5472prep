@@ -4,7 +4,8 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { PDFDocument, PDFTextField, StandardFonts, rgb, type PDFFont } from "pdf-lib";
 import {
-  form5472FieldMap,
+  form5472PartVIIQuestions,
+  selectForm5472Template,
   form1120_2018FieldMap,
   form1120_2019FieldMap,
   form1120_2020FieldMap,
@@ -425,9 +426,8 @@ const ADDRESS_NORMAL_FONT_SIZE = 10;
 // the text is still drawn inside its field (see fitFontSize) but pre-flight R02
 // fails so a person shortens the input.
 const ADDRESS_MIN_FONT_SIZE = 6;
-// Form 5472's text fields carry an 8pt default appearance (/DA). Part I lines
-// 1a and the city line keep that size unless their text would overflow.
-const FORM5472_DEFAULT_FONT_SIZE = 8;
+const FORM5472_LEGACY_FONT_SIZE = 8;
+const FORM5472_REV_2026_FONT_SIZE = 9;
 
 export class NeedsReviewError extends Error {
   readonly name = "NeedsReviewError";
@@ -701,6 +701,23 @@ function llcCountryForForms(f: Filing): string {
   return f.llcAddressIsRegisteredAgentOnly === true
     ? (f.ownerAddressCountry?.trim() || normalizeCountry(f.ownerCountryTaxResidence) || f.llcCountry || "USA")
     : (f.llcCountry || "USA");
+}
+
+// Rev 2026 line 1a wants the country in full; expand bare 2-letter codes.
+const REGION_NAMES = new Intl.DisplayNames(["en"], { type: "region" });
+const REGION_OVERRIDES: Record<string, string> = { UK: "United Kingdom", HK: "Hong Kong", MO: "Macao" };
+function llcCountryForForm5472Rev2026(f: Filing): string {
+  const country = normalizeCountry(llcCountryForForms(f));
+  if (isUsMailingCountry(country)) return "United States";
+  if (!/^[A-Za-z]{2}$/.test(country)) return country;
+  const code = country.toUpperCase();
+  if (REGION_OVERRIDES[code]) return REGION_OVERRIDES[code];
+  try {
+    const name = REGION_NAMES.of(code);
+    return name && name !== code ? name : country;
+  } catch {
+    return country;
+  }
 }
 
 function llcCityStateZipForForms(f: Filing): string {
@@ -986,26 +1003,29 @@ function abbreviateAddress(value: string): string {
   return replacements.reduce((text, [pattern, replacement]) => text.replace(pattern, replacement), value);
 }
 
-// Package-level print decisions shared by every year's forms.
-type PrintLayout = {
-  llc: PrintAddressRecord;
-  owner: PrintAddressRecord;
-  // Form 5472 Part I line 1a and the city/state/ZIP line. Undefined keeps the
-  // field's own 8pt default; a number is the shrunk size that fits the text.
-  form5472NameFontSize?: number;
-  form5472CityFontSize?: number;
+type Form5472Template = ReturnType<typeof selectForm5472Template>;
+type Form5472PrintLayout = {
+  nameFontSize?: number;
+  streetFontSize?: number;
+  localityFields: Array<{ field: string; value: string; fontSize?: number }>;
 };
 
 function fillForm5472(
   pdf: PDFDocument,
+  { fieldMap: m }: Form5472Template,
   f: Filing,
   year: number,
   line1f: number,
-  printAddresses: PrintLayout,
+  layout: Form5472PrintLayout,
+  llcAddress: PrintAddressRecord,
+  ownerAddress: PrintAddressRecord,
   recorder: { form: string; writes: PdfFieldWrite[] },
 ): { line1oSource: "llc_field" | "default_us" } {
   const form = pdf.getForm();
-  const m = form5472FieldMap;
+  const isRev2026 = "1_country" in m;
+  const writeFitted = (field: string, value: string, fontSize?: number, singleLine?: boolean) => {
+    setText(form, field, value, recorder, { fontSize, singleLine, overrideWidgetFontSize: isRev2026 });
+  };
 
   // Normalize country / nationality strings up-front. Wizard collects free
   // text; "Canadian" → "Canada", etc.
@@ -1019,17 +1039,18 @@ function fillForm5472(
   // it is the formation date (see periodStartFor()); the END is 12/31 unless
   // this is the final year, in which case it's the dissolution date (see
   // periodEndFor()). A first-and-final filer gets both at once.
+  const yearFontSize = isRev2026 ? 8 : undefined;
   setText(form, m.taxYearBeginMonthDay, periodStartFor(f, year), recorder);
-  setText(form, m.taxYearBeginYear, String(year), recorder);
+  writeFitted(m.taxYearBeginYear, String(year), yearFontSize);
   setText(form, m.taxYearEndMonthDay, periodEndFor(f, year), recorder);
-  setText(form, m.taxYearEndYear, String(year), recorder);
+  writeFitted(m.taxYearEndYear, String(year), yearFontSize);
 
   // Part I — reporting corp
-  setText(form, m["1a_name"], f.llcName, recorder, { fontSize: printAddresses.form5472NameFontSize });
-  setText(form, m["1_street"], printAddresses.llc.value, recorder, { fontSize: printAddresses.llc.fontSize });
-  setText(form, m["1_cityStateZip"], llcCityStateZipForForms(f), recorder, {
-    fontSize: printAddresses.form5472CityFontSize,
-  });
+  writeFitted(m["1a_name"], f.llcName, layout.nameFontSize);
+  writeFitted(m["1_street"], llcAddress.value, layout.streetFontSize);
+  for (const { field, value, fontSize } of layout.localityFields) {
+    writeFitted(field, value, fontSize);
+  }
   setText(form, m["1b_ein"], f.llcEin, recorder);
   const yearData = f.yearData.find((y) => y.taxYear === year);
   setText(form, m["1c_totalAssets"], yearData ? yearData.totalAssetsYearEnd.toFixed(0) : "0", recorder);
@@ -1070,11 +1091,8 @@ function fillForm5472(
   // line as "Name, address" at the package-level fitted size (see
   // computePrintAddress). A newline here used to push the address out of the
   // 8a box entirely and ran name and street together with no comma in 4a.
-  const ownerNameAndAddress = nameAndAddressLine(f.ownerName, printAddresses.owner.value);
-  setText(form, m["4a_nameAddress"], ownerNameAndAddress, recorder, {
-    fontSize: printAddresses.owner.fontSize,
-    singleLine: true,
-  });
+  const ownerNameAndAddress = nameAndAddressLine(f.ownerName, ownerAddress.value);
+  writeFitted(m["4a_nameAddress"], ownerNameAndAddress, ownerAddress.fontSize, true);
   const ownerUsId = ownerUsIdForForms(f);
   if (ownerUsId) setText(form, m["4b1_usId"], ownerUsId, recorder);
   if (f.ownerReferenceId) setText(form, m["4b2_referenceId"], f.ownerReferenceId, recorder);
@@ -1086,10 +1104,7 @@ function fillForm5472(
   // Part III — related party (same person for SMLLC)
   check(form, m.partIII_foreignPersonBox, recorder);
   check(form, m["8e_25pctShareholder"], recorder);
-  setText(form, m["8a_nameAddress"], ownerNameAndAddress, recorder, {
-    fontSize: printAddresses.owner.fontSize,
-    singleLine: true,
-  });
+  writeFitted(m["8a_nameAddress"], ownerNameAndAddress, ownerAddress.fontSize, true);
   if (ownerUsId) setText(form, m["8b1_usId"], ownerUsId, recorder);
   if (f.ownerReferenceId) setText(form, m["8b2_referenceId"], f.ownerReferenceId, recorder);
   setText(form, m["8b3_ftin"], ownerFtinForForms(f), recorder);
@@ -1110,15 +1125,11 @@ function fillForm5472(
     check(form, m.partVI_attachedStatementBox, recorder);
   }
 
-  // Part VII negatives
-  check(form, m.q37_imports_no, recorder);
-  // Lines 38a and 38c are conditional ("If 'Yes' [to line 37]"). Line 37 is answered No for every
-  // package this product produces, so 38a and 38c stay blank, like 43a/43b.
-  check(form, m.q39_csa_no, recorder);
-  check(form, m.q40a_267A_no, recorder);
-  check(form, m.q41a_fdii_no, recorder);
-  check(form, m.q42a_safeHavenInRange_no, recorder);
-  check(form, m.q42b_safeHavenOutsideRange_no, recorder);
+  // Line 37 is No for these DEs, so lines 38a–38c stay blank. Lines 43a
+  // and 43b also stay blank for a DE.
+  for (const [, , no] of form5472PartVIIQuestions(m).required) {
+    check(form, no, recorder);
+  }
 
   flatten(form);
   return { line1oSource: llcBusinessCountry.source };
@@ -2460,12 +2471,17 @@ export async function generatePackage(
   const measurePdf = await PDFDocument.create();
   const measureFont = await measurePdf.embedFont(StandardFonts.Helvetica);
   const blanks: BlankCache = new Map();
+  const legacy5472 = selectForm5472Template(2025);
+  const templates5472 = Array.from(new Set(f.taxYears.map(selectForm5472Template)));
+  if (templates5472.length === 0) templates5472.push(legacy5472);
 
-  // LLC address block. The street prints in Form 5472 line 1 and in every
-  // selected Form 1120 revision; the 1120 name and city lines print at the
-  // street's size (one size per header), so they are fitted together with it.
+  // In a mixed package, keep the original shared street fit for the legacy
+  // Form 5472 and the 1120s. Fit the narrower Rev. 2026 street separately.
+  const sharedStreetTemplate = templates5472.includes(legacy5472) ? legacy5472 : templates5472[0];
+  const streetBox5472 = (template: Form5472Template) =>
+    fieldBox(blanks, template.fileName, template.fieldMap["1_street"], "Form 5472 Part I street line");
   const llcStreetTargets: FieldBox[] = [
-    await fieldBox(blanks, "f5472.pdf", form5472FieldMap["1_street"], "Form 5472 Part I street line"),
+    await streetBox5472(sharedStreetTemplate),
   ];
   const llc1120Companions: FitLine[] = [];
   for (const selected of Array.from(selected1120.values())) {
@@ -2496,39 +2512,52 @@ export async function generatePackage(
     companions: llc1120Companions,
   });
 
-  // Form 5472 Part I line 1a and city line keep the form's 8pt default and
-  // only shrink when the text would not fit; failures join the LLC address
-  // record so pre-flight R02 reports them.
-  const fit5472Line = async (field: string, text: string, label: string): Promise<number | undefined> => {
-    const box = await fieldBox(blanks, "f5472.pdf", field, label);
-    const fit = fitFontSize([{ ...box, text: toPdfSafe(text) }], measureFont, {
-      max: FORM5472_DEFAULT_FONT_SIZE,
-      min: ADDRESS_MIN_FONT_SIZE,
+  const layouts5472 = new Map<Form5472Template, Form5472PrintLayout>();
+  const ownerTargets: FieldBox[] = [];
+  for (const template of templates5472) {
+    const { fieldMap: m, fileName } = template;
+    const isRev2026 = "1_country" in m;
+    const max = isRev2026 ? FORM5472_REV_2026_FONT_SIZE : FORM5472_LEGACY_FONT_SIZE;
+    const fitLine = async (field: string, value: string, label: string) => {
+      const box = await fieldBox(blanks, fileName, field, label);
+      const fit = fitFontSize([{ ...box, text: toPdfSafe(value) }], measureFont, { max, min: ADDRESS_MIN_FONT_SIZE });
+      if (!fit.fits) llcPrintAddress.failures.push(tooLongMessage(label, fit.fontSize));
+      return isRev2026 || fit.fontSize < max ? fit.fontSize : undefined;
+    };
+    const nameFontSize = await fitLine(m["1a_name"], f.llcName, "Form 5472 line 1a");
+    // Intake stores the street and any suite together. The suite box stays
+    // blank while city, state/province, country and postal code fill separately.
+    const localityLines = "1_cityStateZip" in m
+      ? [[m["1_cityStateZip"], llcCityStateZipForForms(f), "city/state/ZIP line"]]
+      : [
+          [m["1_city"], llcCityForForms(f), "city"],
+          [m["1_state"], llcStateForForms(f), "state or province"],
+          [m["1_country"], llcCountryForForm5472Rev2026(f), "country"],
+          [m["1_zip"], llcZipForForms(f), "ZIP or postal code"],
+        ];
+    const localityFields: Form5472PrintLayout["localityFields"] = [];
+    for (const [field, value, label] of localityLines) {
+      const fontSize = await fitLine(field, value, `Form 5472 Part I ${label}`);
+      localityFields.push({ field, value, fontSize });
+    }
+    const streetFontSize = template === sharedStreetTemplate
+      ? (isRev2026 ? Math.min(llcPrintAddress.fontSize, max) : llcPrintAddress.fontSize)
+      : await fitLine(m["1_street"], llcPrintAddress.value, "Form 5472 Part I street line");
+    layouts5472.set(template, {
+      nameFontSize,
+      streetFontSize,
+      localityFields,
     });
-    if (!fit.fits) llcPrintAddress.failures.push(tooLongMessage(label, fit.fontSize));
-    return fit.fontSize < FORM5472_DEFAULT_FONT_SIZE ? fit.fontSize : undefined;
-  };
-  const form5472NameFontSize = await fit5472Line(form5472FieldMap["1a_name"], f.llcName, "Form 5472 line 1a");
-  const form5472CityFontSize = await fit5472Line(
-    form5472FieldMap["1_cityStateZip"],
-    llcCityStateZipForForms(f),
-    "Form 5472 Part I city/state/ZIP line",
-  );
 
-  // Owner: lines 4a and 8a each print "Name, address" on one line.
-  const ownerTargets: FieldBox[] = [
-    await fieldBox(blanks, "f5472.pdf", form5472FieldMap["4a_nameAddress"], "Form 5472 line 4a"),
-    await fieldBox(blanks, "f5472.pdf", form5472FieldMap["8a_nameAddress"], "Form 5472 line 8a"),
-  ];
+    // Lines 4a and 8a share the fitted "Name, address" line across revisions.
+    ownerTargets.push(
+      await fieldBox(blanks, fileName, m["4a_nameAddress"], "Form 5472 line 4a"),
+      await fieldBox(blanks, fileName, m["8a_nameAddress"], "Form 5472 line 8a"),
+    );
+  }
   const ownerPrintAddress = computePrintAddress(ownerAddressForForms(f), ownerTargets, measureFont, {
     prefix: f.ownerName,
   });
-  const printLayout: PrintLayout = {
-    llc: llcPrintAddress,
-    owner: ownerPrintAddress,
-    form5472NameFontSize,
-    form5472CityFontSize,
-  };
 
   // Per-year delinquency, decided year by year. A bundled package can mix late
   // years with timely ones (a catch-up whose latest year is still inside its
@@ -2688,9 +2717,10 @@ export async function generatePackage(
       ...(form1120Selection.revision >= 2025 ? SIG_PLACEMENT.f1120_2025 : SIG_PLACEMENT.f1120_2024),
     });
 
-    const f5472 = await loadBlank("f5472.pdf");
+    const template5472 = selectForm5472Template(year);
+    const f5472 = await loadBlank(template5472.fileName);
     const f5472Writes: PdfFieldWrite[] = [];
-    const f5472Result = fillForm5472(f5472, f, year, line1f, printLayout, {
+    const f5472Result = fillForm5472(f5472, template5472, f, year, line1f, layouts5472.get(template5472)!, llcPrintAddress, ownerPrintAddress, {
       form: `5472-${year}`,
       writes: f5472Writes,
     });

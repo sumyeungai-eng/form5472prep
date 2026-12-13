@@ -20,7 +20,7 @@ export function setText(
   name: string,
   value: string,
   recorder?: PdfWriteRecorder,
-  opts?: { fontSize?: number; singleLine?: boolean },
+  opts?: { fontSize?: number; singleLine?: boolean; overrideWidgetFontSize?: boolean },
 ) {
   try {
     const field = form.getField(name);
@@ -34,7 +34,23 @@ export function setText(
       // straight after filling, so the flag never reaches the filed PDF.
       if (opts?.singleLine && field.isMultiline()) field.disableMultiline();
       field.setText(value);
-      if (opts?.fontSize) field.setFontSize(opts.fontSize);
+      const fontSize = opts?.fontSize;
+      if (fontSize) {
+        field.setFontSize(fontSize);
+        if (opts?.overrideWidgetFontSize) {
+          // pdf-lib gives a widget's own Tf precedence over the field's size.
+          // Keep the rest of the widget's appearance, including its color.
+          for (const widget of field.acroField.getWidgets()) {
+            const appearance = widget.getDefaultAppearance();
+            if (appearance) {
+              widget.setDefaultAppearance(appearance.replace(
+                /(\/\S+\s+)(?:\d*\.)?\d+(\s+Tf\b)/g,
+                (_match, font: string, operator: string) => `${font}${fontSize}${operator}`,
+              ));
+            }
+          }
+        }
+      }
       recorder?.writes.push({ form: recorder.form, field: name, value });
     }
   } catch {

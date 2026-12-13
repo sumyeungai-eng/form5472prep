@@ -8,13 +8,15 @@ import {
   PDFNumber,
   PDFRawStream,
   PDFStream,
+  StandardFonts,
   decodePDFRawStream,
   type PDFPage,
 } from "pdf-lib";
 import { AUTHORED_DOC_SIGNATURE_HEADING } from "@/config/filingPackage";
 import { describePbaCode, isValidPbaCode } from "@/lib/irsCodes";
 import { BUSINESS_ACTIVITIES } from "@/lib/irsCodes/presets";
-import { form5472FieldMap } from "./fieldMaps";
+import { form5472CoveredDebtFields, form5472PartVIIQuestions, selectForm5472Template } from "./fieldMaps";
+import { drawnTextWidth } from "./fitText";
 import { form1120MapForRevision, type PackageRecord, type PackageRecordYear } from "./generatePackage";
 import { US_STATE_NAMES } from "./textFormat";
 
@@ -45,14 +47,11 @@ import { US_STATE_NAMES } from "./textFormat";
 export type ValidationIssue = { id: string; message: string };
 export type ValidationResult = { failures: ValidationIssue[]; warnings: ValidationIssue[] };
 
-type Show = { y: number; text: string; font: string };
+type Show = { y: number; text: string; font: string; fontSize: number };
 type WidgetDraw = { x: number; y: number; name: string };
 export type DrawnField = { text: string; checked: boolean };
 
 const FORMS_DIR = path.join(process.cwd(), "public", "forms");
-// Form 5472 lines 43b(1)/43b(2): unmapped in fieldMaps (the generator never
-// writes them); names from enumerating the blank f5472.pdf page 3 (y 384/372).
-const LINE_43B_FIELDS = ["topmostSubform[0].Page3[0].f3_5[0]", "topmostSubform[0].Page3[0].f3_6[0]"];
 
 // ── PDF reading ─────────────────────────────────────────────────────────────
 
@@ -151,6 +150,7 @@ function textShows(content: string): Show[] {
   let lineY = 0;
   let leading = 0;
   let font = "";
+  let fontSize = 0;
   const nums = () => operands.filter((t): t is { kind: "num"; v: number } => t.kind === "num").map((t) => t.v);
   const show = (tokens: Token[]) => {
     const text = tokens
@@ -158,7 +158,7 @@ function textShows(content: string): Show[] {
       .filter((t): t is { kind: "str"; v: string } => t.kind === "str")
       .map((t) => t.v)
       .join("");
-    if (text.trim()) shows.push({ y: lineY, text, font });
+    if (text.trim()) shows.push({ y: lineY, text, font, fontSize });
   };
   for (const token of tokenize(content)) {
     if (token.kind !== "op") { operands.push(token); continue; }
@@ -170,7 +170,12 @@ function textShows(content: string): Show[] {
       case "TD": if (n.length >= 2) { lineY += n[1]; leading = -n[1]; } break;
       case "TL": if (n.length >= 1) leading = n[0]; break;
       case "T*": lineY -= leading; break;
-      case "Tf": { const name = operands.find((t) => t.kind === "name"); font = name ? name.v : font; break; }
+      case "Tf": {
+        const name = operands.find((t) => t.kind === "name");
+        font = name ? name.v : font;
+        fontSize = n[0] ?? fontSize;
+        break;
+      }
       case "Tj": case "TJ": show(operands); break;
       case "'": case '"': lineY -= leading; show(operands); break;
     }
@@ -184,6 +189,14 @@ function bboxOf(stream: PDFRawStream | PDFStream): [number, number, number, numb
   if (!(box instanceof PDFArray) || box.size() !== 4) return null;
   const v = box.asArray().map((n) => (n instanceof PDFNumber ? n.asNumber() : NaN));
   return v.some(Number.isNaN) ? null : [v[0], v[1], v[2], v[3]];
+}
+
+// pdf-lib draws the text widget's rectangular clip with an inset for both
+// its border and padding. Read the clip in the flattened appearance itself.
+function textClipWidth(content: string, box: [number, number, number, number]): number {
+  const clip = /([\d.-]+) [\d.-]+ m\s+[\d.-]+ [\d.-]+ l\s+([\d.-]+) [\d.-]+ l\s+[\d.-]+ [\d.-]+ l\s+h\s+W\s+n/.exec(content);
+  if (!clip) return box[2] - box[0];
+  return Math.min(box[2], Number(clip[2])) - Math.max(box[0], Number(clip[1]));
 }
 
 function flatWidgetStreams(page: PDFPage): Map<string, PDFRawStream | PDFStream> {
@@ -375,17 +388,35 @@ export async function validatePackage(bytes: Uint8Array, record: PackageRecord):
   // A39: every flattened field's text lies inside its clip box. pdf-lib clips
   // a field appearance to its BBox inset by 1pt, so a baseline outside
   // [y0+1, y1-1] is drawn into the file but never rendered.
+  const rev2026File = selectForm5472Template(2026).fileName;
+  const rev2026Pages = new Set(record.taxYears.flatMap(({ taxYear }) =>
+    selectForm5472Template(taxYear).fileName === rev2026File ? pagesFor(record, "Form 5472", taxYear) : [],
+  ));
+  // The generator uses pdf-lib's default Helvetica for all filled text fields.
+  const widgetFont = rev2026Pages.size > 0 ? await doc.embedFont(StandardFonts.Helvetica) : null;
   for (let pageNo = 1; pageNo <= pageCount; pageNo++) {
+    const checkWidth = widgetFont && rev2026Pages.has(pageNo);
     for (const [name, stream] of Array.from(flatWidgetStreams(doc.getPage(pageNo - 1)))) {
       const box = bboxOf(stream);
       if (!box) continue;
-      for (const s of textShows(streamText(stream))) {
+      const content = streamText(stream);
+      const printableWidth = checkWidth ? textClipWidth(content, box) : 0;
+      for (const s of textShows(content)) {
         if (s.y < box[1] + 1 || s.y > box[3] - 1) {
           fail(
             "A39",
             `Page ${pageNo}: text "${s.text.slice(0, 40)}" in ${name} is drawn at y=${s.y.toFixed(2)}, outside its ` +
               `field's visible box (height ${(box[3] - box[1]).toFixed(2)}); it will not print.`,
           );
+        } else if (checkWidth && s.font === widgetFont.name && s.fontSize > 0) {
+          const width = drawnTextWidth(widgetFont, s.text, s.fontSize);
+          if (width > printableWidth + 1e-6) {
+            fail(
+              "A39",
+              `Page ${pageNo}: text "${s.text.slice(0, 40)}" in ${name} is ${width.toFixed(2)}pt wide at ` +
+                `${s.fontSize}pt, exceeding the field's ${printableWidth.toFixed(2)}pt printable width; it will be clipped.`,
+            );
+          }
         }
       }
     }
@@ -435,8 +466,8 @@ export async function validatePackage(bytes: Uint8Array, record: PackageRecord):
     }
     const f1120 = `f1120--${year.revisionUsed}.pdf`;
     const m1120 = form1120MapForRevision(Number(year.revisionUsed));
-    const m = form5472FieldMap;
-    const read5472 = (name: string) => reader.field("f5472.pdf", p5472, name);
+    const { fileName: f5472, fieldMap: m } = selectForm5472Template(ty);
+    const read5472 = (name: string) => reader.field(f5472, p5472, name);
     const read1120 = (name: string) => reader.field(f1120, p1120, name);
     const text = (field: DrawnField | null) => field?.text.trim() ?? "";
 
@@ -466,11 +497,27 @@ export async function validatePackage(bytes: Uint8Array, record: PackageRecord):
     // A43: lines 2 and 3 ticked; 43a and 43b left blank.
     if (!(await read5472(m.box2_foreign50pct))?.checked) fail("A43", `Tax year ${ty}: Form 5472 line 2 is not ticked on the printed page.`);
     if (!(await read5472(m.box3_foreignOwnedUsDE))?.checked) fail("A43", `Tax year ${ty}: Form 5472 line 3 is not ticked on the printed page.`);
-    for (const name of [m.q43a_coveredDebt_yes, m.q43a_coveredDebt_no, ...LINE_43B_FIELDS]) {
+    for (const name of form5472CoveredDebtFields(m)) {
       const drawn = await read5472(name);
       if (drawn && (drawn.checked || drawn.text.trim())) {
         fail("A43", `Tax year ${ty}: Form 5472 line 43a/43b is marked on the printed page (must be blank for a DE).`);
         break;
+      }
+    }
+
+    // Confirm the printed Rev. 2026 answers. Old-map writes can still land
+    // on valid widgets but tick the wrong questions.
+    if ("q38b_importCosts_yes" in m) {
+      const { required, conditional } = form5472PartVIIQuestions(m);
+      for (const [line, yes, no] of required) {
+        if ((await read5472(yes))?.checked || !(await read5472(no))?.checked) {
+          fail("A43", `Tax year ${ty}: Form 5472 line ${line} must print only No.`);
+        }
+      }
+      for (const [line, yes, no] of conditional) {
+        if ((await read5472(yes))?.checked || (await read5472(no))?.checked) {
+          fail("A43", `Tax year ${ty}: Form 5472 line ${line} must be blank when line 37 is No.`);
+        }
       }
     }
 
@@ -586,7 +633,8 @@ export async function readPrintedFields(
   const p5472 = startPage(record, "Form 5472", taxYear);
   const out: Record<string, DrawnField | null> = {};
   if (!year || p1120 === null || p5472 === null) return out;
-  for (const name of fields.form5472 ?? []) out[name] = await reader.field("f5472.pdf", p5472, name);
+  const { fileName: f5472 } = selectForm5472Template(taxYear);
+  for (const name of fields.form5472 ?? []) out[name] = await reader.field(f5472, p5472, name);
   for (const name of fields.form1120 ?? []) out[name] = await reader.field(`f1120--${year.revisionUsed}.pdf`, p1120, name);
   return out;
 }

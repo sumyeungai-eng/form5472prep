@@ -8,7 +8,9 @@ import {
 } from "@/config/filingPackage";
 import { countWidgetAnnotations } from "./fillForm";
 import {
-  form5472FieldMap,
+  form5472CoveredDebtFields,
+  form5472PartVIIQuestions,
+  selectForm5472Template,
   form1120_2018FieldMap,
   form1120_2019FieldMap,
   form1120_2020FieldMap,
@@ -50,10 +52,11 @@ export async function runPreflight(
 ): Promise<PreflightResult> {
   const result: MutableResult = { failures: [], warnings: [] };
   if (record.taxYears.length === 0) fail(result, "A52", "The package contains no filing forms.");
-  if (record.taxYears.some((year) =>
-    !textValue(year.form5472.fields, form5472FieldMap["1b_ein"]).trim() ||
-    !textValue(year.form1120.fields, form1120MapForYear(year).B_ein).trim()
-  )) fail(result, "A53", "The LLC EIN is blank on the filing forms.");
+  if (record.taxYears.some((year) => {
+    const m = selectForm5472Template(year.taxYear).fieldMap;
+    return !textValue(year.form5472.fields, m["1b_ein"]).trim() ||
+      !textValue(year.form1120.fields, form1120MapForYear(year).B_ein).trim();
+  })) fail(result, "A53", "The LLC EIN is blank on the filing forms.");
   if (record.llcUsZipMissing) fail(result, "A54", "The LLC mailing address on the filing forms requires a U.S. ZIP code.");
   for (const message of record.intakeWarnings ?? []) warn(result, "W48", message);
 
@@ -163,7 +166,8 @@ function checkW02(record: PackageRecord, result: MutableResult) {
 // A01: 5472 line 2 checked.
 function checkA01(record: PackageRecord, result: MutableResult) {
   for (const year of record.taxYears) {
-    if (!hasChecked(year.form5472.fields, form5472FieldMap.box2_foreign50pct)) {
+    const m = selectForm5472Template(year.taxYear).fieldMap;
+    if (!hasChecked(year.form5472.fields, m.box2_foreign50pct)) {
       fail(result, "A01", `Tax year ${year.taxYear}: Form 5472 line 2 is not checked.`);
     }
   }
@@ -172,7 +176,8 @@ function checkA01(record: PackageRecord, result: MutableResult) {
 // A02: 5472 line 3 checked.
 function checkA02(record: PackageRecord, result: MutableResult) {
   for (const year of record.taxYears) {
-    if (!hasChecked(year.form5472.fields, form5472FieldMap.box3_foreignOwnedUsDE)) {
+    const m = selectForm5472Template(year.taxYear).fieldMap;
+    if (!hasChecked(year.form5472.fields, m.box3_foreignOwnedUsDE)) {
       fail(result, "A02", `Tax year ${year.taxYear}: Form 5472 line 3 is not checked.`);
     }
   }
@@ -181,9 +186,8 @@ function checkA02(record: PackageRecord, result: MutableResult) {
 // A03: 5472 lines 43a, 43b(1), 43b(2) have no mark and no text.
 function checkA03(record: PackageRecord, result: MutableResult) {
   for (const year of record.taxYears) {
-    const wrote43 = year.form5472.fields.some((w) =>
-      w.field === form5472FieldMap.q43a_coveredDebt_no || /43b|c3_9/.test(w.field),
-    );
+    const fields43 = form5472CoveredDebtFields(selectForm5472Template(year.taxYear).fieldMap);
+    const wrote43 = year.form5472.fields.some((w) => fields43.some((field) => field === w.field));
     if (wrote43) {
       fail(result, "A03", `Tax year ${year.taxYear}: Form 5472 line 43a or 43b was written.`);
     }
@@ -192,30 +196,18 @@ function checkA03(record: PackageRecord, result: MutableResult) {
 
 // A04: Form 5472 lines 37 through 42 are each answered where a Yes/No box exists.
 function checkA04(record: PackageRecord, result: MutableResult) {
-  // Lines answered on every Form 5472.
-  const requiredPairs = [
-    ["37", form5472FieldMap.q37_imports_yes, form5472FieldMap.q37_imports_no],
-    ["39", form5472FieldMap.q39_csa_yes, form5472FieldMap.q39_csa_no],
-    ["40a", form5472FieldMap.q40a_267A_yes, form5472FieldMap.q40a_267A_no],
-    ["41a", form5472FieldMap.q41a_fdii_yes, form5472FieldMap.q41a_fdii_no],
-    ["42a", form5472FieldMap.q42a_safeHavenInRange_yes, form5472FieldMap.q42a_safeHavenInRange_no],
-    ["42b", form5472FieldMap.q42b_safeHavenOutsideRange_yes, form5472FieldMap.q42b_safeHavenOutsideRange_no],
-  ] as const;
-  // Lines 38a and 38c only apply "If 'Yes'" to line 37.
-  const conditionalOn37 = [
-    ["38a", form5472FieldMap.q38a_customsValue_yes, form5472FieldMap.q38a_customsValue_no],
-    ["38c", form5472FieldMap.q38c_importDocumentation_yes, form5472FieldMap.q38c_importDocumentation_no],
-  ] as const;
   for (const year of record.taxYears) {
+    const m = selectForm5472Template(year.taxYear).fieldMap;
+    const { required, conditional } = form5472PartVIIQuestions(m);
     const fields = year.form5472.fields;
-    const missing = requiredPairs
+    const missing = required
       .filter(([, yesField, noField]) => !hasChecked(fields, yesField) && !hasChecked(fields, noField))
       .map(([line]) => line);
     if (missing.length > 0) {
       fail(result, "A04", `Tax year ${year.taxYear}: Form 5472 lines ${missing.join(", ")} are not answered.`);
     }
-    const line37Yes = hasChecked(fields, form5472FieldMap.q37_imports_yes);
-    for (const [line, yesField, noField] of conditionalOn37) {
+    const line37Yes = hasChecked(fields, m.q37_imports_yes);
+    for (const [line, yesField, noField] of conditional) {
       const answered = hasChecked(fields, yesField) || hasChecked(fields, noField);
       if (!line37Yes && answered) {
         fail(result, "A04", `Tax year ${year.taxYear}: Form 5472 line ${line} must be blank when line 37 is No.`);
@@ -230,9 +222,10 @@ function checkA04(record: PackageRecord, result: MutableResult) {
 // A05: 1e and 8d codes are valid for the tax year, mirror each other, and 1d is non-empty.
 function checkA05(record: PackageRecord, result: MutableResult) {
   for (const year of record.taxYears) {
-    const activity = textValue(year.form5472.fields, form5472FieldMap["1d_businessActivity"]).trim();
-    const line1e = textValue(year.form5472.fields, form5472FieldMap["1e_businessCode"]).trim();
-    const line8d = textValue(year.form5472.fields, form5472FieldMap["8d_businessCode"]).trim();
+    const m = selectForm5472Template(year.taxYear).fieldMap;
+    const activity = textValue(year.form5472.fields, m["1d_businessActivity"]).trim();
+    const line1e = textValue(year.form5472.fields, m["1e_businessCode"]).trim();
+    const line8d = textValue(year.form5472.fields, m["8d_businessCode"]).trim();
 
     if (!activity) {
       fail(result, "A05", `Tax year ${year.taxYear}: Form 5472 line 1d business activity is blank.`);
@@ -256,18 +249,19 @@ function checkA05(record: PackageRecord, result: MutableResult) {
 // that value is MM/DD/YYYY and must equal the full 5472 begin date.
 function checkA06(record: PackageRecord, result: MutableResult) {
   for (const year of record.taxYears) {
+    const m = selectForm5472Template(year.taxYear).fieldMap;
     const m1120 = form1120MapForYear(year);
     const begin1120 = textValue(year.form1120.fields, m1120.taxYearBeginning);
     const end1120 = textValue(year.form1120.fields, m1120.taxYearEnding);
     const endYear1120 = textValue(year.form1120.fields, m1120.taxYearEndingYear2);
-    const beginMonthDay5472 = textValue(year.form5472.fields, form5472FieldMap.taxYearBeginMonthDay);
-    const beginYear5472 = textValue(year.form5472.fields, form5472FieldMap.taxYearBeginYear);
+    const beginMonthDay5472 = textValue(year.form5472.fields, m.taxYearBeginMonthDay);
+    const beginYear5472 = textValue(year.form5472.fields, m.taxYearBeginYear);
     const expectedBegin1120 = year.shortYearException ? `${beginMonthDay5472}/${beginYear5472}` : beginMonthDay5472;
     const beginFormatOk = year.shortYearException
       ? /^\d{2}\/\d{2}\/\d{4}$/.test(begin1120)
       : /^\d{2}\/\d{2}$/.test(begin1120);
-    const end5472 = textValue(year.form5472.fields, form5472FieldMap.taxYearEndMonthDay);
-    const endYear5472 = textValue(year.form5472.fields, form5472FieldMap.taxYearEndYear);
+    const end5472 = textValue(year.form5472.fields, m.taxYearEndMonthDay);
+    const endYear5472 = textValue(year.form5472.fields, m.taxYearEndYear);
     if (
       !begin1120 ||
       !end1120 ||
@@ -372,7 +366,8 @@ function checkA11(record: PackageRecord, result: MutableResult) {
 // A13: Part V box checked; every row has date in period, description, and non-zero amount.
 function checkA13(record: PackageRecord, result: MutableResult) {
   for (const year of record.taxYears) {
-    if (!hasChecked(year.form5472.fields, form5472FieldMap.partV_attachedStatementBox)) {
+    const m = selectForm5472Template(year.taxYear).fieldMap;
+    if (!hasChecked(year.form5472.fields, m.partV_attachedStatementBox)) {
       fail(result, "A13", `Tax year ${year.taxYear}: Part V attached-statement box is not checked.`);
     }
     for (const row of year.partVRows) {
@@ -387,8 +382,9 @@ function checkA13(record: PackageRecord, result: MutableResult) {
 // A14: Part VI box checked iff non-cash transfers exist, and the statement exists.
 function checkA14(record: PackageRecord, result: MutableResult) {
   for (const year of record.taxYears) {
+    const m = selectForm5472Template(year.taxYear).fieldMap;
     const hasTransfers = year.nonCashTransfers.length > 0;
-    const boxChecked = hasChecked(year.form5472.fields, form5472FieldMap.partVI_attachedStatementBox);
+    const boxChecked = hasChecked(year.form5472.fields, m.partVI_attachedStatementBox);
     const hasStatement = record.authoredDocuments.some((doc) => doc.kind === "partVIStatement" && doc.taxYear === year.taxYear);
     if (boxChecked !== hasTransfers || hasStatement !== hasTransfers) {
       fail(result, "A14", `Tax year ${year.taxYear}: Part VI checkbox and statement do not match non-cash transfers.`);
@@ -412,13 +408,14 @@ function checkA15(record: PackageRecord, result: MutableResult) {
     (earliest.isFormationYear === true ||
       (earliest.isFormationYear === undefined && formationYear !== null && earliest.taxYear === formationYear) ||
       earliest.line1jChecked === true ||
-      hasChecked(earliest.form5472.fields, form5472FieldMap["1j_initialYear"]));
+      hasChecked(earliest.form5472.fields, selectForm5472Template(earliest.taxYear).fieldMap["1j_initialYear"]));
   for (const year of record.taxYears) {
     const expected =
       formationYear !== null &&
       year.taxYear === formationYear &&
       (year.priorForm5472Filed == null || year.priorForm5472Filed === "no");
-    const checked = hasChecked(year.form5472.fields, form5472FieldMap["1j_initialYear"]);
+    const m = selectForm5472Template(year.taxYear).fieldMap;
+    const checked = hasChecked(year.form5472.fields, m["1j_initialYear"]);
     if (checked !== expected || year.line1jChecked !== expected) {
       fail(result, "A15", `Tax year ${year.taxYear}: Form 5472 line 1j does not match the prior-filing answer.`);
     }
@@ -473,9 +470,10 @@ function checkA17(record: PackageRecord, result: MutableResult) {
 // A18: foreign tax ID fields are a real value or exactly "None"; never blank or equal to US ID.
 function checkA18(record: PackageRecord, result: MutableResult) {
   for (const year of record.taxYears) {
+    const m = selectForm5472Template(year.taxYear).fieldMap;
     for (const [ftinField, usIdField] of [
-      [form5472FieldMap["4b3_ftin"], form5472FieldMap["4b1_usId"]],
-      [form5472FieldMap["8b3_ftin"], form5472FieldMap["8b1_usId"]],
+      [m["4b3_ftin"], m["4b1_usId"]],
+      [m["8b3_ftin"], m["8b1_usId"]],
     ] as const) {
       const ftin = textValue(year.form5472.fields, ftinField).trim();
       const usId = textValue(year.form5472.fields, usIdField).trim();
@@ -494,7 +492,8 @@ function checkA18(record: PackageRecord, result: MutableResult) {
 function checkA19(record: PackageRecord, result: MutableResult) {
   const stored = record.ownerReferenceId?.trim() ?? "";
   for (const year of record.taxYears) {
-    for (const field of [form5472FieldMap["4b2_referenceId"], form5472FieldMap["8b2_referenceId"]]) {
+    const m = selectForm5472Template(year.taxYear).fieldMap;
+    for (const field of [m["4b2_referenceId"], m["8b2_referenceId"]]) {
       const value = textValue(year.form5472.fields, field).trim();
       if (!stored) {
         if (value) {
@@ -510,14 +509,15 @@ function checkA19(record: PackageRecord, result: MutableResult) {
 // A20: LLC name, EIN, and address are identical wherever the generator writes them.
 function checkA20(record: PackageRecord, result: MutableResult) {
   for (const year of record.taxYears) {
+    const m = selectForm5472Template(year.taxYear).fieldMap;
     const m1120 = form1120MapForYear(year);
-    for (const field of [m1120["1a_name"], form5472FieldMap["1a_name"]]) {
+    for (const field of [m1120["1a_name"], m["1a_name"]]) {
       const fields = field === m1120["1a_name"] ? year.form1120.fields : year.form5472.fields;
       if (textValue(fields, field) !== record.llcName) {
         fail(result, "A20", `Tax year ${year.taxYear}: LLC name is inconsistent in ${field}.`);
       }
     }
-    for (const field of [m1120.B_ein, form5472FieldMap["1b_ein"]]) {
+    for (const field of [m1120.B_ein, m["1b_ein"]]) {
       const fields = field === m1120.B_ein ? year.form1120.fields : year.form5472.fields;
       if (textValue(fields, field) !== record.llcEin) {
         fail(result, "A20", `Tax year ${year.taxYear}: EIN is inconsistent in ${field}.`);
@@ -526,7 +526,7 @@ function checkA20(record: PackageRecord, result: MutableResult) {
     const street1120 = "1_street" in m1120 ? m1120["1_street"] : m1120["1_streetSuite"];
     for (const [field, fields] of [
       [street1120, year.form1120.fields],
-      [form5472FieldMap["1_street"], year.form5472.fields],
+      [m["1_street"], year.form5472.fields],
     ] as const) {
       if (textValue(fields, field) !== record.llcPrintAddress.value) {
         fail(result, "A20", `Tax year ${year.taxYear}: LLC address is inconsistent in ${field}.`);
@@ -538,9 +538,10 @@ function checkA20(record: PackageRecord, result: MutableResult) {
 // A21: 1120 item D equals 5472 line 1c.
 function checkA21(record: PackageRecord, result: MutableResult) {
   for (const year of record.taxYears) {
+    const m = selectForm5472Template(year.taxYear).fieldMap;
     const m1120 = form1120MapForYear(year);
     const assets1120 = textValue(year.form1120.fields, m1120.D_totalAssets);
-    const assets5472 = textValue(year.form5472.fields, form5472FieldMap["1c_totalAssets"]);
+    const assets5472 = textValue(year.form5472.fields, m["1c_totalAssets"]);
     if (!assets1120 || assets1120 !== assets5472) {
       fail(result, "A21", `Tax year ${year.taxYear}: 1120 item D does not equal 5472 line 1c.`);
     }
@@ -953,10 +954,11 @@ const DOC_LABELS: Record<PackageRecord["authoredDocuments"][number]["kind"], str
 // equals line 1f and line 1h on the form for that year (spec item 7).
 function checkA34(record: PackageRecord, result: MutableResult) {
   for (const year of record.taxYears) {
+    const m = selectForm5472Template(year.taxYear).fieldMap;
     if (year.partVStatementLine1fPrinted === undefined) continue;
     const expected = Math.floor((year.partVTotalCents + year.partVICentsAddedToLine1f + 50) / 100);
-    const form1f = textValue(year.form5472.fields, form5472FieldMap["1f_totalPaymentsThisForm"]);
-    const form1h = textValue(year.form5472.fields, form5472FieldMap["1h_totalPaymentsAllForms"]);
+    const form1f = textValue(year.form5472.fields, m["1f_totalPaymentsThisForm"]);
+    const form1h = textValue(year.form5472.fields, m["1h_totalPaymentsAllForms"]);
     const printed = year.partVStatementLine1fPrinted;
     if (
       printed !== year.line1f ||
@@ -1092,9 +1094,10 @@ const NATIONAL_ID_TESTS: Array<{ countries: RegExp; label: string; test: (digits
 function checkW37(record: PackageRecord, result: MutableResult) {
   const year = record.taxYears[0];
   if (!year) return;
-  const ftin = textValue(year.form5472.fields, form5472FieldMap["4b3_ftin"]).trim();
-  const referenceId = textValue(year.form5472.fields, form5472FieldMap["4b2_referenceId"]).trim();
-  const residence = textValue(year.form5472.fields, form5472FieldMap["4e_taxResidence"]).trim();
+  const m = selectForm5472Template(year.taxYear).fieldMap;
+  const ftin = textValue(year.form5472.fields, m["4b3_ftin"]).trim();
+  const referenceId = textValue(year.form5472.fields, m["4b2_referenceId"]).trim();
+  const residence = textValue(year.form5472.fields, m["4e_taxResidence"]).trim();
   if (!ftin || /^none$/i.test(ftin)) return;
   const nationalTest = NATIONAL_ID_TESTS.find((entry) => entry.countries.test(residence));
   if (nationalTest) {
@@ -1275,11 +1278,13 @@ function ftinExample(residence: string): string {
 // W31: owner has no foreign tax ID — lines 4b(3) and 8b(3) print "None".
 function checkW31(record: PackageRecord, result: MutableResult) {
   const noFtin = record.taxYears.find((year) => {
-    const ftin = textValue(year.form5472.fields, form5472FieldMap["4b3_ftin"]).trim();
+    const m = selectForm5472Template(year.taxYear).fieldMap;
+    const ftin = textValue(year.form5472.fields, m["4b3_ftin"]).trim();
     return year.ownerHasFtin === false || /^none$/i.test(ftin);
   });
   if (!noFtin) return;
-  const residence = textValue(noFtin.form5472.fields, form5472FieldMap["4e_taxResidence"]);
+  const m = selectForm5472Template(noFtin.taxYear).fieldMap;
+  const residence = textValue(noFtin.form5472.fields, m["4e_taxResidence"]);
   warn(
     result,
     "W31",

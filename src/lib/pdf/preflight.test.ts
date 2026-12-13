@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("./validatePackage", () => ({ validatePackage: async () => ({ failures: [], warnings: [] }) }));
 import { PDFDocument } from "pdf-lib";
 import { AUTHORED_DOC_SIGNATURE_HEADING, COVER_LETTER_CLOSING, COVER_LETTER_ENCLOSURE_PHRASE, GENERATOR_VERSION } from "@/config/filingPackage";
-import { form5472FieldMap, form1120_2025FieldMap, form1120PaidPreparerFieldMaps } from "./fieldMaps";
+import { form5472Rev2026FieldMap as form5472FieldMap, form1120_2025FieldMap, form1120PaidPreparerFieldMaps } from "./fieldMaps";
 import { isValidBrazilianCpf, isValidCanadianSin, runPreflight } from "./preflight";
 import { generatePackage, type PackageRecord, type RcsYearRecord } from "./generatePackage";
 import { CUSTOMER_INTAKE_TEXT, F11, lateCatchUpFinalisedAt } from "./__fixtures__/filings";
@@ -334,6 +334,7 @@ describe("runPreflight", () => {
     const result = await runPreflight(clone(goodRecord), await goodPdfBytes(goodRecord));
 
     expect(result.failures.filter((f) => f.id === "A04")).toEqual([]);
+    expect(result.failures.filter((f) => f.id === "A03")).toEqual([]);
   });
 
   it("A04 fails when a required line 37 through 42 Yes/No box is unanswered", async () => {
@@ -347,15 +348,17 @@ describe("runPreflight", () => {
     expect(result.failures.some((f) => f.id === "A04" && f.message.includes("42b"))).toBe(true);
   });
 
-  it("A04 fails when conditional line 38a or 38c is answered while line 37 is No", async () => {
+  it.each([
+    ["38a", form5472FieldMap.q38a_customsValue_no],
+    ["38b", form5472FieldMap.q38b_importCosts_no],
+    ["38c", form5472FieldMap.q38c_importDocumentation_no],
+  ])("A04 fails when line %s is answered while line 37 is No", async (line, field) => {
     const record = clone(goodRecord);
-    record.taxYears[0].form5472.fields.push(
-      { form: "5472-2026", field: form5472FieldMap.q38a_customsValue_no, value: true },
-    );
+    record.taxYears[0].form5472.fields.push({ form: "5472-2026", field, value: true });
 
     const result = await runPreflight(record, await goodPdfBytes(record));
 
-    expect(result.failures.some((f) => f.id === "A04" && f.message.includes("38a must be blank"))).toBe(true);
+    expect(result.failures.some((f) => f.id === "A04" && f.message.includes(`${line} must be blank`))).toBe(true);
   });
 
   it("A15 emits W15 when the formation-year prior filing answer is yes or not_sure", async () => {
