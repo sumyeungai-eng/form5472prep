@@ -569,7 +569,7 @@ export const LANDING_PAGES: LandingPage[] = [
     faqs: [
       {
         q: "Do I need a US address to file Form 5472?",
-        a: "The IRS instructions don't require a US address. Line 1a takes the LLC's address, and they explain how to enter a foreign one (city, province or state, then country). Many owners use the address on their CP-575, often the registered agent's. Your personal address goes in Part II. The IRS mails notices to the Part I address, so make sure it can receive mail.",
+        a: "The IRS instructions don't require a US address. Line 1a takes the LLC's address, and the instructions explain how to enter a foreign one: city, province or state, then the country written in full. Your personal address goes in Part II. Use an address on Part I that can receive IRS mail.",
       },
       {
         q: "What's an FTIN if my country doesn't issue tax IDs?",
@@ -577,7 +577,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         q: "Do I need to attach financial statements?",
-        a: "No. The IRS doesn't ask for a balance sheet, P&L, or bank statements with Form 5472. What you attach depends on your entries: a Part V statement for transactions such as contributions or distributions, an exchange-rate schedule if Part IV amounts were converted, a Part VI schedule for nonmonetary transactions, and a statement if line 38a or 38b is Yes.",
+        a: "No. The IRS doesn't ask for a balance sheet, P&L, or bank statements with Form 5472. What you attach depends on your entries. Examples: a Part V statement for transactions such as contributions or distributions, an exchange-rate schedule if Part IV amounts were converted, a Part VI schedule for nonmonetary or less-than-full-consideration transactions with a foreign related party, and a statement if line 38a or 38b is Yes.",
       },
       {
         q: "What if I made a mistake on a prior year's Form 5472?",
