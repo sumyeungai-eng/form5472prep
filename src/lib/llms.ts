@@ -461,8 +461,7 @@ function markdownTable(table: LandingTable): string {
 function buildLandingDocument(page: (typeof LANDING_PAGES)[number]): string {
   const sections = page.sections
     .map(({ heading, body, table }) => {
-      const markdownBody = body;
-      const text = `## ${heading}\n\n${stripHtml(markdownBody)}`;
+      const text = `## ${heading}\n\n${stripHtml(body)}`;
       return table && MARKDOWN_LANDING_PATHS.includes(`/${page.slug}`)
         ? `${text}\n\n${markdownTable(table)}`
         : text;
@@ -470,8 +469,7 @@ function buildLandingDocument(page: (typeof LANDING_PAGES)[number]): string {
     .join("\n\n");
   const faqs = page.faqs
     .map(({ q, a }) => {
-      const answer = a;
-      return `### ${q}\n\n${answer}`;
+      return `### ${q}\n\n${a}`;
     })
     .join("\n\n");
 
