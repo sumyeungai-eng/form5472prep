@@ -1,6 +1,6 @@
 import { Prisma } from "@prisma/client";
 import { describe, expect, it, vi } from "vitest";
-import { withDbRetry } from "./dbRetry";
+import { dbConnectivityErrorCode, withDbRetry } from "./dbRetry";
 
 describe("withDbRetry", () => {
   it.each([
@@ -20,7 +20,7 @@ describe("withDbRetry", () => {
     expect(read).toHaveBeenCalledTimes(2);
   });
 
-  it.each([new Error("P1001 in the message only"), { code: "P2002" }])(
+  it.each([new Error("P1001 in the message only"), { code: "P2002" }, { code: "P1002" }])(
     "does not retry a non-transient error: %s",
     async (error) => {
       const read = vi.fn().mockRejectedValue(error);
@@ -28,4 +28,14 @@ describe("withDbRetry", () => {
       expect(read).toHaveBeenCalledOnce();
     },
   );
+
+  it("reports the original failure to callers opting in to a P1002 retry", async () => {
+    const failure = { code: "P1002" };
+    const read = vi.fn().mockRejectedValueOnce(failure).mockResolvedValueOnce("recovered");
+    const onRetry = vi.fn();
+    await expect(withDbRetry(read, {
+      shouldRetry: (error) => dbConnectivityErrorCode(error) !== undefined, onRetry,
+    })).resolves.toBe("recovered");
+    expect(onRetry).toHaveBeenCalledExactlyOnceWith(failure);
+  });
 });

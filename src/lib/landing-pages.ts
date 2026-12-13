@@ -102,7 +102,7 @@ export const LANDING_PAGES: LandingPage[] = [
       { label: "Treas. Reg. §1.6038A-2", url: "https://www.ecfr.gov/current/title-26/chapter-I/subchapter-A/part-1/subject-group-ECFRe4c8b1cb2ac9d43/section-1.6038A-2" },
     ],
     published: "2026-05-19",
-    updated: "2026-12-12",
+    updated: "2026-12-13",
     h1: "How to File IRS Form 5472",
     intro:
       `Foreign-owned US single-member LLCs file Form 5472 attached to a pro forma Form 1120 by April 15 each year, by fax or mail to the IRS Ogden PIN Unit; it cannot be e-filed. Form5472 Prep prepares the package from a 15-minute questionnaire, a tax accountant who holds an IRS PTIN reviews it, and we fax it, from ${PRICE_STD}.`,
@@ -119,7 +119,7 @@ export const LANDING_PAGES: LandingPage[] = [
     sections: [
       {
         heading: "How do you file Form 5472 step by step?",
-        body: `File Form 5472 by attaching it to a pro forma Form 1120 and faxing or mailing the package to the IRS Ogden PIN Unit by the Form 1120 due date; a foreign-owned LLC cannot e-file it. For each line, see the [Form 5472 instructions](/form-5472-instructions) and a [completed Form 5472 example](/form-5472-example).\n\n1. Gather your LLC info: legal name as registered with the state, EIN, US address, date of formation, country of incorporation (US), state of incorporation, NAICS / principal business activity code.\n2. Gather your owner info: full legal name as on passport, foreign tax ID (FTIN) or self-assigned Reference ID, residential address abroad, country of citizenship, country of tax residence, country of organization of any related foreign entities.\n3. Add up year-end financials: capital contributions in, distributions out, total assets at year-end (in USD), and a list of every transaction between the LLC and any related party.\n4. Fill in Form 1120: name, address, item B (EIN) and applicable item E boxes, as the special DE instructions require. Leave income and tax sections blank. Stamp or type \"Foreign-Owned U.S. DE\" across the top margin.\n5. Fill in Form 5472: Part I (the LLC, with line 3 checked as a foreign-owned U.S. DE), Part II (25% foreign shareholder), Part III (related party), Part IV (monetary transactions), Part V (contributions, distributions and other DE transactions), Part VII (additional-information questions every filer answers).\n6. Build the Part V supporting statement: one line per reportable transaction with date, amount, related party, and nature.\n7. Sign once in the browser by drawing your signature; we place it on the pro forma Form 1120 and never sign for you. Form 5472 has no taxpayer signature block; [electronic-signature rules depend on the document and route](/blog/form-5472-pro-forma-1120-signature).\n8. Fax the package to the IRS: send the complete package at 300 DPI or higher to ${IRS_OGDEN_FAX} (IRS Ogden PIN Unit), or mail it to the Ogden address in the IRS instructions. Keep the fax confirmation receipt — it is your transmission evidence.`,
+        body: `File Form 5472 by attaching it to a pro forma Form 1120 and faxing or mailing the package to the IRS Ogden PIN Unit by the Form 1120 due date; a foreign-owned LLC cannot e-file it. For each line, see the [Form 5472 instructions](/form-5472-instructions) and a [completed Form 5472 example](/form-5472-example).\n\n1. Gather your LLC info: legal name as registered with the state, EIN, the address of its principal office or place of business, date of formation, country of incorporation (US), state of incorporation, NAICS / principal business activity code. The address can be abroad. Spell out the country name and use an address that can receive IRS mail. The IRS Form 1120 instructions rule out the state registered agent's address.\n2. Gather your owner info: full legal name as on passport, foreign tax ID (FTIN) or self-assigned Reference ID, residential address abroad, country of citizenship, country of tax residence, country of organization of any related foreign entities.\n3. Add up year-end financials: capital contributions in, distributions out, total assets at year-end (in USD), and a list of every transaction between the LLC and any related party.\n4. Fill in Form 1120: name, address, item B (EIN) and applicable item E boxes, as the special DE instructions require. Leave income and tax sections blank. Stamp or type \"Foreign-Owned U.S. DE\" across the top margin.\n5. Fill in Form 5472: Part I (the LLC, with line 3 checked as a foreign-owned U.S. DE), Part II (25% foreign shareholder), Part III (related party), Part IV (monetary transactions), Part V (contributions, distributions and other DE transactions), Part VII (additional-information questions every filer answers).\n6. Attach a statement if you had Part V transactions such as contributions or distributions. List each transaction’s date, amount, related party, and nature.\n7. Sign once in the browser by drawing your signature; we place it on the pro forma Form 1120 and never sign for you. Form 5472 has no taxpayer signature block; [electronic-signature rules depend on the document and route](/blog/form-5472-pro-forma-1120-signature).\n8. Fax the package to the IRS: send the complete package at 300 DPI or higher to ${IRS_OGDEN_FAX} (IRS Ogden PIN Unit), or mail it to the Ogden address in the IRS instructions. Keep the fax confirmation receipt — it is your transmission evidence.`,
       },
       {
         heading: "Who has to file Form 5472?",
@@ -499,7 +499,7 @@ export const LANDING_PAGES: LandingPage[] = [
       { label: "Treas. Reg. §1.6038A-2", url: "https://www.ecfr.gov/current/title-26/chapter-I/subchapter-A/part-1/subject-group-ECFRe4c8b1cb2ac9d43/section-1.6038A-2" },
     ],
     published: "2026-05-19",
-    updated: "2026-12-12",
+    updated: "2026-12-13",
     h1: "Form 5472 Instructions: Plain-English Walkthrough",
     howTo: { section: "How do you fill out Form 5472 step by step?" },
     intro:
@@ -507,7 +507,7 @@ export const LANDING_PAGES: LandingPage[] = [
     sections: [
       {
         heading: "How do you fill out Form 5472 step by step?",
-        body: `Fill out Form 5472 from the top down, then attach it to a pro forma Form 1120. These ten steps follow the IRS Instructions for Form 5472 (Rev. December 2026) for a foreign-owned US single-member LLC; the sections below explain each part, and the [Form 5472 example](/form-5472-example) shows every entry filled in.\n\n1. Enter the tax year at the top: the owner's US tax year or, if the owner has none, the calendar year, with all money in US dollars.\n2. Complete Part I for the LLC: name, US address, EIN, total assets and principal business activity code, and check line 3 as a foreign-owned U.S. DE.\n3. Complete Part II for the foreign owner: a US identifying number if there is one, otherwise a self-assigned reference ID, plus the owner's FTIN or "None".\n4. Complete Part III for the related party: all filers complete it, even when the related party is the owner already named in Part II.\n5. Report Part IV monetary transactions: amounts paid to or received from the foreign related party, in US dollars, with a schedule of the exchange rates used.\n6. Complete Part V: check its box and attach a statement describing contributions, distributions and other transactions with the owner not already in Part IV.\n7. Answer the Part VII questions: every filer answers them, and a foreign-owned U.S. DE leaves lines 43a and 43b blank.\n8. Enter the Part I totals: line 1f for the amounts on this form, line 1g for the number of Forms 5472 filed, and line 1h for the total across all of them.\n9. Add the pro forma Form 1120 cover: write "Foreign-owned U.S. DE" across the top and complete only the name, address and items B and E.\n10. Send the package and keep proof: fax it at 300 DPI or higher to ${IRS_OGDEN_FAX} or mail it to the IRS Ogden PIN Unit by the Form 1120 due date, then keep a copy with the fax or mailing record. See [how to file Form 5472](/file-form-5472).`,
+        body: `Fill out Form 5472 from the top down, then attach it to a pro forma Form 1120. These ten steps follow the IRS Instructions for Form 5472 (Rev. December 2026) for a foreign-owned US single-member LLC; the sections below explain each part, and the [Form 5472 example](/form-5472-example) shows every entry filled in.\n\n1. Enter the tax year at the top: the owner's US tax year or, if the owner has none, the calendar year, with all money in US dollars.\n2. Complete Part I for the LLC: name, address, EIN, total assets and principal business activity code, and check line 3 as a foreign-owned U.S. DE.\n3. Complete Part II for the foreign owner: a US identifying number if there is one, otherwise a self-assigned reference ID, plus the owner's FTIN or "None".\n4. Complete Part III for the related party: all filers complete it, even when the related party is the owner already named in Part II.\n5. Report Part IV monetary transactions: amounts paid to or received from the foreign related party, in US dollars, with a schedule of the exchange rates used.\n6. Check whether Part V applies. If the LLC had contributions, distributions or other reportable transactions with the foreign related party that you did not enter in Part IV, check the Part V box and describe those transactions in an attached statement.\n7. Answer the Part VII questions: every filer answers them, and a foreign-owned U.S. DE leaves lines 43a and 43b blank.\n8. Enter the Part I totals: line 1f for the amounts on this form, line 1g for the number of Forms 5472 filed, and line 1h for the total across all of them.\n9. Add the pro forma Form 1120 cover: write "Foreign-owned U.S. DE" across the top and complete only the name, address and items B and E.\n10. Send the package and keep proof: fax it at 300 DPI or higher to ${IRS_OGDEN_FAX} or mail it to the IRS Ogden PIN Unit by the Form 1120 due date, then keep a copy with the fax or mailing record. See [how to file Form 5472](/file-form-5472).`,
       },
       {
         heading: "Which Form 5472 instructions apply to tax year 2025?",
@@ -515,7 +515,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "What do you need to gather before you start?",
-        body: "You need your LLC CP-575, formation details, NAICS code, year-end assets, reportable transactions, FTIN or Reference ID, address, citizenship, and tax-residence countries before you start.\n\n• Your LLC's CP-575 EIN confirmation letter from the IRS (gives you the legal name, EIN, and US address exactly as the IRS has them).\n• Your LLC's date of formation and state of formation.\n• A NAICS principal business activity code (look up at naics.com).\n• Total assets at year-end in USD.\n• A list of every reportable transaction during the year — capital contributions in, distributions out, payments to/from you, loans, anything between the LLC and you or any related party.\n• Your foreign tax ID (FTIN) from your country of residence, OR a self-assigned Reference ID if you don't have a FTIN.\n• Your residential address in your home country.\n• Country of citizenship and country of tax residence.\n\nIf you're missing the CP-575, look in your email — the IRS sends a digital copy with the EIN. If you applied via SS-4 fax, the CP-575 was the response document.",
+        body: "You need your LLC CP-575, formation details, NAICS code, year-end assets, reportable transactions, FTIN or Reference ID, address, citizenship, and tax-residence countries before you start.\n\n• Your LLC's CP-575 EIN confirmation letter from the IRS (gives you the legal name, EIN, and address exactly as the IRS has them).\n• Your LLC's date of formation and state of formation.\n• A NAICS principal business activity code (look up at naics.com).\n• Total assets at year-end in USD.\n• A list of every reportable transaction during the year — capital contributions in, distributions out, payments to/from you, loans, anything between the LLC and you or any related party.\n• Your foreign tax ID (FTIN) from your country of residence, OR a self-assigned Reference ID if you don't have a FTIN.\n• Your residential address in your home country.\n• Country of citizenship and country of tax residence.\n\nIf you're missing the CP-575, look in your email — the IRS sends a digital copy with the EIN. If you applied via SS-4 fax, the CP-575 was the response document.",
       },
       {
         heading: "What goes at the top of Form 5472?",
@@ -563,13 +563,13 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "What are the common mistakes that trigger penalties?",
-        body: "• Forgetting to attach pro forma Form 1120 — Form 5472 by itself isn't a valid filing.\n• Forgetting the Part V supporting statement when Part V has entries.\n• Mismatching Line 1f / 1h totals with the Part IV / Part V details.\n• Missing the April 15 deadline without filing a [Form 5472 extension (Form 7004)](/form-7004-extension).\n• Filing by email or trying to e-file — neither method is accepted by the IRS for these forms.\n• Sending to the wrong fax number — only +1-855-887-7737 (IRS Ogden PIN Unit) is correct.\n• Using a US address on Part I that can't receive mail (some virtual mailboxes return-to-sender IRS letters).\n• Filing in the wrong tax year (the form is for the tax year that ENDED, not the year you're sending it in).\n• Reporting amounts in your home currency instead of USD using a documented exchange rate.\n\nMaterial filing failures can create $25,000 penalty exposure under IRC § 6038A; not every imperfection automatically invalidates a filing.\n\nOur [pro forma 1120 filing service](/services/pro-forma-1120-filing-service) prepares the 1120 cover and Form 5472 as one package. Our [fax filing service](/services/form-5472-fax-filing-service) sends it to the right IRS fax number and gives you a timestamped receipt.",
+        body: "• Forgetting to attach Form 5472 to a pro forma Form 1120 — Form 5472 by itself isn't a valid filing.\n• Forgetting the Part V supporting statement when Part V has entries.\n• Mismatching Line 1f / 1h totals with the Part IV / Part V details.\n• Missing the April 15 deadline without filing a [Form 5472 extension (Form 7004)](/form-7004-extension).\n• Filing by email or trying to e-file — neither method is accepted by the IRS for these forms.\n• Sending to the wrong fax number — only +1-855-887-7737 (IRS Ogden PIN Unit) is correct.\n• Using an address on Part I that can't receive mail (some virtual mailboxes return-to-sender IRS letters).\n• Filing in the wrong tax year (the form is for the tax year that ENDED, not the year you're sending it in).\n• Reporting amounts in your home currency instead of USD using a documented exchange rate.\n\nMaterial filing failures can create $25,000 penalty exposure under IRC § 6038A; not every imperfection automatically invalidates a filing.\n\nOur [pro forma 1120 filing service](/services/pro-forma-1120-filing-service) prepares the 1120 cover and Form 5472 as one package. Our [fax filing service](/services/form-5472-fax-filing-service) sends it to the right IRS fax number and gives you a timestamped receipt.",
       },
     ],
     faqs: [
       {
         q: "Do I need a US address to file Form 5472?",
-        a: "Your LLC needs a US address (your registered agent's address works fine). Your personal address goes in Part II as your foreign residential address. The US address on Part I is where the IRS will mail any notices, so make sure it can actually receive mail.",
+        a: "The IRS instructions don't require a US address. Line 1a takes the LLC's address, and the instructions explain how to enter a foreign one: city, province or state, then the country written in full. Your personal address goes in Part II. Use an address on Part I that can receive IRS mail.",
       },
       {
         q: "What's an FTIN if my country doesn't issue tax IDs?",
@@ -577,7 +577,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         q: "Do I need to attach financial statements?",
-        a: "No. Only the Part V supporting statement listing each reportable transaction is required. The IRS doesn't ask for a balance sheet, P&L, or bank statements with Form 5472.",
+        a: "No. The IRS doesn't ask for a balance sheet, P&L, or bank statements with Form 5472. What you attach depends on your entries. Examples: a Part V statement for transactions such as contributions or distributions, an exchange-rate schedule if Part IV amounts were converted, a Part VI schedule for nonmonetary or less-than-full-consideration transactions with a foreign related party, and a statement if line 38a or 38b is Yes.",
       },
       {
         q: "What if I made a mistake on a prior year's Form 5472?",
@@ -1012,11 +1012,12 @@ export const LANDING_PAGES: LandingPage[] = [
       "Wyoming LLC Form 5472 rules require eligible foreign-owned single-member LLCs to submit the form with pro forma Form 1120. Learn federal and state duties.",
     sources: [
       { label: "IRS: Instructions for Form 5472", url: "https://www.irs.gov/instructions/i5472" },
+      { label: "IRS: Instructions for Form 1120", url: "https://www.irs.gov/instructions/i1120" },
       { label: "IRS: Single-member LLCs", url: "https://www.irs.gov/businesses/small-businesses-self-employed/single-member-limited-liability-companies" },
       { label: "IRS: About Form 1120", url: "https://www.irs.gov/forms-pubs/about-form-1120" },
     ],
     published: "2026-05-19",
-    updated: "2026-10-05",
+    updated: "2026-12-13",
     h1: "Wyoming LLC Form 5472 Filing Guide",
     intro:
       "Every foreign-owned Wyoming LLC must file IRS Form 5472 with pro forma Form 1120 by April 15 each year. Wyoming's low fees, no state income tax, privacy laws, and registered agent market do not remove the federal filing or the $25,000 penalty risk if missed.",
@@ -1051,7 +1052,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "How do you find your Wyoming LLC's filing info?",
-        body: "You'll need this for Form 5472:\n\n• Legal name — exactly as shown on your CP-575 EIN confirmation letter. Wyoming sometimes has slight formatting differences vs. the IRS record; use the CP-575 version.\n• EIN — 9-digit number on your CP-575.\n• US address — typically your registered agent's address (Wyoming Registered Agent LLC, Northwest Registered Agent, IncFile, etc.). This is what the IRS will use for any correspondence.\n• State of incorporation — \"Wyoming\" or \"WY\".\n• Date of incorporation — on your Wyoming Articles of Organization.\n• NAICS principal business activity code — look up at naics.com (common ones for foreign-owned Wyoming LLCs: 454110 ecommerce, 541510 SaaS, 541613 marketing).\n• Total assets at year-end in USD — sum of bank balance, receivables, inventory, fixed assets.\n• Reportable transactions for the year — capital contributions in, distributions out, related-party payments.",
+        body: "You'll need this for Form 5472:\n\n• Legal name — exactly as shown on your CP-575 EIN confirmation letter. Wyoming sometimes has slight formatting differences vs. the IRS record; use the CP-575 version.\n• EIN — 9-digit number on your CP-575.\n• LLC address — the principal office or place of business, which can be abroad. Spell out the country name and make sure the address can receive IRS mail.\n• State of incorporation — \"Wyoming\" or \"WY\".\n• Date of incorporation — on your Wyoming Articles of Organization.\n• NAICS principal business activity code — look up at naics.com (common ones for foreign-owned Wyoming LLCs: 454110 ecommerce, 541510 SaaS, 541613 marketing).\n• Total assets at year-end in USD — sum of bank balance, receivables, inventory, fixed assets.\n• Reportable transactions for the year — capital contributions in, distributions out, related-party payments.",
       },
       {
         heading: "What are common Wyoming LLC scenarios?",
@@ -1063,7 +1064,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "What Wyoming registered agent address do you use?",
-        body: "Use your Wyoming registered agent address in the Form 1120 name-and-address block and on Form 5472 Part I line 1a. That is usually the registered agent service's address, and it is where the IRS mails notices, including CP 215 penalty notices, if any.\n\nFor most foreign owners, this is the address of your registered agent service: Wyoming Registered Agent LLC, Northwest Registered Agent, IncFile, Cloud Peak Law, etc. The IRS will mail any notices (including CP 215 penalty notices, if any) to this address.\n\nImportant: confirm your registered agent actually forwards or scans IRS mail to you. Some cheap registered agents in Wyoming bounce IRS mail back as undeliverable, which means you might never see a notice — but the penalty is still assessed and accruing.\n\nIf you've changed registered agents since you got your EIN, you may need to update the IRS via Form 8822-B (Change of Address or Responsible Party). Otherwise the CP-575 address on file is what the IRS uses.",
+        body: "The IRS Form 1120 instructions say to leave the Wyoming registered agent's address off the return. Enter the address where the LLC is actually run on the pro forma Form 1120 and Form 5472 Part I, line 1a. It can be outside the US. Spell out the country name and make sure the address can receive IRS mail.",
       },
       {
         heading: "How does the Wyoming Annual Report differ from Form 5472?",
@@ -1075,7 +1076,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "What does our service do for Wyoming LLC owners?",
-        body: `Our guided intake form is pre-tuned for the foreign-owned single-member LLC profile — which is overwhelmingly Wyoming and Delaware. Wyoming-specific touches:\n\n• Pre-populated state code (WY) on the 1120 entity info.\n• Default NAICS suggestions for the most common Wyoming foreign-owner business types (ecommerce, SaaS, consulting, marketing).\n• Validation that the address matches a recognized Wyoming registered agent pattern (helps catch typos).\n• No state-specific add-ons needed — Wyoming has no state filing we'd add to the package.\n\nPricing identical to any other state:\n• 1 year: ${PRICE_STD} Standard / ${PRICE_EXP} Express (fax included)\n• 2 years: ${PRICE_STD_2Y} Standard / ${PRICE_EXP_2Y} Express (fax included)\n• 3 years: ${PRICE_STD_3Y} Standard / ${PRICE_EXP_3Y} Express (fax included)`,
+        body: `Our guided intake form is pre-tuned for the foreign-owned single-member LLC profile — which is overwhelmingly Wyoming and Delaware. Wyoming-specific touches:\n\n• Pre-populated state code (WY) on the 1120 entity info.\n• Default NAICS suggestions for the most common Wyoming foreign-owner business types (ecommerce, SaaS, consulting, marketing).\n• If you tell us the LLC address you entered is only its registered agent's address, we use the owner's address on the forms.\n• No state-specific add-ons needed — Wyoming has no state filing we'd add to the package.\n\nPricing identical to any other state:\n• 1 year: ${PRICE_STD} Standard / ${PRICE_EXP} Express (fax included)\n• 2 years: ${PRICE_STD_2Y} Standard / ${PRICE_EXP_2Y} Express (fax included)\n• 3 years: ${PRICE_STD_3Y} Standard / ${PRICE_EXP_3Y} Express (fax included)`,
       },
       {
         heading: "What is the bottom line for Wyoming LLC owners?",
@@ -1089,7 +1090,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         q: "Do I need a Wyoming registered agent address on Form 5472?",
-        a: "Use the US address on your CP-575 EIN confirmation letter. For most Wyoming LLCs that's your registered agent's address. Confirm the agent forwards or scans IRS mail — otherwise you may miss notices.",
+        a: "No. Use the LLC's principal office or place of business, where it is actually run. It can be outside the US. Spell out the country name and make sure the address can receive IRS mail. The IRS Form 1120 instructions say to leave the state registered agent's address off the return.",
       },
       {
         q: "I dissolved my Wyoming LLC last year. Do I still file Form 5472?",
@@ -1117,7 +1118,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         q: "Can I use a Wyoming PO Box as my address?",
-        a: "Generally no. The IRS expects a street address that can receive certified mail. Your registered agent's street address is the standard choice. A PO Box may cause processing issues.",
+        a: "Yes, if the post office does not deliver to the LLC's street address and the LLC has a P.O. box. The Form 1120 and Form 5472 instructions say to enter the box number in that case.",
       },
       {
         q: "What if my Wyoming LLC has multiple foreign owners?",
@@ -1134,11 +1135,12 @@ export const LANDING_PAGES: LandingPage[] = [
       "Delaware LLC Form 5472 rules require eligible foreign-owned single-member LLCs to file with pro forma Form 1120. Learn the federal and state obligations.",
     sources: [
       { label: "IRS: Instructions for Form 5472", url: "https://www.irs.gov/instructions/i5472" },
+      { label: "IRS: Instructions for Form 1120", url: "https://www.irs.gov/instructions/i1120" },
       { label: "IRS: Single-member LLCs", url: "https://www.irs.gov/businesses/small-businesses-self-employed/single-member-limited-liability-companies" },
       { label: "IRS: About Form 1120", url: "https://www.irs.gov/forms-pubs/about-form-1120" },
     ],
     published: "2026-05-19",
-    updated: "2026-09-11",
+    updated: "2026-12-13",
     h1: "Delaware LLC Form 5472 Filing Guide",
     intro:
       "Foreign-owned Delaware LLCs must file IRS Form 5472 with pro forma Form 1120 every year, even with zero revenue. Delaware is the #2 state after Wyoming for these LLCs, common for Stripe Atlas founders, and the annual filing sits alongside the $400 Delaware franchise tax.",
@@ -1177,7 +1179,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "How do you file Form 5472 for a Delaware LLC?",
-        body: "Identical to filing for any other state:\n\n1. Gather LLC info: legal name (exactly as on CP-575), EIN, Delaware registered agent address, date of formation, state (DE), NAICS code, total assets at year-end.\n2. Gather your owner info: full legal name as on passport, FTIN or self-assigned Reference ID, residential address in your home country, country of citizenship, country of tax residence.\n3. Add up year-end financials: capital contributions in, distributions out, any related-party payments.\n4. Fill in pro forma Form 1120: entity identification fields only, stamp \"Foreign-Owned U.S. DE\" across the top.\n5. Fill in Form 5472: Parts I, II, III, IV, V, VII.\n6. Build the Part V supporting statement listing each reportable transaction.\n7. Sign once in the browser by drawing your signature, and we place it on the pro forma Form 1120. Form 5472 has no taxpayer signature block; we never sign for the owner.\n8. Fax the complete package to +1-855-887-7737 (IRS Ogden PIN Unit). Save the transmission receipt.\n\nDelaware doesn't change the federal process at all. Same forms, same fax number, same deadline.",
+        body: "Identical to filing for any other state:\n\n1. Gather LLC info: legal name (exactly as on CP-575), EIN, address of the principal office or place of business, date of formation, state (DE), NAICS code, total assets at year-end. The address can be abroad. Spell out the country name and use an address that can receive IRS mail. The IRS Form 1120 instructions rule out the Delaware registered agent's address.\n2. Gather your owner info: full legal name as on passport, FTIN or self-assigned Reference ID, residential address in your home country, country of citizenship, country of tax residence.\n3. Add up year-end financials: capital contributions in, distributions out, any related-party payments.\n4. Fill in pro forma Form 1120: entity identification fields only, stamp \"Foreign-Owned U.S. DE\" across the top.\n5. Fill in Form 5472: Parts I, II, III, IV, V, VII.\n6. Attach a statement if you had Part V transactions such as contributions or distributions.\n7. Sign once in the browser by drawing your signature, and we place it on the pro forma Form 1120. Form 5472 has no taxpayer signature block; we never sign for the owner.\n8. Fax the complete package to +1-855-887-7737 (IRS Ogden PIN Unit). Save the transmission receipt.\n\nDelaware doesn't change the federal process at all. Same forms, same fax number, same deadline.",
       },
       {
         heading: "How does Delaware franchise tax differ from Form 5472?",
@@ -1256,11 +1258,12 @@ export const LANDING_PAGES: LandingPage[] = [
       "Form 5472 for German owners of US LLCs covers the annual filing package, the FTIN field, common ownership scenarios, deadlines, and late-filing options.",
     sources: [
       { label: "IRS: Instructions for Form 5472", url: "https://www.irs.gov/instructions/i5472" },
+      { label: "IRS: Instructions for Form 1120", url: "https://www.irs.gov/instructions/i1120" },
       { label: "IRS: About Form 1120", url: "https://www.irs.gov/forms-pubs/about-form-1120" },
       { label: "IRC §6038A", url: "https://www.law.cornell.edu/uscode/text/26/6038A" },
     ],
     published: "2026-07-03",
-    updated: "2026-09-11",
+    updated: "2026-12-13",
     h1: "Form 5472 for German-Resident Owners of US LLCs",
     intro:
       "German tax residents who own a single-member US LLC must file IRS Form 5472 with an attached pro forma Form 1120 every year, even if the LLC had zero US tax due. For the German tax ID field, use your Steuerliche Identifikationsnummer (Steuer-ID), not your Steuernummer or VAT ID.",
@@ -1293,7 +1296,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "How do you file Form 5472 as a German founder?",
-        body: "1. Gather your LLC info: legal name (exactly as on your CP-575 EIN letter), EIN, US registered agent address, state and date of formation, NAICS code.\n2. Gather your owner info: full legal name as on your passport, Steuer-ID (or self-assigned reference ID if you don't have one), German residential address, country of citizenship, country of tax residence (Germany).\n3. Add up year-end financials in USD: capital contributions in, distributions out, total assets at year-end, any related-party payments.\n4. Fill in pro forma Form 1120: entity identification only, stamp \"Foreign-Owned U.S. DE\" across the top.\n5. Fill in Form 5472: Parts I, II, III, IV, V, VII — your Steuer-ID goes in Part II's foreign tax ID field.\n6. Build the Part V supporting statement listing each reportable transaction.\n7. Sign once in the browser by drawing your signature, and we place it on the pro forma Form 1120. Form 5472 has no taxpayer signature block; we never sign for the owner.\n8. Fax the complete package to +1-855-887-7737 (IRS Ogden PIN Unit). Keep the confirmation receipt as transmission evidence.",
+        body: "1. Gather your LLC info: legal name (exactly as on your CP-575 EIN letter), EIN, address of the principal office or place of business, state and date of formation, NAICS code.\n2. Gather your owner info: full legal name as on your passport, Steuer-ID (or self-assigned reference ID if you don't have one), German residential address, country of citizenship, country of tax residence (Germany).\n3. Add up year-end financials in USD: capital contributions in, distributions out, total assets at year-end, any related-party payments.\n4. Fill in pro forma Form 1120: entity identification only, stamp \"Foreign-Owned U.S. DE\" across the top.\n5. Fill in Form 5472: Parts I, II, III, IV, V, VII — your Steuer-ID goes in Part II's foreign tax ID field.\n6. Attach a statement if you had Part V transactions such as contributions or distributions.\n7. Sign once in the browser by drawing your signature, and we place it on the pro forma Form 1120. Form 5472 has no taxpayer signature block; we never sign for the owner.\n8. Fax the complete package to +1-855-887-7737 (IRS Ogden PIN Unit). Keep the confirmation receipt as transmission evidence.",
       },
       {
         heading: "What does Form5472 Prep do for German owners?",
@@ -1335,7 +1338,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         q: "Can I file Form 5472 from Germany without a US address?",
-        a: "Yes. The US address on the form is typically your registered agent's address, not a personal US address. You complete and fax the filing from anywhere, including Germany.",
+        a: "Yes. Use the LLC's principal office or place of business, where it is actually run. It can be outside the US. Spell out the country name and make sure the address can receive IRS mail. The IRS Form 1120 instructions say to leave the state registered agent's address off the return. You can complete and fax the filing from Germany.",
       },
       {
         q: "My US LLC made no money last year — do I still need to file?",
@@ -1352,11 +1355,12 @@ export const LANDING_PAGES: LandingPage[] = [
       "Form 5472 for UAE owners of US LLCs covers the annual filing package, identification fields, common scenarios, deadlines, and multi-year catch-up filings.",
     sources: [
       { label: "IRS: Instructions for Form 5472", url: "https://www.irs.gov/instructions/i5472" },
+      { label: "IRS: Instructions for Form 1120", url: "https://www.irs.gov/instructions/i1120" },
       { label: "IRS: About Form 1120", url: "https://www.irs.gov/forms-pubs/about-form-1120" },
       { label: "IRC §6038A", url: "https://www.law.cornell.edu/uscode/text/26/6038A" },
     ],
     published: "2026-07-03",
-    updated: "2026-09-11",
+    updated: "2026-12-13",
     h1: "Form 5472 for UAE Residents Who Own a US LLC",
     intro:
       "Dubai and Abu Dhabi-based founders who run a US LLC must file IRS Form 5472 with an attached pro forma Form 1120 every year. The UAE has no personal income tax and, for most individuals, no personal tax ID, so the filing needs the right substitute identification approach.",
@@ -1389,7 +1393,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "How do you file Form 5472 as a UAE founder?",
-        body: "1. Gather your LLC info: legal name (as on your CP-575 EIN letter), EIN, US registered agent address, state and date of formation, NAICS code.\n2. Gather your owner info: full legal name as on your passport, UAE tax ID if you have one (otherwise a self-assigned reference ID), UAE residential address, country of citizenship, country of tax residence.\n3. Add up year-end financials in USD: capital contributions in, distributions out, total assets at year-end, related-party payments.\n4. Fill in pro forma Form 1120: entity identification only, stamp \"Foreign-Owned U.S. DE\" across the top.\n5. Fill in Form 5472: Parts I, II, III, IV, V, VII.\n6. Build the Part V supporting statement listing each reportable transaction.\n7. Sign once in the browser by drawing your signature, and we place it on the pro forma Form 1120. Form 5472 has no taxpayer signature block; we never sign for the owner.\n8. Fax the complete package to +1-855-887-7737 (IRS Ogden PIN Unit). Keep the confirmation receipt as transmission evidence.",
+        body: "1. Gather your LLC info: legal name (as on your CP-575 EIN letter), EIN, address of the principal office or place of business, state and date of formation, NAICS code.\n2. Gather your owner info: full legal name as on your passport, UAE tax ID if you have one (otherwise a self-assigned reference ID), UAE residential address, country of citizenship, country of tax residence.\n3. Add up year-end financials in USD: capital contributions in, distributions out, total assets at year-end, related-party payments.\n4. Fill in pro forma Form 1120: entity identification only, stamp \"Foreign-Owned U.S. DE\" across the top.\n5. Fill in Form 5472: Parts I, II, III, IV, V, VII.\n6. Attach a statement if you had Part V transactions such as contributions or distributions.\n7. Sign once in the browser by drawing your signature, and we place it on the pro forma Form 1120. Form 5472 has no taxpayer signature block; we never sign for the owner.\n8. Fax the complete package to +1-855-887-7737 (IRS Ogden PIN Unit). Keep the confirmation receipt as transmission evidence.",
       },
       {
         heading: "What does Form5472 Prep do for UAE owners?",
@@ -1427,7 +1431,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         q: "Can I file Form 5472 from the UAE without being in the US?",
-        a: "Yes. The US address on the form is typically your registered agent's address, not a personal US address. The whole process — including fax submission — is handled without you needing to be physically present in the US.",
+        a: "Yes. Use the LLC's principal office or place of business, where it is actually run. It can be outside the US. Spell out the country name and make sure the address can receive IRS mail. The IRS Form 1120 instructions say to leave the state registered agent's address off the return. You can complete and fax the filing from the UAE.",
       },
       {
         q: "My US LLC made no money last year — do I still need to file?",
@@ -1452,7 +1456,7 @@ export const LANDING_PAGES: LandingPage[] = [
       { label: "IRS: Instructions for Form 1120", url: "https://www.irs.gov/instructions/i1120" },
     ],
     published: "2026-05-19",
-    updated: "2026-12-12",
+    updated: "2026-12-13",
     h1: "Pro Forma Form 1120 — Plain-English Guide",
     intro:
       "Foreign-owned US single-member LLCs file pro forma Form 1120 as the procedural envelope for Form 5472 in the full IRS package. In this context, \"pro forma\" means most of Form 1120 stays blank, with entity identification fields completed and \"Foreign-Owned U.S. DE\" stamped at the top.",
@@ -1506,7 +1510,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "Use our pre-filled pro forma 1120",
-        body: `Our team prepares a correctly-formatted pro forma Form 1120 from your guided intake form answers, with:\n\n• \"Foreign-Owned U.S. DE\" stamp at the top.\n• Entity name, EIN, US address pre-filled from your intake answers.\n• Date of incorporation pre-filled.\n• Total assets at year-end pre-filled from your year-end total.\n• Signature line ready for your in-portal canvas signature.\n• All income/deduction/tax fields correctly left blank.\n• Any populated item C, item D or Schedule L fields are additional preparation practice, not requirements of the special pro forma instruction.\n\nNo form-filling on your side, and a tax accountant who holds an IRS PTIN reviews the package before you sign. The signed PDF is ready to fax to +1-855-887-7737, and we handle that for you — IRS fax delivery is included in every plan.\n\nPricing: ${PRICE_STD} Standard (ready in 5-7 business days) or ${PRICE_EXP} Express (ready to sign in under 3 days) — same filing either way. +${PRICE_ADDON} per additional past year. 100% money-back guarantee if we fail to submit.`,
+        body: `Our team prepares a correctly-formatted pro forma Form 1120 from your guided intake form answers, with:\n\n• \"Foreign-Owned U.S. DE\" stamp at the top.\n• Entity name, EIN and the address of the LLC's principal office or place of business. The address can be abroad. Spell out the country name and use an address that can receive IRS mail. The IRS Form 1120 instructions rule out the state registered agent's address.\n• Date of incorporation pre-filled.\n• Total assets at year-end pre-filled from your year-end total.\n• Signature line ready for your in-portal canvas signature.\n• All income/deduction/tax fields correctly left blank.\n• Any populated item C, item D or Schedule L fields are additional preparation practice, not requirements of the special pro forma instruction.\n\nNo form-filling on your side, and a tax accountant who holds an IRS PTIN reviews the package before you sign. The signed PDF is ready to fax to +1-855-887-7737, and we handle that for you — IRS fax delivery is included in every plan.\n\nPricing: ${PRICE_STD} Standard (ready in 5-7 business days) or ${PRICE_EXP} Express (ready to sign in under 3 days) — same filing either way. +${PRICE_ADDON} per additional past year. 100% money-back guarantee if we fail to submit.`,
       },
     ],
     faqs: [
@@ -1562,10 +1566,11 @@ export const LANDING_PAGES: LandingPage[] = [
     sources: [
       { label: "IRS: About Form 1120", url: "https://www.irs.gov/forms-pubs/about-form-1120" },
       { label: "IRS: Instructions for Form 5472", url: "https://www.irs.gov/instructions/i5472" },
+      { label: "IRS: Instructions for Form 1120", url: "https://www.irs.gov/instructions/i1120" },
       { label: "IRS: Single-member LLCs", url: "https://www.irs.gov/businesses/small-businesses-self-employed/single-member-limited-liability-companies" },
     ],
     published: "2026-05-19",
-    updated: "2026-09-11",
+    updated: "2026-12-13",
     h1: "Form 1120 for Foreign-Owned LLCs",
     intro:
       "Non-US owners of US single-member LLCs must file Form 1120 in a special \"pro forma\" version where almost every field stays blank. The 1120 acts as the envelope for Form 5472, and filing it does not by itself subject the LLC to US corporate income tax.",
@@ -1651,7 +1656,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         q: "What address do I put on the 1120?",
-        a: "The US business address shown on your CP-575 EIN confirmation letter — typically your registered agent's address. The IRS will mail any notices here, so make sure it can actually receive mail.",
+        a: "Use the LLC's principal office or place of business, where it is actually run. It can be outside the US. Spell out the country name and make sure the address can receive IRS mail. The IRS Form 1120 instructions say to leave the state registered agent's address off the return.",
       },
       {
         q: "Does pro forma 1120 work for tax year 2025?",
@@ -1778,14 +1783,14 @@ export const LANDING_PAGES: LandingPage[] = [
       { label: "IRS: About Form 1120", url: "https://www.irs.gov/forms-pubs/about-form-1120" },
     ],
     published: "2026-05-19",
-    updated: "2026-09-11",
+    updated: "2026-12-13",
     h1: "1120 Pro Forma Instructions (Foreign-Owned LLCs)",
     intro:
       "Filling out a pro forma Form 1120 is different from a real corporate tax return because you complete fewer than 10 fields total. The key task is knowing what to fill in, what to leave blank, which schedules to ignore, and how to sign without making it look like a real return.",
     sections: [
       {
         heading: "What do you need to gather before you start?",
-        body: "Gather these before opening Form 1120:\n\n• Your LLC's CP-575 EIN confirmation letter from the IRS (gives the legal name, EIN, and US address exactly as the IRS has them on file).\n• Formation and year-end asset records for the attached Form 5472; these are not required item C/D entries on the special pro forma 1120.\n• Your signature, drawn once in the browser if you use our service.\n\nIf you're using the IRS's official PDF, download the current tax year's blank Form 1120 from irs.gov. Don't use a prior-year form for a current-year filing — the IRS rejects out-of-year forms.\n\nIf you're using our service, our team prepares the 1120 from your intake answers; you don't need to download anything.",
+        body: "Gather these before opening Form 1120:\n\n• Your LLC's CP-575 EIN confirmation letter from the IRS (gives the legal name and EIN).\n• The address of the LLC's principal office or place of business, where it is actually run. It can be outside the US. Spell out the country name and make sure the address can receive IRS mail. The IRS Form 1120 instructions rule out the state registered agent's address.\n• Formation and year-end asset records for the attached Form 5472; these are not required item C/D entries on the special pro forma 1120.\n• Your signature, drawn once in the browser if you use our service.\n\nIf you're using the IRS's official PDF, download the current tax year's blank Form 1120 from irs.gov. Don't use a prior-year form for a current-year filing — the IRS rejects out-of-year forms.\n\nIf you're using our service, our team prepares the 1120 from your intake answers; you don't need to download anything.",
       },
       {
         heading: "What do you fill in on Page 1 header?",
@@ -1851,7 +1856,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         q: "Can I use a foreign address on the 1120?",
-        a: "No. The 1120 expects a US address — typically your registered agent's address. Your personal foreign address goes on Form 5472 Part II as the owner address.",
+        a: "Yes. Use the LLC's principal office or place of business, where it is actually run. It can be outside the US. Spell out the country name and make sure the address can receive IRS mail. The IRS Form 1120 instructions say to leave the state registered agent's address off the return. Your personal foreign address goes on Form 5472 Part II as the owner address.",
       },
       {
         q: "Do I need to attach Form 4562 for depreciation?",
@@ -2527,7 +2532,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "What should you include in your Reasonable Cause Statement?",
-        body: "A complete reasonable cause statement for Form 5472 includes:\n\n1. Taxpayer identification:\n• LLC legal name, EIN, US address.\n• Foreign owner name, FTIN or Reference ID, country of citizenship and tax residence.\n• Tax year(s) being filed late.\n\n2. Description of the failure:\n• Which years were not filed.\n• When and how you became aware of the Form 5472 obligation.\n• What triggered the discovery (Google search, advisor, online community, IRS reference materials).\n• Explicit acknowledgment that the form should have been filed timely.\n\n3. Reasonable cause narrative:\n• Specific circumstances that prevented timely filing.\n• Common bases: first-time foreign LLC owner unaware of US filing requirements; LLC formed via Stripe Atlas / formation service that didn't include annual compliance; language barrier; complex international circumstances.\n• If an adviser was involved, give the facts of that advice: what you asked, what information you gave them and what they told you. The IRS manual says relying on someone else to file is generally not reasonable cause, because the filing duty cannot be delegated (IRM 20.1.1.3.2.2.5), and reliance on a tax advisor's advice helps only in limited cases involving a technical or complicated substantive issue (IRM 20.1.1.3.3.4.3).\n• Concrete dates and facts, not vague generalizations.\n\n4. Corrective action:\n• Explicit statement that you are filing all delinquent returns concurrently in this DIIRSP submission.\n• Steps taken to ensure future compliance (annual reminder, calendar entry, filing service subscription, professional advisor relationship).\n• Confirmation that no US tax is owed for the years in question (most foreign-owned single-member LLCs owe $0 US tax).\n\n5. Request:\n• Clear request that penalties be abated under DIIRSP.\n• Reference to IRS published DIIRSP procedure.\n\nTotal length: 1-2 pages. Concise and factual is more persuasive than long and discursive.",
+        body: "A complete reasonable cause statement for Form 5472 includes:\n\n1. Taxpayer identification:\n• LLC legal name, EIN, address.\n• Foreign owner name, FTIN or Reference ID, country of citizenship and tax residence.\n• Tax year(s) being filed late.\n\n2. Description of the failure:\n• Which years were not filed.\n• When and how you became aware of the Form 5472 obligation.\n• What triggered the discovery (Google search, advisor, online community, IRS reference materials).\n• Explicit acknowledgment that the form should have been filed timely.\n\n3. Reasonable cause narrative:\n• Specific circumstances that prevented timely filing.\n• Common bases: first-time foreign LLC owner unaware of US filing requirements; LLC formed via Stripe Atlas / formation service that didn't include annual compliance; language barrier; complex international circumstances.\n• If an adviser was involved, give the facts of that advice: what you asked, what information you gave them and what they told you. The IRS manual says relying on someone else to file is generally not reasonable cause, because the filing duty cannot be delegated (IRM 20.1.1.3.2.2.5), and reliance on a tax advisor's advice helps only in limited cases involving a technical or complicated substantive issue (IRM 20.1.1.3.3.4.3).\n• Concrete dates and facts, not vague generalizations.\n\n4. Corrective action:\n• Explicit statement that you are filing all delinquent returns concurrently in this DIIRSP submission.\n• Steps taken to ensure future compliance (annual reminder, calendar entry, filing service subscription, professional advisor relationship).\n• Confirmation that no US tax is owed for the years in question (most foreign-owned single-member LLCs owe $0 US tax).\n\n5. Request:\n• Clear request that penalties be abated under DIIRSP.\n• Reference to IRS published DIIRSP procedure.\n\nTotal length: 1-2 pages. Concise and factual is more persuasive than long and discursive.",
       },
       {
         heading: "What should you not put in it?",
@@ -3294,12 +3299,12 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "Which Part I lines identify the LLC in the example?",
-        body: "Part I identifies the reporting corporation, which for a foreign-owned disregarded entity is the LLC itself, not its owner. Use the LLC's legal name, EIN and US address exactly as the IRS has them. The instructions tell domestic filers to take total assets from Form 1120, item D.\n\nLine 1o must list the actual countries where business is conducted; the instructions say not to enter \"worldwide\". The sample enters the United States on line 1n, as our package generator does for a US-formed LLC, and on line 1o because the invented LLC conducts its business there. Codes for line 1e come from the principal business activity list in the Form 1120 instructions.",
+        body: "Part I identifies the reporting corporation, which for a foreign-owned disregarded entity is the LLC itself, not its owner. Enter the LLC's legal name and EIN. For line 1a, use the address of the LLC's principal office or place of business, where it is actually run.\n\nThat address can be outside the US. Spell out the country name and make sure the address can receive IRS mail. The IRS Form 1120 instructions say to leave the state registered agent's address off the return. The instructions tell domestic filers to take total assets from Form 1120, item D.\n\nLine 1o must list the actual countries where business is conducted; the instructions say not to enter \"worldwide\". The sample enters the United States on line 1n, as our package generator does for a US-formed LLC, and on line 1o because the invented LLC conducts its business there. Codes for line 1e come from the principal business activity list in the Form 1120 instructions.",
         table: {
           caption: "Form 5472 Part I identification lines, sample entries",
           columns: ["Line", "What it asks", "Sample entry"],
           rows: [
-            ["1a", "LLC name and US address", "Sample Widget Studio LLC, Cheyenne, WY"],
+            ["1a", "LLC name and principal office address", "Sample Widget Studio LLC, Cheyenne, WY"],
             ["1b", "Employer identification number", "XX-XXXXXXX"],
             ["1c", "Total assets", "15000"],
             ["1d and 1e", "Principal business activity and code", "Custom computer programming services, 541511"],

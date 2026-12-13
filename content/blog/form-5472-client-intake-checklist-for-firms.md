@@ -2,7 +2,7 @@
 title: "What to Collect From a Client Before Filing Their Form 5472"
 description: "The exact field list to gather from a client before preparing their Form 5472, plus a copy-paste request email and the four items that must arrive first."
 date: 2026-09-18
-updated: 2026-09-18
+updated: 2026-12-13
 author: "Form5472 Prep"
 tags: ["partner-program", "form-5472", "checklist", "foreign-owned-llc"]
 draft: false
@@ -29,7 +29,7 @@ Part I describes the LLC, not the owner. These fields populate it and the Form 1
 
 | Field | Why it is needed | Where the client finds it | Common failure |
 |---|---|---|---|
-| LLC's full legal name and US street address | Part I line 1a | Articles of Organization; registered agent letter | A trading name, or the owner's foreign address |
+| LLC's full legal name and principal office or place of business address | Part I line 1a | Legal name on the formation record and the address where the LLC is actually run | A trading name or the state registered agent's address |
 | EIN | Part I line 1b; Box B of the cover | CP 575 or 147C letter | A number typed from memory |
 | Formation state and date | Line 1i, the first tax year, the line 1j box, item C of the cover | Formation certificate | Date trading began, not the state filing date |
 | Tax year begin and end dates | The tax-year space on both forms | Client's records | Two years merged, or the wrong year filed |
@@ -37,6 +37,8 @@ Part I describes the LLC, not the owner. These fields populate it and the Form 1
 | First Form 5472 for this LLC, and any unfiled earlier year | Line 1j box; engagement scope and price | Filing history; IRS post | "First year" read as first year of trading |
 | Final year, name or address change? | Item E on the cover | Client; state record | A dissolution unmentioned, so Part V amounts are missed |
 | Number of related parties with transactions | Line 1g | The transaction review below | Entered as 1 by habit |
+
+The LLC's address can be outside the US. Spell out the country name and confirm the address can receive IRS mail. ([IRS Form 1120 instructions](https://www.irs.gov/instructions/i1120))
 
 That last row is an output of the transaction review: a separate Form 5472 is required for each related party.
 

@@ -281,7 +281,8 @@ The sample LLC above would pay ${STD} on Standard. If it had also missed the yea
     },
     secondaryKeywords: ["pro forma 1120 preparer for non resident"],
     category: "annual",
-    lastModified: PAGES_REWRITTEN,
+    lastModified: "2026-12-13",
+    lastReviewed: "2026-12-13",
     title: "Pro Forma 1120 Filing Service with Form 5472 | Form5472 Prep",
     metaDescription:
       "Pro forma 1120 filing service for non-resident owners of US single-member LLCs: the 1120 cover and Form 5472 prepared, reviewed and faxed to the IRS.",
@@ -306,7 +307,7 @@ Under Treas. Reg. §1.6038A-1(c), a US LLC wholly owned by one foreign person co
 
 For a first-year LLC the cover reads:
 
-- **Name and address:** the LLC's legal name and US address, as on its EIN letter
+- **Name and address** — enter the LLC's legal name and the address of its principal office or place of business. That can be outside the US. Spell out the country name and make sure the address can receive IRS mail. The IRS Form 1120 instructions rule out the state registered agent's address.
 - **Item B:** the LLC's nine-digit EIN
 - **Item E:** "Initial return" checked
 - **Top margin:** "Foreign-owned U.S. DE"
@@ -395,7 +396,7 @@ See the [pricing page](/pricing) for everything each plan includes.`,
       {
         label: "Instructions for Form 1120 (IRS)",
         url: "https://www.irs.gov/instructions/i1120",
-        blurb: "The general Form 1120 instructions, including the item E boxes and the page 1 signature block used on the cover.",
+        blurb: "The general Form 1120 instructions, including the principal office address, item E boxes and page 1 signature block.",
       },
     ],
   },
@@ -1145,7 +1146,8 @@ If the sample LLC above had also missed the previous year, both would cost ${STD
     },
     secondaryKeywords: ["pay someone to file form 5472", "form 5472 done for you"],
     category: "annual",
-    lastModified: PAGES_REWRITTEN,
+    lastModified: "2026-12-13",
+    lastReviewed: "2026-12-13",
     title: "Hire Someone to File Form 5472: Done for You | Form5472 Prep",
     metaDescription:
       "Hire someone to file Form 5472 for your foreign-owned LLC: answer 15 minutes of questions and sign; we prepare, review and fax it to the IRS.",
@@ -1162,7 +1164,7 @@ Most owners spend about 15 minutes on their part, with no meeting to book.`,
         heading: "What do you hand over when you hire someone to file Form 5472?",
         body: `You hand over four sets of facts, not forms: the LLC's details, your details as owner, the year's money movements between you and the LLC, and the LLC's year-end total assets. No accounting software or bank login is involved.
 
-- **The LLC:** legal name, EIN, US address, state and date of formation
+- **The LLC** — legal name, EIN, formation state and date, and principal office address for IRS mail. That address can be abroad.
 - **You, as owner:** name, home address, country of residence and your foreign tax ID if you have one
 - **Money between you and the LLC:** what you put in, what you took out, any loans, and LLC bills you paid from a personal account
 - **What the LLC owned at year end:** its total assets on the last day of the tax year
@@ -1224,6 +1226,11 @@ Missed earlier years add ${ADD} each on either plan. For a calendar-year LLC the
         label: "Instructions for Form 5472 (IRS)",
         url: "https://www.irs.gov/instructions/i5472",
         blurb: "What the IRS asks the LLC to report, which is why the handover asks for the four sets of facts above.",
+      },
+      {
+        label: "Instructions for Form 1120 (IRS)",
+        url: "https://www.irs.gov/instructions/i1120",
+        blurb: "Use the address where the LLC is actually run and can receive IRS mail. Spell out the country name for a foreign address. Leave the state registered agent's address off the return.",
       },
     ],
   },

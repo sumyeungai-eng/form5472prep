@@ -2,7 +2,7 @@
 title: "Form 5472 for Portugal Residents with a US LLC"
 description: "Portugal residents with a US LLC file Form 5472 and a pro forma 1120. Your NIF goes in the FTIN box, and NHR is closed — here is what replaced it."
 date: 2026-09-18
-updated: 2026-12-12
+updated: 2026-12-13
 author: "Form5472 Prep"
 tags: ["form-5472", "portugal", "foreign-owned-llc", "ftin", "digital-nomad"]
 draft: false
@@ -57,7 +57,9 @@ A Dubai-based owner writes "None" in the FTIN block and relies on a reference ID
 
 Do not enter your Lda.'s NIPC — that is the company's number, not yours. Do not enter a cartão de cidadão number, which is an identity document number rather than a tax number. And do not get a US ITIN just to fill this box; our [FTIN and reference ID guide](/blog/form-5472-ftin-reference-id-foreign-address) explains the alternatives.
 
-In Part II, give your actual Portuguese address. The LLC's registered agent address belongs in Part I.
+In Part II, give your actual Portuguese address.
+
+Use the LLC's principal office or place of business on the pro forma Form 1120 and Form 5472 Part I, line 1a. That's where the LLC is actually run, which can be outside the US. Spell out the country name and use an address that can receive IRS mail. Leave the state registered agent's address off the forms. ([IRS Form 1120 instructions](https://www.irs.gov/instructions/i1120))
 
 ## Does Portuguese personal tax affect the US filing?
 

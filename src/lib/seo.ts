@@ -214,7 +214,7 @@ export function organizationNode(extra: Record<string, unknown> = {}) {
     "@type": "Organization",
     "@id": ORG_ID,
     name: SITE_NAME,
-    alternateName: ["Form5472Prep", "form5472prep.com"],
+    alternateName: ["Form5472Prep", "Form 5472 Prep", "form5472prep.com"],
     // No `legalName` on purpose: "Form5472 Prep" is the brand, not a verified
     // registered entity name, and a wrong legalName is a trust signal against
     // us. TODO(owner-gated): add `legalName` with the exact registered name of

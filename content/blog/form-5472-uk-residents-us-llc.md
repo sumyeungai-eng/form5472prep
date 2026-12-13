@@ -2,7 +2,7 @@
 title: "Form 5472 for UK Residents With a U.S. LLC"
 description: "Form 5472 for UK residents covers the annual filing package for a foreign-owned US LLC, reportable transactions, deadlines, and late-filing consequences."
 date: 2026-05-21
-updated: 2026-12-12
+updated: 2026-12-13
 author: "Form5472 Prep"
 tags: ["form-5472", "uk-residents", "foreign-owned-llc", "disregarded-entity"]
 draft: false
@@ -161,7 +161,7 @@ Yes. Your LLC must have an Employer Identification Number (EIN) to file Form 547
 
 **Do I need a US address for the LLC?**
 
-The LLC must have a US address on its formation documents and on the pro forma Form 1120. Most UK owners use a registered agent address in Wyoming or Delaware for this purpose.
+You can use a UK address for the federal filing if that's where the LLC is run. State formation records have their own registered-agent requirements. Use the LLC's principal office or place of business on the pro forma Form 1120 and Form 5472 Part I, line 1a. That's where the LLC is actually run, which can be outside the US. Spell out the country name and use an address that can receive IRS mail. Leave the state registered agent's address off the forms. ([IRS Form 1120 instructions](https://www.irs.gov/instructions/i1120))
 
 ---
 
