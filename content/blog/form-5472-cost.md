@@ -8,11 +8,11 @@ tags: ["form-5472", "cost", "pricing", "foreign-owned-llc", "filing-guide"]
 draft: false
 ---
 
-**The IRS does not charge a filing fee for Form 5472 or its attached pro forma Form 1120. Your cost is the work of preparing a complete package, retaining support, and delivering it by an accepted method.** DIY may have delivery and time costs. [Form5472 Prep](/pricing) charges a flat {{price.standard}} per tax year for Standard or {{price.express}} per tax year for Express. Each additional past tax year adds {{price.additionalYear}} on either tier.
+**The IRS does not charge a filing fee for Form 5472 or the pro forma Form 1120 it is attached to. Your cost is the work of preparing a complete package, retaining support, and delivering it by an accepted method.** DIY may have delivery and time costs. [Form5472 Prep](/pricing) charges a flat {{price.standard}} for the first tax year on Standard or {{price.express}} on Express. Each additional past tax year adds {{price.additionalYear}} on either tier.
 
 ## How much does Form5472 Prep cost?
 
-Form5472 Prep charges {{price.standard}} for one tax year on Standard or {{price.express}} on Express, plus {{price.additionalYear}} for each additional past tax year. Both tiers include preparation of Form 5472 and the attached pro forma Form 1120. A tax accountant who holds an IRS PTIN reviews the package. After you check and sign it, Form5472 Prep faxes it to the IRS and sends you a timestamped receipt.
+Form5472 Prep charges {{price.standard}} for one tax year on Standard or {{price.express}} on Express, plus {{price.additionalYear}} for each additional past tax year. Both tiers include preparation of Form 5472 and the pro forma Form 1120 it is attached to. A tax accountant who holds an IRS PTIN reviews the package. After you check and sign it, Form5472 Prep faxes it to the IRS and sends you a timestamped receipt.
 
 | Option | Price | What's included |
 |---|---|---|
@@ -46,7 +46,7 @@ The package cannot be e-filed by a foreign-owned U.S. DE. The [IRS instructions]
 
 ## What changes the cost for late or multiple years?
 
-Each tax year needs its own fact review and filing package. If you have missed years, do not assume a published “catch-up” bundle or a standard reasonable-cause statement fits your facts. Ask the provider what years are included, what records are needed for each, how the explanation is handled, and whether its work includes actual delivery. The IRS considers reasonable cause based on the particular facts; no provider can promise penalty abatement.
+Each tax year needs its own fact review and filing package. If you have missed years, do not assume a published “catch-up” bundle or a generic reasonable-cause statement fits your facts. Ask the provider what years are included, what records are needed for each, how the explanation is handled, and whether its work includes actual delivery. The IRS considers reasonable cause based on the particular facts; no provider can promise penalty abatement.
 
 ## Is paying for help worth it?
 
