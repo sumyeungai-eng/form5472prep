@@ -2,13 +2,27 @@
 title: "Form 5472 Filing Cost: IRS Fees, DIY and Paid Help"
 description: "Form 5472 has no IRS filing fee. Compare the real preparation, delivery, recordkeeping, and scope costs of DIY and paid filing help."
 date: 2026-07-05
-updated: 2026-12-07
+updated: 2026-12-14
 author: "Form5472 Prep"
 tags: ["form-5472", "cost", "pricing", "foreign-owned-llc", "filing-guide"]
 draft: false
 ---
 
-**The IRS does not charge a filing fee for Form 5472 or its attached pro forma Form 1120. Your cost is the work of preparing a complete package, retaining support, and delivering it by an accepted method.** DIY may have delivery and time costs; paid help has a provider-specific price and scope. [See Form5472 Prep's live pricing](/pricing) rather than relying on a dated price comparison.
+**The IRS does not charge a filing fee for Form 5472 or its attached pro forma Form 1120. Your cost is the work of preparing a complete package, retaining support, and delivering it by an accepted method.** DIY may have delivery and time costs. [Form5472 Prep](/pricing) charges a flat {{price.standard}} per tax year for Standard or {{price.express}} per tax year for Express. Each additional past tax year adds {{price.additionalYear}} on either tier.
+
+## How much does Form5472 Prep cost?
+
+Form5472 Prep charges {{price.standard}} for one tax year on Standard or {{price.express}} on Express, plus {{price.additionalYear}} for each additional past tax year. Both tiers include preparation of Form 5472 and the attached pro forma Form 1120. A tax accountant who holds an IRS PTIN reviews the package. After you check and sign it, Form5472 Prep faxes it to the IRS and sends you a timestamped receipt.
+
+| Option | Price | What's included |
+|---|---|---|
+| Standard | {{price.standard}} for one tax year | Preparation, review and IRS fax delivery. Ready to sign in 5-7 business days. |
+| Express | {{price.express}} for one tax year | Preparation, review, IRS fax delivery and priority email support. Ready to sign in under 3 days. |
+| Each additional past tax year | +{{price.additionalYear}} on either tier | Preparation, review and IRS fax delivery for that year. |
+
+## Is there a flat-fee Form 5472 filing service?
+
+Yes. Form5472 Prep charges a flat fee for the first tax year and a fixed charge for each additional past tax year. There is no hourly billing for the filing package.
 
 The IRS may assess a $25,000 penalty for failing to file Form 5472 when due and in the prescribed manner, filing a substantially incomplete form, or failing to maintain required records. It does not follow that paying a provider eliminates that exposure: the entity still needs accurate facts, documents, and a complete filing.
 
@@ -50,13 +64,17 @@ No. There is no IRS filing fee for Form 5472 or the attached pro forma Form 1120
 
 You may prepare it yourself without a government filing fee. You may still incur costs for delivery, records, or professional help, and you must use the current form, instructions, and accepted filing route.
 
-### How much does a CPA or filing service charge?
+### How much does it cost to hire someone to file Form 5472?
+
+Form5472 Prep charges {{price.standard}} for one tax year on Standard or {{price.express}} on Express, plus {{price.additionalYear}} for each additional past tax year. The price includes preparation, review and IRS fax delivery. The IRS charges no filing fee.
+
+### Why do Form 5472 filing quotes vary?
 
 Fees and scope vary materially. Request a current quote and compare what it includes. For Form5472 Prep's current service options, [see live pricing](/pricing).
 
 ### Does a paid preparer remove the Form 5472 penalty risk?
 
-No. A paid preparer can help with preparation, but it cannot guarantee that the IRS will accept a filing or that no penalty will apply. The reporting corporation must provide accurate facts and maintain supporting records.
+No. A paid preparer can help with preparation, but it cannot promise that the IRS will accept a filing or that no penalty will apply. The reporting corporation must provide accurate facts and maintain supporting records.
 
 ### Is a fax required?
 

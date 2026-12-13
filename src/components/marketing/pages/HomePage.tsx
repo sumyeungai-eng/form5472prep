@@ -964,7 +964,7 @@ function createHome(locale: "en" | MarketingLocale, t: MarketingTranslator) {
       "@id": WEBSITE_ID,
       url,
       name: SITE_NAME,
-      alternateName: ["Form5472Prep", "form5472prep.com"],
+      alternateName: ["Form5472Prep", "Form 5472 Prep", "form5472prep.com"],
       publisher: ORG_REF,
       inLanguage: "en-US",
     };
