@@ -14,7 +14,7 @@ import {
 import { AUTHORED_DOC_SIGNATURE_HEADING } from "@/config/filingPackage";
 import { describePbaCode, isValidPbaCode } from "@/lib/irsCodes";
 import { BUSINESS_ACTIVITIES } from "@/lib/irsCodes/presets";
-import { form5472FieldMap } from "./fieldMaps";
+import { form5472CoveredDebtFields, form5472PartVIIQuestions, selectForm5472Template } from "./fieldMaps";
 import { form1120MapForRevision, type PackageRecord, type PackageRecordYear } from "./generatePackage";
 import { US_STATE_NAMES } from "./textFormat";
 
@@ -50,9 +50,6 @@ type WidgetDraw = { x: number; y: number; name: string };
 export type DrawnField = { text: string; checked: boolean };
 
 const FORMS_DIR = path.join(process.cwd(), "public", "forms");
-// Form 5472 lines 43b(1)/43b(2): unmapped in fieldMaps (the generator never
-// writes them); names from enumerating the blank f5472.pdf page 3 (y 384/372).
-const LINE_43B_FIELDS = ["topmostSubform[0].Page3[0].f3_5[0]", "topmostSubform[0].Page3[0].f3_6[0]"];
 
 // ── PDF reading ─────────────────────────────────────────────────────────────
 
@@ -435,8 +432,8 @@ export async function validatePackage(bytes: Uint8Array, record: PackageRecord):
     }
     const f1120 = `f1120--${year.revisionUsed}.pdf`;
     const m1120 = form1120MapForRevision(Number(year.revisionUsed));
-    const m = form5472FieldMap;
-    const read5472 = (name: string) => reader.field("f5472.pdf", p5472, name);
+    const { fileName: f5472, fieldMap: m } = selectForm5472Template(ty);
+    const read5472 = (name: string) => reader.field(f5472, p5472, name);
     const read1120 = (name: string) => reader.field(f1120, p1120, name);
     const text = (field: DrawnField | null) => field?.text.trim() ?? "";
 
@@ -466,11 +463,27 @@ export async function validatePackage(bytes: Uint8Array, record: PackageRecord):
     // A43: lines 2 and 3 ticked; 43a and 43b left blank.
     if (!(await read5472(m.box2_foreign50pct))?.checked) fail("A43", `Tax year ${ty}: Form 5472 line 2 is not ticked on the printed page.`);
     if (!(await read5472(m.box3_foreignOwnedUsDE))?.checked) fail("A43", `Tax year ${ty}: Form 5472 line 3 is not ticked on the printed page.`);
-    for (const name of [m.q43a_coveredDebt_yes, m.q43a_coveredDebt_no, ...LINE_43B_FIELDS]) {
+    for (const name of form5472CoveredDebtFields(m)) {
       const drawn = await read5472(name);
       if (drawn && (drawn.checked || drawn.text.trim())) {
         fail("A43", `Tax year ${ty}: Form 5472 line 43a/43b is marked on the printed page (must be blank for a DE).`);
         break;
+      }
+    }
+
+    // Confirm the printed Rev. 2026 answers. Old-map writes can still land
+    // on valid widgets but tick the wrong questions.
+    if ("q38b_importCosts_yes" in m) {
+      const { required, conditional } = form5472PartVIIQuestions(m);
+      for (const [line, yes, no] of required) {
+        if ((await read5472(yes))?.checked || !(await read5472(no))?.checked) {
+          fail("A43", `Tax year ${ty}: Form 5472 line ${line} must print only No.`);
+        }
+      }
+      for (const [line, yes, no] of conditional) {
+        if ((await read5472(yes))?.checked || (await read5472(no))?.checked) {
+          fail("A43", `Tax year ${ty}: Form 5472 line ${line} must be blank when line 37 is No.`);
+        }
       }
     }
 
@@ -586,7 +599,8 @@ export async function readPrintedFields(
   const p5472 = startPage(record, "Form 5472", taxYear);
   const out: Record<string, DrawnField | null> = {};
   if (!year || p1120 === null || p5472 === null) return out;
-  for (const name of fields.form5472 ?? []) out[name] = await reader.field("f5472.pdf", p5472, name);
+  const { fileName: f5472 } = selectForm5472Template(taxYear);
+  for (const name of fields.form5472 ?? []) out[name] = await reader.field(f5472, p5472, name);
   for (const name of fields.form1120 ?? []) out[name] = await reader.field(`f1120--${year.revisionUsed}.pdf`, p1120, name);
   return out;
 }

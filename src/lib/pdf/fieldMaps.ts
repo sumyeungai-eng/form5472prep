@@ -2,7 +2,7 @@
 // If a map doesn't match a PDF revision, fillForm logs the unknown field
 // and continues — see fillForm.ts for the resilience behavior.
 
-export const form5472FieldMap = {
+const shared5472Fields = {
   taxYearBeginMonthDay: "topmostSubform[0].Page1[0].Pg1Header[0].f1_1[0]",
   taxYearBeginYear: "topmostSubform[0].Page1[0].Pg1Header[0].f1_2[0]",
   taxYearEndMonthDay: "topmostSubform[0].Page1[0].Pg1Header[0].f1_3[0]",
@@ -12,7 +12,6 @@ export const form5472FieldMap = {
   "1b_ein": "topmostSubform[0].Page1[0].f1_8[0]",
   "1_street": "topmostSubform[0].Page1[0].Line1a[0].f1_6[0]",
   "1c_totalAssets": "topmostSubform[0].Page1[0].f1_9[0]",
-  "1_cityStateZip": "topmostSubform[0].Page1[0].Line1a[0].f1_7[0]",
   "1d_businessActivity": "topmostSubform[0].Page1[0].f1_10[0]",
   "1e_businessCode": "topmostSubform[0].Page1[0].f1_11[0]",
   "1f_totalPaymentsThisForm": "topmostSubform[0].Page1[0].Line1f_ReadOrder[0].f1_12[0]",
@@ -86,7 +85,99 @@ export const form5472FieldMap = {
   q42b_safeHavenOutsideRange_no: "topmostSubform[0].Page3[0].c3_8[1]",
   q43a_coveredDebt_yes: "topmostSubform[0].Page3[0].c3_9[0]",
   q43a_coveredDebt_no: "topmostSubform[0].Page3[0].c3_9[1]",
+  "43b1_debtTransactions": "topmostSubform[0].Page3[0].f3_5[0]",
+  "43b2_relatedPartyDebt": "topmostSubform[0].Page3[0].f3_6[0]",
 } as const;
+
+export const form5472FieldMap = {
+  ...shared5472Fields,
+  "1_cityStateZip": "topmostSubform[0].Page1[0].Line1a[0].f1_7[0]",
+} as const;
+
+// Rev. December 2026 splits line 1a and shifts the remaining Page 1 text
+// fields. Page 2 stays the same. On Page 3, line 38b adds a checkbox pair.
+const page1 = "topmostSubform[0].Page1[0]";
+const line1a = `${page1}.Line1a[0]`;
+const page3 = "topmostSubform[0].Page3[0]";
+
+export const form5472Rev2026FieldMap = {
+  ...shared5472Fields,
+  "1_suite": `${line1a}.f1_7[0]`,
+  "1_city": `${line1a}.f1_8[0]`,
+  "1_state": `${line1a}.f1_9[0]`,
+  "1_country": `${line1a}.f1_10[0]`,
+  "1_zip": `${line1a}.f1_11[0]`,
+  "1b_ein": `${page1}.f1_12[0]`,
+  "1c_totalAssets": `${page1}.f1_13[0]`,
+  "1d_businessActivity": `${page1}.f1_14[0]`,
+  "1e_businessCode": `${page1}.f1_15[0]`,
+  "1f_totalPaymentsThisForm": `${page1}.Line1f_ReadOrder[0].f1_16[0]`,
+  "1g_numberOfForms": `${page1}.f1_17[0]`,
+  "1h_totalPaymentsAllForms": `${page1}.f1_18[0]`,
+  "1k_partsVIII": `${page1}.f1_19[0]`,
+  "1l_countryIncorp": `${page1}.f1_20[0]`,
+  "1m_dateIncorp": `${page1}.f1_21[0]`,
+  "1n_countriesTaxResident": `${page1}.f1_22[0]`,
+  "1o_countriesBusinessConducted": `${page1}.f1_23[0]`,
+  "4a_nameAddress": `${page1}.f1_24[0]`,
+  "4b1_usId": `${page1}.f1_25[0]`,
+  "4b2_referenceId": `${page1}.f1_26[0]`,
+  "4b3_ftin": `${page1}.f1_27[0]`,
+  "4c_principalCountry": `${page1}.f1_28[0]`,
+  "4d_citizenship": `${page1}.f1_29[0]`,
+  "4e_taxResidence": `${page1}.f1_30[0]`,
+  q38b_importCosts_yes: `${page3}.c3_3[0]`,
+  q38b_importCosts_no: `${page3}.c3_3[1]`,
+  q38c_importDocumentation_yes: `${page3}.c3_4[0]`,
+  q38c_importDocumentation_no: `${page3}.c3_4[1]`,
+  q39_csa_yes: `${page3}.c3_5[0]`,
+  q39_csa_no: `${page3}.c3_5[1]`,
+  q40a_267A_yes: `${page3}.c3_6[0]`,
+  q40a_267A_no: `${page3}.c3_6[1]`,
+  // Line 41a refers to FDDEI in this revision.
+  q41a_fdii_yes: `${page3}.c3_7[0]`,
+  q41a_fdii_no: `${page3}.c3_7[1]`,
+  q42a_safeHavenInRange_yes: `${page3}.c3_8[0]`,
+  q42a_safeHavenInRange_no: `${page3}.c3_8[1]`,
+  q42b_safeHavenOutsideRange_yes: `${page3}.c3_9[0]`,
+  q42b_safeHavenOutsideRange_no: `${page3}.c3_9[1]`,
+  q43a_coveredDebt_yes: `${page3}.c3_10[0]`,
+  q43a_coveredDebt_no: `${page3}.c3_10[1]`,
+} as const;
+
+const form5472Templates = {
+  legacy: { fileName: "f5472.pdf", fieldMap: form5472FieldMap },
+  rev2026: { fileName: "f5472-rev-2026-12.pdf", fieldMap: form5472Rev2026FieldMap },
+} as const;
+
+export function selectForm5472Template(taxYear: number) {
+  return taxYear >= 2026 ? form5472Templates.rev2026 : form5472Templates.legacy;
+}
+
+type Form5472FieldMap = ReturnType<typeof selectForm5472Template>["fieldMap"];
+
+export function form5472PartVIIQuestions(m: Form5472FieldMap) {
+  const required = [
+    ["37", m.q37_imports_yes, m.q37_imports_no],
+    ["39", m.q39_csa_yes, m.q39_csa_no],
+    ["40a", m.q40a_267A_yes, m.q40a_267A_no],
+    ["41a", m.q41a_fdii_yes, m.q41a_fdii_no],
+    ["42a", m.q42a_safeHavenInRange_yes, m.q42a_safeHavenInRange_no],
+    ["42b", m.q42b_safeHavenOutsideRange_yes, m.q42b_safeHavenOutsideRange_no],
+  ] as const;
+  const conditional: Array<readonly [line: string, yes: string, no: string]> = [
+    ["38a", m.q38a_customsValue_yes, m.q38a_customsValue_no],
+  ];
+  if ("q38b_importCosts_yes" in m) {
+    conditional.push(["38b", m.q38b_importCosts_yes, m.q38b_importCosts_no]);
+  }
+  conditional.push(["38c", m.q38c_importDocumentation_yes, m.q38c_importDocumentation_no]);
+  return { required, conditional };
+}
+
+export function form5472CoveredDebtFields(m: Form5472FieldMap) {
+  return [m.q43a_coveredDebt_yes, m.q43a_coveredDebt_no, m["43b1_debtTransactions"], m["43b2_relatedPartyDebt"]];
+}
 
 export const form1120_2018FieldMap = {
   taxYearBeginning: "topmostSubform[0].Page1[0].Headpage1[0].f1_1[0]",

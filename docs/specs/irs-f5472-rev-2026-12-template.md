@@ -1,6 +1,8 @@
-# Spec (queued) — support IRS Form 5472 Rev. December 2026 in the generator
+# Spec — support IRS Form 5472 Rev. December 2026 in the generator
 
-Status: QUEUED until the `w4-intake` lane (fix/w4-intake, uncommitted edits to src/lib/pdf/generatePackage.ts, packageInput.ts, preflight.ts) lands on main. Owner said "fix all" 2026-12-13. Filing system — Opus + Astra review required; do not touch the signing system.
+Status on 2026-12-13. Implemented locally on the merged Wave 4 intake base (`a7e013f`). Round 2 clarified that line 37 No leaves 38a, 38b and 38c blank. The revision uses the intake address components and keeps inline suite text in the street field. Opus and Astra review is pending.
+
+Release dependencies. Include the supplied `public/forms/f5472-rev-2026-12.pdf` in the integration commit. Full-year TY2026 packages still require a TY2026 Form 1120 template and field map. TY2026 generation tests use the existing Form 1120 short-year exception.
 
 ## Rule
 - Tax years <= 2025: keep `public/forms/f5472.pdf` (Rev. December 2023) exactly as today. Zero change to any current order's output.
