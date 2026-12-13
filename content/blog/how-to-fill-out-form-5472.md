@@ -2,7 +2,7 @@
 title: "Form 5472: How to Fill It Out Part by Part"
 description: "A part-by-part walkthrough of Form 5472 and the pro forma 1120 — which boxes to complete, which to skip, and the errors that trigger the $25,000 penalty."
 date: 2026-08-15
-updated: 2026-12-12
+updated: 2026-12-13
 author: "Form5472 Prep"
 tags: ["form-5472", "filing-guide", "diy", "pro-forma-1120", "foreign-owned-llc"]
 draft: false
@@ -22,7 +22,7 @@ Gather these first. Missing any one of them will stall you halfway through:
 
 1. **The LLC's EIN** — not your personal tax number. If you do not have one, see [getting an EIN without an SSN](/blog/ein-for-foreign-owned-llc-without-ssn).
 2. **The LLC's legal name and formation date**, exactly as on the state filing.
-3. **The LLC's US address** — usually the registered agent address.
+3. **The LLC's address.** Use the principal office or place of business on the pro forma Form 1120 and Form 5472 Part I, line 1a. That's where the LLC is actually run, which can be outside the US. Spell out the country name and use an address that can receive IRS mail. Leave the state registered agent's address off the forms. ([IRS Form 1120 instructions](https://www.irs.gov/instructions/i1120))
 4. **Total assets at year end**, in US dollars.
 5. **Your own full legal name, foreign address, and country of citizenship/residence.**
 6. **Your Foreign Taxpayer Identifying Number (FTIN)** — your home country's tax ID, or "None" or "N/A" if your country does not issue one, plus a reference ID when you have no US identifying number. Details in our [FTIN and reference ID guide](/blog/form-5472-ftin-reference-id-foreign-address).
@@ -52,7 +52,7 @@ Part I describes **the LLC**, not you. Putting the owner's name here is one of t
 
 | Line | What goes there |
 |---|---|
-| **1a** | The LLC's legal name and US address |
+| **1a** | The LLC's legal name and principal office or place of business address |
 | **1b** | The LLC's EIN |
 | **1c** | Total assets at year end, US dollars |
 | **1d / 1e** | Principal business activity description and code |

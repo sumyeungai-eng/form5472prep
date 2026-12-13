@@ -3,7 +3,7 @@ title: "Missed the Form 5472 Deadline? What to Do Now"
 seoTitle: "Missed the Form 5472 Deadline?"
 description: "Missed the 2025 Form 5472 deadline? File late now. Express ({{price.express}}) has your package ready to check and sign in under 3 days."
 date: 2026-10-13
-updated: 2026-10-24
+updated: 2026-12-13
 author: "Form5472 Prep"
 tags: ["form-5472", "late-filing", "deadline", "form-7004", "foreign-owned-llc"]
 draft: false
@@ -67,7 +67,7 @@ Everything up to the signature runs on our clock; everything after begins with y
 
 Four things let the intake be answered in one sitting:
 
-- **The LLC's EIN**, exactly as issued, plus the legal name, US address, state and formation date. If the EIN is pending, say so rather than guessing.
+- **The LLC's EIN**, exactly as issued, plus the legal name, state and formation date. If the EIN is pending, say so rather than guessing. Use the address of the LLC's principal office or place of business. It can be abroad. Spell out the country name and use an address that can receive IRS mail. Leave the state registered agent's address off the forms. ([IRS Form 1120 instructions](https://www.irs.gov/instructions/i1120))
 - **Owner details** — full legal name, address, country of residence and the foreign tax ID (FTIN), if any.
 - **The 2025 related-party transaction totals**: money in, money out, loans either way, and any sales or services between owner and LLC. Year totals, not a transaction list.
 - **Year-end total assets** at 31 December 2025, the figure for item E of the pro forma Form 1120 — the current form and instructions sit on the [IRS Form 5472 page](https://www.irs.gov/forms-pubs/about-form-5472).

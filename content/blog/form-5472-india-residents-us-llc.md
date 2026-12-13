@@ -2,7 +2,7 @@
 title: "Form 5472 for India Residents With a US LLC"
 description: "Form 5472 for India residents covers the US LLC filing package, PAN-as-FTIN rules, and which owner transactions to report."
 date: 2026-05-28
-updated: 2026-09-29
+updated: 2026-12-13
 author: "Form5472 Prep"
 tags: ["form-5472", "india-residents", "foreign-owned-llc", "disregarded-entity"]
 readingMinutes: 8
@@ -131,7 +131,9 @@ Most India-based LLC owners who simply didn't know about the requirement can pre
 
 **Do I need a US address to file Form 5472?**
 
-No. Your Indian address goes on Form 5472 Part II as the foreign shareholder's address. The LLC's registered agent address in the US goes on the Form 1120 cover. You don't need a personal US address.
+No. Your Indian address goes on Form 5472 Part II as the foreign shareholder's address.
+
+Use the LLC's principal office or place of business on the pro forma Form 1120 and Form 5472 Part I, line 1a. That's where the LLC is actually run, which can be outside the US. Spell out the country name and use an address that can receive IRS mail. Leave the state registered agent's address off the forms. ([IRS Form 1120 instructions](https://www.irs.gov/instructions/i1120))
 
 **My LLC is registered in Delaware but I've never set foot in the US. Do I still need to file?**
 
