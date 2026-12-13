@@ -872,7 +872,7 @@
           "2": "Form 5472 + pro forma 1120 prepared",
           "3": "IRS Ogden fax delivery + timestamped receipt",
           "4": "Filing confirmation",
-          "5": "Reasonable-cause statement for late filings",
+          "5": "Reasonable-cause statement for each missed year without an IRS penalty notice",
           "6": "Next-year filing reminder (second week of January)",
           "7": "Email support"
         }
@@ -887,7 +887,7 @@
           "2": "Form 5472 + pro forma 1120 prepared",
           "3": "IRS Ogden fax delivery + timestamped receipt",
           "4": "Filing confirmation",
-          "5": "Reasonable-cause statement for late filings",
+          "5": "Reasonable-cause statement for each missed year without an IRS penalty notice",
           "6": "Next-year filing reminder (second week of January)",
           "7": "Priority email support"
         }

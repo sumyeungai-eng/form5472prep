@@ -28,13 +28,13 @@ export function FilingDetails({ filing }: { filing: ReviewStepFiling }) {
       {filing.extensionFiled === "not_sure" ? (
         <Row
           label={w("Late filing")}
-          value={w("Pending — we'll confirm your extension before filing")}
+          value={w("Pending. We'll confirm your extension before filing.")}
           muted
         />
       ) : (
         <Row
           label={w("Late filing")}
-          value={filing.isDiirsp ? w("Yes — reasonable-cause statement included") : w("No")}
+          value={filing.isDiirsp ? w("Yes. Reasonable-cause statement included.") : w("No")}
         />
       )}
       {filing.isDiirsp && (
@@ -82,7 +82,7 @@ function reasonableCauseSummary(filing: ReviewStepFiling, w: (copy: string) => s
     .map((y) => y.taxYear)
     .sort((a, b) => a - b);
   if (answered.length > 0) {
-    return w(`Answered for ${answered.join(", ")} — we write a statement for each late year`);
+    return w(`Answered for ${answered.join(", ")}.`);
   }
   const legacy = filing.reasonableCauseNarrative;
   if (legacy) return `${legacy.slice(0, 80)}${legacy.length > 80 ? "…" : ""}`;

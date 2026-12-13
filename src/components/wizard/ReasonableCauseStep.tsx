@@ -144,8 +144,8 @@ export function ReasonableCauseStep({
     <div className="space-y-5">
       <div>
         <h2 className="text-xl font-semibold">{w("Reasonable cause statement")}</h2>
-        <p className="text-sm text-slate-500 mt-1">
-          {w("This return is being filed after its due date, so the IRS needs a short explanation. Pick the reason that fits best, or choose “Other” and write your own.")}</p>
+        <p className="text-sm text-slate-700 mt-1">{w("Pick a reason for each missed year, or choose “Other” to write your own.")}</p>
+        <p className="text-sm text-slate-500 mt-2">{w("The statement asks the IRS for penalty relief; the IRS decides. The IRS Delinquent International Information Return Submission Procedures (DIIRSP) apply only if the IRS hasn't contacted you about these returns and you aren't under IRS civil examination or criminal investigation. We cover years without an IRS penalty notice, not notice responses, appeals or penalty negotiations. If our preparation error causes a penalty, we handle the IRS response at no charge.")}</p>
       </div>
 
       <div className="space-y-4">

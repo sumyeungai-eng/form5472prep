@@ -1736,7 +1736,7 @@ export function YearsStep({
     isExtensionValid(latestSelectedYear, shortYearDate, extensionFacts);
   // "Yes" + a date after the original deadline: the 7004 itself was late, so
   // it bought nothing. Shown as an amber explainer, not a blocking error —
-  // the answer is still savable and the RCS path protects them.
+  // the answer is still savable.
   const extensionSentLate =
     showExtensionSection &&
     extensionFiled === "yes" &&
@@ -1762,7 +1762,7 @@ export function YearsStep({
   // "I'm not sure" defers ONLY the latest year's determination — that rule
   // lives inside isYearDelinquent, which already returned false for the
   // unclear year above. Earlier bundle years that no Form 7004 could rescue
-  // stay in lateYears, so their reasonable-cause protection is never dropped.
+  // stay in lateYears, so they still get the late-filing notice.
   const wouldBeDiirsp = lateYears.length > 0;
 
   // ── Determination shown to the customer (plain language) ─────────────────
@@ -1779,15 +1779,16 @@ export function YearsStep({
           isFinalReturn ? dissolvedAt : null,
           determinationYear === latestSelectedYear ? extensionFacts : null,
         );
+  const lateYearMessage = "The filing deadline has passed. We include a reasonable-cause statement for each missed year without an IRS penalty notice.";
   const determinationSentence =
     determinationDueMs === null
       ? null
       : extensionIsUnclear
         ? lateYears.length > 0
-          ? `We'll confirm your extension status for ${latestSelectedYear} by email before anything is filed. The earlier year${lateYears.length > 1 ? "s" : ""} ${lateYears.join(", ")} ${lateYears.length > 1 ? "are" : "is"} being filed after ${lateYears.length > 1 ? "their due dates" : "its due date"}, so a reasonable-cause statement is included for ${lateYears.length > 1 ? "them" : "it"}.`
-          : "We'll confirm your extension status by email before anything is filed — you can continue for now."
+          ? `We'll confirm your extension status for ${latestSelectedYear} by email before filing. The earlier year${lateYears.length > 1 ? "s" : ""} ${lateYears.join(", ")} ${lateYears.length > 1 ? "are" : "is"} late. We include a reasonable-cause statement for each missed year without an IRS penalty notice.`
+          : "We'll confirm your extension by email before filing. You can continue now. We include a reasonable-cause statement for each missed year without an IRS penalty notice."
         : lateYears.length > 0
-            ? "This return is being filed after its due date. We include a reasonable-cause statement explaining why."
+            ? lateYearMessage
           : extensionIsValid
             ? `We've recorded this as a timely filing under your Form 7004 extension, due ${formatDueDate(determinationDueMs)}.`
             : `Your filing deadline is ${formatDueDate(determinationDueMs)} — this return is on time.`;
@@ -1886,7 +1887,7 @@ export function YearsStep({
       <div>
         <h2 className="text-xl font-semibold">{w("Tax years to file")}</h2>
         <p className="text-sm text-slate-500 mt-1">
-          {w("Pick every tax year you want to file for. If any year is being filed after its due date, we'll help you write a short reasonable-cause statement explaining why — it's what protects you from the $25,000 penalty.")}</p>
+          {w("Select every tax year you want to file. One package covers all selected years, with a Form 5472 and pro forma 1120 for each year.")}</p>
       </div>
       <input type="hidden" {...register("taxYears", { valueAsNumber: false })} />
       {noFilableYearYet && (
@@ -2100,7 +2101,7 @@ export function YearsStep({
                   customer on a fact they can't change. */}
               {extensionSentLate && originalDueMs !== null && (
                 <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
-                    {w("This return is being filed after its due date. We include a reasonable-cause statement explaining why.")}</div>
+                    {w(lateYearMessage)}</div>
               )}
               <Field label={w("How did you send it? (optional)")}>
                 <Select
@@ -2189,7 +2190,7 @@ export function YearsStep({
         )}
         {wouldBeDiirsp && (
           <p className="text-xs text-accent mt-2">
-              {w("This return is being filed after its due date. We include a reasonable-cause statement explaining why.")}</p>
+              {w(lateYearMessage)}</p>
         )}
       </div>
       <div className="flex justify-between">

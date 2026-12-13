@@ -60,7 +60,7 @@ const SHARED_FEATURES = [
   "Form 5472 + pro forma 1120 prepared",
   "IRS Ogden fax delivery + timestamped receipt",
   "Filing confirmation",
-  "Reasonable-cause statement for late filings",
+  "Reasonable-cause statement for each missed year without an IRS penalty notice",
   "Next-year filing reminder (second week of January)",
 ];
 
