@@ -3,7 +3,7 @@ import type Stripe from "stripe";
 import { prisma } from "@/lib/prisma";
 import { partnerTotalPriceCents, promoDiscountCents, totalPriceCents } from "@/lib/pricing";
 import { legacySelect, legacyWhere, insertBackfillTasks, type BackfillTask } from "./legacy";
-import { applicationType, FILING_TASKS, isPaidCheckout, paymentAlert, paymentReference, paymentTask } from "./tasks";
+import { applicationType, FILING_TASKS, insertFilingPaymentTasks, isPaidCheckout, paymentAlert, paymentReference, paymentTask, validatedCheckoutEmail } from "./tasks";
 
 export const PAYMENT_TRANSACTION_OPTIONS = { maxWait: 8_000, timeout: 10_000 };
 const PAYABLE_STATUSES: ("RECEIVED" | "PAYMENT_PENDING")[] = ["RECEIVED", "PAYMENT_PENDING"];
@@ -96,7 +96,7 @@ export async function recordCheckoutPayment(input: {
       where,
       select: {
         stripePaymentId: true, stripeSessionId: true, paidAt: true, tier: true, taxYears: true,
-        partnerId: true, funnelSource: true, linkedToFilingId: true,
+        funnelSource: true, linkedToFilingId: true,
       },
     });
     if (filing?.stripePaymentId === paymentRef) return finish(tx, false, [], filingId);
@@ -126,27 +126,25 @@ export async function recordCheckoutPayment(input: {
     }
     const promoted = await tx.filing.updateMany({ where: { ...where, status: "DRAFT" }, data: { status: "PAID" } });
 
-    const stripeEmail = session.customer_details?.email?.trim().toLowerCase();
-    if (!session.metadata?.userId && stripeEmail) {
-      // The payment claim holds the filing row lock. Read the current owner
-      // after the claim in case the filing was bound while checkout was open.
-      const current = await tx.filing.findUnique({ where, select: { userId: true } });
-      if (current?.userId === null) {
-        const user = await tx.user.upsert({
-          where: { email: stripeEmail },
-          update: {},
-          create: { email: stripeEmail },
-        });
-        await tx.filing.updateMany({ where: { ...where, userId: null }, data: { userId: user.id } });
-      }
+    const stripeEmail = validatedCheckoutEmail(session);
+    // The payment claim holds the filing row lock. Read the account and
+    // partner together in case either changed while checkout was open.
+    const ownerSelect = { userId: true, partnerId: true, user: { select: { email: true } } } as const;
+    let owner = await tx.filing.findUnique({ where, select: ownerSelect });
+    if (owner?.userId === null && !owner.partnerId && !session.metadata?.userId && stripeEmail) {
+      const user = await tx.user.upsert({
+        where: { email: stripeEmail },
+        update: {},
+        create: { email: stripeEmail },
+      });
+      await tx.filing.updateMany({ where: { ...where, userId: null }, data: { userId: user.id } });
+      owner = await tx.filing.findUnique({ where, select: ownerSelect });
     }
 
-    const owner = await tx.filing.findUnique({
-      where, select: { userId: true, partnerId: true, user: { select: { email: true } } },
-    });
+    const partnerId = owner?.partnerId ?? null;
     const mail = { ...details, recipientUserId: owner?.userId ?? null, recipientEmail: owner?.user?.email ?? null };
     const alerts = [];
-    if (filing.partnerId && session.amount_total != null) {
+    if (partnerId && session.amount_total != null) {
       const yearCount = filing.taxYears.length || 1;
       const retail = totalPriceCents(filing.tier, yearCount);
       const expected = Math.min(
@@ -163,15 +161,15 @@ export async function recordCheckoutPayment(input: {
     // Both recovery entry points check the same effects under the claim lock.
     if (legacySince || (!promoted.count && paymentRef.startsWith("nopay:"))) {
       const current = await tx.filing.findUniqueOrThrow({ where, select: legacySelect });
-      const enqueued = await insertBackfillTasks(tx, current, paymentRef, mail, alerts);
+      const enqueued = await insertBackfillTasks(tx, current, paymentRef, mail, { alerts, stripeEmail });
       return { claimed: true, filingId, tasksEnqueued: enqueued.length, enqueued };
     }
 
-    const tasks = FILING_TASKS.map((task) => paymentTask(paymentRef, subject, task, {
-      ...details, live: session.livemode,
-      ...(task.endsWith("_email") ? { ...mail, partnerId: owner?.partnerId ?? null } : {}),
-    }));
-    return finish(tx, true, [...tasks, ...alerts], filingId);
+    const enqueued = await insertFilingPaymentTasks(tx, paymentRef, {
+      filingId, partnerId, kinds: FILING_TASKS,
+      mail: { ...mail, live: session.livemode }, alerts, stripeEmail,
+    });
+    return { claimed: true, filingId, tasksEnqueued: enqueued.length };
   }, PAYMENT_TRANSACTION_OPTIONS);
 
   function recordUnmatched() {

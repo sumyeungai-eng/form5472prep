@@ -202,6 +202,7 @@ export function filingToPackageInput(filing: PackageFilingRow): PackageInput {
     llcBusinessActivity: requiredString(filing.llcBusinessActivity),
     llcBusinessCode: requiredString(filing.llcBusinessCode),
     ownerName: requiredString(filing.ownerName),
+    ownerNameParts: draft.ownerNameParts,
     ownerAddress: requiredString(filing.ownerAddress),
     ownerAddressStreet: filing.ownerAddressStreet,
     ownerAddressCity: filing.ownerAddressCity,

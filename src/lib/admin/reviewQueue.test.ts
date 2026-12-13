@@ -18,7 +18,11 @@ it("shows intake findings and the typed drafts on paid items without a package",
     packageMissing: true,
     warnings: expect.arrayContaining(["taxYears", "dissolvedAt", "extensionTransmittedAt"]),
   });
-  expect(reviewQueueIntake({ ...filing, generatedPdfKey: "package.pdf" })).toBeNull();
+  expect(reviewQueueIntake({ ...filing, generatedPdfKey: "package.pdf" })).toMatchObject({
+    customerDraft: {},
+    packageMissing: false,
+    warnings: expect.arrayContaining(["taxYears", "dissolvedAt", "extensionTransmittedAt"]),
+  });
   expect(reviewQueueIntake({ ...filing, llcMemberCount: 3 })?.warnings).toContain(
     "LLC member count: 3. This package requires a single-member LLC.",
   );
@@ -30,7 +34,7 @@ it("shows intake findings and the typed drafts on paid items without a package",
   expect(reviewQueueIntake(truncated)?.warnings).toContain(warning);
   expect(reviewQueueIntake({ ...truncated, status: "PDF_GENERATED", generatedPdfKey: "package.pdf" })).toMatchObject({
     packageMissing: false,
-    warnings: [warning],
+    warnings: expect.arrayContaining([warning, "taxYears"]),
   });
 });
 

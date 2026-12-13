@@ -1,6 +1,6 @@
 import { preparePreviousCheckout } from "@/lib/checkoutSessions";
 import { NextResponse } from "next/server";
-import { getOwnedFiling, bindFilingToEmail, FilingAccessLostError, partnerOwnsFiling } from "@/lib/session";
+import { getOwnedFiling, partnerOwnsFiling } from "@/lib/session";
 import { getCurrentPartner } from "@/lib/partner/auth";
 import { prisma } from "@/lib/prisma";
 import { stripe } from "@/lib/stripe";
@@ -112,28 +112,37 @@ export async function POST(req: Request) {
     }
   }
 
-  // Use Stripe's email check before binding a typed retail address.
+  // Only an unbound draft can adopt the validated Stripe email.
   const stripeEmail = checkoutEmailSchema.safeParse(payingPartner?.email ?? typedEmail);
-  const receiptEmail = payingPartner?.email ?? (stripeEmail.success ? stripeEmail.data : undefined);
-  let userId = filing.userId;
-  // Without email binding, recheck ownership before creating the Stripe session.
-  if (!receiptEmail && !(await getOwnedFiling(filing.id))) {
+  let current = await getOwnedFiling(filing.id);
+  if (!current || current.partnerId !== filing.partnerId) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
-  try {
-    if (receiptEmail) {
-      // A partner's existing client stays bound to the filing.
-      const existing = payingPartner && userId
-        ? await prisma.user.findUnique({ where: { id: userId } })
-        : null;
-      const user = existing ?? await bindFilingToEmail(filing.id, receiptEmail);
+  if (current.status !== "DRAFT") {
+    return NextResponse.json({ error: "Already paid" }, { status: 409 });
+  }
+  let userId = current.userId;
+  if (!userId && stripeEmail.success) {
+    const user = await prisma.user.upsert({
+      where: { email: stripeEmail.data }, update: {}, create: { email: stripeEmail.data },
+    });
+    const bound = await prisma.filing.updateMany({
+      where: { id: current.id, status: "DRAFT", userId: null, sessionId: current.sessionId, partnerId: current.partnerId },
+      data: { userId: user.id },
+    });
+    if (bound.count) {
       userId = user.id;
+    } else {
+      // Save for later or another checkout may have bound the draft in the meantime.
+      current = await getOwnedFiling(filing.id);
+      if (!current || current.partnerId !== filing.partnerId) {
+        return NextResponse.json({ error: "Not found" }, { status: 404 });
+      }
+      if (current.status !== "DRAFT") {
+        return NextResponse.json({ error: "Already paid" }, { status: 409 });
+      }
+      userId = current.userId;
     }
-  } catch (err) {
-    if (err instanceof FilingAccessLostError) {
-      return NextResponse.json({ error: "Not found" }, { status: 404 });
-    }
-    throw err;
   }
 
   // ─── Admin-only $0 test path ───

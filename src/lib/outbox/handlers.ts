@@ -1,4 +1,5 @@
 import type { Prisma } from "@prisma/client";
+import { missingPackageRequiredFields } from "@/lib/admin/filingActions";
 import { sendMetaPurchase } from "@/lib/analytics/metaServer";
 import { apnsConfigured, sendAdminPush } from "@/lib/apns";
 import { notifyApplicationPaid } from "@/lib/applicationNotifications";
@@ -16,19 +17,19 @@ import {
 import { runPreflight } from "@/lib/pdf/preflight";
 import { resolveTier, tierLabel } from "@/lib/pricing";
 import { prisma } from "@/lib/prisma";
-import { effectiveDueDateUtc, extensionUnclear, formatDueDate } from "@/lib/schemas";
+import { checkoutEmailSchema, effectiveDueDateUtc, extensionUnclear, formatDueDate } from "@/lib/schemas";
 import { del, putPdf } from "@/lib/storage";
 import { stripe } from "@/lib/stripe";
 import { supersedeDraftsFor } from "@/lib/supersedeDrafts";
 import { deliverOrderAlert, sendAdminTelegram } from "@/lib/telegram";
-import { formatUsd } from "@/lib/utils";
+import { formatPaymentAmount, formatUsd } from "@/lib/utils";
 import { withinDeadline } from "./deadline";
 import { ownsLease, TaskError, type LeasedTask } from "./lease";
 import { paymentAlert, paymentMail, taskKey, type AlertCode, type ApplicationType, type PaymentMail } from "./tasks";
 import { withOutboxWrite } from "./write";
 
 type Clock = () => Date;
-type TaskOutcome = { runAfter: Date } | { skipped: "superseded" } | { completed: number } | void;
+type TaskOutcome = { runAfter: Date; pdfConflict?: true } | { skipped: "superseded" } | { completed: number } | void;
 const generationFindings = {
   PDF_MISSING_FORMATION_DATE: "Enter the LLC formation date before generating the package.",
   PDF_MISSING_FIELDS: "Complete the required filing fields before generating the package.",
@@ -36,7 +37,7 @@ const generationFindings = {
   PDF_SIGNER_TITLE: "Review the signer title and Form 1120 layout.",
   PDF_INPUT_NEEDS_REVIEW: "Review the ownership and transaction details before generating the package.",
 };
-const retryFreshInputs = (now: Clock) => ({ runAfter: new Date(now().getTime() + 1_000) });
+const retryFreshInputs = (now: Clock) => ({ runAfter: new Date(now().getTime() + 1_000), pdfConflict: true as const });
 const missingSubject = () => new TaskError("subject_missing");
 const adminPath = (task: LeasedTask) => task.filingId
   ? `/admin/filings/${encodeURIComponent(task.filingId)}`
@@ -109,13 +110,10 @@ async function generateFilingPdf(
   if (!filing.llcDateIncorporated) {
     return completeWithGenerationFinding(task, filingId, now, signal, remainingMs, expect, "PDF_MISSING_FORMATION_DATE");
   }
-  if (!(filing.llcName && filing.llcEin && filing.llcAddress && filing.llcCity &&
-      filing.llcState && filing.llcZip && filing.taxYears.length > 0 &&
-      filing.llcBusinessActivity && filing.llcBusinessCode && filing.ownerName &&
-      filing.ownerAddress && filing.ownerCountryCitizenship &&
-      filing.ownerCountryTaxResidence && filing.ownerCountryBusiness &&
-      (filing.ownerFtin || filing.ownerHasFtin === false))) {
-    return completeWithGenerationFinding(task, filingId, now, signal, remainingMs, expect, "PDF_MISSING_FIELDS");
+  const fields = missingPackageRequiredFields(filing);
+  if (fields.length) {
+    return completeWithGenerationFinding(task, filingId, now, signal, remainingMs, expect, "PDF_MISSING_FIELDS",
+      `Complete the following fields before generating the package: ${fields.join(", ")}.`);
   }
 
   let generated;
@@ -193,8 +191,9 @@ async function completeWithGenerationFinding(
   remainingMs: () => number,
   expect: Prisma.FilingWhereInput,
   finding: keyof typeof generationFindings,
+  message = generationFindings[finding],
 ): Promise<TaskOutcome> {
-  const preflight = { ok: false, failures: [{ id: finding, message: generationFindings[finding] }], warnings: [] };
+  const preflight = { ok: false, failures: [{ id: finding, message }], warnings: [] };
   return withOutboxWrite(async (tx, signal) => {
     // Commit the staff finding, its alert and DONE together under the lease.
     const checkedAt = now();
@@ -231,7 +230,7 @@ async function completeWithGenerationFinding(
 
 async function completeWithMailFinding(
   task: LeasedTask, now: Clock, signal: AbortSignal, remainingMs: () => number,
-  finding: "mail_recipient_changed" | "mail_recipient_missing",
+  finding: "mail_recipient_changed" | "mail_recipient_missing" | "mail_no_valid_email" | "mail_partner_email_invalid",
 ): Promise<{ completed: number }> {
   return withOutboxWrite(async (tx, signal) => {
     signal.throwIfAborted();
@@ -265,12 +264,17 @@ async function runFilingNotification(
   const payload = readPayload(task);
   const amountPaidCents = Number(payload.amountCents ?? 0);
   const mail = paymentMail(payload);
+  const partnerId = typeof payload.partnerId === "string" ? payload.partnerId : null;
   if (task.kind.endsWith("_email")) {
-    if (!mail || (task.kind !== "filing.admin_new_order_email" && (!mail.recipientUserId || !mail.recipientEmail))) {
+    if (!mail || (task.kind !== "filing.admin_new_order_email" && (!mail.recipientUserId || mail.recipientEmail === null))) {
       return completeWithMailFinding(task, now, signal, remainingMs, "mail_recipient_missing");
     }
+    if (!partnerId && task.kind !== "filing.admin_new_order_email") {
+      const recipient = checkoutEmailSchema.safeParse(mail.recipientEmail);
+      if (!recipient.success) return completeWithMailFinding(task, now, signal, remainingMs, "mail_no_valid_email");
+      mail.recipientEmail = recipient.data;
+    }
   }
-  const partnerId = typeof payload.partnerId === "string" ? payload.partnerId : null;
 
   switch (task.kind) {
     case "meta.purchase":
@@ -294,10 +298,13 @@ async function runFilingNotification(
       return;
     case "filing.magic_link_email": {
       if (!mail?.recipientUserId || !mail.recipientEmail) throw missingSubject();
+      if (!matchesSavedEmail(user, mail)) {
+        return completeWithMailFinding(task, now, signal, remainingMs, "mail_recipient_changed");
+      }
       const link = `${makeMagicLink(mail.recipientUserId)}?next=${encodeURIComponent(`/filings/${filingId}`)}`;
       const label = filing.llcName ?? `tax year ${filing.taxYears.join(", ")}`;
       const sent = await sendMagicLinkEmail(mail.recipientEmail, link, label, undefined, filingId, user?.locale, {
-        idempotencyKey: task.dedupeKey, signal, expectedRecipient: { userId: mail.recipientUserId, partnerId },
+        idempotencyKey: task.dedupeKey, signal, expectedRecipient: { userId: mail.recipientUserId, partnerId, checkSavedEmail: true },
       });
       if (sent?.recipientChanged === true) return completeWithMailFinding(task, now, signal, remainingMs, "mail_recipient_changed");
       return;
@@ -328,18 +335,65 @@ async function runFilingNotification(
         });
         return;
       }
-      return sendConfirmation(task, filing, mail, partnerId, pdf?.result as Prisma.JsonObject | null, now, signal, remainingMs);
+      return sendConfirmation(task, filing, mail, partnerId, payload.receiptOnly === true,
+        pdf?.result as Prisma.JsonObject | null, now, signal, remainingMs);
   }
 }
 
 const notificationRelations = { user: true, partner: { select: partnerBrandFields } } as const;
 type FilingForNotification = Prisma.FilingGetPayload<{ include: typeof notificationRelations }>;
+function matchesSavedEmail(user: { id: string; email: string } | null, mail: PaymentMail): boolean {
+  const saved = checkoutEmailSchema.safeParse(user?.email);
+  return user?.id === mail.recipientUserId && saved.success &&
+    saved.data.toLowerCase() === mail.recipientEmail?.trim().toLowerCase();
+}
+
+async function sendReceiptOnly(
+  task: LeasedTask, filingId: string, mail: PaymentMail & { recipientUserId: string; recipientEmail: string },
+  now: Clock, signal: AbortSignal, remainingMs: () => number, checkSavedEmail = false,
+): Promise<TaskOutcome> {
+  const amount = formatPaymentAmount(mail.amountCents, mail.currency);
+  const message = `We received your payment of ${amount} for your Form 5472 order. Our team will be in touch.`;
+  const sent = await sendEmail({
+    to: mail.recipientEmail, subject: "Form 5472 order confirmed", text: message, html: `<p>${message}</p>`, signal,
+    log: { kind: "order_confirmation", filingId, idempotencyKey: task.dedupeKey },
+    expectedRecipient: { userId: mail.recipientUserId, partnerId: null, ...(checkSavedEmail ? { checkSavedEmail } : {}) },
+  });
+  if (sent?.recipientChanged === true) return completeWithMailFinding(task, now, signal, remainingMs, "mail_recipient_changed");
+}
+
 async function sendConfirmation(
-  task: LeasedTask, filing: FilingForNotification, mail: PaymentMail, partnerId: string | null,
+  task: LeasedTask, filing: FilingForNotification, mail: PaymentMail, partnerId: string | null, receiptOnly: boolean,
   packageResult: Prisma.JsonObject | null,
   now: Clock, signal: AbortSignal, remainingMs: () => number,
 ): Promise<TaskOutcome> {
-  if (!mail.recipientUserId || !mail.recipientEmail) throw missingSubject();
+  if (!mail.recipientUserId || mail.recipientEmail === null) throw missingSubject();
+  const recipient = { ...mail, recipientUserId: mail.recipientUserId, recipientEmail: mail.recipientEmail };
+  if (!partnerId && receiptOnly) {
+    return sendReceiptOnly(task, filing.id, recipient, now, signal, remainingMs);
+  }
+  const receiptAfterChange = async (user: { id: string; email: string } | null) => {
+    const saved = checkoutEmailSchema.safeParse(user?.email);
+    if (user?.id !== recipient.recipientUserId || !saved.success) {
+      return completeWithMailFinding(task, now, signal, remainingMs, "mail_recipient_changed");
+    }
+    // Record the downgrade before sending so a retry that skips already sent mail preserves the alert.
+    const alert = paymentAlert(task.paymentRef, { filingId: filing.id }, "mail_recipient_changed", {
+      taskId: task.id, receiptOnly: true,
+    });
+    const leased = await withOutboxWrite(async (tx) => {
+      const updated = await tx.outboxTask.updateMany({ where: ownsLease(task, now()), data: { updatedAt: now() } });
+      if (updated.count) {
+        await tx.outboxTask.createMany({
+          data: [{ ...alert, dedupeKey: `${alert.dedupeKey}:${task.id}:receipt-only` }], skipDuplicates: true,
+        });
+      }
+      return updated.count;
+    }, signal, remainingMs);
+    if (!leased) return { completed: 0 };
+    return sendReceiptOnly(task, filing.id, { ...recipient, recipientEmail: saved.data }, now, signal, remainingMs, true);
+  };
+  if (!partnerId && !matchesSavedEmail(filing.user, mail)) return receiptAfterChange(filing.user);
   let receiptUrl: string | null = null;
   if (task.paymentRef.startsWith("pi_")) {
     signal.throwIfAborted();
@@ -358,6 +412,11 @@ async function sendConfirmation(
   }
 
   signal.throwIfAborted();
+  const current = partnerId ? filing : await prisma.filing.findUnique({
+    where: { id: filing.id }, select: { user: { select: { id: true, email: true } } },
+  });
+  const matchesSaved = matchesSavedEmail(current?.user ?? null, mail);
+  if (!partnerId && !matchesSaved) return receiptAfterChange(current?.user ?? null);
   const maxYear = filing.taxYears.length ? Math.max(...filing.taxYears) : null;
   const dissolvedAt = filing.isFinalReturn ? filing.dissolvedAt : null;
   const extension = { filed: filing.extensionFiled, transmittedAt: filing.extensionTransmittedAt };
@@ -369,10 +428,10 @@ async function sendConfirmation(
   const sent = await sendOrderConfirmationEmail({
     idempotencyKey: task.dedupeKey,
     locale: filing.user?.locale, email: mail.recipientEmail, filingId: filing.id, partnerId, signal,
-    expectedRecipient: { userId: mail.recipientUserId, partnerId },
+    expectedRecipient: { userId: mail.recipientUserId, partnerId, checkSavedEmail: matchesSaved },
     llcName: filing.llcName, taxYears: filing.taxYears, tier: resolveTier(filing.tier).tier,
     amountPaidCents: mail.amountCents, currency: mail.currency, faxService: filing.faxService,
-    portalLink: makeMagicLink(mail.recipientUserId),
+    portalLink: matchesSaved ? makeMagicLink(mail.recipientUserId) : `${env.appUrl}/partner`,
     packageGenerated,
     receiptUrl, funnelSource: filing.funnelSource, isFinalReturn: filing.isFinalReturn,
     dueDateText: maxYear == null ? null : formatDueDate(effectiveDueDateUtc(maxYear, dissolvedAt, extension)),
@@ -380,6 +439,7 @@ async function sendConfirmation(
     extensionUnclear: maxYear != null && extensionUnclear(extension, maxYear, dissolvedAt),
     brand: brandForPartner(filing.partner) ?? undefined,
   });
+  if (sent?.partnerEmailInvalid === true) return completeWithMailFinding(task, now, signal, remainingMs, "mail_partner_email_invalid");
   if (sent?.recipientChanged === true) return completeWithMailFinding(task, now, signal, remainingMs, "mail_recipient_changed");
 }
 
@@ -408,8 +468,11 @@ const alertSubjects: Record<Exclude<AlertCode, "outbox_attention">, string> = {
   paid_unexpected_status: "Application paid after a staff status change",
   outbox_task_failed: "Post-payment task needs staff attention",
   pdf_generation_needs_review: "PDF generation needs staff review",
-  mail_recipient_changed: "Post-payment email held after the order owner changed",
+  mail_recipient_changed: "Held: the order's owner or saved email changed before sending",
   mail_recipient_missing: "Post-payment email needs a recorded recipient",
+  mail_checkout_email_used: "saved email invalid; receipt sent to the checkout email without a sign-in link; correct the account email, then resend the sign-in link",
+  mail_no_valid_email: "No valid email address available for post-payment emails",
+  mail_partner_email_invalid: "Held: the partner email is invalid",
 };
 
 async function sendAlert(task: LeasedTask, now: Clock, signal: AbortSignal, remainingMs: () => number) {
@@ -433,7 +496,9 @@ async function sendAlert(task: LeasedTask, now: Clock, signal: AbortSignal, rema
     if (email.status === "fulfilled" && !email.value?.sandbox && !email.value?.preview && !email.value?.dropped) return;
     throw new TaskError("handler_failed");
   }
-  const subject = alertSubjects[code];
+  const subject = code === "mail_recipient_changed" && payload.receiptOnly === true
+    ? "Saved email changed — confirmation limited to a link-free receipt"
+    : alertSubjects[code];
   if (!subject) throw new TaskError("unknown_task");
   const lines = [subject, `Payment: ${task.paymentRef}`];
   const orderId = task.filingId ?? task.applicationId;

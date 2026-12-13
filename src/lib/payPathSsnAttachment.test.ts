@@ -46,7 +46,7 @@ import { POST as checkout } from "@/app/api/checkout/route";
 const filing = {
   id: "filing_1", status: "DRAFT", stripeSessionId: "cs_1", stripePaymentId: null,
   tier: "standard", taxYears: [2025], yearData: [], isDiirsp: false, faxService: true,
-  user: { id: "user_1", email: "customer@example.test" },
+  userId: "user_1", user: { id: "user_1", email: "customer@example.test" },
   llcName: "Example LLC", llcEin: "00-0000000", llcAddress: "1 Test St", llcCity: "Test",
   llcState: "DE", llcZip: "00000", llcCountry: "USA", llcDateIncorporated: "2020-01-01",
   llcBusinessActivity: "Services", llcBusinessCode: "123456", ownerName: "Example Owner",

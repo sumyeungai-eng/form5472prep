@@ -157,7 +157,7 @@ export function ReviewStep({
   // excess over that saving is shown here, so the discounts never stack.
   const promoDiscount = isTestFiling ? 0 : Math.max(0, promoDiscountCents(filing.funnelSource, retailTotal) - partnerDiscount);
   const dueNow = Math.max(0, total - promoDiscount);
-  const [email, setEmail] = useState(() => draftIntakeFrom(filing.validationIssuesJson).reviewEmail ?? filing.email ?? "");
+  const [email, setEmail] = useState(() => filing.email ?? draftIntakeFrom(filing.validationIssuesJson).reviewEmail ?? "");
   const [emailError, setEmailError] = useState<string | null>(null);
   const [paying, setPaying] = useState(false);
   const saveEmail = useStepSave(() => email, email, async (value) => {

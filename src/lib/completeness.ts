@@ -3,6 +3,7 @@ import { hasInvalidLoanAmount, toPartVRows } from "@/lib/partV";
 import {
   entitySchema,
   mailingZipSchema,
+  isUsMailingCountry,
   validateDissolvedAt,
   draftIntakeFrom,
   ownerBaseSchema,
@@ -37,6 +38,7 @@ export type CompletionInput = {
   ownerAddressState?: string | null;
   ownerAddressPostal?: string | null;
   ownerAddressCountry?: string | null;
+  ownerNoPostalCode?: boolean | null;
   llcName: string | null;
   llcEin: string | null;
   llcAddress: string | null;
@@ -89,6 +91,34 @@ type ReasonableCauseYearData = {
 
 const nonEmpty = (value: string | null | undefined): boolean =>
   typeof value === "string" && value.trim().length > 0;
+
+export function structuredOwnerCompletenessWarnings(
+  filing: Pick<CompletionInput, "ownerName" | "ownerAddress" | "ownerAddressStreet" | "ownerAddressCity" |
+    "ownerAddressState" | "ownerAddressPostal" | "ownerAddressCountry" | "ownerNoPostalCode">,
+  nameParts?: { first: string; middle: string; last: string },
+): string[] {
+  const warnings: string[] = [];
+  const name = filing.ownerName?.trim() ?? "";
+  const structuredName = nameParts && [nameParts.first, nameParts.middle, nameParts.last].filter(Boolean).join(" ").trim();
+  // Staff may have replaced the combined name since the wizard saved its parts.
+  const savedParts = structuredName === name ? nameParts : undefined;
+  if (savedParts ? !nonEmpty(savedParts.first) : !name) warnings.push("Confirm the owner's first name.");
+  if (savedParts ? !nonEmpty(savedParts.last) : name.split(/\s+/).length < 2) warnings.push("Confirm the owner's last name.");
+
+  const { ownerAddressStreet: street, ownerAddressCity: city, ownerAddressState: state,
+    ownerAddressCountry: country, ownerAddressPostal: postal, ownerNoPostalCode: noPostalCode } = filing;
+  const wizardLine = [street, city, state, noPostalCode ? null : postal, country].filter(Boolean).join(", ").trim();
+  const legacyLine = filing.ownerAddress?.trim();
+  // A matching wizard line repeats the structured fields. Other nonempty
+  // lines may already contain the missing details in a free-text format.
+  if (legacyLine && !(savedParts && legacyLine === wizardLine)) return warnings;
+  if (!nonEmpty(street)) warnings.push("Confirm the owner's street address.");
+  if (!nonEmpty(city)) warnings.push("Confirm the owner's city.");
+  if (!nonEmpty(country)) warnings.push("Confirm the owner's address country.");
+  if (nonEmpty(country) && isUsMailingCountry(country) && !nonEmpty(state)) warnings.push("Confirm the owner's U.S. state.");
+  if (!noPostalCode && !nonEmpty(postal)) warnings.push("Confirm the owner's postal code.");
+  return warnings;
+}
 
 /**
  * Whether this filing needs a reasonable-cause (DIIRSP) narrative, decided

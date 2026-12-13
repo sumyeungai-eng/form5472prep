@@ -1,5 +1,6 @@
 import type { Prisma } from "@prisma/client";
 import type Stripe from "stripe";
+import { checkoutEmailSchema } from "@/lib/schemas";
 
 export const FILING_TASKS = [
   "filing.generate_pdf",
@@ -13,7 +14,8 @@ export const FILING_TASKS = [
 ] as const;
 
 export type ApplicationType = "ein" | "itin" | "extension";
-type TaskKind = (typeof FILING_TASKS)[number] | "application.admin_paid_email" |
+type FilingTaskKind = (typeof FILING_TASKS)[number];
+type TaskKind = FilingTaskKind | "application.admin_paid_email" |
   "application.customer_paid_email" | "admin.alert";
 type Subject = { filingId: string } | { applicationType: ApplicationType; applicationId: string } | Record<string, never>;
 
@@ -36,7 +38,8 @@ export function paymentMail(
 
 export type AlertCode = "overpaid" | "orphaned_payment" | "stale_session" | "duplicate_charge" |
   "paid_unexpected_status" | "outbox_task_failed" | "pdf_generation_needs_review" | "mail_recipient_changed" |
-  "mail_recipient_missing" | "outbox_attention";
+  "mail_recipient_missing" | "mail_checkout_email_used" | "mail_no_valid_email" | "mail_partner_email_invalid" |
+  "outbox_attention";
 
 export const OUTBOX_ATTENTION_KEY_PREFIX = "cron:outbox:attention:";
 
@@ -47,6 +50,11 @@ export function paymentReference(session: Stripe.Checkout.Session): string {
 
 export function isPaidCheckout(session: Stripe.Checkout.Session): boolean {
   return session.payment_status === "paid" || session.payment_status === "no_payment_required";
+}
+
+export function validatedCheckoutEmail(session: Stripe.Checkout.Session): string | null {
+  const email = checkoutEmailSchema.safeParse(session.customer_details?.email);
+  return email.success ? email.data.toLowerCase() : null;
 }
 
 export function applicationType(session: Stripe.Checkout.Session): ApplicationType | undefined {
@@ -77,4 +85,60 @@ export function paymentAlert(
     ...paymentTask(paymentRef, subject, "admin.alert", { ...details, code }),
     dedupeKey: `${taskKey(paymentRef, "admin.alert")}:${code}`,
   };
+}
+
+export async function insertFilingPaymentTasks(
+  tx: Prisma.TransactionClient,
+  paymentRef: string,
+  options: {
+    filingId: string;
+    partnerId: string | null;
+    kinds: readonly FilingTaskKind[];
+    mail: PaymentMail & { sessionId?: string; live?: boolean };
+    stripeEmail?: string | null;
+    alerts?: Prisma.OutboxTaskCreateManyInput[];
+    backfill?: boolean;
+  },
+) {
+  const { filingId, partnerId, kinds, stripeEmail, alerts = [], backfill } = options;
+  const { recipientUserId, recipientEmail: savedAddress, ...details } = options.mail;
+  const subject = { filingId };
+  const savedEmail = checkoutEmailSchema.safeParse(savedAddress);
+  const checkoutRecipient = !partnerId && recipientUserId && !savedEmail.success ? stripeEmail : null;
+  const validAddress = savedEmail.success ? savedEmail.data : checkoutRecipient;
+  // The partner router uses the original client address to decide whether to
+  // redirect and rewrite links for the partner.
+  const recipientEmail = partnerId ? savedAddress : validAddress ?? null;
+  const tasks = kinds
+    .filter((kind) => {
+      if (kind === "filing.magic_link_email") return !!recipientUserId && savedEmail.success;
+      if (kind === "filing.order_confirmation_email") return !!recipientUserId && recipientEmail !== null;
+      return true;
+    })
+    .map((kind) => paymentTask(paymentRef, subject, kind, kind.endsWith("_email")
+      ? {
+          ...details, recipientUserId, recipientEmail, partnerId,
+          ...(kind === "filing.order_confirmation_email" && checkoutRecipient ? { receiptOnly: true } : {}),
+        }
+      : details));
+  const findingDetails = details.sessionId ? { sessionId: details.sessionId } : {};
+  const missingBackfillLink = backfill && !savedEmail.success && kinds.includes("filing.magic_link_email");
+  tasks.push(...alerts);
+  if (!missingBackfillLink && !savedEmail.success && !checkoutRecipient &&
+      (kinds.includes("filing.magic_link_email") || kinds.includes("filing.order_confirmation_email"))) {
+    tasks.push(paymentAlert(paymentRef, subject, "mail_no_valid_email", findingDetails));
+  }
+  const insert = (data: Prisma.OutboxTaskCreateManyInput[]) => tx.outboxTask.createManyAndReturn({
+    data, skipDuplicates: true, select: { filingId: true, kind: true, dedupeKey: true },
+  });
+  const enqueued = tasks.length ? await insert(tasks) : [];
+  const checkoutAlert = paymentAlert(paymentRef, subject, "mail_checkout_email_used", findingDetails);
+  if (checkoutRecipient && enqueued.some(({ kind }) => kind === "filing.order_confirmation_email")) {
+    enqueued.push(...await insert([checkoutAlert]));
+  } else if (missingBackfillLink && !await tx.outboxTask.findUnique({
+    where: { dedupeKey: checkoutAlert.dedupeKey }, select: { id: true },
+  })) {
+    enqueued.push(...await insert([paymentAlert(paymentRef, subject, "mail_no_valid_email", findingDetails)]));
+  }
+  return enqueued;
 }

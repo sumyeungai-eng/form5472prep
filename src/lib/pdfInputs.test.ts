@@ -35,8 +35,9 @@ import { PATCH } from "@/app/api/filings/[id]/route";
 import { POST as uploadStatement } from "@/app/api/filings/[id]/statements/route";
 import { POST as checkout } from "@/app/api/checkout/route";
 
-const filing: CompletionInput & { id: string; status: string; tier: string; stripeSessionId: null } = {
+const filing: CompletionInput & { id: string; status: string; tier: string; stripeSessionId: null; userId: string } = {
   id: "filing_1", status: "DRAFT", tier: "budget", stripeSessionId: null,
+  userId: "user_1",
   llcCountryBusiness: "USA", llcName: "Example LLC", llcEin: "12-3456789", llcAddress: "123 Main Street",
   llcCity: "Cheyenne", llcState: "WY", llcZip: "82001", llcCountry: "USA",
   llcDateIncorporated: new Date("2023-01-01"), llcBusinessActivity: "Software",

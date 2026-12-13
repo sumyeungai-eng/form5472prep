@@ -26,6 +26,7 @@ import {
 import { fitFontSize, measureFieldBox, type FieldBox, type FitLine } from "./fitText";
 import { displayCaseAddressPart, normalizeCountry, normalizeUsStateCode, ownerNationalityClause, US_STATE_NAMES } from "./textFormat";
 import { formatDateForIrs } from "@/lib/utils";
+import { structuredOwnerCompletenessWarnings } from "@/lib/completeness";
 import { formatSsnForForms, normalizeSsn } from "@/lib/crypto/ssn";
 import {
   effectiveDueDateUtc,
@@ -83,6 +84,7 @@ type Filing = {
   llcBusinessActivity: string;
   llcBusinessCode: string;
   ownerName: string;
+  ownerNameParts?: { first: string; middle: string; last: string };
   ownerAddress: string;
   ownerAddressStreet?: string | null;
   ownerAddressCity?: string | null;
@@ -876,12 +878,13 @@ async function selectForm1120Revision(
   const unfinishedYear = year === finalisedAt.getUTCFullYear() && periodEndFor(f, year) === "12/31";
   const missingDissolution = f.isFinalReturn && !f.dissolvedAt && f.taxYears.every((selected) => selected <= year);
   const priorYear = year - 1;
-  if ((isShortYear || unfinishedYear || missingDissolution) && isKnown1120Revision(priorYear) && await formExists(priorYear)) {
+  const canUsePriorRevision = (isShortYear || unfinishedYear || missingDissolution) && isKnown1120Revision(priorYear);
+  if (canUsePriorRevision && await formExists(priorYear)) {
     // A08 flags an unfinished year's use of the prior revision.
     return { revision: priorYear, fileName: `f1120--${priorYear}.pdf`, shortYearException: isShortYear && !unfinishedYear };
   }
 
-  if (isKnown1120Revision(year) || (isShortYear && isKnown1120Revision(priorYear))) {
+  if (isKnown1120Revision(year) || canUsePriorRevision) {
     throw new Error(`Missing Form 1120 template for tax year ${year}.`);
   }
   throw new PackageDataError("PDF_UNSUPPORTED_TAX_YEAR", `No blank Form 1120 PDF is available for tax year ${year}.`);
@@ -2577,7 +2580,7 @@ export async function generatePackage(
   // year can carry extension facts, so only it can ever be unresolved.
   const extensionUnclearForMax =
     maxTaxYear != null && extensionUnclear(extension, maxTaxYear, dissolvedForDeadline);
-  const intakeWarnings = [...(f.intakeWarnings ?? [])];
+  const intakeWarnings = [...(f.intakeWarnings ?? []), ...structuredOwnerCompletenessWarnings(f, f.ownerNameParts)];
   if (extensionAnswerRequired({
     taxYears: f.taxYears,
     isFinalReturn: f.isFinalReturn ?? false,

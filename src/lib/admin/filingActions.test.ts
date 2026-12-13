@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 // pin them without a database.
 const db = vi.hoisted(() => ({
   findUnique: vi.fn(),
+  queryRaw: vi.fn(),
   update: vi.fn((args: unknown) => ({ op: "filing.update", args })),
   // retryFax's claim/release; count 1 = the claim won.
   updateMany: vi.fn(async (_args: unknown) => ({ count: 1 })),
@@ -72,6 +73,7 @@ vi.mock("@/lib/prisma", () => ({
     filingYearData: { findUnique: db.yearFindUnique, update: db.yearUpdate },
     filingChangeLog: { create: db.createLog, findFirst: db.findFirstLog, findMany: db.findManyLog },
     $transaction: db.transaction,
+    $queryRaw: db.queryRaw,
   },
 }));
 vi.mock("@/lib/fax", () => ({
@@ -118,7 +120,7 @@ import {
   WEB_ADMIN_ONLY_FILING_ACTIONS,
 } from "./filingActions";
 import { filingToPackageInput } from "@/lib/pdf/packageInput";
-import { generatePackage as mockedGeneratePackage } from "@/lib/pdf/generatePackage";
+import { generatePackage as mockedGeneratePackage, PackageDataError } from "@/lib/pdf/generatePackage";
 
 describe("SIDE_EFFECTING_ACTIONS", () => {
   it("contains exactly the externally side-effecting filing actions", () => {
@@ -395,6 +397,15 @@ describe("regeneratePdf", () => {
       reviewApprovedBy: null,
       status: "PDF_GENERATED",
     });
+  });
+
+  it("names the missing tax year when staff regenerate a package", async () => {
+    db.findUnique.mockResolvedValueOnce(initialFiling).mockResolvedValueOnce({ ...packageFiling, taxYears: [] });
+    await expect(runFilingAction("filing_1", "regeneratePdf", {}, { adminId: "admin_1" })).rejects.toMatchObject({
+      code: "missing_required_fields",
+      message: "Complete the following fields before generating the package: tax year.",
+    });
+    expect(pdf.generatePackage).not.toHaveBeenCalled();
   });
 });
 
@@ -1221,9 +1232,44 @@ describe("resendOrderConfirmation", () => {
     db.createLog.mockClear();
     db.transaction.mockClear();
     email.sendOrderConfirmationEmail.mockClear();
+    email.sendMagicLinkEmail.mockClear();
     pdf.generatePackage.mockClear();
     pdf.runPreflight.mockClear();
     storage.putPdf.mockClear();
+  });
+
+  it("asks staff to correct the partner address when either confirmation resend is held", async () => {
+    const actualEmail = await vi.importActual<typeof import("@/lib/email")>("@/lib/email");
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    vi.stubEnv("EMAIL_PREVIEW_DIR", undefined);
+    db.queryRaw.mockResolvedValueOnce([{
+      id: "filing_1", userId: "u1", partnerId: "partner1",
+      savedEmail: initialFiling.user.email, partnerEmail: "bad..partner@example.com",
+    }]).mockResolvedValueOnce([{
+      id: "filing_1", userId: "u1", partnerId: "partner1",
+      savedEmail: initialFiling.user.email, partnerEmail: "bad..partner@example.com",
+    }]);
+    db.findUnique.mockResolvedValue({
+      ...initialFiling, status: "CONFIRMED", faxConfirmationKey: "receipt.pdf",
+    });
+    email.sendOrderConfirmationEmail.mockImplementationOnce(actualEmail.sendOrderConfirmationEmail);
+    email.sendFaxDeliveredEmail.mockImplementationOnce(actualEmail.sendFaxDeliveredEmail);
+
+    try {
+      for (const action of ["resendOrderConfirmation", "resendFaxConfirmation"] as const) {
+        await expect(runFilingAction("filing_1", action, {}, { adminId: "admin_1" })).rejects.toMatchObject({
+          status: 409,
+          code: "partner_email_invalid",
+          message: "Correct the partner's email address before resending.",
+        });
+      }
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect(db.createLog).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+      vi.unstubAllEnvs();
+    }
   });
 
   it("never rebuilds a package that has been reviewed (sent to the client) or signed", async () => {
@@ -1244,6 +1290,44 @@ describe("resendOrderConfirmation", () => {
     expect(email.sendMagicLinkEmail).toHaveBeenCalledWith(
       "owner@example.test", expect.any(String), "Acme LLC", undefined, "filing_1", undefined, { staffResendUserId: "u1" },
     );
+  });
+
+  it.each(["resendOrderConfirmation", "resendMagicLink"] as const)("rejects malformed saved addresses for %s", async (action) => {
+    db.findUnique.mockResolvedValueOnce({ ...initialFiling, user: { id: "u1", email: "bad..saved@example.test" } });
+    await expect(runFilingAction("filing_1", action, {}, { adminId: "admin_1" })).rejects.toMatchObject({
+      status: 400,
+      code: "invalid_customer_email",
+      message: "Correct the customer's email address before resending.",
+    });
+    expect(email.sendOrderConfirmationEmail).not.toHaveBeenCalled();
+    expect(email.sendMagicLinkEmail).not.toHaveBeenCalled();
+    expect(pdf.generatePackage).not.toHaveBeenCalled();
+  });
+
+  it("reports the missing tax year when resending a confirmation without a package", async () => {
+    db.findUnique
+      .mockResolvedValueOnce({ ...initialFiling, reviewApprovedAt: null, taxYears: [] })
+      .mockResolvedValueOnce({ ...packageFiling, taxYears: [] });
+    await expect(runFilingAction("filing_1", "resendOrderConfirmation", {}, { adminId: "admin_1" }))
+      .resolves.toMatchObject({ ok: true, pdfAttached: false, missingPackageFields: ["tax year"] });
+    expect(pdf.generatePackage).not.toHaveBeenCalled();
+    expect(email.sendOrderConfirmationEmail).toHaveBeenCalledOnce();
+  });
+
+  it("logs the regeneration error name and package code without its message", async () => {
+    db.findUnique.mockResolvedValueOnce({ ...initialFiling, reviewApprovedAt: null }).mockResolvedValueOnce(packageFiling);
+    const error = new PackageDataError("PDF_UNSUPPORTED_TAX_YEAR", "private filing details");
+    pdf.generatePackage.mockRejectedValueOnce(error);
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      await expect(runFilingAction("filing_1", "resendOrderConfirmation", {}, { adminId: "admin_1" }))
+        .resolves.toMatchObject({ ok: true, pdfAttached: false });
+      expect(log).toHaveBeenCalledExactlyOnceWith("[admin resendOrderConfirmation] regenerate failed", {
+        filingId: "filing_1", errorName: error.name, code: error.code,
+      });
+    } finally {
+      log.mockRestore();
+    }
   });
 
   it("regenerates the attached PDF and clears the pre-flight override", async () => {
@@ -1268,6 +1352,20 @@ describe("resendOrderConfirmation", () => {
       requiresReasonableCause: false,
       extensionUnclear: false,
     }));
+  });
+
+  it.each([
+    { llcEin: null },
+    { llcZip: null },
+    { llcCountry: "Hong Kong", llcState: "Hong Kong", llcZip: null },
+  ])("uses staff regeneration eligibility when resending with %j", async (fields) => {
+    db.findUnique
+      .mockResolvedValueOnce({ ...initialFiling, reviewApprovedAt: null })
+      .mockResolvedValueOnce({ ...packageFiling, ...fields });
+
+    await expect(runFilingAction("filing_1", "resendOrderConfirmation", {}, { adminId: "admin_1" }))
+      .resolves.toMatchObject({ ok: true, pdfAttached: true });
+    expect(storage.putPdf).toHaveBeenCalledOnce();
   });
 
   it("never attaches a package that carries the owner's SSN (SSN capture S3)", async () => {
@@ -1900,6 +1998,7 @@ describe("resendFaxConfirmation", () => {
   afterEach(() => {
     delete process.env.TELNYX_API_KEY;
     vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
   });
 
   it.each([
@@ -1965,6 +2064,31 @@ describe("resendFaxConfirmation", () => {
       receiptPdfBytes: receipt,
       proof: undefined,
     }));
+  });
+
+  it("rejects a changed saved email at delivery without sending the fax receipt or client copy", async () => {
+    db.findUnique.mockResolvedValue({ ...confirmedFiling, faxedPdfKey: "snapshot.pdf" });
+    db.queryRaw.mockReset().mockResolvedValueOnce([{
+      id: confirmedFiling.id, userId: confirmedFiling.user.id, partnerId: null, savedEmail: "edited@example.test",
+    }]);
+    const actual = await vi.importActual<typeof import("@/lib/email")>("@/lib/email");
+    email.sendFaxDeliveredEmail.mockImplementationOnce(actual.sendFaxDeliveredEmail);
+    vi.stubEnv("EMAIL_PREVIEW_DIR", undefined);
+    vi.stubEnv("RESEND_API_KEY", "re_test");
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify(telnyxRecord), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(
+      runFilingAction("filing_fax", "resendFaxConfirmation", { sendCopyToClient: true }, { adminId: "admin_1" }),
+    ).rejects.toMatchObject({
+      status: 409, code: "recipient_changed", message: "The customer's email changed. Reload the order before resending.",
+    });
+
+    expect(storage.get).toHaveBeenCalledWith("snapshot.pdf");
+    expect(storage.get).toHaveBeenCalledWith(confirmedFiling.faxConfirmationKey);
+    expect(db.queryRaw).toHaveBeenCalledOnce();
+    expect(fetchMock).toHaveBeenCalledExactlyOnceWith("https://api.telnyx.com/v2/faxes/fax-uuid-1", expect.anything());
+    expect(db.createLog).not.toHaveBeenCalled();
   });
 
   it("sends without an attachment when the filing is CONFIRMED with a fax job but no receipt PDF", async () => {

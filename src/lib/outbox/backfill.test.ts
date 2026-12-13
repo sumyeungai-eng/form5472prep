@@ -3,7 +3,7 @@ import { backfillLegacyOutbox, parseBackfillArgs } from "../../../scripts/outbox
 
 const mock = vi.hoisted(() => ({
   filing: { findMany: vi.fn(), findFirst: vi.fn() },
-  outboxTask: { findMany: vi.fn(), createManyAndReturn: vi.fn() },
+  outboxTask: { findMany: vi.fn(), findUnique: vi.fn(), createManyAndReturn: vi.fn() },
   retrieve: vi.fn(), record: vi.fn(), $transaction: vi.fn(),
 }));
 vi.mock("@/lib/prisma", () => ({ prisma: mock }));
@@ -125,6 +125,58 @@ describe("legacy outbox backfill", () => {
       where: expect.objectContaining({ paidAt: { gte: since }, status: { in: ["PAID", "PDF_GENERATED"] } }),
     }));
     expect(mock.outboxTask.createManyAndReturn).not.toHaveBeenCalled();
+  });
+
+  it("queues a receipt only to the validated checkout address for a claimed legacy filing", async () => {
+    const filing = { ...claimed, user: { email: "bad..saved@example.test" }, generatedPdfKey: "stored", emailLogs: [{ kind: "admin_new_order" }] };
+    mock.filing.findMany.mockReset().mockResolvedValueOnce([filing]).mockResolvedValueOnce([]);
+    mock.filing.findFirst.mockResolvedValue(filing);
+    mock.retrieve.mockResolvedValue({
+      id: "cs_1", payment_status: "paid", payment_intent: "pi_1", metadata: { filingId: "f1" },
+      customer_details: { email: " Checkout@Example.Test " },
+    });
+    mock.outboxTask.createManyAndReturn.mockImplementation(async ({ data }) => [...data]);
+
+    expect(await backfillLegacyOutbox({ since, apply: true })).toEqual({ tasksEnqueued: 2 });
+    expect(mock.outboxTask.createManyAndReturn.mock.calls.flatMap(([{ data }]) => data)).toMatchObject([
+      { kind: "filing.order_confirmation_email", payload: { recipientEmail: "checkout@example.test", receiptOnly: true } },
+      { kind: "admin.alert", payload: { code: "mail_checkout_email_used", sessionId: "cs_1" } },
+    ]);
+  });
+
+  it("does not flag an invalid address when only staff mail is missing", async () => {
+    const filing = { ...claimed, user: { email: "bad..saved@example.test" }, generatedPdfKey: "stored" };
+    mock.filing.findMany.mockReset().mockResolvedValueOnce([filing]).mockResolvedValueOnce([]);
+    mock.filing.findFirst.mockResolvedValue(filing);
+    mock.outboxTask.findMany.mockResolvedValue([{ kind: "filing.magic_link_email" }]);
+    mock.retrieve.mockResolvedValue({ id: "cs_1", payment_status: "paid", payment_intent: "pi_1", metadata: { filingId: "f1" } });
+    mock.outboxTask.createManyAndReturn.mockImplementation(async ({ data }) => data);
+
+    expect(await backfillLegacyOutbox({ since, apply: true })).toEqual({ tasksEnqueued: 1 });
+    expect(mock.outboxTask.createManyAndReturn.mock.calls.flatMap(([{ data }]) => data)).toMatchObject([
+      { kind: "filing.admin_new_order_email" },
+    ]);
+  });
+
+  it.each([false, true])("flags a missing sign-in link with an invalid saved address unless checkout was already flagged (%s)", async (alertExists) => {
+    const filing = { ...claimed, user: { email: "bad..saved@example.test" }, generatedPdfKey: "stored" };
+    mock.filing.findMany.mockReset().mockResolvedValueOnce([filing]).mockResolvedValueOnce([]);
+    mock.filing.findFirst.mockResolvedValue(filing);
+    mock.outboxTask.findUnique.mockResolvedValue(alertExists ? { id: "previous-alert" } : null);
+    mock.retrieve.mockResolvedValue({
+      id: "cs_1", payment_status: "paid", payment_intent: "pi_1", metadata: { filingId: "f1" },
+      customer_details: { email: "checkout@example.test" },
+    });
+    mock.outboxTask.createManyAndReturn.mockImplementation(async ({ data }) => [...data]);
+
+    expect(await backfillLegacyOutbox({ since, apply: true })).toEqual({ tasksEnqueued: alertExists ? 1 : 2 });
+    expect(mock.outboxTask.findUnique).toHaveBeenCalledWith(expect.objectContaining({
+      where: { dedupeKey: "pay:pi_1:admin.alert:mail_checkout_email_used" },
+    }));
+    expect(mock.outboxTask.createManyAndReturn.mock.calls.flatMap(([{ data }]) => data)).toMatchObject([
+      { kind: "filing.admin_new_order_email" },
+      ...(!alertExists ? [{ kind: "admin.alert", payload: { code: "mail_no_valid_email", sessionId: "cs_1" } }] : []),
+    ]);
   });
 
   it.each([false, true])("reports exactly the inserted rows for a verified legacy session (free: %s)", async (free) => {

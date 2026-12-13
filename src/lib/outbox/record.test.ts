@@ -1,0 +1,136 @@
+import type { Prisma } from "@prisma/client";
+import type Stripe from "stripe";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { recordCheckoutPayment } from "./record";
+
+const db = vi.hoisted(() => ({
+  filing: { findUnique: vi.fn(), findUniqueOrThrow: vi.fn(), updateMany: vi.fn() },
+  user: { upsert: vi.fn() },
+  outboxTask: { createManyAndReturn: vi.fn(), findUnique: vi.fn() },
+  $transaction: vi.fn(),
+}));
+vi.mock("@/lib/prisma", () => ({ prisma: db }));
+
+function checkout(email: string, amountTotal = 14900): Stripe.Checkout.Session {
+  const session: Partial<Stripe.Checkout.Session> = {
+    id: "cs_1", payment_intent: "pi_1", payment_status: "paid", amount_total: amountTotal,
+    currency: "usd", livemode: true, metadata: { filingId: "f1" },
+    customer_details: {
+      email, address: null, name: null, phone: null, tax_exempt: null, tax_ids: null,
+      business_name: null, individual_name: null,
+    },
+  };
+  return session as Stripe.Checkout.Session;
+}
+const customerTasks = ["filing.magic_link_email", "filing.order_confirmation_email"];
+
+function savedOwner(email: string | null, partnerId: string | null = null, userId: string | null = "u1") {
+  db.filing.findUnique.mockImplementation(({ select }) => select.stripePaymentId
+    ? { stripePaymentId: null, stripeSessionId: "cs_1", partnerId, linkedToFilingId: null, tier: "standard", taxYears: [2025] }
+    : { userId, partnerId, user: userId ? { email } : null });
+  db.filing.findUniqueOrThrow.mockResolvedValue({ id: "f1", partnerId, status: "PAID", emailLogs: [] });
+}
+
+function queuedTasks(): Prisma.OutboxTaskCreateManyInput[] {
+  return db.outboxTask.createManyAndReturn.mock.calls.flatMap(([{ data }]) => data);
+}
+
+describe("recording paid filing email recipients", () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+    db.$transaction.mockImplementation((work) => work(db));
+    db.filing.updateMany.mockResolvedValue({ count: 1 });
+    db.outboxTask.createManyAndReturn.mockImplementation(({ data }) => [...data]);
+  });
+
+  it.each([
+    ["bad..saved@example.com", " Stripe-Buyer@Example.com ", "stripe-buyer@example.com", "mail_checkout_email_used"],
+    ["saved@example.com", "stripe-buyer@example.com", "saved@example.com", null],
+  ])("uses the validated address when the saved address is %s", async (saved, stripe, expected, finding) => {
+    savedOwner(saved);
+    await expect(recordCheckoutPayment({ kind: "filing", source: "webhook", session: checkout(stripe) }))
+      .resolves.toMatchObject({ claimed: true, filingId: "f1" });
+
+    const tasks = queuedTasks();
+    const expectedKinds = finding ? ["filing.order_confirmation_email"] : customerTasks;
+    expect(tasks.filter(({ kind }) => customerTasks.includes(kind))).toMatchObject(expectedKinds.map((kind) => ({
+      kind, payload: { recipientEmail: expected, recipientUserId: "u1", partnerId: null, ...(finding ? { receiptOnly: true } : {}) },
+    })));
+    expect(tasks.filter(({ kind }) => kind === "admin.alert").map(({ payload }) => payload))
+      .toEqual(finding ? [{ code: finding, sessionId: "cs_1" }] : []);
+    expect(db.user.upsert).not.toHaveBeenCalled();
+    expect(db.filing.updateMany).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([false, true])("keeps staff mail when both addresses are invalid (legacy: %s)", async (legacy) => {
+    savedOwner("bad..saved@example.com");
+    const legacySince = legacy ? new Date("2026-11-28") : undefined;
+
+    await expect(recordCheckoutPayment({
+      kind: "filing", source: "redirect", session: checkout("stripe@example"), legacySince,
+    })).resolves.toMatchObject({ claimed: true, filingId: "f1" });
+
+    const tasks = queuedTasks();
+    expect(tasks.filter(({ kind }) => kind.endsWith("_email"))).toMatchObject([
+      { kind: "filing.admin_new_order_email", payload: { recipientEmail: null, amountCents: 14900, currency: "usd" } },
+    ]);
+    expect(tasks).toEqual(expect.arrayContaining([
+      expect.objectContaining({ kind: "filing.generate_pdf" }),
+      expect.objectContaining({ kind: "admin.alert", payload: { code: "mail_no_valid_email", sessionId: "cs_1" } }),
+    ]));
+    expect(JSON.stringify(tasks)).not.toContain("@example");
+    expect(db.user.upsert).not.toHaveBeenCalled();
+  });
+
+  it.each([false, true])("preserves partner confirmation routing with a malformed client address (legacy: %s)", async (legacy) => {
+    const clientEmail = "bad..saved@example.com";
+    savedOwner(clientEmail, "partner1");
+    await recordCheckoutPayment({
+      kind: "filing", source: "redirect", session: checkout("partner@example.com", 9900),
+      legacySince: legacy ? new Date("2026-11-28") : undefined,
+    });
+    const tasks = queuedTasks();
+    expect(tasks.filter(({ kind }) => customerTasks.includes(kind))).toMatchObject([
+      { kind: "filing.order_confirmation_email", payload: { recipientEmail: clientEmail, recipientUserId: "u1", partnerId: "partner1" } },
+    ]);
+    expect(tasks.filter(({ kind }) => kind === "admin.alert")).toMatchObject([
+      { payload: { code: "mail_no_valid_email" } },
+    ]);
+    expect(JSON.stringify(tasks)).not.toContain("partner@example.com");
+    expect(db.user.upsert).not.toHaveBeenCalled();
+  });
+
+  it("does not bind the Stripe buyer to an unowned partner filing", async () => {
+    savedOwner(null, "partner1", null);
+    db.filing.findUnique.mockResolvedValueOnce({
+      stripePaymentId: null, stripeSessionId: "cs_1", partnerId: null, linkedToFilingId: null, tier: "standard", taxYears: [2025],
+    });
+    await recordCheckoutPayment({ kind: "filing", source: "webhook", session: checkout("partner@example.com") });
+    expect(queuedTasks().some(({ kind }) => customerTasks.includes(kind))).toBe(false);
+    expect(db.user.upsert).not.toHaveBeenCalled();
+  });
+
+  it("queues no missing-address finding when legacy customer mail is already complete", async () => {
+    savedOwner("bad..saved@example.com");
+    db.filing.findUniqueOrThrow.mockResolvedValue({
+      id: "f1", partnerId: null, status: "PAID", emailLogs: [{ kind: "magic_link" }, { kind: "order_confirmation" }],
+    });
+    await recordCheckoutPayment({
+      kind: "filing", source: "redirect", session: checkout("invalid"), legacySince: new Date("2026-11-28"),
+    });
+    expect(queuedTasks().map(({ kind }) => kind)).toEqual(["filing.generate_pdf", "filing.admin_new_order_email"]);
+  });
+
+  it.each([false, true])("only reports substitution for newly queued customer tasks (legacy: %s)", async (legacy) => {
+    savedOwner("bad..saved@example.com");
+    db.outboxTask.createManyAndReturn.mockImplementationOnce(({ data }) =>
+      data.filter(({ kind }: { kind: string }) => !customerTasks.includes(kind)));
+    await recordCheckoutPayment({
+      kind: "filing", source: "redirect", session: checkout("stripe-buyer@example.com"),
+      legacySince: legacy ? new Date("2026-11-28") : undefined,
+    });
+    expect(queuedTasks().filter(({ kind }) => kind === "admin.alert")).toMatchObject(legacy
+      ? [{ payload: { code: "mail_no_valid_email" } }]
+      : []);
+  });
+});

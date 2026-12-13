@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { Prisma } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { withCronAuth } from "@/lib/cronAuth";
 import { withinDeadline } from "@/lib/outbox/deadline";
@@ -13,6 +14,7 @@ export const maxDuration = 60;
 
 const FAILED_ATTENTION_KEY_PREFIX = `${OUTBOX_ATTENTION_KEY_PREFIX}failed:`;
 const ATTENTION_REQUEUE_DELAY_MS = 2 * 60_000;
+const MAX_ATTENTION_REQUEUES = 5;
 
 export const GET = withCronAuth("outbox", async () => {
   const result = await drainOutbox({ budgetMs: 40_000 });
@@ -41,31 +43,33 @@ export const GET = withCronAuth("outbox", async () => {
     });
     const alerts = tasks.filter(({ status }) => status === "FAILED").map((task) => alert(`failed:${task.id}`, [task]));
     const pending = tasks.filter(({ status }) => status === "PENDING");
+    let pendingAlertKey: string | null = null;
     if (pending.length) {
       const hour = Math.floor(now / 3_600_000);
       const digest = createHash("sha256").update(JSON.stringify(pending.map(({ id }) => id).sort())).digest("hex");
-      alerts.push(alert(`${hour}:${digest}`, pending));
+      const pendingAlert = alert(`${hour}:${digest}`, pending);
+      pendingAlertKey = pendingAlert.dedupeKey;
+      alerts.push(pendingAlert);
     }
-    await withOutboxWrite(async (tx, writeSignal) => {
-      if (alerts.length) {
+    if (alerts.length) {
+      await withOutboxWrite(async (tx) => {
         await tx.outboxTask.createMany({ data: alerts, skipDuplicates: true });
-        writeSignal.throwIfAborted();
-      }
-      await tx.outboxTask.updateMany({
-        where: {
-          kind: "admin.alert",
-          status: "FAILED",
-          OR: [
-            // A queued alert can outlive the source task's reporting window.
-            { dedupeKey: { startsWith: FAILED_ATTENTION_KEY_PREFIX } },
-            { dedupeKey: { in: alerts.map(({ dedupeKey }) => dedupeKey) } },
-          ],
-        },
-        data: {
-          status: "PENDING", attempts: 0, lastErrorCode: null, leaseToken: null, leaseExpiresAt: null,
-          runAfter: new Date(now + ATTENTION_REQUEUE_DELAY_MS),
-        },
-      });
+      }, signal, remaining);
+    }
+    await withOutboxWrite(async (tx) => {
+      const requeues = Prisma.sql`CASE WHEN jsonb_typeof("payload"->'attentionRequeues') = 'number'
+        THEN ("payload"->>'attentionRequeues')::numeric ELSE 0 END`;
+      // Per-task alerts remain eligible after their source ages out. Status and
+      // the counter are checked in the same statement as the reset.
+      await tx.$executeRaw`
+        UPDATE "OutboxTask"
+        SET "status" = 'PENDING', "attempts" = 0, "lastErrorCode" = NULL,
+            "leaseToken" = NULL, "leaseExpiresAt" = NULL,
+            "runAfter" = ${new Date(now + ATTENTION_REQUEUE_DELAY_MS)}, "updatedAt" = ${new Date(now)},
+            "payload" = jsonb_set("payload", '{attentionRequeues}', to_jsonb((${requeues}) + 1))
+        WHERE "kind" = 'admin.alert' AND "status" = 'FAILED'
+          AND ("dedupeKey" LIKE ${`${FAILED_ATTENTION_KEY_PREFIX}%`} OR "dedupeKey" = ${pendingAlertKey})
+          AND jsonb_typeof("payload") = 'object' AND (${requeues}) < ${MAX_ATTENTION_REQUEUES}`;
     }, signal, remaining);
     return tasks.length;
   });

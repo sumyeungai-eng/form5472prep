@@ -1,7 +1,7 @@
 import { getTranslations, getFormatter } from "next-intl/server";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
-import { getFilingAccess, getCurrentUser, partnerOwnsFiling } from "@/lib/session";
+import { getFilingAccess, getOwnedFiling, getCurrentUser, partnerOwnsFiling } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import { stripe } from "@/lib/stripe";
 import { FilingActions } from "@/components/wizard/FilingActions";
@@ -69,14 +69,19 @@ export default async function FilingDetailPage({
       );
       if (session.metadata?.filingId === filingId && isPaidCheckout(session)) {
         await recordCheckoutPayment({ kind: "filing", session, source: "redirect" });
-        filing = await prisma.filing.findUnique({ where: { id: filingId }, include: { yearData: true } }) ?? filing;
-        processing = filing.status === "DRAFT";
+        filing = await getOwnedFiling(filingId);
+        processing = filing?.status === "DRAFT";
       } else {
         processing = session.metadata?.filingId === filingId && session.status === "complete";
       }
     } catch {
       console.warn("[filing] Return payment verification or recording interrupted", { filingId });
       processing = true;
+    }
+    if (!filing) {
+      const latestAccess = await getFilingAccess(filingId);
+      if (latestAccess.kind === "not_found") notFound();
+      return <FilingLocked ownerEmail={latestAccess.kind === "locked" ? latestAccess.ownerEmail : null} />;
     }
     if (processing) {
       return <p role="status" className="rounded-xl border border-slate-200 bg-white p-5">Your payment is being processed. Please check this page again shortly.</p>;

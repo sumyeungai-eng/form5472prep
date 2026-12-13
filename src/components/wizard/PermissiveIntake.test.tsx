@@ -14,6 +14,7 @@ const harness = vi.hoisted(() => ({
   updateMany: vi.fn(),
   transaction: vi.fn(),
   bind: vi.fn(),
+  userUpsert: vi.fn(),
   filingAccess: vi.fn(),
   currentUser: vi.fn(),
   yearUpsert: vi.fn(),
@@ -107,7 +108,8 @@ vi.mock("@/lib/session", async (original) => ({
 }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
-    filing: { findUnique: harness.find, update: harness.update },
+    filing: { findUnique: harness.find, update: harness.update, updateMany: harness.updateMany },
+    user: { upsert: harness.userUpsert },
     $transaction: harness.transaction,
   },
 }));
@@ -244,7 +246,10 @@ beforeEach(() => {
   harness.filingAccess.mockImplementation(async () => ({ kind: "owned", filing: { id: row.id, status: row.status } }));
   harness.update.mockImplementation(async ({ data }) => Object.assign(row, data));
   harness.updateMany.mockImplementation(async ({ where, data }) => {
-    if (where.status !== row.status || !where.OR.some(({ sessionId }: { sessionId: string }) => sessionId === row.sessionId)) {
+    const hasScope = where.OR
+      ? where.OR.some(({ sessionId }: { sessionId: string }) => sessionId === row.sessionId)
+      : where.id === row.id && where.sessionId === row.sessionId && where.userId === row.userId;
+    if (where.status !== row.status || !hasScope) {
       return { count: 0 };
     }
     Object.assign(row, data);
@@ -260,6 +265,7 @@ beforeEach(() => {
     else row.yearData.push({ totalAssetsYearEnd: 0, contributions: 0, distributions: 0, ...create });
   });
   harness.bind.mockResolvedValue({ id: "user_1" });
+  harness.userUpsert.mockResolvedValue({ id: "user_1" });
   harness.stripeCreate.mockResolvedValue({ id: "cs_draft", url: responseUrl });
   vi.stubGlobal("fetch", vi.fn((url: string, init: RequestInit) => {
     const req = new Request(new URL(url, "https://example.test"), init);
@@ -858,7 +864,7 @@ describe("permissive intake", () => {
     expect(await w48s()).toEqual(legacyW48.filter(({ message }) => message !== shortenedText.message));
   }, 25_000);
 
-  it.each([" typed@ ", "typed@example.test", ""])("saves and restores Review email %j independently of the bound account", async (email) => {
+  it.each([" typed@ ", "typed@example.test", ""])("saves Review email %j and prefills the account email on resume", async (email) => {
     const bound = { ...initial, email: "account@example.test" };
     row.email = bound.email;
     row.userId = "user_1";
@@ -877,7 +883,7 @@ describe("permissive intake", () => {
     harness.pageStep = "review";
     harness.followPageNavigation = true;
     mount(await EditFilingPage(params));
-    expect(hostProps("input").find((props) => props.type === "email")?.value).toBe(email);
+    expect(hostProps("input").find((props) => props.type === "email")?.value).toBe(bound.email);
   });
 
   it("advances with a bad ZIP, bad NAICS and missing 7004, then resumes and opens Stripe with an invalid email", async () => {
@@ -920,20 +926,45 @@ describe("permissive intake", () => {
       method: "POST", body: JSON.stringify({ filingId: initial.id, email: " Missing-Domain@ " }),
     }));
     expect(response.status).toBe(200);
-    expect(harness.bind).not.toHaveBeenCalled();
+    expect(harness.userUpsert).not.toHaveBeenCalled();
     expect(harness.stripeCreate).toHaveBeenCalledWith(expect.objectContaining({
       metadata: { filingId: initial.id },
     }), expect.anything());
     expect(harness.stripeCreate.mock.calls[0][0]).not.toHaveProperty("customer_email");
   });
 
-  it("prefills a valid normalized email when creating the Stripe session", async () => {
+  it("prefills a valid normalized email in Stripe and binds an unbound filing", async () => {
     const response = await checkout(new Request("https://example.test/api/checkout", {
       method: "POST", body: JSON.stringify({ filingId: initial.id, email: " Owner@Example.com " }),
     }));
     expect(response.status).toBe(200);
-    expect(harness.bind).toHaveBeenCalledWith(initial.id, "owner@example.com");
-    expect(harness.stripeCreate.mock.calls[0][0]).toHaveProperty("customer_email", "owner@example.com");
+    expect(harness.userUpsert).toHaveBeenCalledWith({
+      where: { email: "owner@example.com" }, update: {}, create: { email: "owner@example.com" },
+    });
+    expect(row.userId).toBe("user_1");
+    expect(harness.stripeCreate.mock.calls[0][0]).toMatchObject({
+      customer_email: "owner@example.com", metadata: { userId: "user_1" },
+    });
+  });
+
+  it.each([false, true])("uses the Review email in Stripe while keeping the owner (concurrent binding: %s)", async (concurrent) => {
+    if (concurrent) {
+      harness.userUpsert.mockImplementationOnce(async () => {
+        row.userId = "saved_owner";
+        return { id: "receipt_user" };
+      });
+    } else {
+      row.userId = "saved_owner";
+    }
+    const response = await checkout(new Request("https://example.test/api/checkout", {
+      method: "POST", body: JSON.stringify({ filingId: initial.id, email: "receipt@example.com" }),
+    }));
+    expect(response.status).toBe(200);
+    expect(row.userId).toBe("saved_owner");
+    expect(harness.userUpsert).toHaveBeenCalledTimes(concurrent ? 1 : 0);
+    expect(harness.stripeCreate.mock.calls[0][0]).toMatchObject({
+      customer_email: "receipt@example.com", metadata: { userId: "saved_owner" },
+    });
   });
 
   it.each(["a".repeat(255) + "@example.test", "owner\0@example.test"])("leaves unsafe receipt addresses for Stripe to collect", async (email) => {
@@ -941,7 +972,7 @@ describe("permissive intake", () => {
       method: "POST", body: JSON.stringify({ filingId: initial.id, email }),
     }));
     expect(response.status).toBe(200);
-    expect(harness.bind).not.toHaveBeenCalled();
+    expect(harness.userUpsert).not.toHaveBeenCalled();
     expect(harness.stripeCreate.mock.calls[0][0]).not.toHaveProperty("customer_email");
   });
 

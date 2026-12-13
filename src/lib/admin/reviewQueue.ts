@@ -1,6 +1,6 @@
 import { Prisma, type FilingStatus } from "@prisma/client";
 import { isLegalHoliday } from "@/lib/federalHolidays";
-import { filingCompletionIssues, type CompletionInput } from "@/lib/completeness";
+import { filingCompletionIssues, structuredOwnerCompletenessWarnings, type CompletionInput } from "@/lib/completeness";
 import { draftIntakeFrom, intakeTruncationWarnings, transactionDraftWarnings } from "@/lib/schemas";
 import { isValidPbaCode } from "@/lib/irsCodes";
 
@@ -129,10 +129,11 @@ export function reviewQueueIntake(
       intakeWarnings.push(`Tax year ${year}: ${message}`);
     }
   }
-  if (filing.status !== "PAID" || filing.generatedPdfKey) {
-    return intakeWarnings.length ? { warnings: intakeWarnings, customerDraft: {}, packageMissing: false } : null;
-  }
-  const warnings = new Set([...filingCompletionIssues(filing, filing.yearData ?? [], now), ...intakeWarnings]);
+  const warnings = new Set([
+    ...filingCompletionIssues(filing, filing.yearData ?? [], now),
+    ...structuredOwnerCompletenessWarnings(filing, customerDraft.ownerNameParts),
+    ...intakeWarnings,
+  ]);
   const latestTaxYear = filing.taxYears.reduce((latest, year) => Math.max(latest, year), 0) || now.getUTCFullYear() - 1;
   if (filing.llcBusinessCode && !isValidPbaCode(filing.llcBusinessCode, latestTaxYear)) warnings.add("llcBusinessCode");
   const eligibility = customerDraft.eligibilityAnswers;
@@ -144,10 +145,12 @@ export function reviewQueueIntake(
     if (eligibility.isMultiMember !== false) warnings.add("eligibilityAnswers.isMultiMember");
     if (eligibility.hasEin !== true) warnings.add("eligibilityAnswers.hasEin");
   }
+  const packageMissing = filing.status === "PAID" && !filing.generatedPdfKey;
+  if (!packageMissing && !warnings.size) return null;
   return {
     warnings: Array.from(warnings),
-    customerDraft,
-    packageMissing: true,
+    customerDraft: packageMissing ? customerDraft : {},
+    packageMissing,
   };
 }
 

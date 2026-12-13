@@ -11,11 +11,14 @@ const state = vi.hoisted(() => ({
   filing: {} as Record<string, unknown>,
   retrieve: vi.fn(),
   recordPayment: vi.fn(),
+  getOwnedFiling: vi.fn(),
+  getFilingAccess: vi.fn(),
   drainPaymentOutbox: vi.fn(),
   filingActions: vi.fn<(props: unknown) => null>(() => null),
 }));
 vi.mock("@/lib/session", () => ({
-  getFilingAccess: async () => ({ kind: "owned", filing: { id: "f1" } }),
+  getFilingAccess: state.getFilingAccess,
+  getOwnedFiling: state.getOwnedFiling,
   getCurrentUser: async () => ({ id: "u1" }),
   partnerOwnsFiling: async () => null,
 }));
@@ -28,7 +31,7 @@ vi.mock("@/lib/outbox/record", () => ({ recordCheckoutPayment: state.recordPayme
 vi.mock("@/lib/outbox/drain", () => ({ drainPaymentOutbox: state.drainPaymentOutbox }));
 vi.mock("@/lib/crypto/pii", () => ({ isPiiCryptoConfigured: () => true }));
 vi.mock("@/components/wizard/FilingActions", () => ({ FilingActions: state.filingActions }));
-vi.mock("@/components/FilingLocked", () => ({ FilingLocked: () => null }));
+vi.mock("@/components/FilingLocked", () => ({ FilingLocked: () => <p>Filing locked</p> }));
 vi.mock("@/components/PartnerFilingBar", () => ({ PartnerFilingBar: () => null }));
 vi.mock("@/components/MessagesPanel", () => ({ MessagesPanel: () => null }));
 vi.mock("@/components/DocumentsUploader", () => ({ DocumentsUploader: () => null }));
@@ -38,6 +41,11 @@ vi.mock("@/components/FilingReviewSummary", () => ({ FilingReviewSummary: () => 
 vi.mock("@/components/SendCorrection", () => ({ SendCorrection: () => null }));
 
 const render = async () => renderToStaticMarkup(await FilingDetailPage({ params: { id: "f1" }, searchParams: {} }));
+
+beforeEach(() => {
+  state.getFilingAccess.mockReset().mockResolvedValue({ kind: "owned", filing: { id: "f1" } });
+  state.getOwnedFiling.mockReset().mockImplementation(async () => state.filing);
+});
 
 describe("filing detail filed documents", () => {
   beforeEach(() => {
@@ -141,7 +149,21 @@ describe("filing payment return", () => {
     });
     const html = renderToStaticMarkup(await FilingDetailPage({ params: { id: "f1" }, searchParams: { paid: "1" } }));
     expect(html).toContain(portal.banners.inReviewTitle);
+    expect(state.getOwnedFiling).toHaveBeenCalledWith("f1");
     expect(state.drainPaymentOutbox).not.toHaveBeenCalled();
+  });
+
+  it("shows the locked view if recording payment coincides with losing access", async () => {
+    state.retrieve.mockResolvedValue({ id: "cs_1", metadata: { filingId: "f1" }, payment_status: "paid" });
+    state.recordPayment.mockImplementation(async () => {
+      Object.assign(state.filing, { status: "PAID", llcName: "Private LLC" });
+      state.getOwnedFiling.mockResolvedValue(null);
+      state.getFilingAccess.mockResolvedValue({ kind: "locked", ownerEmail: "owner@example.test" });
+    });
+    const html = renderToStaticMarkup(await FilingDetailPage({ params: { id: "f1" }, searchParams: { paid: "1" } }));
+    expect(html).toContain("Filing locked");
+    expect(html).not.toContain("Private LLC");
+    expect(state.getOwnedFiling).toHaveBeenCalledWith("f1");
   });
 });
 

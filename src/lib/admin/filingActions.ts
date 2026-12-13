@@ -17,7 +17,7 @@ import { submitFax, TelnyxSubmitRejectedError } from "@/lib/fax";
 import { RETRY_CLAIM_GRACE_MS } from "@/lib/fax/pollCandidates";
 import { publicUrl, put, putPdf, get as getStorageObject } from "@/lib/storage";
 import { env } from "@/lib/env";
-import { generatePackage, type GeneratedPackage, type SignatureLocation } from "@/lib/pdf/generatePackage";
+import { generatePackage, PackageDataError, type GeneratedPackage, type SignatureLocation } from "@/lib/pdf/generatePackage";
 import { filingToPackageInput } from "@/lib/pdf/packageInput";
 import { clipPartVRowAmounts, convertLegacyCosts, isIsoDate, MAX_USD_CENTS, PAID_VIA, PART_V_CATEGORIES, parseDecimalAmount, parseUsdCents, toPartVRow, toPartVRows } from "@/lib/partV";
 import { assignYearRowIds, storedYearRowsById, unchangedYearField, withLegacyYearRowIds, yearTextTruncation } from "@/lib/yearJsonRows";
@@ -41,6 +41,7 @@ import {
   TransitionError,
 } from "@/lib/admin/mutations";
 import {
+  checkoutEmailSchema,
   effectiveDueDateUtc,
   extensionUnclear,
   formatDueDate,
@@ -1068,15 +1069,53 @@ async function loadPackageFiling(filingId: string) {
 
 type PackageFilingLoaded = NonNullable<Awaited<ReturnType<typeof loadPackageFiling>>>;
 
-function hasPackageRequiredFields(full: PackageFilingLoaded): boolean {
-  return !!(
-    full.llcName && full.llcAddress && full.llcCity &&
-    full.llcState && full.llcDateIncorporated &&
-    full.llcBusinessActivity && full.llcBusinessCode && full.ownerName &&
-    full.ownerAddress && full.ownerCountryCitizenship &&
-    full.ownerCountryTaxResidence && full.ownerCountryBusiness &&
-    (full.ownerFtin || full.ownerHasFtin === false)
-  );
+const packageRequiredFields = [
+  ["llcName", "LLC name"],
+  ["llcAddress", "LLC mailing street address"],
+  ["llcCity", "LLC mailing city"],
+  ["llcState", "LLC mailing state or province"],
+  ["llcDateIncorporated", "LLC formation date"],
+  ["llcBusinessActivity", "LLC business activity"],
+  ["llcBusinessCode", "LLC business code"],
+  ["ownerName", "owner name"],
+  ["ownerAddress", "owner address"],
+  ["ownerCountryCitizenship", "owner country of citizenship"],
+  ["ownerCountryTaxResidence", "owner country of tax residence"],
+  ["ownerCountryBusiness", "owner country of business"],
+] as const;
+
+type PackageRequiredFields = Pick<PackageFilingLoaded, (typeof packageRequiredFields)[number][0] | "ownerFtin" | "ownerHasFtin" | "taxYears">;
+
+export function missingPackageRequiredFields(full: PackageRequiredFields): string[] {
+  const missing: string[] = [];
+  if (!full.taxYears.length) missing.push("tax year");
+  for (const [field, label] of packageRequiredFields) {
+    if (!full[field]) missing.push(label);
+  }
+  if (!full.ownerFtin && full.ownerHasFtin !== false) missing.push("owner foreign tax ID or confirmation that the owner has none");
+  return missing;
+}
+
+export function hasPackageRequiredFields(full: PackageRequiredFields): boolean {
+  return missingPackageRequiredFields(full).length === 0;
+}
+
+function staffResendRecipient(user: FilingRow["user"]) {
+  const parsed = checkoutEmailSchema.safeParse(user?.email);
+  if (!user || !parsed.success) {
+    throw new FilingActionError(400, user ? "invalid_customer_email" : "no_customer_email",
+      "Correct the customer's email address before resending.");
+  }
+  return { ...user, email: parsed.data };
+}
+
+function checkStaffResendDelivery(sent: { partnerEmailInvalid?: boolean; recipientChanged?: boolean } | undefined) {
+  if (sent?.partnerEmailInvalid === true) {
+    throw new FilingActionError(409, "partner_email_invalid", "Correct the partner's email address before resending.");
+  }
+  if (sent?.recipientChanged === true) {
+    throw new FilingActionError(409, "recipient_changed", "The customer's email changed. Reload the order before resending.");
+  }
 }
 
 // The failures the admin approved when recording the current override: stored
@@ -1342,9 +1381,7 @@ export async function runFilingAction(
     }
 
     case "resendOrderConfirmation": {
-      if (!filing.user) {
-        throw new FilingActionError(400, "no_customer_email", "no customer email");
-      }
+      const recipient = staffResendRecipient(filing.user);
       // Regenerate the PDF fresh against the latest generator code, store to
       // R2, and attach to the email — so a stale PDF (e.g. from a previous
       // template version) is never what the customer receives.
@@ -1362,16 +1399,14 @@ export async function runFilingAction(
       // Declared here so the SSN check below also sees a number saved between
       // this action's first read and the regeneration.
       let full: Prisma.FilingGetPayload<{ select: typeof packageFilingSelect }> | null = null;
+      let missingFields: string[] = [];
       if (!packageLocked) try {
         full = await prisma.filing.findUnique({
           where: { id: filing.id },
           select: packageFilingSelect,
         });
-        if (full?.llcName && full.llcEin && full.llcAddress && full.llcCity && full.llcState &&
-            full.llcZip && full.llcDateIncorporated && full.llcBusinessActivity &&
-            full.llcBusinessCode && full.ownerName && full.ownerAddress &&
-            full.ownerCountryCitizenship && full.ownerCountryTaxResidence &&
-            full.ownerCountryBusiness && (full.ownerFtin || full.ownerHasFtin === false)) {
+        if (full) missingFields = missingPackageRequiredFields(full);
+        if (full && !missingFields.length) {
           const result = await generatePackage(filingToPackageInput(full));
           pdfBytes = result.bytes;
           signatures = result.signatures;
@@ -1390,8 +1425,12 @@ export async function runFilingAction(
             },
           });
         }
-      } catch (err) {
-        console.error("[admin resendOrderConfirmation] regenerate failed", err);
+      } catch (error) {
+        console.error("[admin resendOrderConfirmation] regenerate failed", {
+          filingId: filing.id,
+          errorName: error instanceof Error ? error.name : "unknown",
+          ...(error instanceof PackageDataError ? { code: error.code } : {}),
+        });
       }
       // A package with the owner's SSN on lines 4b(1)/8b(1) is never emailed
       // (SSN capture spec S3): the client opens it in their portal instead.
@@ -1399,10 +1438,10 @@ export async function runFilingAction(
         pdfBytes = null;
         signatures = [];
       }
-      await sendOrderConfirmationEmail({
-        locale: filing.user.locale,
-        email: filing.user.email,
-        staffResendUserId: filing.user.id,
+      const sent = await sendOrderConfirmationEmail({
+        locale: recipient.locale,
+        email: recipient.email,
+        staffResendUserId: recipient.id,
         recipientName: filing.ownerName,
         filingId: filing.id,
         llcName: filing.llcName,
@@ -1410,7 +1449,7 @@ export async function runFilingAction(
         tier: resolveTier(filing.tier).tier,
         amountPaidCents: filing.amountPaid,
         faxService: filing.faxService,
-        portalLink: makeMagicLink(filing.user.id),
+        portalLink: makeMagicLink(recipient.id),
         receiptUrl: null,
         pdfBytes,
         signatures,
@@ -1440,6 +1479,7 @@ export async function runFilingAction(
               )
             : false,
       });
+      checkStaffResendDelivery(sent);
       await logFilingChange({
         filingId: filing.id,
         adminId: ctx.adminId,
@@ -1450,20 +1490,25 @@ export async function runFilingAction(
           action: "resendOrderConfirmation",
           pdfAttached: !!pdfBytes,
           signatureCount: signatures.length,
+          ...(missingFields.length ? { missingPackageFields: missingFields } : {}),
         },
         reason: ctx.reason,
       });
-      return { ok: true, pdfAttached: !!pdfBytes, signatureCount: signatures.length };
+      return {
+        ok: true, pdfAttached: !!pdfBytes, signatureCount: signatures.length,
+        ...(missingFields.length ? { missingPackageFields: missingFields } : {}),
+      };
     }
 
     case "resendMagicLink": {
-      if (!filing.user) {
-        throw new FilingActionError(400, "no_customer_email", "no customer email");
-      }
+      const recipient = staffResendRecipient(filing.user);
       const label = filing.llcName ?? `tax year ${filing.taxYears.join(", ")}`;
-      await sendMagicLinkEmail(filing.user.email, makeMagicLink(filing.user.id), label, undefined, filing.id, filing.user.locale, {
-        staffResendUserId: filing.user.id,
+      const sent = await sendMagicLinkEmail(recipient.email, makeMagicLink(recipient.id), label, undefined, filing.id, recipient.locale, {
+        staffResendUserId: recipient.id,
       });
+      if (sent?.recipientChanged === true) {
+        throw new FilingActionError(409, "recipient_changed", "The customer's email changed. Reload the order before resending.");
+      }
       await logFilingChange({
         filingId: filing.id,
         adminId: ctx.adminId,
@@ -1528,9 +1573,7 @@ export async function runFilingAction(
           "Fax delivery has not been confirmed for this filing, so there is nothing to resend.",
         );
       }
-      if (!filing.user) {
-        throw new FilingActionError(400, "no_customer_email", "no customer email");
-      }
+      const recipient = staffResendRecipient(filing.user);
       const sendCopyToClient = await allowFaxClientCopy(filing, body.sendCopyToClient);
       const clientCopy = await loadFaxClientCopy(filing, sendCopyToClient);
       let receiptPdfBytes: Uint8Array | undefined;
@@ -1565,29 +1608,29 @@ export async function runFilingAction(
       } catch (err) {
         console.error("[admin resendFaxConfirmation] brand lookup failed", err);
       }
-      try {
-        await sendFaxDeliveredEmail({
-          locale: filing.user.locale,
-          email: filing.user.email,
-          recipientName: filing.ownerName,
-          llcName: filing.llcName,
-          taxYears: filing.taxYears,
-          portalLink: makeMagicLink(filing.user.id),
-          proof,
-          receiptPdfBytes,
-          attachReceipt: receiptAttached,
-          signedPdfBytes: clientCopy,
-          isFinalReturn: filing.isFinalReturn,
-          dissolvedAt: filing.dissolvedAt,
-          brand: brand ?? undefined,
-          filingId: filing.id,
-          logKind: "fax_delivered_resend",
-        });
-      } catch (err) {
+      const sent = await sendFaxDeliveredEmail({
+        locale: recipient.locale,
+        email: recipient.email,
+        recipientName: filing.ownerName,
+        llcName: filing.llcName,
+        taxYears: filing.taxYears,
+        portalLink: makeMagicLink(recipient.id),
+        proof,
+        receiptPdfBytes,
+        attachReceipt: receiptAttached,
+        signedPdfBytes: clientCopy,
+        isFinalReturn: filing.isFinalReturn,
+        dissolvedAt: filing.dissolvedAt,
+        brand: brand ?? undefined,
+        filingId: filing.id,
+        logKind: "fax_delivered_resend",
+        expectedRecipient: { userId: recipient.id, checkSavedEmail: true },
+      }).catch((err: unknown) => {
         // sendEmail has already recorded the failed attempt in EmailLog.
         const message = err instanceof Error ? err.message : String(err);
         throw new FilingActionError(502, "email_failed", `The email could not be sent: ${message}`);
-      }
+      });
+      checkStaffResendDelivery(sent);
       await logFilingChange({
         filingId: filing.id,
         adminId: ctx.adminId,
@@ -1596,13 +1639,13 @@ export async function runFilingAction(
         before: null,
         after: {
           action: "resendFaxConfirmation",
-          to: filing.user.email,
+          to: recipient.email,
           receiptAttached,
           proofIncluded: !!proof,
         },
         reason: ctx.reason,
       });
-      return { ok: true, to: filing.user.email, receiptAttached, proofIncluded: !!proof };
+      return { ok: true, to: recipient.email, receiptAttached, proofIncluded: !!proof };
     }
 
     case "retryFax": {
@@ -1908,8 +1951,10 @@ export async function runFilingAction(
       if (!full) {
         throw new FilingActionError(404, "not_found", "filing not found");
       }
-      if (!hasPackageRequiredFields(full)) {
-        throw new FilingActionError(400, "missing_required_fields", MISSING_PACKAGE_FIELDS_MESSAGE);
+      const missingFields = missingPackageRequiredFields(full);
+      if (missingFields.length) {
+        throw new FilingActionError(400, "missing_required_fields",
+          `Complete the following fields before generating the package: ${missingFields.join(", ")}.`);
       }
       let pkg: GeneratedPackage;
       try {

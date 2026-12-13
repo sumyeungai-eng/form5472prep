@@ -9,6 +9,7 @@ import {
 import { env } from "@/lib/env";
 import { makeMagicLink } from "@/lib/magicLink";
 import { prisma } from "@/lib/prisma";
+import { checkoutEmailSchema } from "@/lib/schemas";
 import type { ApplicationType, PaymentMail } from "@/lib/outbox/tasks";
 
 export async function notifyApplicationPaid(
@@ -18,12 +19,11 @@ export async function notifyApplicationPaid(
   idempotencyKey: string,
   payment: PaymentMail,
   signal: AbortSignal,
-): Promise<"mail_recipient_changed" | "mail_recipient_missing" | void> {
+): Promise<"mail_recipient_changed" | "mail_recipient_missing" | "mail_no_valid_email" | void> {
   const where = { id: applicationId };
   const email = payment.recipientEmail;
-  if (!email) return "mail_recipient_missing";
-  const common = { idempotencyKey, email, signal, currency: payment.currency, amountPaidCents: payment.amountCents };
-  const admin = { ...common, adminEmail: env.adminEmail };
+  const common = { idempotencyKey, signal, currency: payment.currency, amountPaidCents: payment.amountCents };
+  const admin = { ...common, email: email ?? "", adminEmail: env.adminEmail };
   const ownerChanged = (ownerId: string | null) => ownerId !== payment.recipientUserId;
 
   if (type === "extension") {
@@ -33,14 +33,18 @@ export async function notifyApplicationPaid(
     if (recipient === "admin") {
       await sendExtensionApplicationAdminEmail({ ...app, ...admin });
     } else {
+      if (email === null) return "mail_recipient_missing";
       if (ownerChanged(app.userId)) return "mail_recipient_changed";
+      const destination = checkoutEmailSchema.safeParse(email);
+      if (!destination.success) return "mail_no_valid_email";
       await sendExtensionApplicationConfirmationEmail({
-        ...common, fullName: app.fullName, llcName: app.llcName, taxYear: app.taxYear,
+        ...common, email: destination.data, fullName: app.fullName, llcName: app.llcName, taxYear: app.taxYear,
       });
     }
     return;
   }
 
+  if (!email) return "mail_recipient_missing";
   const include = { user: true } as const;
   if (type === "ein") {
     const app = await prisma.einApplication.findUnique({ where, include });
@@ -67,10 +71,11 @@ export async function notifyApplicationPaid(
     } else {
       if (ownerChanged(app.userId)) return "mail_recipient_changed";
       if (!app.user) return "mail_recipient_missing";
-      await sendEinApplicationConfirmationEmail({
-        ...common, locale: app.user.locale, fullName: app.fullName,
-        llcName: app.llcName, portalLink: makeMagicLink(app.user.id),
+      const sent = await sendEinApplicationConfirmationEmail({
+        ...common, email, locale: app.user.locale, fullName: app.fullName,
+        llcName: app.llcName, portalLink: makeMagicLink(app.user.id), expectedAccountUserId: app.user.id,
       });
+      if (sent?.recipientChanged === true) return "mail_recipient_changed";
     }
     return;
   }
@@ -96,8 +101,10 @@ export async function notifyApplicationPaid(
   } else {
     if (ownerChanged(app.userId)) return "mail_recipient_changed";
     if (!app.user) return "mail_recipient_missing";
-    await sendItinApplicationConfirmationEmail({
-      ...common, locale: app.user.locale, fullName: app.fullName, portalLink: makeMagicLink(app.user.id),
+    const sent = await sendItinApplicationConfirmationEmail({
+      ...common, email, locale: app.user.locale, fullName: app.fullName, portalLink: makeMagicLink(app.user.id),
+      expectedAccountUserId: app.user.id,
     });
+    if (sent?.recipientChanged === true) return "mail_recipient_changed";
   }
 }

@@ -5,22 +5,21 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const m = vi.hoisted(() => ({
   filing: { id: "f1", status: "DRAFT", tier: "standard", taxYears: [2025], yearData: [], partnerId: "p1", userId: "u1" } as Record<string, unknown>,
   partnerOwns: vi.fn(),
-  bind: vi.fn(),
+  userUpsert: vi.fn(), filingUpdateMany: vi.fn(),
   stripeCreate: vi.fn(),
   couponRetrieve: vi.fn(), couponCreate: vi.fn(),
   retrieve: vi.fn(), expire: vi.fn(), promoDiscount: vi.fn(),
   completionIssues: vi.fn<typeof import("@/lib/completeness").filingCompletionIssues>(),
   findFiling: vi.fn(async () => ({ yearData: [] as Record<string, unknown>[] })),
-  userFind: vi.fn(async () => ({ id: "u1", email: "client@example.test" })),
 }));
 vi.mock("@/lib/session", async (orig) => {
   const actual = await orig<typeof import("@/lib/session")>();
-  return { ...actual, getOwnedFiling: vi.fn(async () => m.filing), bindFilingToEmail: m.bind, partnerOwnsFiling: m.partnerOwns };
+  return { ...actual, getOwnedFiling: vi.fn(async () => m.filing), partnerOwnsFiling: m.partnerOwns };
 });
 vi.mock("@/lib/partner/auth", () => ({ getCurrentPartner: vi.fn(async () => ({ id: "p1", email: "partner@example.test" })) }));
 vi.mock("@/lib/completeness", () => ({ filingCompletionIssues: m.completionIssues, requiresReasonableCause: () => false }));
 vi.mock("@/lib/prisma", () => ({
-  prisma: { filing: { findUnique: m.findFiling, update: vi.fn() }, user: { findUnique: m.userFind } },
+  prisma: { filing: { findUnique: m.findFiling, update: vi.fn(), updateMany: m.filingUpdateMany }, user: { upsert: m.userUpsert } },
 }));
 vi.mock("@/lib/stripe", () => ({
   stripe: () => ({ checkout: { sessions: { create: m.stripeCreate, retrieve: m.retrieve, expire: m.expire } }, coupons: { retrieve: m.couponRetrieve, create: m.couponCreate } }),
@@ -53,7 +52,8 @@ describe("checkout for a partner filing", () => {
     m.couponCreate.mockResolvedValue({});
     m.partnerOwns.mockResolvedValue({ id: "p1", name: "Pat", company: null });
     m.stripeCreate.mockResolvedValue({ id: "cs_1", url: "https://stripe.test/cs_1" });
-    m.bind.mockResolvedValue({ id: "u2", email: "partner@example.test" });
+    m.userUpsert.mockResolvedValue({ id: "u2", email: "partner@example.test" });
+    m.filingUpdateMany.mockResolvedValue({ count: 1 });
   });
 
   it("403s without the partner session and creates no Stripe session", async () => {
@@ -68,7 +68,8 @@ describe("checkout for a partner filing", () => {
     m.partnerOwns.mockResolvedValue({ id: "p1", name: "Pat", company: null });
     const res = await post({ filingId: "f1", email: "" });
     expect(res.status).toBe(200);
-    expect(m.bind).not.toHaveBeenCalled();
+    expect(m.userUpsert).not.toHaveBeenCalled();
+    expect(m.filingUpdateMany).not.toHaveBeenCalled();
     const params = m.stripeCreate.mock.calls[0][0] as { customer_email: string; metadata: Record<string, string> };
     expect(params.customer_email).toBe("partner@example.test");
     expect(params.metadata).toEqual({ filingId: "f1", userId: "u1", partnerId: "p1" });
@@ -77,8 +78,11 @@ describe("checkout for a partner filing", () => {
   it("binds the partner email when the filing has no user yet", async () => {
     m.filing.userId = null;
     m.partnerOwns.mockResolvedValue({ id: "p1", name: "Pat", company: null });
-    await post({ filingId: "f1" });
-    expect(m.bind).toHaveBeenCalledWith("f1", "partner@example.test");
+    expect((await post({ filingId: "f1" })).status).toBe(200);
+    expect(m.userUpsert).toHaveBeenCalledWith(expect.objectContaining({ where: { email: "partner@example.test" } }));
+    expect(m.filingUpdateMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: expect.objectContaining({ id: "f1", userId: null, partnerId: "p1" }), data: { userId: "u2" },
+    }));
   });
 });
 

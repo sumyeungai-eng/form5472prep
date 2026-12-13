@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import type Stripe from "stripe";
 import { PDFDocument, StandardFonts } from "pdf-lib";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -7,6 +8,7 @@ import { drainOutbox } from "@/lib/outbox/drain";
 import { recordCheckoutPayment } from "@/lib/outbox/record";
 import * as email from "@/lib/email";
 import { PackageDataError, signerTitleStampPlacement } from "@/lib/pdf/generatePackage";
+import * as preflight from "@/lib/pdf/preflight";
 import { runTask } from "@/lib/outbox/handlers";
 import { FILING_TASKS } from "@/lib/outbox/tasks";
 import FilingDetailPage from "@/app/(app)/filings/[id]/page";
@@ -23,8 +25,9 @@ const mock = vi.hoisted(() => ({
   filing: { findUnique: vi.fn(), findUniqueOrThrow: vi.fn(), updateMany: vi.fn() },
   filingChangeLog: { createMany: vi.fn() },
   $queryRaw: vi.fn(),
+  $executeRaw: vi.fn(),
   getPdf: vi.fn(), discardPdf: vi.fn(), receipt: vi.fn(), supersede: vi.fn(),
-  user: { upsert: vi.fn() },
+  user: { upsert: vi.fn(), findUnique: vi.fn() },
   makeMagicLink: vi.fn(),
   einApplication: { findUnique: vi.fn(), updateMany: vi.fn() },
   itinApplication: { findUnique: vi.fn(), updateMany: vi.fn() },
@@ -44,6 +47,7 @@ vi.mock("@/lib/env", () => ({ env: {
 } }));
 vi.mock("@/lib/session", () => ({
   getFilingAccess: async () => ({ kind: "owned", filing: { id: "filing1" } }),
+  getOwnedFiling: async () => ({ ...filing }),
   getCurrentUser: async () => ({ id: "u1" }),
   partnerOwnsFiling: async () => null,
 }));
@@ -105,6 +109,7 @@ function matches(row: Row, where: Row): boolean {
       const [field] = operator.path as string[];
       return (actual as Row | undefined)?.[field] === operator.equals;
     }
+    if ("equals" in operator) return isDeepStrictEqual(actual, operator.equals);
     if ("in" in operator) return (operator.in as unknown[]).includes(actual);
     if ("startsWith" in operator) return String(actual).startsWith(String(operator.startsWith));
     if ("not" in operator) {
@@ -174,7 +179,26 @@ beforeEach(() => {
     if (!sql.join("").includes('LEFT JOIN "Partner"')) return [];
     if (filing.id !== id) return [];
     const { llcName, userId, partnerId, partner } = filing;
-    return [{ id, llcName, userId, partnerId, partnerEmail: (partner as Row | undefined)?.email ?? null }];
+    const savedEmail = users.find((user) => user.id === userId)?.email ?? null;
+    return [{ id, llcName, userId, partnerId, partnerEmail: (partner as Row | undefined)?.email ?? null, savedEmail }];
+  });
+  mock.$executeRaw.mockImplementation(async (
+    _sql: TemplateStringsArray, runAfter: Date, updatedAt: Date, _increment: unknown,
+    prefixPattern: string, pendingKey: string | null, _counter: unknown, cap: number,
+  ) => {
+    let count = 0;
+    for (const task of tasks) {
+      if (task.kind !== "admin.alert" || task.status !== "FAILED") continue;
+      if (task.dedupeKey !== pendingKey && !String(task.dedupeKey).startsWith(prefixPattern.slice(0, -1))) continue;
+      const payload = task.payload as Row | null;
+      if (!payload || typeof payload !== "object" || Array.isArray(payload)) continue;
+      const requeues = typeof payload.attentionRequeues === "number" ? payload.attentionRequeues : 0;
+      if (requeues >= cap) continue;
+      Object.assign(task, { status: "PENDING", attempts: 0, lastErrorCode: null, leaseToken: null, leaseExpiresAt: null,
+        runAfter, updatedAt, payload: { ...payload, attentionRequeues: requeues + 1 } });
+      count++;
+    }
+    return count;
   });
   mock.adminTelegram.mockResolvedValue(true);
   mock.makeMagicLink.mockReturnValue("https://example.test/auth/token");
@@ -188,6 +212,7 @@ beforeEach(() => {
     return { ...result, emailLogs: emailLogs.filter(({ status }) => status !== "failed") };
   });
   mock.filing.updateMany.mockImplementation(async (query: Query) => update(filing, query));
+  mock.user.findUnique.mockImplementation(async ({ where }: Query) => users.find((user) => matches(user, where)) ?? null);
   mock.user.upsert.mockImplementation(async ({ where, create }: { where: Row; create: Row }) => {
     const existing = users.find((user) => matches(user, where));
     if (existing) return existing;
@@ -348,28 +373,55 @@ describe("payment and durable fulfilment", () => {
     expect(JSON.stringify(tasks.find(({ kind }) => kind === "admin.telegram_paid_order"))).not.toContain(email);
   });
 
-  it("uses payment-time email, amount and currency after the same owner edits their account", async () => {
+  it("sends a link-free receipt with payment-time amount and currency to the edited address", async () => {
     await recordCheckoutPayment({ kind: "filing", session: event({ amount_total: 12345, currency: "aud" }), source: "redirect" });
     users = [{ ...baseFiling.user, email: "edited@example.test" }];
     filing.amountPaid = 98765;
-    const confirmation = vi.spyOn(email, "sendOrderConfirmationEmail");
     await drainOutbox({ budgetMs: 40_000 });
-    expect(confirmation).toHaveBeenCalledWith(expect.objectContaining({
-      email: baseFiling.user.email, amountPaidCents: 12345, currency: "aud",
-    }));
     const paid = fetchMock.mock.calls.map(([, options]) => JSON.parse(options.body));
-    expect(paid.some(({ text }) => text.includes("A$123.45"))).toBe(true);
-    expect(JSON.stringify(paid)).not.toMatch(/edited@example|987\.65/);
+    const receipt = paid.find(({ to }) => to.includes("edited@example.test"));
+    expect(receipt?.text).toContain("A$123.45");
+    expect(JSON.stringify(receipt)).not.toContain("/auth/");
+    expect(JSON.stringify(paid)).not.toMatch(/987\.65/);
+  });
+
+  it.each([false, true])("sends a link-free receipt to the substituted retail email (saved address corrected before delivery: %s)", async (corrected) => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-12T04:05:00Z"));
+    users = [{ ...baseFiling.user, email: "bad..saved@example.test" }];
+    const session = event({ customer_details: stripeCustomer });
+    await recordCheckoutPayment({ kind: "filing", session, source: "redirect" });
+    const checkoutEmail = "stripe-buyer@example.test";
+    if (corrected) users[0].email = checkoutEmail;
+    mock.makeMagicLink.mockReturnValue("https://example.test/auth/synthetic-magic-token");
+    await drainOutbox({ budgetMs: 40_000 });
+
+    expect(tasks.some(({ kind }) => kind === "filing.magic_link_email")).toBe(false);
+    expect(mock.makeMagicLink).not.toHaveBeenCalled();
+    const customerMail = fetchMock.mock.calls.map(([, options]) => JSON.parse(options.body))
+      .filter(({ to }) => to.includes(checkoutEmail));
+    expect(customerMail).toHaveLength(1);
+    expect(customerMail[0].html).toContain("Our team will be in touch.");
+    expect(customerMail[0].text).toContain("$149.00");
+    expect(JSON.stringify(customerMail)).not.toMatch(/\/auth\/|synthetic-magic-token|href=/);
+    expect(JSON.stringify(mock.adminTelegram.mock.calls)).toContain(
+      "saved email invalid; receipt sent to the checkout email without a sign-in link; correct the account email, then resend the sign-in link",
+    );
   });
 
   it("marks both customer emails DONE with findings after ownership changes", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-12T04:05:00Z"));
     await recordCheckoutPayment({ kind: "filing", session: event(), source: "redirect" });
     users.push({ id: "u2", email: "new-owner@example.test" });
     filing.userId = "u2";
     await drainOutbox({ budgetMs: 40_000 });
+    vi.setSystemTime(Date.now() + 60_000);
+    await drainOutbox({ budgetMs: 40_000 });
     const customerMail = tasks.filter(({ kind }) => ["filing.magic_link_email", "filing.order_confirmation_email"].includes(String(kind)));
     expect(customerMail).toMatchObject(Array(2).fill({ status: "DONE", result: { finding: "mail_recipient_changed" } }));
     expect(emailLogs.some(({ kind }) => kind === "magic_link" || kind === "order_confirmation")).toBe(false);
+    expect(tasks.filter(({ kind }) => kind === "admin.alert").map(({ status }) => status)).toEqual(["DONE", "DONE"]);
     expect(mock.adminTelegram).toHaveBeenCalledTimes(2);
     expect(JSON.stringify(mock.adminTelegram.mock.calls)).not.toMatch(/@example|Private/);
   });
@@ -384,6 +436,53 @@ describe("payment and durable fulfilment", () => {
     const frozen = expect.objectContaining({ email: baseFiling.user.email, amountPaidCents: 23500, currency: "aud" });
     expect(confirmation).toHaveBeenCalledWith(frozen);
     expect(admin).toHaveBeenCalledWith(frozen);
+  });
+
+  it.each([
+    ["bad..saved@example.test", "mail_no_valid_email"],
+    ["", "mail_no_valid_email"],
+    [null, "mail_recipient_missing"],
+  ])("keeps Form 7004 payment and admin mail when the customer email is %j", async (address, finding) => {
+    applications.extension.email = address;
+    event({ metadata: { applicationType: "extension", applicationId: "app1" }, amount_total: 23500 });
+    const confirmation = vi.spyOn(email, "sendExtensionApplicationConfirmationEmail");
+
+    expect((await POST(req())).status).toBe(200);
+
+    expect(applications.extension).toMatchObject({ stripePaymentId: "pi_1", status: "IN_REVIEW", amountPaid: 23500 });
+    expect(confirmation).not.toHaveBeenCalled();
+    const customerTask = tasks.find(({ kind }) => kind === "application.customer_paid_email");
+    expect(customerTask).toMatchObject({ status: "DONE", result: { finding } });
+    expect(tasks).toContainEqual(expect.objectContaining({
+      kind: "admin.alert", payload: { code: finding, taskId: customerTask?.id },
+    }));
+    expect(emailLogs).toContainEqual(expect.objectContaining({
+      kind: "admin_extension_application", status: "sent", to: "admin@example.test",
+    }));
+    const adminMail = fetchMock.mock.calls.map(([, options]) => JSON.parse(options.body))
+      .find(({ subject }) => subject.includes("[Form 7004]"));
+    expect(adminMail).toMatchObject({ to: "admin@example.test", reply_to: "support@form5472prep.com" });
+  });
+
+  it.each(["ein", "itin"])("holds the %s confirmation when the saved email changes before delivery", async (type) => {
+    const session = event({ metadata: { applicationType: type, applicationId: "app1" } });
+    await recordCheckoutPayment({ kind: "application", session, source: "webhook" });
+    mock.makeMagicLink.mockImplementationOnce(() => {
+      users = [{ ...baseFiling.user, email: "edited@example.test" }];
+      return "https://example.test/auth/token";
+    });
+
+    await drainOutbox({ budgetMs: 40_000 });
+
+    const confirmation = tasks.find(({ kind }) => kind === "application.customer_paid_email");
+    expect(confirmation).toMatchObject({ status: "DONE", result: { finding: "mail_recipient_changed" } });
+    expect(tasks).toContainEqual(expect.objectContaining({ kind: "admin.alert", payload: {
+      code: "mail_recipient_changed", taskId: confirmation?.id,
+    } }));
+    expect(mock.user.findUnique).toHaveBeenCalledWith({ where: { id: app.userId }, select: { email: true } });
+    expect(emailLogs.map(({ kind }) => kind)).toContain(`admin_${type}_application`);
+    expect(emailLogs.map(({ kind }) => kind)).not.toContain(`${type}_application_confirmation`);
+    expect(fetchMock.mock.calls.map(([, options]) => options.body).join(" ")).not.toContain("/auth/token");
   });
 
   it.each([false, true])("uses the generation result for confirmation copy without reading R2 (SSN: %s)", async (hasSsn) => {
@@ -436,11 +535,11 @@ describe("payment and durable fulfilment", () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
-  it.each(["failed send", "changed email", "completed task"])("leaves the outbox key off a staff resend for a %s", async (scenario) => {
+  it.each(["failed send", "completed task"])("leaves the outbox key off a staff resend for a %s", async (scenario) => {
     await recordCheckoutPayment({ kind: "filing", session: event(), source: "redirect" });
     const task = tasks.find(({ kind }) => kind === "filing.magic_link_email")!;
     if (scenario === "completed task") task.status = "DONE";
-    const recipient = scenario === "changed email" ? "edited@example.test" : baseFiling.user.email;
+    const recipient = baseFiling.user.email;
     const send = () => email.sendMagicLinkEmail(recipient, "https://example.test/link", "Private LLC", undefined, baseFiling.id, "en", {
       staffResendUserId: baseFiling.user.id,
     });
@@ -452,6 +551,37 @@ describe("payment and durable fulfilment", () => {
     }
     expect(emailLogs).toHaveLength(1);
     expect(emailLogs[0].idempotencyKey).toBeUndefined();
+  });
+
+  it("sends to the corrected saved address without claiming the old recipient's outbox key", async () => {
+    await recordCheckoutPayment({ kind: "filing", session: event(), source: "redirect" });
+    const task = tasks.find(({ kind }) => kind === "filing.magic_link_email")!;
+    const corrected = "corrected@example.test";
+    users = [{ ...baseFiling.user, email: corrected }];
+
+    await expect(email.sendMagicLinkEmail(corrected, "https://example.test/auth/token", "Private LLC", undefined,
+      baseFiling.id, "en", { staffResendUserId: baseFiling.user.id })).resolves.toMatchObject({ id: expect.any(String) });
+
+    expect(fetchMock).toHaveBeenCalledOnce();
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({ to: corrected });
+    expect(emailLogs).toMatchObject([{ kind: "magic_link", to: corrected, status: "sent" }]);
+    expect(emailLogs[0].idempotencyKey).toBeUndefined();
+    expect(task).toMatchObject({ status: "PENDING", payload: { recipientEmail: baseFiling.user.email } });
+  });
+
+  it.each(["magic_link", "order_confirmation"])("holds a staff %s resend if the saved address changed", async (kind) => {
+    const { id, email: recipient } = baseFiling.user;
+    users = [{ ...baseFiling.user, email: "edited@example.test" }];
+    const portalLink = "https://example.test/auth/token";
+    const result = kind === "magic_link"
+      ? await email.sendMagicLinkEmail(recipient, portalLink, "Private LLC", undefined, baseFiling.id, "en", { staffResendUserId: id })
+      : await email.sendOrderConfirmationEmail({
+        email: recipient, filingId: baseFiling.id, llcName: baseFiling.llcName, taxYears: baseFiling.taxYears,
+        tier: "standard", amountPaidCents: 14900, faxService: true, portalLink, staffResendUserId: id,
+      });
+    expect(result).toEqual({ recipientChanged: true });
+    expect(emailLogs).toHaveLength(0);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("sends the payment confirmation when Stripe cannot supply a receipt URL", async () => {
@@ -490,6 +620,70 @@ describe("payment and durable fulfilment", () => {
     expect(emailLogs.some(({ kind }) => kind === "order_confirmation")).toBe(false);
   });
 
+  it("sends a receipt without a sign-in link when the saved address changes during the Stripe lookup", async () => {
+    vi.useFakeTimers({ toFake: ["Date", "performance", "setTimeout", "clearTimeout"] });
+    vi.setSystemTime(new Date("2026-12-12T04:05:00Z"));
+    await recordCheckoutPayment({ kind: "filing", session: event(), source: "redirect" });
+    tasks = tasks.filter(({ kind }) => kind === "filing.order_confirmation_email");
+
+    let startLookup!: () => void;
+    const lookupStarted = new Promise<void>((resolve) => { startLookup = resolve; });
+    let finishLookup!: () => void;
+    mock.receipt.mockImplementationOnce(async () => {
+      await new Promise<void>((resolve) => {
+        finishLookup = resolve;
+        startLookup();
+      });
+      return { latest_charge: null };
+    });
+    const drained = drainOutbox({ budgetMs: 40_000 });
+    await Promise.race([lookupStarted, drained.then(() => {
+      throw new Error("Outbox drained before the Stripe lookup started");
+    })]);
+    users = [{ ...baseFiling.user, email: "edited@example.test" }];
+    finishLookup();
+    expect(await drained).toEqual({ done: 2, failed: 0, pending: 0 });
+
+    expect(emailLogs).toMatchObject([
+      { kind: "order_confirmation", to: "edited@example.test", status: "sent" },
+      { kind: "admin_payment_alert", subject: "Saved email changed — confirmation limited to a link-free receipt" },
+    ]);
+    expect(tasks[1]).toMatchObject({ kind: "admin.alert", status: "DONE", payload: {
+      code: "mail_recipient_changed", taskId: tasks[0].id, receiptOnly: true,
+    } });
+    expect(mock.makeMagicLink).not.toHaveBeenCalled();
+    expect(fetchMock.mock.calls[0][1].body).not.toContain("/auth/");
+  });
+
+  it.each(["magic_link", "order_confirmation"])("checks the saved address at the final %s lookup", async (kind) => {
+    await recordCheckoutPayment({ kind: "filing", session: event(), source: "redirect" });
+    tasks = tasks.filter((task) => task.kind === `filing.${kind}_email`);
+    mock.makeMagicLink.mockImplementationOnce(() => {
+      users = [{ ...baseFiling.user, email: "edited@example.test" }];
+      return "https://example.test/auth/token";
+    });
+
+    await drainOutbox({ budgetMs: 40_000 });
+
+    expect(mock.makeMagicLink).toHaveBeenCalledOnce();
+    expect(tasks[0]).toMatchObject({ status: "DONE", result: { finding: "mail_recipient_changed" } });
+    expect(emailLogs.some((row) => row.kind === kind)).toBe(false);
+    const deliveries = fetchMock.mock.calls.map(([, options]) => JSON.parse(options.body));
+    expect(deliveries.some(({ to }) => to.includes(baseFiling.user.email))).toBe(false);
+  });
+
+  it("sends sign-in links when the saved address changes only in case", async () => {
+    await recordCheckoutPayment({ kind: "filing", session: event(), source: "redirect" });
+    users = [{ ...baseFiling.user, email: baseFiling.user.email.toUpperCase() }];
+
+    await drainOutbox({ budgetMs: 40_000 });
+
+    for (const kind of ["magic_link", "order_confirmation"]) {
+      expect(emailLogs.find((row) => row.kind === kind)).toMatchObject({ to: baseFiling.user.email, status: "sent" });
+    }
+    expect(mock.makeMagicLink).toHaveBeenCalledTimes(2);
+  });
+
   it("uses the partner from the one final routing lookup for delivery", async () => {
     Object.assign(filing, { partnerId: "p1", partner: { email: "prior@example.test" } });
     await recordCheckoutPayment({ kind: "filing", session: event(), source: "redirect" });
@@ -504,6 +698,25 @@ describe("payment and durable fulfilment", () => {
     const routing = mock.$queryRaw.mock.calls.filter(([sql]) => sql.join("").includes('LEFT JOIN "Partner"'));
     expect(routing).toEqual([[expect.arrayContaining([expect.stringContaining('f."userId", f."partnerId", p."email"')]), filing.id]]);
     expect(emailLogs).toMatchObject([{ kind: "order_confirmation", to: "current@example.test", status: "sent" }]);
+  });
+
+  it.each(["bad..partner@example.test", "", null])("keeps payment and admin mail when the final partner destination is %j", async (address) => {
+    Object.assign(filing, { partnerId: "p1", partner: { email: "partner@example.test" } });
+    mock.receipt.mockImplementationOnce(async () => {
+      filing.partner = { email: address };
+      return { latest_charge: null };
+    });
+
+    expect((await POST(req())).status).toBe(200);
+
+    expect(filing).toMatchObject({ stripePaymentId: "pi_1", amountPaid: 14900 });
+    const customerTask = tasks.find(({ kind }) => kind === "filing.order_confirmation_email");
+    expect(customerTask).toMatchObject({ status: "DONE", result: { finding: "mail_partner_email_invalid" } });
+    expect(tasks).toContainEqual(expect.objectContaining({
+      kind: "admin.alert", payload: { code: "mail_partner_email_invalid", taskId: customerTask?.id },
+    }));
+    expect(emailLogs).toContainEqual(expect.objectContaining({ kind: "admin_new_order", status: "sent" }));
+    expect(new Set(fetchMock.mock.calls.map(([, options]) => JSON.parse(options.body).to))).toEqual(new Set(["admin@example.test"]));
   });
 
   it.each(["missing key", "preview directory", "sandbox response", "preview response"])(
@@ -583,7 +796,6 @@ describe("payment and durable fulfilment", () => {
   it.each([
     ["a missing formation date", { llcDateIncorporated: null }, "PDF_MISSING_FORMATION_DATE", false],
     ["a PDF_GENERATED filing missing its PDF and formation date", { status: "PDF_GENERATED", llcDateIncorporated: null }, "PDF_MISSING_FORMATION_DATE", false],
-    ["a missing EIN", { llcEin: null }, "PDF_MISSING_FIELDS", false],
     ["the multiple-member assertion", { llcMemberCount: 2 }, "PDF_INPUT_NEEDS_REVIEW", true],
   ] as const)("finishes generation with a staff finding for %s and still sends the receipt", async (_, fields, finding, callsGenerator) => {
     Object.assign(filing, fields);
@@ -617,6 +829,31 @@ describe("payment and durable fulfilment", () => {
     expect(mock.generate).toHaveBeenCalledTimes(callsGenerator ? 1 : 0);
     expect(mock.adminTelegram).toHaveBeenCalledOnce();
     expect(generation.attempts).toBe(1);
+  });
+
+  it("generates the paid filing PDF with a blank EIN, records the staff warning, and sends the receipt", async () => {
+    filing.llcEin = "";
+    const { generatePackage } = await vi.importActual<typeof import("@/lib/pdf/generatePackage")>("@/lib/pdf/generatePackage");
+    const { runPreflight } = await vi.importActual<typeof preflight>("@/lib/pdf/preflight");
+    mock.generate.mockImplementationOnce(generatePackage);
+    vi.spyOn(preflight, "runPreflight").mockImplementationOnce(runPreflight);
+    const receiptUrl = "https://example.test/receipt";
+    mock.receipt.mockResolvedValueOnce({ latest_charge: { receipt_url: receiptUrl } });
+    const confirmation = vi.spyOn(email, "sendOrderConfirmationEmail");
+
+    expect((await POST(req())).status).toBe(200);
+
+    expect(mock.putPdf).toHaveBeenCalledExactlyOnceWith(filing.generatedPdfKey, expect.any(Uint8Array), expect.any(AbortSignal));
+    expect(filing).toMatchObject({
+      status: "PDF_GENERATED", generatedPdfKey: expect.any(String), preflightPdfKey: filing.generatedPdfKey,
+      preflightWarnings: expect.arrayContaining([{ id: "W48", message: "Confirm the LLC's EIN." }]),
+      preflightFailures: expect.arrayContaining([expect.objectContaining({ id: "A53" })]),
+    });
+    expect(tasks.find(({ kind }) => kind === "filing.generate_pdf")).toMatchObject({
+      status: "DONE", result: { pdfKey: filing.generatedPdfKey },
+    });
+    expect(confirmation).toHaveBeenCalledWith(expect.objectContaining({ receiptUrl }));
+    expect(emailLogs.find(({ kind }) => kind === "order_confirmation")).toMatchObject({ status: "sent" });
   });
 
   it("records an unsupported stored tax year as a deterministic finding", async () => {
@@ -691,7 +928,7 @@ describe("payment and durable fulfilment", () => {
   it.each([
     [5000, 14800, false], [10000, 14800, false], [18000, 14800, true], [18000, 6800, false],
   ])("uses a $%i-cent promo to reconcile a %i-cent partner payment", async (promo, amount, overpaid) => {
-    Object.assign(filing, { partnerId: "partner1", funnelSource: "active-promo" });
+    Object.assign(filing, { partnerId: "partner1", partner: { email: "partner@example.test" }, funnelSource: "active-promo" });
     mock.promoDiscount.mockReturnValue(promo);
     event({ amount_total: amount });
     expect((await POST(req())).status).toBe(200);
@@ -899,6 +1136,7 @@ describe("payment and durable fulfilment", () => {
     expect(alert).toMatchObject({
       id, dedupeKey, status: "PENDING", attempts: 0, leaseToken: null, leaseExpiresAt: null, lastErrorCode: null,
       runAfter: new Date(Date.now() + 2 * 60_000),
+      payload: { attentionRequeues: 1 },
     });
     await cron(cronRequest());
     expect(fetchMock).toHaveBeenCalledOnce();
@@ -908,6 +1146,19 @@ describe("payment and durable fulfilment", () => {
     expect(alert).toMatchObject({ id, dedupeKey, status: "DONE", attempts: 1 });
     expect(tasks).toHaveLength(2);
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("leaves a failed attention alert visible after its fifth requeue", async () => {
+    await mock.outboxTask.createMany({ data: [{
+      kind: "admin.alert", dedupeKey: "cron:outbox:attention:failed:aged-source",
+      status: "FAILED", payload: { attentionRequeues: 4 },
+    }] });
+    const alert = tasks[0];
+    expect((await cron(cronRequest())).status).toBe(200);
+    expect(alert).toMatchObject({ status: "PENDING", payload: { attentionRequeues: 5 } });
+    Object.assign(alert, { status: "FAILED", attempts: 8, lastErrorCode: "handler_failed" });
+    expect((await cron(cronRequest())).status).toBe(200);
+    expect(alert).toMatchObject({ status: "FAILED", attempts: 8, lastErrorCode: "handler_failed", payload: { attentionRequeues: 5 } });
   });
 
   it("requires the cron secret before starting any work", async () => {
@@ -1003,6 +1254,44 @@ describe("outbox leases", () => {
     expect(mock.generate).toHaveBeenCalledTimes(2);
     expect(filing.generatedPdfKey).toBe(mock.putPdf.mock.calls[1][0]);
     expect(filing.generatedPdfKey).not.toBe(mock.putPdf.mock.calls[0][0]);
+  });
+
+  it.each(["count", "age"])("charges PDF publication conflicts to the normal attempt budget after the %s cap", async (cap) => {
+    vi.useFakeTimers({ toFake: ["performance"] });
+    mock.putPdf.mockImplementation(async () => {
+      filing.updatedAt = new Date(Number(filing.updatedAt) + 1);
+    });
+    await recordCheckoutPayment({ kind: "filing", session: event(), source: "redirect" });
+    tasks = tasks.filter(({ kind }) => kind === "filing.generate_pdf");
+    const generation = tasks[0];
+    const drainAt = (time: number) => drainOutbox({ budgetMs: 40_000, now: new Date(time) });
+    const start = Date.now() + 1_000;
+    const refundCount = cap === "count" ? 10 : 1;
+
+    for (let i = 0; i < refundCount; i++) {
+      await drainAt(start + i * 2_000);
+      expect(generation).toMatchObject({
+        status: "PENDING", attempts: 0, leaseToken: null,
+        payload: { currency: "usd", pdfConflictDeferrals: i + 1, firstPdfConflictAt: expect.any(Number) },
+      });
+    }
+    const refunded = generation.payload as Row;
+    expect(refunded.firstPdfConflictAt).toBe(start);
+
+    for (let attempt = 1; attempt <= 8; attempt++) {
+      await drainAt(attempt === 1 && cap === "age"
+        ? Number(refunded.firstPdfConflictAt) + 60 * 60_000
+        : Number(generation.runAfter) + 1_000);
+      expect(generation).toMatchObject({
+        status: attempt === 8 ? "FAILED" : "PENDING", attempts: attempt, leaseToken: null,
+        lastErrorCode: "pdf_publication_conflict", payload: refunded,
+      });
+    }
+    expect(mock.discardPdf).toHaveBeenCalledTimes(refundCount + 8);
+    expect(filing.generatedPdfKey).toBeNull();
+    expect(tasks).toContainEqual(expect.objectContaining({
+      kind: "admin.alert", payload: { code: "outbox_task_failed", taskId: generation.id },
+    }));
   });
 
   it("rolls back publication if the verbatim snapshot write fails", async () => {
@@ -1143,7 +1432,9 @@ describe("outbox leases", () => {
     const response = cron(cronRequest());
     await vi.advanceTimersByTimeAsync(40_001);
     expect((await response).status).toBe(200);
-    expect(mock.outboxTask.findMany).toHaveBeenCalledOnce();
+    expect(mock.outboxTask.findMany).toHaveBeenCalledWith(expect.objectContaining({
+      select: { id: true, filingId: true, applicationId: true, status: true },
+    }));
   });
 
   it("stops leasing when less than fifteen seconds remain", async () => {

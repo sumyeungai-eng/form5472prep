@@ -1,5 +1,5 @@
 import type { Prisma } from "@prisma/client";
-import { paymentTask, type PaymentMail } from "./tasks";
+import { insertFilingPaymentTasks, type PaymentMail } from "./tasks";
 
 const EMAIL_TASKS = [
   ["magic_link", "filing.magic_link_email"],
@@ -54,14 +54,12 @@ export async function insertBackfillTasks(
   tx: Prisma.TransactionClient,
   filing: LegacyFiling,
   paymentRef: string,
-  mail: PaymentMail,
-  alerts: Prisma.OutboxTaskCreateManyInput[] = [],
+  mail: PaymentMail & { sessionId?: string },
+  options: { alerts?: Prisma.OutboxTaskCreateManyInput[]; stripeEmail?: string | null; existingKinds?: string[] } = {},
 ): Promise<BackfillTask[]> {
-  const tasks = legacyEffects(filing).map((kind) => paymentTask(
-    paymentRef, { filingId: filing.id }, kind, kind === "filing.generate_pdf" ? {} : { ...mail, partnerId: filing.partnerId },
-  ));
-  if (!tasks.length && !alerts.length) return [];
-  return tx.outboxTask.createManyAndReturn({
-    data: [...tasks, ...alerts], skipDuplicates: true, select: { filingId: true, kind: true, dedupeKey: true },
+  const { alerts, stripeEmail, existingKinds = [] } = options;
+  return insertFilingPaymentTasks(tx, paymentRef, {
+    filingId: filing.id, partnerId: filing.partnerId,
+    kinds: legacyEffects(filing).filter((kind) => !existingKinds.includes(kind)), mail, alerts, stripeEmail, backfill: true,
   });
 }

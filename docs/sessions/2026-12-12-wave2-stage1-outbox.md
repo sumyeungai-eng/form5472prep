@@ -86,7 +86,6 @@ The requested Vitest run passed 293 tests in 18 files. The adjacent regression r
 
 - Webhook and return-page claims clear draft archive markers with the payment. Supersession, admin draft actions and orphan cleanup check draft status at write time. Duplicate drafts with Checkout sessions qualify for supersession again.
 - The legacy backfill dry run reports hidden non-draft orders as “hidden paid — review” within the cutoff and includes undated rows. Apply preserves archive markers on legacy claims.
-- Cron resets failed attention rows to pending with a two-minute delay and a fresh retry budget. Per-task attention rows remain eligible for requeue after the source task ages out of the 24-hour reporting window.
 - The requested Vitest run passed 677 tests across 28 files. The admin draft and bulk archive routes passed 20 additional tests across two files. `npx tsc --noEmit` exited zero with no diagnostics. All checks ran without a database. The changes remain uncommitted.
 
 ## Rollback runbook
@@ -99,10 +98,57 @@ Before rolling production back to a pre-outbox build, confirm that the count of 
 Five review rounds (Codex read-only + fresh Opus, same brief). Final verdicts on the fix4 delta: Codex SHIP, Opus SHIP. Review files: `~/Developer/f5472-wt/specs/w2s1-review*-{codex,opus}.md` (local, not in repo).
 
 Accepted P3 follow-ups (not blocking):
-- The customer's own draft delete (`src/app/api/filings/[id]/route.ts` ~894) is not fenced on DRAFT. A delete racing a payment claim loses the row; staff are still alerted via `subject_missing` → `outbox_task_failed`. That file is owned by the Wave 4 lane: fence it there.
 - A superseded duplicate draft can still have an open Checkout session and be paid. The claim un-hides it, but nothing alerts on "paid twice for the same LLC/years". Later: expire the Stripe session on supersede.
 - Requeued `attention:failed:*` rows are reset with attempts 0 and lose `lastErrorCode`. Log it before the reset.
 - The backfill dry run's "hidden paid — review" list includes CONFIRMED orders staff archived on purpose, and it omits rows before `--since` even with `--ids`. Always dry-run before `--apply`.
 - Staff resend at the same instant as a worker send can email twice (accepted).
 - Unrecognised generator errors retry ~3 h before FAILED. Task payloads keep the recipient email indefinitely (no DONE-task cleanup yet).
 - Paid filings hidden before this deploy are not auto-unhidden. Unhiding needs a DB change, because the admin draft route rejects non-DRAFT rows.
+
+Resolved in Wave 4. The customer draft-delete write is fenced on `DRAFT`, including when it races a payment claim.
+
+## Integration contracts on ship/w2-w4
+
+- ship-fix1 shares PDF eligibility across automatic generation, staff regeneration, and confirmation resends. Missing EIN or ZIP stays a staff finding where applicable. Missing applicable 1120 templates are retryable.
+- ship-fix2 checks staff resend addresses against the strict checkout schema and keeps intake findings visible after generation. Partner filings retain their binding and partner routing, and receive no client sign-in link at a malformed saved address.
+- ship-fix3 permits a link-free receipt via a valid Stripe address only for a bound retail account with an invalid saved address, including backfill. Payment claims read partner ownership under lock, and findings reflect the mail effects requested or queued.
+- ship-fix4 rechecks the current valid saved address against the queued recipient before sending a sign-in link, with a case-insensitive match. Changed addresses can get a link-free receipt where supported, and missing backfill sign-in links get a staff finding.
+- ship-fix5 applies the final check to EIN and ITIN confirmations and staff fax resends. A successful resend to a corrected address leaves the old task key unclaimed, and a receipt downgraded after an email change alerts staff.
+- ship-fix6 holds invalid partner destinations and Form 7004 customer confirmations with staff findings. Payment and admin notices continue, and the Form 7004 admin notice uses a valid Reply-To.
+- ship-fix6 refunds PDF publication conflicts at most 10 times and for at most one hour from the first deferral. The regular retry budget then applies, including FAILED status and a staff alert on exhaustion.
+- ship-fix7 surfaces missing owner street, city, and country in the paid review queue and package pre-flight. Staff confirmation resends return a 409 for invalid partner destinations, and the outbox alert identifies the partner email.
+- ship-fix8 preserves the bound account at checkout and prefills it on Review resume. The payment return rechecks filing access after recording the charge. The review queue shows the full completeness list on both `PAID` and `PDF_GENERATED` rows, including the owner name, U.S. state and postal code findings. Package pre-flight shows the same structured owner warnings.
+- ship-fix7/fix8 re-arms failed attention rows with a fresh retry budget and a two-minute delay, in one SQL update separate from alert creation. Each alert can be requeued five times. Per-task alerts remain eligible after their source ages out of the 24-hour window. The next failure after the fifth requeue stays `FAILED`.
+
+### Staff lookup for failed outbox tasks
+
+```sql
+SELECT "id", "kind", "dedupeKey", "filingId", "applicationType", "applicationId",
+       "attempts", "lastErrorCode", "updatedAt"
+FROM "OutboxTask"
+WHERE "status" = 'FAILED'
+ORDER BY "updatedAt" DESC, "id";
+```
+
+## Follow-up wave: site-wide sign-in-link address guard (pre-existing on origin/main)
+
+- Application messages and `adminSignature.ts:170`.
+- Automatic delivery in `fax/finalize.ts`.
+- Release and SSN request emails in `filingActions.ts`.
+- `messages.ts`.
+- `auth/send-link`, save-for-later, reminders, and abandoned-draft paths.
+- Partner and admin login emails in `email.ts`.
+- The missing-API-key console fallback in `email.ts` (around line 218 on origin/main), which logs tokens.
+- The admin $0 test-checkout confirmation in `src/app/api/checkout/route.ts` (around line 216).
+- The admin draft-reminder action in `src/app/api/admin/filings/[id]/route.ts` (around line 202).
+- `sendSignReminder` is part of the signing system. Recorded for reference only.
+
+## Ship decision (2026-12-14)
+- Owner chose "fix these 3, then ship" after round 7. Round 8: Opus SHIP; Codex was not re-run, by owner decision.
+- Fix-round reviews are in ~/Developer/f5472-wt/specs/ship-fix*-{codex,opus}.md (local only).
+- Open P3 follow-ups from the round-8 Opus review:
+  - Retail payment where the Stripe email differs from the bound account email: raise a staff-only finding. The receipt goes to the Stripe email; the sign-in link goes to the account.
+  - Draft PATCH `email` field (`filings/[id]/route.ts` ~977) can still rebind a bound draft. This was already on origin/main, and no client sends it. Restrict it to unbound drafts or drop it.
+  - Owner-address warnings use name-part matching (`completeness.ts` ~104). Consider basing them on address fields only.
+  - The Stripe checkout idempotency key leaves out the receipt email and account id; concurrent checkouts with different emails can 500. Already on origin/main.
+  - The outbox re-arm raw SQL is checked by text in tests only; check it against Postgres after deploy (cron logs).

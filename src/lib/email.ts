@@ -9,7 +9,7 @@ import { claimTrustpilotInvite, trustpilotInvite } from "@/lib/trustpilotInvite"
 
 import { formatPaymentAmount, formatUsd } from "@/lib/utils";
 import { multiYearAddonCents, PARTNER_DISCOUNT_PER_ITEM_CENTS, partnerTotalPriceCents, tierInfo, totalPriceCents, type Tier } from "@/lib/pricing";
-import { effectiveDueDateUtc, filingDueDateUtc, formatDueDate, isExtensionValid } from "@/lib/schemas";
+import { checkoutEmailSchema, effectiveDueDateUtc, filingDueDateUtc, formatDueDate, isExtensionValid } from "@/lib/schemas";
 import type { EmailBrand } from "@/lib/partnerBrand";
 import { partnerClientRoute, redirectForPartner, type ExpectedFilingRecipient } from "@/lib/partner/clientMail";
 import { formLabel } from "@/lib/applicationSignature";
@@ -93,6 +93,7 @@ type SendArgs = {
   log?: EmailLogTag;
   signal?: AbortSignal;
   expectedRecipient?: ExpectedFilingRecipient;
+  expectedAccountUserId?: string;
   staffResendUserId?: string;
 };
 
@@ -213,7 +214,7 @@ export async function emailAlreadyHandled(idempotencyKey: string): Promise<boole
   });
 }
 
-export async function sendEmail({ to, subject: rawSubject, html, text, replyTo, bcc, attachments, headers, fromName, log, signal, expectedRecipient, staffResendUserId }: SendArgs) {
+export async function sendEmail({ to, subject: rawSubject, html, text, replyTo, bcc, attachments, headers, fromName, log, signal, expectedRecipient, expectedAccountUserId, staffResendUserId }: SendArgs) {
   signal?.throwIfAborted();
   const staffResend = staffResendUserId ? { userId: staffResendUserId, email: to } : undefined;
   let subject = singleLineSubject(rawSubject);
@@ -242,7 +243,9 @@ export async function sendEmail({ to, subject: rawSubject, html, text, replyTo, 
   // Partner clients never get mail from us; see src/lib/partner/clientMail.ts.
   let route: Awaited<ReturnType<typeof partnerClientRoute>>;
   try {
-    route = await partnerClientRoute(to, log, expectedRecipient);
+    route = await partnerClientRoute(to, log, staffResendUserId
+      ? { ...expectedRecipient, userId: staffResendUserId, checkSavedEmail: true }
+      : expectedRecipient);
   } catch (err) {
     // Fail closed, like a Resend failure: callers already handle a throw, and
     // a partner's client must never receive our mail because a lookup failed.
@@ -252,6 +255,17 @@ export async function sendEmail({ to, subject: rawSubject, html, text, replyTo, 
   }
   signal?.throwIfAborted();
   if (route === "recipient_changed") return { recipientChanged: true };
+  if (route === "partner_email_invalid") {
+    if (idempotencyKey || staffResendUserId || log?.kind === "fax_delivered_resend") return { partnerEmailInvalid: true };
+    throw new Error("Partner email invalid");
+  }
+  if (expectedAccountUserId) {
+    const { prisma } = await import("@/lib/prisma");
+    const user = await prisma.user.findUnique({ where: { id: expectedAccountUserId }, select: { email: true } });
+    signal?.throwIfAborted();
+    const saved = checkoutEmailSchema.safeParse(user?.email);
+    if (!saved.success || saved.data.toLowerCase() !== to.trim().toLowerCase()) return { recipientChanged: true };
+  }
   const apiKey = process.env.RESEND_API_KEY;
   if (productionTask && !apiKey) throw deliveryUnavailable();
   // Trustpilot invites never go to a partner's client (origin/main rule kept on merge).
@@ -1103,6 +1117,7 @@ export async function sendFaxDeliveredEmail(args: {
   // passes "fax_delivered_resend".
   filingId?: string | null;
   logKind?: string;
+  expectedRecipient?: ExpectedFilingRecipient;
   // Only automatic delivery can trigger a separate Trustpilot invitation.
   reviewInvite?: boolean;
   // Partner affiliation also covers filings without white-label branding.
@@ -1188,6 +1203,7 @@ export async function sendFaxDeliveredEmail(args: {
           t("faxDelivered.closingText", { v0: nextTaxYear + 1 });
 
   const customerDelivery = await sendEmail({
+    expectedRecipient: args.expectedRecipient,
     log: { kind: args.logKind ?? "fax_delivered", filingId: args.filingId ?? null },
     to: email,
     fromName: brand?.name,
@@ -2016,6 +2032,7 @@ export async function sendEinApplicationAdminEmail(args: EinApplicationEmailArgs
 export async function sendEinApplicationConfirmationEmail(args: {
   idempotencyKey?: string;
   signal?: AbortSignal;
+  expectedAccountUserId?: string;
   currency?: string;
   locale?: string | null;
   email: string;
@@ -2039,6 +2056,7 @@ export async function sendEinApplicationConfirmationEmail(args: {
   return sendEmail({
     signal: args.signal,
     log: { kind: "ein_application_confirmation", ...(args.idempotencyKey ? { idempotencyKey: args.idempotencyKey } : {}) },
+    expectedAccountUserId: args.expectedAccountUserId,
     to: args.email,
     subject: t("einApplicationConfirmation.subject", { v0: args.llcName }),
     text: customerText(args.fullName, body, undefined, undefined, args.locale),
@@ -2134,6 +2152,7 @@ export async function sendItinApplicationAdminEmail(args: ItinApplicationEmailAr
 export async function sendItinApplicationConfirmationEmail(args: {
   idempotencyKey?: string;
   signal?: AbortSignal;
+  expectedAccountUserId?: string;
   currency?: string;
   locale?: string | null;
   email: string;
@@ -2155,6 +2174,7 @@ export async function sendItinApplicationConfirmationEmail(args: {
   return sendEmail({
     signal: args.signal,
     log: { kind: "itin_application_confirmation", ...(args.idempotencyKey ? { idempotencyKey: args.idempotencyKey } : {}) },
+    expectedAccountUserId: args.expectedAccountUserId,
     to: args.email,
     subject: t("itinApplicationConfirmation.subject", { v0: args.fullName }),
     text: customerText(args.fullName, body, undefined, undefined, args.locale),
@@ -2201,6 +2221,8 @@ function extensionDueText(taxYear: number | null | undefined): string | null {
 
 export async function sendExtensionApplicationAdminEmail(args: ExtensionApplicationEmailArgs & { adminEmail: string; amountPaidCents?: number; idempotencyKey?: string; signal?: AbortSignal; currency?: string }) {
   const value = (input?: string | null, fallback = "(not provided)") => input || fallback;
+  const replyTo = checkoutEmailSchema.safeParse(args.email).data;
+  const replyInstructions = replyTo ? "Reply directly to this email to contact the client." : null;
   const paymentText = args.amountPaidCents && args.amountPaidCents > 0 ? `Payment: ${formatPaymentAmount(args.amountPaidCents, args.currency)} received` : null;
   const address = [args.llcStreet, args.llcCity, args.llcState, args.llcZip].filter(Boolean).join(", ");
   const due = extensionDueText(args.taxYear);
@@ -2213,7 +2235,7 @@ export async function sendExtensionApplicationAdminEmail(args: ExtensionApplicat
     ["EIN", value(args.ein)],
     ["LLC US address", value(address)],
     ["Name", value(args.fullName)],
-    ["Email", args.email],
+    ["Email", value(args.email)],
     ["Phone", value(args.phone)],
     ["Notes", value(args.notes, "(none)")],
   ];
@@ -2221,7 +2243,7 @@ export async function sendExtensionApplicationAdminEmail(args: ExtensionApplicat
     signal: args.signal,
     log: { kind: "admin_extension_application", ...(args.idempotencyKey ? { idempotencyKey: args.idempotencyKey } : {}) },
     to: args.adminEmail,
-    replyTo: args.email,
+    replyTo,
     subject: `${paymentText ? "[Paid] " : ""}[Form 7004] ${args.llcName || args.fullName || args.email}${args.taxYear ? ` — tax year ${args.taxYear}` : ""}`,
     text: [
       "New Form 7004 extension order",
@@ -2231,14 +2253,14 @@ export async function sendExtensionApplicationAdminEmail(args: ExtensionApplicat
       "",
       `Prepare Form 7004 ("Foreign-owned U.S. DE" across the top, Form 1120 code 12), fax it to the IRS Ogden PIN Unit, email the client the fax confirmation, then mark the order Completed: ${adminUrl}`,
       "",
-      "Reply directly to this email to contact the client.",
+      ...(replyInstructions ? [replyInstructions] : []),
     ].join("\n"),
     html: adminShell({
       tag: "Form 7004 extension",
       heading: "New Form 7004 extension order",
       rows,
       extraHtml: `<p style="margin:0 0 12px;color:${EMAIL_STYLES.subtle};font-size:13px;line-height:1.6;">Prepare Form 7004 (&quot;Foreign-owned U.S. DE&quot; across the top, Form 1120 code 12), fax it to the IRS Ogden PIN Unit, email the client the fax confirmation, then mark the order Completed: <a href="${escapeHtml(adminUrl)}">${escapeHtml(adminUrl)}</a></p>
-        <p style="margin:0;color:${EMAIL_STYLES.muted};font-size:13px;">Reply directly to this email to contact the client.</p>`,
+        ${replyInstructions ? `<p style="margin:0;color:${EMAIL_STYLES.muted};font-size:13px;">${replyInstructions}</p>` : ""}`,
     }),
   });
 }

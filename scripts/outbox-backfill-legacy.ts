@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { stripe } from "@/lib/stripe";
 import { assertBackfillSince, insertBackfillTasks, legacyEffects, legacySelect, legacyWhere } from "@/lib/outbox/legacy";
 import { PAYMENT_TRANSACTION_OPTIONS, recordCheckoutPayment } from "@/lib/outbox/record";
-import { isPaidCheckout, paymentReference } from "@/lib/outbox/tasks";
+import { isPaidCheckout, paymentReference, validatedCheckoutEmail } from "@/lib/outbox/tasks";
 
 const stripeOptions = { timeout: 8_000, maxNetworkRetries: 0 };
 const usage = "--since <ISO date> [--ids a,b,c] [--apply]";
@@ -94,26 +94,28 @@ export async function backfillLegacyOutbox({ apply = false, since, ids }: { appl
 
       const paymentRef = filing.stripePaymentId;
       if (!paymentRef) continue;
+      const matchingSession = validSession && paymentReference(session) === paymentRef ? session : null;
       // A claimed row can lack its original Checkout Session id. The stored
       // PaymentIntent still identifies the authoritative charge.
-      const intent = validSession && paymentReference(session) === paymentRef ? null
+      const intent = matchingSession ? null
         : paymentRef.startsWith("pi_")
           ? await stripe().paymentIntents.retrieve(paymentRef, {}, stripeOptions).catch(() => null)
           : null;
-      const payment = validSession && paymentReference(session) === paymentRef
-        ? { amountCents: session.amount_total ?? 0, currency: session.currency ?? "usd" }
+      const payment = matchingSession
+        ? { amountCents: matchingSession.amount_total ?? 0, currency: matchingSession.currency ?? "usd", sessionId: matchingSession.id }
         : intent?.status === "succeeded" ? { amountCents: intent.amount_received, currency: intent.currency } : null;
       if (!payment) {
         console.warn("stripe_payment_unverified", { filingId: filing.id });
         continue;
       }
+      const stripeEmail = matchingSession ? validatedCheckoutEmail(matchingSession) : null;
       const enqueued = await prisma.$transaction(async (tx) => {
         const current = await tx.filing.findFirst({
           where: { ...legacyWhere(since, kind), id: filing.id, stripePaymentId: paymentRef }, select: legacySelect,
         });
         return current ? insertBackfillTasks(tx, current, paymentRef, {
           ...payment, recipientUserId: current.userId, recipientEmail: current.user?.email ?? null,
-        }) : [];
+        }, { stripeEmail, existingKinds: existing.map(({ kind }) => kind) }) : [];
       }, PAYMENT_TRANSACTION_OPTIONS);
       for (const task of enqueued) console.log("enqueued", task);
       tasksEnqueued += enqueued.length;

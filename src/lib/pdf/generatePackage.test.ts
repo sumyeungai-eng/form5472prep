@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { PDFDocument, StandardFonts } from "pdf-lib";
 import {
   AUTHORED_DOC_DATE_LINE,
@@ -549,6 +549,26 @@ describe("generatePackage regressions", () => {
       [2023, "2023", false],
       [2024, "2024", false],
     ]);
+  }, PDF_TIMEOUT);
+
+  it("treats a missing prior revision for an unfinished full tax year as retryable", async () => {
+    const access = vi.spyOn(fs, "access").mockRejectedValueOnce(Object.assign(new Error("Template missing"), { code: "ENOENT" }));
+    try {
+      const result = generatePackage({
+        ...F3,
+        taxYears: [2026],
+        isFinalReturn: false,
+        dissolvedAt: null,
+        llcDateIncorporated: new Date("2020-01-01T00:00:00Z"),
+      }, new Date("2026-09-21T12:00:00Z"));
+
+      const error = await result.catch((reason: unknown) => reason);
+      expect(error).toMatchObject({ message: "Missing Form 1120 template for tax year 2026." });
+      expect(error).not.toBeInstanceOf(NeedsReviewError);
+      expect(access).toHaveBeenCalledWith(expect.stringContaining("f1120--2025.pdf"));
+    } finally {
+      access.mockRestore();
+    }
   }, PDF_TIMEOUT);
 
   it("G-05 supports 2018 and 2019 Form 1120 revisions without the short-year fallback", async () => {

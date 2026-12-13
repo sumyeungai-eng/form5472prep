@@ -11,6 +11,8 @@ const LEASE_MS = 120_000;
 const START_RESERVE_MS = 15_000;
 const PDF_START_RESERVE_MS = 20_000;
 const MAX_ATTEMPTS = 8;
+const MAX_PDF_CONFLICT_DEFERRALS = 10;
+const PDF_CONFLICT_WINDOW_MS = 60 * 60_000;
 const INLINE_OUTBOX_BUDGET_MS = 45_000;
 
 export async function drainPaymentOutbox(paymentRef: string, requestStarted: number): Promise<void> {
@@ -88,7 +90,13 @@ async function drain(opts: DrainOptions, result: DrainResult, signal: AbortSigna
     // Keep the lease for expiry if this acknowledgement write fails. Retrying
     // the handler here could immediately repeat an accepted provider send.
     if (outcome && "runAfter" in outcome) {
-      await deferTask(task, now(), outcome.runAfter, signal, remaining);
+      const checkedAt = now();
+      const payload = outcome.pdfConflict ? pdfConflictDeferral(task, checkedAt) : undefined;
+      if (payload === null) {
+        if (await failTask(task, checkedAt, new TaskError("pdf_publication_conflict"), signal, remaining)) result.failed++;
+      } else {
+        await deferTask(task, checkedAt, outcome.runAfter, signal, remaining, payload);
+      }
     } else if (outcome && "completed" in outcome) {
       result.done += outcome.completed;
     } else {
@@ -107,12 +115,24 @@ async function drain(opts: DrainOptions, result: DrainResult, signal: AbortSigna
   result.pending = await prisma.outboxTask.count({ where: { ...scope, status: { in: ["PENDING", "LEASED"] } } });
 }
 
-async function deferTask(task: LeasedTask, now: Date, runAfter: Date, signal: AbortSignal, remaining: () => number) {
+function pdfConflictDeferral(task: LeasedTask, now: Date): Prisma.InputJsonObject | null {
+  const payload = task.payload && typeof task.payload === "object" && !Array.isArray(task.payload) ? task.payload : {};
+  const count = typeof payload.pdfConflictDeferrals === "number" ? payload.pdfConflictDeferrals : 0;
+  const firstAt = typeof payload.firstPdfConflictAt === "number" ? payload.firstPdfConflictAt : now.getTime();
+  if (count >= MAX_PDF_CONFLICT_DEFERRALS || now.getTime() - firstAt >= PDF_CONFLICT_WINDOW_MS) return null;
+  return { ...payload, pdfConflictDeferrals: count + 1, firstPdfConflictAt: firstAt };
+}
+
+async function deferTask(
+  task: LeasedTask, now: Date, runAfter: Date, signal: AbortSignal, remaining: () => number,
+  payload?: Prisma.InputJsonObject,
+) {
   await withOutboxWrite((tx) => tx.outboxTask.updateMany({
     where: ownsLease(task, now),
     data: {
       status: "PENDING", leaseToken: null, leaseExpiresAt: null,
       attempts: { decrement: 1 }, runAfter,
+      ...(payload ? { payload } : {}),
     },
   }), signal, remaining);
 }

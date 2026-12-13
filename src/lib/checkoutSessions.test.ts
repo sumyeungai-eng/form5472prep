@@ -44,7 +44,7 @@ const openSession = { status: "open" as const, url: "https://example.test/old", 
 const filing = {
   id: "filing_1", status: "DRAFT", stripeSessionId: "cs_old", stripePaymentId: null,
   tier: "budget", taxYears: [2024, 2025], yearData: [], isDiirsp: false,
-  user: { id: "user_1", email: "customer@example.test" },
+  userId: "user_1", user: { id: "user_1", email: "customer@example.test" },
   llcName: "Example LLC", llcEin: "PRIVATE-EIN", llcAddress: "1 Test St", llcCity: "Test",
   llcState: "DE", llcZip: "00000", llcDateIncorporated: "2020-01-01",
   llcBusinessActivity: "Services", llcBusinessCode: "123456", ownerName: "Example Owner",

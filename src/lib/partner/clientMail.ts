@@ -1,3 +1,5 @@
+import { checkoutEmailSchema } from "@/lib/schemas";
+
 // Partner terms: the partner is the end client's sole point of contact. Every
 // email addressed to a partner filing's client goes to the partner instead,
 // or nowhere for marketing, login and self-serve link mail. Enforced once, in
@@ -40,13 +42,13 @@ export type PartnerClientRoute = {
   llcName: string | null;
 };
 
-export type ExpectedFilingRecipient = { userId: string; partnerId: string | null };
+export type ExpectedFilingRecipient = { userId: string; partnerId?: string | null; checkSavedEmail?: boolean };
 
 export async function partnerClientRoute(
   to: string,
   log?: { kind: string; filingId?: string | null },
   expected?: ExpectedFilingRecipient,
-): Promise<PartnerClientRoute | "recipient_changed" | null> {
+): Promise<PartnerClientRoute | "recipient_changed" | "partner_email_invalid" | null> {
   const kind = log?.kind ?? "other";
   if (EXEMPT_KINDS.has(kind) || EXEMPT_PREFIXES.some((p) => kind.startsWith(p))) return null;
 
@@ -56,18 +58,28 @@ export async function partnerClientRoute(
     if (!log?.filingId) return "recipient_changed";
     // A single statement reads both the ownership fields and the destination.
     const [filing] = await prisma.$queryRaw<Array<{
-      id: string; llcName: string | null; userId: string | null; partnerId: string | null; partnerEmail: string | null;
+      id: string; llcName: string | null; userId: string | null; partnerId: string | null;
+      partnerEmail: string | null; savedEmail: string | null;
     }>>`
-      SELECT f."id", f."llcName", f."userId", f."partnerId", p."email" AS "partnerEmail"
+      SELECT f."id", f."llcName", f."userId", f."partnerId", p."email" AS "partnerEmail", u."email" AS "savedEmail"
       FROM "Filing" f
       LEFT JOIN "Partner" p ON p."id" = f."partnerId"
+      LEFT JOIN "User" u ON u."id" = f."userId"
       WHERE f."id" = ${log.filingId}
     `;
-    if (!filing || filing.userId !== expected.userId || filing.partnerId !== expected.partnerId) {
+    if (!filing || filing.userId !== expected.userId ||
+        (expected.partnerId !== undefined && filing.partnerId !== expected.partnerId)) {
       return "recipient_changed";
     }
-    if (expected.partnerId && !filing.partnerEmail?.trim()) throw new Error("Partner email unavailable");
-    return routeToPartner(kind, to, filing, filing.partnerEmail);
+    if (expected.checkSavedEmail) {
+      const saved = checkoutEmailSchema.safeParse(filing.savedEmail);
+      if (!saved.success || saved.data.toLowerCase() !== to.trim().toLowerCase()) return "recipient_changed";
+    }
+    if (!filing.partnerId) return null;
+    if (DROP_KINDS.has(kind)) return routeToPartner(kind, to, filing, filing.partnerEmail ?? "");
+    const destination = checkoutEmailSchema.safeParse(filing.partnerEmail);
+    if (!destination.success) return "partner_email_invalid";
+    return routeToPartner(kind, to, filing, destination.data);
   }
 
   const select = { id: true, llcName: true, partner: { select: { email: true } } } as const;
@@ -101,8 +113,7 @@ export async function partnerClientRoute(
   return routeToPartner(kind, to, filing, partnerEmail);
 }
 
-function routeToPartner(kind: string, to: string, filing: { id: string; llcName: string | null }, partnerEmail: string | null) {
-  if (!partnerEmail) return null;
+function routeToPartner(kind: string, to: string, filing: { id: string; llcName: string | null }, partnerEmail: string) {
   // The partner bound their own address as the filing's user: already theirs.
   if (partnerEmail.trim().toLowerCase() === to.trim().toLowerCase()) return null;
 
