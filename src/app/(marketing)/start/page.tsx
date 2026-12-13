@@ -88,7 +88,9 @@ export default async function StartPage() {
           <div className="bg-white border border-slate-200 rounded-xl p-8">
             <h1 className="text-2xl font-semibold tracking-tight">Start your filing</h1>
             <p className="mt-2 text-sm text-slate-600">
-              We save your progress as you go and email you a link, so you can pick up where you left off on any device.
+              Answer a few questions about your LLC and its transactions. Your progress is saved, and you pay at the end.
+              After payment, we prepare your forms for review by a tax accountant who holds an IRS PTIN.
+              You check and sign before we fax them.
             </p>
             {/* Suspense boundary required by useSearchParams inside StartForm. */}
             <Suspense fallback={<div className="mt-6 h-[380px]" aria-hidden />}>

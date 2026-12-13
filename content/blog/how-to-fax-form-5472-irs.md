@@ -2,7 +2,7 @@
 title: "How to Fax Form 5472 to the IRS"
 description: "Fax Form 5472 and its pro forma Form 1120 at 300 DPI or higher to 855-887-7737, then retain a timestamped transmission receipt."
 date: 2026-08-19
-updated: 2026-09-11
+updated: 2026-12-07
 author: "Form5472 Prep"
 tags: ["form-5472", "how-to", "fax", "irs-ogden"]
 draft: false
@@ -32,7 +32,7 @@ The current IRS fax number for a foreign-owned U.S. disregarded entity Form 5472
 
 Before every filing, verify the number on the current IRS instructions rather than relying on an old bookmark, formation-company article or saved cover sheet. Tax forms and routing instructions can change, and a misrouted fax can be worse than no fax if the owner assumes the return was filed.
 
-The dedicated address matters too. The IRS instructions say foreign-owned U.S. DE filers use the dedicated address and do not use the ordinary Form 1120 mailing addresses. The fax number is part of that same dedicated routing rule.
+The dedicated address matters too. The IRS instructions say foreign-owned U.S. DE filers use the dedicated address and do not use the ordinary Form 1120 mailing addresses. The fax number is part of that same dedicated routing rule. The filing overview lists the [IRS fax number for Form 5472](/irs-form-5472) alongside the forms that go in the package.
 
 ## Who must fax Form 5472 as a foreign-owned U.S. disregarded entity?
 

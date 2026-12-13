@@ -2,7 +2,7 @@
 title: "Form 5472 for Hungary Residents with a US LLC"
 description: "The US-Hungary treaty was terminated and ceased to have effect from 1 January 2024 — Form 5472 is unchanged. What Hungarian owners file, and the FTIN box."
 date: 2026-09-20
-updated: 2026-09-20
+updated: 2026-12-12
 author: "Form5472 Prep"
 tags: ["form-5472", "hungary", "foreign-owned-llc", "tax-treaty", "ftin"]
 draft: false
@@ -115,7 +115,7 @@ The regular due date for a calendar-year LLC is generally **15 April**; Form 700
 
 The Hungarian specifics — a terminated treaty that changes nothing here, an *adóazonosító jel* in the FTIN box, forint conversion, a Hungarian company as a second related party — are routine once seen, and exactly the details that make a DIY package substantially incomplete.
 
-We prepare the package — Form 5472, the pro forma 1120 and the Part V statement — have it reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), and fax it to the IRS Ogden PIN Unit, returning the timestamped confirmation. Late years include a reasonable cause cover letter.
+We prepare the package — Form 5472, the pro forma 1120 and the Part V statement — have it reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), and fax it to the IRS Ogden PIN Unit, returning the timestamped confirmation. For missed years without an IRS penalty notice, we include a reasonable-cause statement.
 
 **{{price.standard}}** standard, ready in 5-7 business days. **{{price.express}}** express, ready to sign in under 3 days. **+{{price.additionalYear}}** per additional past tax year. IRS fax delivery included, so you never send a fax from Budapest. Terms: our [pricing page](/pricing).
 

@@ -2,7 +2,7 @@
 title: "Form 5472 for Croatia Residents with a US LLC"
 description: "The US-Croatia tax treaty signed in 2022 is not yet in force. What Croatia-based US LLC owners file on Form 5472, and what goes in the FTIN box."
 date: 2026-09-20
-updated: 2026-09-20
+updated: 2026-12-12
 author: "Form5472 Prep"
 tags: ["form-5472", "croatia", "foreign-owned-llc", "tax-treaty", "ftin"]
 draft: false
@@ -112,7 +112,7 @@ The due date for a calendar-year entity is generally 15 April; Form 7004 extends
 
 A treaty signed but not in force, an OIB in the FTIN box, euro conversion with a stated basis, a Croatian company as a second related party — each is how a self-prepared form ends up substantially incomplete.
 
-Form5472 Prep prepares Form 5472, the pro forma Form 1120 and the Part V statement, has it reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), faxes it to the IRS Ogden PIN Unit and returns the timestamped receipt. Late years include a reasonable cause cover letter.
+Form5472 Prep prepares Form 5472, the pro forma Form 1120 and the Part V statement, has it reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), faxes it to the IRS Ogden PIN Unit and returns the timestamped receipt. For missed years without an IRS penalty notice, we include a reasonable-cause statement.
 
 **{{price.standard}}** standard, ready in 5-7 business days. **{{price.express}}** express, ready to sign in under 3 days. **+{{price.additionalYear}}** per additional past tax year. IRS fax delivery included. For a breakdown of what filing costs, see [Form 5472 filing cost](/blog/form-5472-cost).
 

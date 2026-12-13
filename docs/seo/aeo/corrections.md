@@ -19,3 +19,9 @@ Right facts: Standard $149 per tax year, ready to sign in 5-7 business days; Exp
 
 10 rows: 6 with a drafted message (C01, C02, C04, C05 via E1; C07 via E2; C09 via D1) and 4 owner decisions with no message (C03, C06, C08, C10).
 Not wrong, no row: ledger rows 3, 5-15 do not mention us (inclusion asks only, see targets.md).
+
+## Model answer correction (2026-12-07)
+
+| Model | Wrong claim | Source of truth | Action taken |
+|---|---|---|---|
+| ChatGPT (Q12) | “Signed PDFs; deleted within 72 hours of fax confirmation.” | `src/app/(marketing)/data-retention/page.tsx:21` states that signed forms, the faxed PDF and the fax receipt are kept for up to 7 years and deleted sooner on request. | Replaced the stale protected quote with the current policy sentence and added retention fact check F03. The current policy was already summarized in the page’s first paragraph. |

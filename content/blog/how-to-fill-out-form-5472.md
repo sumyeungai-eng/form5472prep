@@ -2,7 +2,7 @@
 title: "Form 5472: How to Fill It Out Part by Part"
 description: "A part-by-part walkthrough of Form 5472 and the pro forma 1120 — which boxes to complete, which to skip, and the errors that trigger the $25,000 penalty."
 date: 2026-08-15
-updated: 2026-11-24
+updated: 2026-12-12
 author: "Form5472 Prep"
 tags: ["form-5472", "filing-guide", "diy", "pro-forma-1120", "foreign-owned-llc"]
 draft: false
@@ -12,7 +12,7 @@ draft: false
 
 The current Form 5472 is three pages and has nine parts, most of which a small foreign-owned LLC leaves blank. The difficulty is not volume — it is knowing which parts apply to a [disregarded entity](/what-is-a-disregarded-entity), because the form was designed for foreign multinationals and only later extended to single-member LLCs. The instructions never quite say "here is the short version for you."
 
-This walkthrough is the short version. It follows [Form 5472 (Rev. December 2023)](https://www.irs.gov/pub/irs-pdf/f5472.pdf) and the [Instructions (Rev. December 2024)](https://www.irs.gov/instructions/i5472), which are the current revisions as of September 2026. Always check the revision date in the top-right corner of the PDF you downloaded — using a stale version is one of the most common DIY errors. Our plain-English [Form 5472 instructions](/form-5472-instructions) guide covers the same ground, and the [completed Form 5472 example](/form-5472-example) shows a finished return to check your work against.
+This walkthrough is the short version. It follows [Form 5472 (Rev. December 2026)](https://www.irs.gov/pub/irs-pdf/f5472.pdf) and the [Instructions (Rev. December 2026)](https://www.irs.gov/instructions/i5472). Check [IRS.gov/Form5472](https://www.irs.gov/Form5472) for the revision that applies to the return you’re filing. Our plain-English [Form 5472 instructions](/form-5472-instructions) guide covers the same ground, and the [completed Form 5472 example](/form-5472-example) shows a finished return to check your work against.
 
 If at any point this stops being worth your afternoon, [we prepare and fax the complete package from {{price.standard}}](/start). Before you hand it to anyone, see what a [Form 5472 preparer](/services/form-5472-preparer) should do and which questions to ask.
 
@@ -167,7 +167,7 @@ Every one of these is the kind of error the instructions treat as a substantiall
 
 Nothing above is beyond a careful person with an afternoon and the instructions open. The problem is the asymmetry: a few hours saved against a $25,000 penalty for a mistake you would not know you had made until a penalty notice arrived. For the steps around the form itself, see [how to file Form 5472](/file-form-5472).
 
-[Form5472 Prep](/) prepares the whole package from your entity and transaction details — pro forma Form 1120, Form 5472 with the correct parts completed and the rest correctly left blank, the Part V supporting statement, and a reasonable cause letter for late years — has it reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), and faxes it to the IRS Ogden PIN Unit, returning your timestamped confirmation receipt.
+[Form5472 Prep](/) prepares the whole package from your entity and transaction details — pro forma Form 1120, Form 5472 with the correct parts completed and the rest correctly left blank, the Part V supporting statement, and a reasonable-cause statement for preventative late filings — has it reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), and faxes it to the IRS Ogden PIN Unit, returning your timestamped confirmation receipt.
 
 **{{price.standard}}** standard, ready in 5-7 business days. **{{price.express}}** express, ready for you to check and sign in under 3 days. **+{{price.additionalYear}}** per additional past tax year. Fax delivery included. We are not a CPA firm and do not give tax advice; we prepare and submit the return accurately.
 

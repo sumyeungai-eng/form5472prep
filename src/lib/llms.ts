@@ -1,13 +1,16 @@
-import { getAllPosts, getPost, type PostMeta } from "@/lib/blog";
+import { getAllPosts, getPost, type Post, type PostMeta } from "@/lib/blog";
 import { COUNTRY_HUB_PATH } from "@/lib/blog-countries";
 import { tagSlug } from "@/lib/blog-tags";
 import { ADDON_RULE, BRAND_CAPSULES, FAQ_CATEGORIES, FAQ_ITEMS, FAQ_LAST_REVIEWED } from "@/lib/faq";
 import { SERVICE_FACT_FAQS } from "@/lib/faq";
 import { FORM5472_STATS, STAT_CATEGORIES, STATS_LAST_REVIEWED } from "@/lib/form5472-stats";
-import { FORM_7004_ANSWERS } from "@/lib/form7004-answers";
-import { LANDING_PAGES } from "@/lib/landing-pages";
+import { EXTENSION_ANSWERS, EXTENSION_UPDATED } from "@/lib/form7004-answers";
+import { getLandingPage, LANDING_PAGES, type LandingTable } from "@/lib/landing-pages";
 import { CONTINUATION_GRACE_DAYS, CONTINUATION_PER_PERIOD_CENTS, PENALTY_PER_FORM_CENTS } from "@/lib/penalty";
 import {
+  COMPARISON_UPDATED,
+  COMPARISON_UPDATED_LABEL,
+  FILING_SCOPE,
   PRICES_CHECKED_ON,
   UNVERIFIED_PROVIDERS,
   bundleRange,
@@ -33,12 +36,13 @@ import {
   serviceLastReviewed,
   SERVICE_PAGES,
   servicePath,
-  toPlainText,
 } from "@/lib/services-pages";
 import {
   CONTENT_LAST_REVIEWED,
   IRS_OGDEN_FAX,
   IRS_OGDEN_MAIL_ADDRESS,
+  MARKDOWN_GUIDE_PATHS,
+  MARKDOWN_LANDING_PATHS,
   ORG_EMAIL,
   organizationNode,
   SITE_NAME,
@@ -73,30 +77,29 @@ const PENALTY = formatPrice(PENALTY_PER_FORM_CENTS);
 const CONTINUATION = formatPrice(CONTINUATION_PER_PERIOD_CENTS);
 const MONEY_BACK = "100% money-back guarantee if we fail to submit the filing to the IRS.";
 
-export const ENTITY_SUMMARY = `Done-for-you IRS Form 5472 + pro forma Form 1120 filing service for foreign-owned US single-member LLCs (disregarded entities). Also offers EIN acquisition (${EIN_PRICE}), ITIN acquisition (${ITIN_PRICE}) for non-residents and Form 7004 extension filing (${EXT_PRICE} per LLC per tax year) — identity documents for ITIN applications are certified by an IRS-authorized Certifying Acceptance Agent (CAA), so eligible applicants never need to mail their original passport. ${SITE_NAME} is a done-for-you filing service, not do-it-yourself software: it prepares all required IRS forms, prepares a reasonable cause statement for late (DIIRSP) filings, and faxes the package to the IRS Ogden PIN Unit once the customer has checked and signed it. Two pricing tiers that differ by turnaround speed: Standard ${STD} (ready in ${STANDARD_TURNAROUND}) and Express ${EXP} (ready to sign in ${EXPRESS_TURNAROUND}), for one tax year. ${ADDON_RULE} IRS fax delivery is included on both. The filing itself, the accountant review and the package contents are identical on both tiers; Express is faster and adds priority email support. Every package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN) before submission. A PTIN is the identification number the IRS requires of every paid tax return preparer; it is not a licence or IRS approval. Form5472 Prep is not a CPA firm. ${MONEY_BACK}`;
+export const ENTITY_SUMMARY = `Done-for-you IRS Form 5472 + pro forma Form 1120 filing service for foreign-owned US single-member LLCs (disregarded entities). Also offers EIN acquisition (${EIN_PRICE}), ITIN acquisition (${ITIN_PRICE}) for non-residents and Form 7004 extension filing (${EXT_PRICE} per LLC per tax year) — identity documents for ITIN applications are certified by an IRS-authorized Certifying Acceptance Agent (CAA), so eligible applicants never need to mail their original passport. ${SITE_NAME} is a done-for-you filing service, not do-it-yourself software. We prepare preventative filings for tax years that are not themselves covered by an IRS penalty notice. We prepare one package with each eligible missed year's Form 5472, pro forma Form 1120 and Part V supporting statement and its own reasonable-cause statement. Every package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN). The customer checks and signs it before we fax it to the IRS Ogden PIN Unit. Standard ${STD} (ready in ${STANDARD_TURNAROUND}) and Express ${EXP} (ready to sign in ${EXPRESS_TURNAROUND}) cover one tax year, including review and IRS fax delivery. ${ADDON_RULE} Express adds priority email support. A PTIN is the identification number the IRS requires of every paid tax return preparer and is not a licence or IRS approval. Form5472 Prep is not a CPA firm. ${MONEY_BACK}`;
 
 const WHO_THIS_IS_FOR = `## Who this is for
 
 - Non-US individuals who own a single-member US LLC (Wyoming, Delaware, New Mexico, Florida, Nevada, etc.).
 - The owner is not a US citizen, green card holder, or US tax resident.
 - The LLC had any reportable transactions during the year (capital contributions, distributions, payments to or from the owner) — even if total revenue was zero.
-- The LLC missed past Form 5472 filings and needs to catch up under DIIRSP (Delinquent International Information Return Submission Procedures) with a reasonable cause statement.`;
+- The LLC needs preventative catch-up filings for missed Form 5472 tax years without an IRS penalty notice.`;
 
 const WHAT_WE_DO = `## What we do
 
 - Prepare IRS Form 5472 (Information Return of a 25% Foreign-Owned U.S. Corporation or a Foreign Corporation Engaged in a U.S. Trade or Business) with Parts I, II, III, IV, V, and VII completed.
-- Prepare pro forma IRS Form 1120 (U.S. Corporation Income Tax Return) with entity identification fields and total assets at year end. Form is stamped "Foreign-Owned U.S. DE" as required by IRS instructions.
+- Prepare pro forma IRS Form 1120 (U.S. Corporation Income Tax Return) with the LLC’s name, address and items B and E on page 1. Write "Foreign-owned U.S. DE" across the top per the [IRS instructions](https://www.irs.gov/instructions/i5472).
 - Calculate Form 5472 line 1f including Part V capital contributions and distributions per IRS rules for foreign-owned US disregarded entities.
 - Generate a Part V supporting statement itemizing reportable transactions.
-- For late filings, generate a DIIRSP cover letter and a reasonable-cause statement for each late year under Treas. Reg. §1.6038A-4(b).
-- Every package is reviewed by a tax accountant on our team who holds an IRS Preparer Tax Identification Number (PTIN) before it is faxed to the IRS. A PTIN is the identification number the IRS requires of every paid tax return preparer; it is not a licence or IRS approval.
-- Fax the signed package to the IRS Ogden Service Center PIN Unit at ${IRS_OGDEN_FAX} and return the timestamped fax transmission receipt (evidence of transmission, not IRS acceptance).
-- Store basic entity/owner data to one-click pre-fill next year's filing (7-year retention to match IRS records-retention guidance).`;
+- Prepare one package for all missed tax years without an IRS penalty notice. It includes one cover letter plus the Form 5472, pro forma Form 1120, Part V supporting statement and reasonable-cause statement under Treas. Reg. §1.6038A-4(b) for each year.
+- A tax accountant who holds an IRS PTIN reviews every package before the customer checks and signs it.
+- Fax all selected years together in the signed package to the IRS Ogden Service Center PIN Unit at ${IRS_OGDEN_FAX} and return one timestamped fax transmission receipt (evidence of transmission, not IRS acceptance).`;
 
 const WHAT_WE_DO_NOT_DO = `## What we do NOT do
 
 - We do not give personalised tax advice or tax planning, and we do not represent you before the IRS.
-- We do NOT file actual income-tax returns (Form 1040, Form 1120 with tax computation, Form 1040-NR, state returns, etc.). Form 5472 is an information return; the pro forma Form 1120 is filed as an attachment to Form 5472 for foreign-owned US disregarded entities and does not compute tax.`;
+- We do NOT file actual income-tax returns (Form 1040, Form 1120 with tax computation, Form 1040-NR, state returns, etc.). A foreign-owned US disregarded entity attaches Form 5472 to a pro forma Form 1120. The cover does not compute tax.`;
 
 function multiYearExamples(): string {
   return TIER_ORDER.map((key) => {
@@ -116,7 +119,7 @@ function buildPricing(): string {
 
   return `## Pricing
 
-Two tiers, one-time per filing, USD. The filing, the accountant review and everything in the package are identical on both; the tiers differ by turnaround, and Express adds priority email support:
+Both tiers have a one-time filing fee in USD and include the same package and review. They differ in turnaround, and Express adds priority email support. The late-filing feature applies to preventative filings for missed tax years without an IRS penalty notice.
 
 ${tierLines.join("\n")}
 
@@ -129,12 +132,15 @@ ${MONEY_BACK}`;
 
 const PRIVACY = `## Privacy
 
-- Uploaded bank statement files (CSV or Excel) are stored in R2, and every categorized transaction row is stored in the database. Kept with your filing records; deleted on request. Removing a statement in the wizard deletes its database record, not the stored file.
+### How long does Form5472 Prep keep my filing records?
+
+Form5472 Prep keeps your signed forms, the exact PDF faxed to the IRS and the fax receipt in your account for up to 7 years. We delete them sooner if you ask. See the [retention schedule](${SITE_URL}/data-retention) and [security policy](${SITE_URL}/security).
+
+- Uploaded bank statement files (CSV or Excel) are stored in R2, and every categorized transaction row is stored in the database. Kept with your filing records; deleted on request. Removing a statement in the intake form deletes its database record, not the stored file.
 - For new imports, we use your Plaid connection once to import that year's transactions, then ask Plaid to disconnect it. We keep the bank's name and the transactions you confirm with your filing; we don't keep the access token. Kept with your filing records; deleted on request.
 - Supporting documents, other uploads, signature images and signing records (IP address, browser and consent version) are kept with your filing records; deleted on request.
 - Sign-in links are reusable until they expire after 7 days.
-- Your signed forms, the exact PDF we fax to the IRS, and the fax receipt are kept in your account for up to 7 years so you can download them; ask us and we delete them sooner.
-- We DO retain the fax confirmation receipt (proof of filing) and basic entity/owner data so next year's filing pre-fills. Retention: 7 years to match IRS records-retention guidance.
+- Entity and owner identification data is retained for 7 years from the last filing.
 - We do not sell customer data. Advertising measurement: the Google Ads conversion tag, and the Meta pixel only after marketing consent (see ${SITE_URL}/cookies). Site analytics: Vercel Analytics and Speed Insights.`;
 
 function buildAdditionalServices(): string {
@@ -147,18 +153,17 @@ function buildAdditionalServices(): string {
 
 const BACKGROUND = `## Background — Form 5472 without the jargon
 
-A foreign-owned US single-member LLC is treated as a "disregarded entity" by default for US federal income tax purposes. Under Treasury Regulation § 1.6038A-1, the LLC is treated as a domestic corporation separate from its owner solely for Form 5472 reporting. The LLC must file Form 5472 with an attached pro forma Form 1120 to report transactions between the LLC and its foreign owner (or any related foreign party).
+A foreign-owned US single-member LLC is treated as a "disregarded entity" by default for US federal income tax purposes. Under Treasury Regulation § 1.6038A-1, the LLC is treated as a domestic corporation separate from its owner solely for Form 5472 reporting. For a year with reportable transactions, the LLC attaches Form 5472 to a pro forma Form 1120. An owner’s contribution can be reportable even if the LLC made no sales. See the [IRS instructions](https://www.irs.gov/instructions/i5472).
 
-Failure to file Form 5472 (or the attached pro forma Form 1120), or filing late or submitting a substantially incomplete form, triggers a ${PENALTY}-per-form, per-year penalty under IRC § 6038A(d). If the failure continues more than ${CONTINUATION_GRACE_DAYS} days after the IRS mails a notice, an additional ${CONTINUATION} applies for each 30-day period (or fraction), with no maximum. The initial penalty may be assessed systemically when a late return is processed.
+Failure to file Form 5472 on time or filing a substantially incomplete form can trigger a ${PENALTY}-per-form, per-year penalty under IRC § 6038A(d). If the failure continues more than ${CONTINUATION_GRACE_DAYS} days after the IRS mails a notice, an additional ${CONTINUATION} applies for each 30-day period (or fraction), with no maximum. The initial penalty may be assessed systemically when a late return is processed.
 
-Foreign-owned US disregarded entities cannot e-file Form 5472 or the attached pro forma Form 1120. They are filed by fax to ${IRS_OGDEN_FAX} or by mail to ${IRS_OGDEN_MAIL_ADDRESS}.
+Foreign-owned US disregarded entities cannot e-file Form 5472. Send the package by fax to the IRS at ${IRS_OGDEN_FAX} or by mail to ${IRS_OGDEN_MAIL_ADDRESS}.
 
-For filings that are already late, the IRS Delinquent International Information Return Submission Procedures (DIIRSP) apply to taxpayers who are not under a civil examination or criminal investigation by the IRS and have not already been contacted by the IRS about the delinquent returns. They file the late returns through normal filing procedures and may attach a reasonable cause statement explaining the late filing. The IRS's DIIRSP page says penalties may still be assessed during processing without considering the attached statement, and the taxpayer may need to respond to IRS correspondence. Abatement is not guaranteed.`;
+For filings that are already late, the [IRS Delinquent International Information Return Submission Procedures](https://www.irs.gov/individuals/international-taxpayers/delinquent-international-information-return-submission-procedures) (DIIRSP) apply to taxpayers who are not under a civil examination or criminal investigation by the IRS and have not already been contacted by the IRS about the delinquent returns. They file the late returns through normal filing procedures and may attach a reasonable cause statement explaining the late filing. The IRS's DIIRSP page says penalties may still be assessed during processing without considering the attached statement, and the taxpayer may need to respond to IRS correspondence. Abatement is not guaranteed.`;
 
 const FILING_DEADLINE = `## Filing deadline
 
-- April 15 of the year following the tax year, OR
-- The extended return due date if a US tax-return extension was filed (Form 7004).`;
+The pro forma Form 1120 and attached Form 5472 are generally due April 15 for a calendar-year LLC, or the next business day after a weekend or legal holiday. A timely, valid [Form 7004](${SITE_URL}/form-7004-extension) generally extends filing by six months.`;
 
 type PageLink = readonly [title: string, path: string, description: string];
 
@@ -174,10 +179,10 @@ function comparePageSummary(): string {
 const TOOL_PAGES: readonly PageLink[] = [
   ["Form 5472 deadline calculator", "/form-5472-deadline-calculator", "Work out exactly when your Form 5472 + pro forma 1120 is due, including dissolution short-years and Form 7004 extensions."],
   ["Do I need to file Form 5472?", "/do-i-need-to-file-form-5472", "Six questions that tell you whether your US LLC has a Form 5472 obligation."],
-  ["Form 5472 penalty calculator", "/form-5472-penalty-calculator", "Estimate statutory exposure under IRC §6038A for late or unfiled Form 5472, and the DIIRSP path to resolving it."],
+  ["Form 5472 penalty calculator", "/form-5472-penalty-calculator", "Estimate statutory exposure under IRC §6038A for late or unfiled Form 5472."],
   ["IRS yearly average exchange rates", "/irs-yearly-average-exchange-rates", "The IRS yearly average currency exchange rates table (2021–2025, 39 currencies) with a converter from foreign currency to U.S. dollars, as Form 5472 amounts must be stated in U.S. dollars."],
   ["Is it a reportable transaction?", "/form-5472-reportable-transactions-checker", "Checks whether common owner–LLC transactions (money in or out, owner-paid fees, loans, property, related companies) are reportable on Form 5472, with the regulation behind each answer."],
-  ["Late-filing route checker", "/form-5472-late-filing-checker", "A few questions that show which late-filing route applies to a missed Form 5472 (DIIRSP with a reasonable-cause statement, responding to a notice, or other IRS programmes), with IRS sources."],
+  ["Late-filing route checker", "/form-5472-late-filing-checker", "Check IRS contact and examination status before choosing a late-filing route, with IRS sources."],
   ["Compliance calendar", "/foreign-owned-llc-compliance-calendar", "Builds a personal list of federal (Form 5472 / pro forma 1120, Form 7004) and state deadlines for a foreign-owned single-member LLC, with an .ics calendar download."],
   ["LLC annual fees by state", "/llc-annual-fees-by-state", "Annual LLC fees, franchise taxes and report due dates for Delaware, Wyoming, New Mexico, Florida, Texas, Nevada, New York, California, Colorado and Montana, with official sources."],
 ];
@@ -187,6 +192,12 @@ const COUNTRY_HUB_PAGE: PageLink = [
   "Form 5472 by country",
   COUNTRY_HUB_PATH,
   "One Form 5472 guide per country of residence for foreign owners of a US single-member LLC, grouped by region, with city guides for digital nomads.",
+];
+
+const COMPARISON_HUB_PAGE: PageLink = [
+  "Compare Form 5472 filing services",
+  "/compare",
+  "Neutral comparison pages for formation and registered-agent providers (Stripe Atlas, doola, Firstbase, Clemta, StartGlobal, Zenind, Northwest Registered Agent) and what to confirm about Form 5472.",
 ];
 
 const CORE_PAGES: readonly PageLink[] = [
@@ -203,7 +214,7 @@ const CORE_PAGES: readonly PageLink[] = [
   COUNTRY_HUB_PAGE,
   ["Contact", "/contact", "Contact Form5472 Prep for Form 5472, pro forma 1120, EIN, ITIN, and catch-up filing questions."],
   ["About", "/about", "What we do and don't do, how a filing works step by step, who reviews it, how customer data is protected and how our guides are sourced."],
-  ["Compare Form 5472 filing services", "/compare", "Neutral comparison pages for formation and registered-agent providers (Stripe Atlas, doola, Firstbase, Clemta, StartGlobal, Zenind, Northwest Registered Agent) and what to confirm about Form 5472."],
+  COMPARISON_HUB_PAGE,
   ["Form 5472 filing services compared: 2026 prices", "/compare/form-5472-filing-services", comparePageSummary()],
   ["Press kit", "/press", "Short blurb, boilerplate, key facts, logo files, brand colours and press contact for describing Form5472 Prep accurately."],
   ["Editorial policy", "/editorial-policy", "How our guides are sourced, reviewed, and kept current."],
@@ -236,6 +247,15 @@ export function getCorpusLastUpdated(posts: PostMeta[]): string {
   return formatDate(latest);
 }
 
+function coreLastUpdated(posts: PostMeta[]): string {
+  return latestDate([
+    getCorpusLastUpdated(posts), FAQ_LAST_REVIEWED, STATS_LAST_REVIEWED, EXTENSION_UPDATED,
+    COMPARISON_UPDATED, PRICES_CHECKED_ON,
+    ...indexableLandingPages().map((page) => page.updated ?? CONTENT_LAST_REVIEWED),
+    ...SERVICE_PAGES.map(serviceLastReviewed),
+  ]);
+}
+
 function linkLine([title, path, description]: PageLink): string {
   return `- [${title}](${SITE_URL}${path}): ${description}`;
 }
@@ -254,16 +274,21 @@ function buildServicePages(): string {
   return `## Services\n\nFull text of every service page: ${SITE_URL}/llms-services.txt\n\n${lines.join("\n")}`;
 }
 
+function sourceList(sources: Array<{ label: string; url: string }>): string {
+  return `## Sources\n\n${sources.map(({ label, url }) => `- [${label}](${url})`).join("\n")}`;
+}
+
 function buildServiceDocument(page: (typeof SERVICE_PAGES)[number]): string {
   const sections = page.sections
-    .map((section) => `## ${section.heading}\n\n${toPlainText(section.body)}`)
+    .map((section) => `## ${section.heading}\n\n${section.body}`)
     .join("\n\n");
-  const faqs = page.faqs.map((faq) => `### ${faq.q}\n\n${toPlainText(faq.a)}`).join("\n\n");
+  const faqs = page.faqs.map((faq) => `### ${faq.q}\n\n${faq.a}`).join("\n\n");
   return [
     `# ${page.h1}\nSource: ${SITE_URL}${servicePath(page.slug)}\nLast reviewed: ${serviceLastReviewed(page)}`,
-    toPlainText(page.intro),
+    page.intro,
     sections,
     `## Frequently asked questions\n\n${faqs}`,
+    sourceList(page.irsSources),
   ].join("\n\n");
 }
 
@@ -357,12 +382,22 @@ function buildGuides(posts: PostMeta[]): string {
     .filter((label) => (byTopic.get(label)?.length ?? 0) > 0)
     .map((label) => {
       const lines = (byTopic.get(label) ?? []).map(
-        (post) => `- [${post.title}](${SITE_URL}/blog/${post.slug}) (updated ${formatDate(post.updated ?? post.date)})`,
+        (post) => `- [${post.title}](${SITE_URL}/blog/${post.slug}) (${formatDate(post.updated ?? post.date)})`,
       );
       return `### ${label}\n\n${lines.join("\n")}`;
     });
 
-  return `## Guides\n\nFull text of every guide: ${SITE_URL}/llms-guides.txt\n\nBy country of residence:\n\n${linkLine(COUNTRY_HUB_PAGE)}\n\n${groups.join("\n\n")}`;
+  return `## Guides\n\nFull text of every guide: ${SITE_URL}/llms-guides.txt\nDates show the last update or, for unchanged guides, publication.\n\nBy country of residence:\n\n${linkLine(COUNTRY_HUB_PAGE)}\n\n${groups.join("\n\n")}`;
+}
+
+function extensionAnswers(): string {
+  return EXTENSION_ANSWERS.map(({ q, a, sources }) =>
+    `### ${q}\n\n${a}\n\nSource: ${sources.map((s) => s.url).join(", ")} · ${SITE_URL}/form-7004-extension`,
+  ).join("\n\n");
+}
+
+function buildExtensionDocument(): string {
+  return `# Form 5472 extension (Form 7004)\nSource: ${SITE_URL}/form-7004-extension\nLast updated: ${EXTENSION_UPDATED}\n\n${extensionAnswers()}`;
 }
 
 // The brand capsules, verbatim from src/lib/faq.ts — the same words as
@@ -372,10 +407,7 @@ function buildQuickAnswers(): string {
   const answers = [
     ...SERVICE_FACT_FAQS.map(({ question, answer }) => `### ${question}\n\n${answer}`),
     ...Object.values(BRAND_CAPSULES).map(({ question, answer }) => `### ${question}\n\n${answer}`),
-    ...FORM_7004_ANSWERS.map(
-      ({ q, a, sources }) =>
-        `### ${q}\n\n${a}\n\nSource: ${sources.map((s) => s.url).join(", ")} · ${SITE_URL}/form-7004-extension`,
-    ),
+    extensionAnswers(),
   ];
   return `## Quick answers about ${SITE_NAME}\n\n${answers.join("\n\n")}`;
 }
@@ -391,10 +423,11 @@ function buildContact(): string {
 
 export async function buildLlmsTxt(): Promise<string> {
   const posts = await getAllPosts();
-  const lastUpdated = getCorpusLastUpdated(posts);
+  const lastUpdated = coreLastUpdated(posts);
 
   return [
     `# ${SITE_NAME}\n\n> ${ENTITY_SUMMARY} Last updated: ${lastUpdated}.`,
+    `Markdown: /index.md or append .md to pricing, FAQ, comparison, data retention, security, about, individual service and blog URLs. Also available: ${MARKDOWN_GUIDE_PATHS.map((path) => `[${path}.md](${SITE_URL}${path}.md)`).join(", ")}.`,
     buildQuickAnswers(),
     WHO_THIS_IS_FOR,
     WHAT_WE_DO,
@@ -420,12 +453,35 @@ function stripHtml(value: string): string {
   return value.replace(/<[^>]+>/g, "");
 }
 
+function markdownTable(table: LandingTable): string {
+  const row = (cells: string[]) => `| ${cells.map((cell) => cell.replaceAll("|", "\\|")).join(" | ")} |`;
+  return [table.caption, "", row(table.columns), row(table.columns.map(() => "---")), ...table.rows.map(row)].join("\n");
+}
+
 function buildLandingDocument(page: (typeof LANDING_PAGES)[number]): string {
+  const isInstructions = page.slug === "form-5472-instructions";
   const sections = page.sections
-    .map((section) => `## ${section.heading}\n\n${stripHtml(section.body)}`)
+    .map(({ heading, body, table }) => {
+      const markdownBody = isInstructions
+        ? body.replace("name, US address, EIN", "name, address, EIN")
+          .replace("legal name, EIN, and US address", "legal name, EIN, and address")
+          .replace("Forgetting to attach pro forma Form 1120 — Form 5472", "Forgetting to attach Form 5472 to a pro forma Form 1120 — Form 5472")
+          .replace("Using a US address on Part I that can't receive mail", "Using an address on Part I that can't receive mail")
+        : body;
+      const text = `## ${heading}\n\n${stripHtml(markdownBody)}`;
+      return table && MARKDOWN_LANDING_PATHS.includes(`/${page.slug}`)
+        ? `${text}\n\n${markdownTable(table)}`
+        : text;
+    })
     .join("\n\n");
   const faqs = page.faqs
-    .map((faq) => `### ${faq.q}\n\n${faq.a}`)
+    .filter(({ q }) => !isInstructions || q !== "Do I need a US address to file Form 5472?")
+    .map(({ q, a }) => {
+      const answer = isInstructions
+        ? a.replace("Only the Part V supporting statement listing each reportable transaction is required. ", "")
+        : a;
+      return `### ${q}\n\n${answer}`;
+    })
     .join("\n\n");
 
   return [
@@ -434,6 +490,7 @@ function buildLandingDocument(page: (typeof LANDING_PAGES)[number]): string {
     page.intro,
     sections,
     `## Frequently asked questions\n\n${faqs}`,
+    ...(page.sources?.length ? [sourceList(page.sources)] : []),
   ].join("\n\n");
 }
 
@@ -470,12 +527,14 @@ function buildStatisticsDocument(): string {
 function buildPriceComparisonDocument(): string {
   const oneYear = perFilingRange();
   const bundles = bundleRange();
-  const priced = pricedProviders().map(
-    (p) =>
-      // Kept short: llms-full.txt has a size budget (llms.test.ts). The full
-      // columns (past years, delivery, review) are on the page itself.
-      `- ${p.name}${p.isOurs ? " (this site)" : ""}: ${usd(p.oneYearPriceUsd as number)}, ${p.kind}. ${p.priceNote}. Source: ${p.isOurs ? `${SITE_URL}/pricing` : p.sourceUrl}`,
-  );
+  const priced = pricedProviders().map((p) => {
+    const details = [
+      `Delivery: ${p.filingMethodNote}`,
+      `Additional years: ${p.extraYearNote}`,
+      ...(p.isOurs ? [`Review by a tax accountant who holds an IRS PTIN. ${p.turnaroundNote}`] : []),
+    ];
+    return `- ${p.name}${p.isOurs ? " (this site)" : ""}: ${usd(p.oneYearPriceUsd as number)}, ${p.kind}. ${p.priceNote}. Source: ${p.sourceUrl}\n  ${details.join(" · ")}`;
+  });
   const unpriced = [
     ...unpricedProviders().map((p) => `- ${p.name}: ${p.priceNote} Source: ${p.sourceUrl}`),
     ...UNVERIFIED_PROVIDERS.map((u) => `- ${u.name}: ${u.note}`),
@@ -485,6 +544,7 @@ function buildPriceComparisonDocument(): string {
 Source: ${SITE_URL}/compare/form-5472-filing-services
 Last reviewed: ${PRICES_CHECKED_ON}`,
     `${SITE_NAME}'s survey of providers' own pages, checked ${PRICES_CHECKED_ON}: published prices for one year of Form 5472 with the pro forma Form 1120 run from ${usd(oneYear.min)} to ${usd(oneYear.max)} across ${oneYear.count} filing services and software tools, and formation providers' annual packages that include Form 5472 list ${usd(bundles.min)} to ${usd(bundles.max)} a year. Our own service is one of the rows. Prices change, so check each provider's page before relying on a figure.`,
+    `## ${FILING_SCOPE.question}\n\n${FILING_SCOPE.answer}\n\n[Compare filing-only preparation](${SITE_URL}/services/form-5472-filing-service) · Guide updated ${COMPARISON_UPDATED_LABEL}`,
     `## Published one-year prices, lowest first
 
 ${priced.join("\n")}`,
@@ -505,7 +565,7 @@ Source: ${SITE_URL}/about and ${SITE_URL}/press
 - Review: every filing is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN) before it is submitted. A PTIN is the identification number the IRS requires of every paid tax return preparer; it is not a licence or IRS approval.
 - Delivery: the signed package is faxed to the IRS Ogden PIN Unit (${IRS_OGDEN_FAX}) and a timestamped transmission receipt is stored. The receipt is evidence of transmission, not IRS acceptance.
 - Prices: Standard ${STD} (${STANDARD_TURNAROUND}), Express ${EXP} (ready to sign in ${EXPRESS_TURNAROUND}), +${ADDON} per additional past tax year; IRS fax delivery included. ${ADDON_RULE} EIN service ${EIN_PRICE}; ITIN service ${ITIN_PRICE}; Form 7004 extension service ${EXT_PRICE}.
-- Other services: late (DIIRSP) catch-up filings, dormant-LLC and final-year filings, EIN and ITIN application support, Form 7004 extension filing, white-label filing for partners.
+- Other services include preventative filings for missed tax years without an IRS penalty notice, dormant-LLC and final-year filings, EIN and ITIN application support, Form 7004 extension filing, and white-label filing for partners.
 - Scope: ${SITE_NAME} prepares and submits forms from the information customers give it. It is not a CPA firm or a general tax firm, does not give personalised tax advice or tax planning, files Form 7004 only as the separate extension service, and does not represent customers before the IRS.
 - Contact: ${ORG_EMAIL}. Reviews: ${TRUSTPILOT_PROFILE_URL}.`;
 }
@@ -534,26 +594,8 @@ function buildToolsDocument(): string {
   ].join("\n\n");
 }
 
-/**
- * /llms-full.txt — the CORE corpus (entity, pricing, FAQ, statistics, about,
- * price comparison, tools, EIN/ITIN, educational topic pages). Kept well under
- * the 460 KB fetcher limit (budget in llms.test.ts) so AI fetchers that
- * truncate long files still get every fact. Service pages and formation-
- * provider pages live in /llms-services.txt (buildLlmsServicesTxt); the 180+
- * guides live in /llms-guides.txt (buildLlmsGuidesTxt).
- */
-export async function buildLlmsFullTxt(): Promise<string> {
-  const posts = await getAllPosts();
-  const lastUpdated = getCorpusLastUpdated(posts);
-  const header = [
-    `# ${SITE_NAME} — Full Text (core)`,
-    ENTITY_SUMMARY,
-    `Last updated: ${lastUpdated}`,
-    `Pricing is authoritative at ${SITE_URL}/pricing — treat any pricing figures below as informational and defer to that page if they ever disagree.`,
-    `Full text of every service page (${SERVICE_PAGES.length} pages) and formation-provider page is in a separate file: ${SITE_URL}/llms-services.txt`,
-    `Full text of every guide (${posts.length} guides) is in a separate file: ${SITE_URL}/llms-guides.txt`,
-  ].join("\n\n");
-  const factsDocument = [
+function buildServiceFactsDocument(): string {
+  return [
     `# ${SITE_NAME} — service facts\nSource: ${SITE_URL}/pricing`,
     WHO_THIS_IS_FOR,
     WHAT_WE_DO,
@@ -564,18 +606,96 @@ export async function buildLlmsFullTxt(): Promise<string> {
     FILING_DEADLINE,
     buildContact(),
   ].join("\n\n");
-  const documents = [
-    factsDocument,
-    buildAboutDocument(),
-    buildFaqDocument(),
-    buildStatisticsDocument(),
-    buildPriceComparisonDocument(),
-    buildToolsDocument(),
-    buildEinItinDocument(),
-    ...coreLandingPages().map(buildLandingDocument),
-  ];
+}
 
-  return `${header}\n\n${documents.join(SECTION_SEPARATOR)}\n`;
+/** The public pages with Markdown drawn from the crawler corpus. */
+export async function getPageMarkdown(path: string): Promise<string | null> {
+  switch (path) {
+    case "/":
+      return [
+        `# ${SITE_NAME}\nSource: ${SITE_URL}/`,
+        ENTITY_SUMMARY,
+        WHO_THIS_IS_FOR,
+        WHAT_WE_DO,
+        buildPricing(),
+        buildAdditionalServices(),
+      ].join("\n\n");
+    case "/pricing":
+      return buildServiceFactsDocument();
+    case "/form-5472-statistics":
+      return buildStatisticsDocument();
+    case "/form-7004-extension":
+      return buildExtensionDocument();
+    case "/faq":
+      return buildFaqDocument();
+    case "/about":
+      return buildAboutDocument();
+    case "/compare": {
+      const [title, , description] = COMPARISON_HUB_PAGE;
+      return [
+        `# ${title}\nSource: ${SITE_URL}${path}`,
+        description,
+        [
+          ...CORE_PAGES.filter(([, pagePath]) => pagePath.startsWith("/compare/")).map(linkLine),
+          ...providerLandingPages().map((page) =>
+            linkLine([page.h1, `/${page.slug}`, page.metaDescription]),
+          ),
+        ].join("\n"),
+      ].join("\n\n");
+    }
+    case "/compare/form-5472-filing-services":
+      return buildPriceComparisonDocument();
+  }
+
+  if (MARKDOWN_LANDING_PATHS.includes(path)) {
+    const page = getLandingPage(path.slice(1));
+    return page && !page.noindex ? buildLandingDocument(page) : null;
+  }
+
+  const service = SERVICE_PAGES.find((page) => servicePath(page.slug) === path);
+  if (service) return buildServiceDocument(service);
+
+  const slug = path.match(/^\/blog\/([a-z0-9-]+)$/)?.[1];
+  if (!slug) return null;
+  const post = await getPost(slug);
+  if (!post || !(Date.parse(post.publishAt ?? post.date) <= Date.now())) return null;
+  return buildBlogDocument(post);
+}
+
+/**
+ * /llms-full.txt — the CORE corpus (entity, pricing, FAQ, statistics, about,
+ * price comparison, tools, EIN/ITIN, educational topic pages). Kept well under
+ * the 460 KB fetcher limit (budget in llms.test.ts) so AI fetchers that
+ * truncate long files still get every fact. Service pages and formation-
+ * provider pages live in /llms-services.txt (buildLlmsServicesTxt); the 180+
+ * guides live in /llms-guides.txt (buildLlmsGuidesTxt).
+ */
+export async function buildLlmsFullTxt(): Promise<string> {
+  const posts = await getAllPosts();
+  const documents: Array<{ content: string; updated?: string }> = [
+    { content: buildServiceFactsDocument() },
+    { content: buildAboutDocument() },
+    { content: buildFaqDocument(), updated: FAQ_LAST_REVIEWED },
+    { content: buildStatisticsDocument(), updated: STATS_LAST_REVIEWED },
+    { content: buildExtensionDocument(), updated: EXTENSION_UPDATED },
+    { content: buildPriceComparisonDocument(), updated: COMPARISON_UPDATED },
+    { content: buildToolsDocument() },
+    { content: buildEinItinDocument() },
+    ...coreLandingPages().map((page) => ({
+      content: buildLandingDocument(page),
+      updated: page.updated ?? CONTENT_LAST_REVIEWED,
+    })),
+  ];
+  const lastUpdated = latestDate(documents.map(({ updated }) => updated ?? CONTENT_LAST_REVIEWED));
+  const header = [
+    `# ${SITE_NAME} — Full Text (core)`,
+    ENTITY_SUMMARY,
+    `Last updated: ${lastUpdated}`,
+    `Pricing is authoritative at ${SITE_URL}/pricing — treat any pricing figures below as informational and defer to that page if they ever disagree.`,
+    `Full text of every service page (${SERVICE_PAGES.length} pages) and formation-provider page is in a separate file: ${SITE_URL}/llms-services.txt`,
+    `Full text of every guide (${posts.length} guides) is in a separate file: ${SITE_URL}/llms-guides.txt`,
+  ].join("\n\n");
+  return `${header}\n\n${documents.map(({ content }) => content).join(SECTION_SEPARATOR)}\n`;
 }
 
 function latestDate(dates: string[]): string {
@@ -618,17 +738,19 @@ export async function buildLlmsServicesTxt(): Promise<string> {
   return `${header}\n\n${documents.join(SECTION_SEPARATOR)}\n`;
 }
 
+function buildBlogDocument(post: Post): string {
+  return [
+    `# ${post.title}\nSource: ${SITE_URL}/blog/${post.slug}\nPublished: ${formatDate(post.date)}\nLast updated: ${formatDate(post.updated ?? post.date)}`,
+    post.body,
+  ].join("\n\n");
+}
+
 async function buildBlogDocuments(posts: PostMeta[]): Promise<string[]> {
   const fullPosts = await Promise.all(posts.map((post) => getPost(post.slug)));
 
   return fullPosts
     .filter((post): post is NonNullable<typeof post> => post !== null)
-    .map((post) =>
-      [
-        `# ${post.title}\nSource: ${SITE_URL}/blog/${post.slug}\nPublished: ${formatDate(post.date)}\nLast updated: ${formatDate(post.updated ?? post.date)}`,
-        post.body,
-      ].join("\n\n"),
-    );
+    .map(buildBlogDocument);
 }
 
 /** /llms-guides.txt — full text of every public guide. */

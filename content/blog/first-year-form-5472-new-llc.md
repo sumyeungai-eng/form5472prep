@@ -3,7 +3,7 @@ title: "First-Year Form 5472 for New Foreign-Owned LLCs"
 description: "A new foreign-owned U.S. LLC may need Form 5472 for its formation year because startup funding and formation payments are reportable."
 date: 2026-08-17
 publishAt: "2026-08-17T09:00:00-04:00"
-updated: 2026-08-28
+updated: 2026-12-07
 author: "Form5472 Prep"
 tags: ["form-5472", "first-year-filing", "new-llc", "foreign-owned-llc"]
 draft: false
@@ -83,7 +83,7 @@ The arithmetic:
 | Revenue | Customers to LLC | **$0** | Not a related-party amount |
 | Owner withdrawals | LLC to owner | **$0** | No distribution |
 
-Part V would be checked because the foreign-owned U.S. disregarded entity had formation and contribution activity. The attached Part V statement would describe the **$2,000** contribution and the **$850** owner-paid formation costs, with evidence attached or retained depending on the preparer's filing approach.
+Part V would be checked because the foreign-owned U.S. disregarded entity had formation and contribution activity. The attached Part V statement would describe the **$2,000** contribution and the **$850** owner-paid formation costs, with evidence attached or retained depending on the preparer's filing approach. For a [worked Form 5472 transaction example](/blog/form-5472-reportable-transactions-examples) involving an owner-paid expense, see the supplier reimbursement scenario.
 
 Part IV usually is not where this simple example lives, because Part V is the special section for foreign-owned U.S. disregarded entities. But lines 1f and 1h still matter. The IRS instructions say line 1f is the total value in U.S. dollars of foreign related-party transactions reported on that Form 5472, including Part V for a foreign-owned U.S. disregarded entity, and line 1h is the total of line 1f across all Forms 5472 filed for the year ([IRS Instructions for Form 5472](https://www.irs.gov/instructions/i5472)).
 

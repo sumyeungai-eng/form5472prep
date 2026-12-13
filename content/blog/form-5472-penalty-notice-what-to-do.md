@@ -2,7 +2,7 @@
 title: "I Got a $25,000 Form 5472 Penalty Notice — Now What?"
 description: "Got a $25,000 Form 5472 penalty notice? Here's what CP215 means, why a reasonable-cause letter gets ignored, and how to respond before the deadline."
 date: 2026-08-15
-updated: 2026-11-24
+updated: 2026-12-12
 author: "Form5472 Prep"
 tags: ["form-5472", "penalty", "diirsp", "reasonable-cause", "foreign-owned-llc"]
 draft: false
@@ -20,7 +20,7 @@ CP15 is an individual-account civil-penalty notice, according to the [IRS manual
 
 ## Why did the IRS assess a $25,000 Form 5472 penalty?
 
-The IRS assesses a $25,000 penalty when a reporting corporation fails to file Form 5472 when due and in the manner prescribed, or files a substantially incomplete form. The rule is in IRC § 6038A(d) and is restated plainly in the [IRS Instructions for Form 5472 (Rev. December 2024)](https://www.irs.gov/instructions/i5472): "A penalty of $25,000 will be assessed on any reporting corporation that fails to file Form 5472 when due and in the manner prescribed."
+The IRS assesses a $25,000 penalty when a reporting corporation fails to file Form 5472 when due and in the manner prescribed, or files a substantially incomplete form. The rule is in IRC § 6038A(d) and is restated plainly in the [IRS Instructions for Form 5472 (Rev. December 2026)](https://www.irs.gov/instructions/i5472): "A penalty of $25,000 will be assessed on any reporting corporation that fails to file Form 5472 when due and in the manner prescribed."
 
 Four separate failures trigger the same $25,000 charge:
 

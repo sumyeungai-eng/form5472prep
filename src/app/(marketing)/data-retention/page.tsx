@@ -1,4 +1,6 @@
 import { LegalLayout } from "@/components/LegalLayout";
+import { JsonLd } from "@/components/JsonLd";
+import { DATA_RETENTION_LAST_UPDATED } from "@/app/md/policy-dates";
 import { SITE_URL } from "@/lib/seo";
 
 export const metadata = {
@@ -7,14 +9,24 @@ export const metadata = {
     "Retention periods for filing records, signatures, IRS faxes, uploaded documents, support attachments, and payment records.",
   alternates: {
     canonical: "/data-retention",
-    types: { "application/rss+xml": `${SITE_URL}/feed.xml` },
+    types: {
+      "application/rss+xml": `${SITE_URL}/feed.xml`,
+      "text/markdown": `${SITE_URL}/data-retention.md`,
+    },
   },
   robots: { index: true, follow: true },
 };
 
 export default function DataRetentionPage() {
   return (
-    <LegalLayout title="Data Retention Policy" lastUpdated="2026-11-24">
+    <LegalLayout title="Data Retention Policy" lastUpdated={DATA_RETENTION_LAST_UPDATED}>
+      <JsonLd data={{
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        url: `${SITE_URL}/data-retention`,
+        name: metadata.title,
+        dateModified: DATA_RETENTION_LAST_UPDATED,
+      }} />
       <h2>Our principle</h2>
       <p>
         We keep the data needed to prepare, file and support your filing, and delete it when you ask, except records we are required to keep, such as payment records. Uploaded bank statement files
@@ -37,7 +49,7 @@ export default function DataRetentionPage() {
           <tr>
             <td>Uploaded bank statement files (CSV or Excel only)</td>
             <td>Kept with your filing records; deleted on request</td>
-            <td>Stored in Cloudflare R2; not deleted automatically. Removing a statement in the wizard deletes its database record, but not the stored file</td>
+            <td>Stored in Cloudflare R2; not deleted automatically. Removing a statement in the intake form deletes its database record, but not the stored file</td>
           </tr>
           <tr>
             <td>Categorized transaction rows from uploaded statements</td>
@@ -152,7 +164,7 @@ export default function DataRetentionPage() {
       <p>
         Filing PDFs are not deleted after fax confirmation or download. If you delete a
         draft filing, we also attempt to remove its stored files. For other deletion
-        requests, contact us as described below. Removing a bank statement in the wizard
+        requests, contact us as described below. Removing a bank statement in the intake form
         deletes only its database record, not the uploaded file in R2.
       </p>
 

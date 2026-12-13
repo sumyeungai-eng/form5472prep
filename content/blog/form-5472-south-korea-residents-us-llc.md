@@ -2,7 +2,7 @@
 title: "Form 5472 for South Korea Residents with a US LLC"
 description: "The US-Korea treaty is in force and changes nothing about Form 5472. See which Korean registration number goes in the FTIN box and how to file from Seoul."
 date: 2026-09-20
-updated: 2026-09-20
+updated: 2026-12-12
 author: "Form5472 Prep"
 tags: ["form-5472", "south-korea", "foreign-owned-llc", "ftin", "workation-visa"]
 draft: false
@@ -95,7 +95,7 @@ The regular due date for a calendar-year LLC is generally **April 15**, and Form
 
 Sending an international fax from Korea is a nuisance, and the Korean-specific details — the registration-number question, won conversion, a Korean company as a second related party — are what makes a self-prepared filing come back substantially incomplete.
 
-Form5472 Prep prepares the complete package: Form 5472 with the FTIN and reference ID handled consistently, the pro forma Form 1120, and the Part V statement. Each package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), we fax it to the IRS Ogden PIN Unit, and we return the timestamped receipt. Late years include a reasonable cause cover letter.
+Form5472 Prep prepares the complete package: Form 5472 with the FTIN and reference ID handled consistently, the pro forma Form 1120, and the Part V statement. Each package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), we fax it to the IRS Ogden PIN Unit, and we return the timestamped receipt. For missed years without an IRS penalty notice, we include a reasonable-cause statement.
 
 **{{price.standard}}** standard, ready in 5-7 business days. **{{price.express}}** express, ready to sign in under 3 days. **+{{price.additionalYear}}** per additional past tax year. IRS fax delivery included.
 

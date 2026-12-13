@@ -65,7 +65,7 @@
   },
   "home": {
     "s001": "What if I've missed prior years?",
-    "s002": "Pick all the years you need to file when you start. We'll auto-flag the filing as DIIRSP (Delinquent International Information Return Submission Procedure) and include a reasonable cause statement requesting penalty abatement. Pricing is +{value1} per additional past year on either tier.",
+    "s002": "If you missed prior years, you can start a preventative filing for years without an IRS penalty notice. We auto-flag the filing as DIIRSP and include a reasonable cause statement requesting penalty abatement, with additional past tax years priced at {value1} each.",
     "s003": "Do I really need Form 5472 and Form 1120 if my LLC made no money?",
     "s004": "Likely yes. Form 5472 reports reportable transactions, which includes any capital you put in or distributions you took out — not just revenue. The pro forma Form 1120 is always required as the attachment vehicle whenever Form 5472 is required, even with zero income.",
     "s005": "Is fax filing really included?",
@@ -82,7 +82,7 @@
     "s016": "Enter your LLC, owner, and money details",
     "s017": "Answer the guided questions about your LLC (name, EIN, address, formation details), the foreign owner (name, tax ID, country of residence), and the year's money movements: capital in, distributions out, loans, and year-end total assets. It takes about fifteen minutes, and no accounting software is needed.",
     "s018": "We prepare your filing package",
-    "s019": "After payment, we generate the package from your answers: the cover letter, pro forma Form 1120, Form 5472, Part V supporting statement, and, when the filing is late under the IRS DIIRSP procedure, a reasonable cause statement. Everything arrives as one PDF, so you never fill in an IRS form line by line.",
+    "s019": "After payment, we prepare one package with a cover letter and each selected year's Form 5472, pro forma Form 1120 and Part V supporting statement. Each missed tax year without an IRS penalty notice gets its own reasonable-cause statement.",
     "s020": "A PTIN-holding tax accountant reviews it",
     "s021": "Every filing is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN) before it is submitted. The accountant checks the package against the answers you gave, and if anything needs clarifying we message you on your filing page. Signing opens only after the review is approved, so you never sign an unchecked package.",
     "s022": "You sign online",
@@ -123,7 +123,7 @@
     "s057": "packages faxed to the IRS Ogden PIN Unit",
     "s058": "Every order reviewed by a tax accountant before we fax",
     "s059": "Start filing now",
-    "s060": "Same filing either way — accountant review, IRS fax delivery, filing confirmation. Only the turnaround differs.",
+    "s060": "Both tiers include accountant review, IRS fax delivery and filing confirmation. Express adds a faster turnaround and priority email support.",
     "s061": "See what's included",
     "s062": "Start filing",
     "s063": "See all plans",
@@ -142,7 +142,7 @@
     "s076": "Did you move money in or out?",
     "s077": "You contributed capital, took distributions, paid yourself, or had any reportable transactions during the year.",
     "s078": "The penalty is {amount1} per form, per year.",
-    "s079": "The penalty applies to late and missing Form 5472 filings, and the IRS can assess it systemically when a late Form 5472 is processed with a late Form 1120. If you've missed prior years, the Delinquent International Information Return Submission Procedure (DIIRSP) lets you catch up with a reasonable cause statement — we generate this for you.",
+    "s079": "The penalty applies to late and missing Form 5472 filings, and the IRS can assess it systemically when a late Form 5472 is processed with a late Form 1120. We prepare preventative filings for tax years that are not themselves covered by an IRS penalty notice.",
     "s080": "Deadline",
     "s081": "When is Form 5472 due?",
     "s082": "For a calendar-year LLC, Form 5472 and the pro forma Form 1120 are due April 15 of the following year, or October 15 if Form 7004 is filed by April 15. A fiscal-year LLC files by the 15th day of the 4th month after year-end.",
@@ -151,11 +151,11 @@
     "s085": "Who reviews each filing →",
     "s086": "How it works",
     "s087": "How does Form 5472 filing work?",
-    "s088": "Form 5472 filing works as a six-step flow: you enter your details, we prepare the package, a tax accountant reviews it, you sign online, we fax it to the IRS, and you get the timestamped fax receipt. The package includes the cover letter, pro forma Form 1120, Form 5472, supporting statement, and a late-filing reasonable cause statement when the IRS DIIRSP procedure applies.",
+    "s088": "You enter your details and we prepare one package covering all selected years, including each year's Form 5472, pro forma Form 1120 and Part V supporting statement. Each missed tax year without an IRS penalty notice gets its own reasonable-cause statement. A tax accountant who holds an IRS PTIN reviews the package. After you check and sign it online, we fax it to the IRS and send you one timestamped receipt.",
     "s089": "Cover letter",
     "s090": "Addressed to IRS Ogden Service Center, PIN Unit. Identifies your entity, EIN, and tax year(s) covered.",
     "s091": "Reasonable Cause Statement",
-    "s092": "Only for DIIRSP filings. Explains why the prior year wasn't filed and requests penalty abatement.",
+    "s092": "Included for each missed tax year we prepare as a preventative filing without an IRS penalty notice. The statement explains why the filing was missed and requests penalty relief.",
     "s093": "Pro Forma Form 1120",
     "s094": "Filled with your LLC name, EIN, address, formation date, and year-end total assets. Stamped \"Foreign-Owned U.S. DE\".",
     "s095": "Form 5472",
@@ -164,7 +164,7 @@
     "s098": "Itemizes capital contributions and distributions, totals matching Form 5472 line 1f, with the regulatory closing language.",
     "s099": "What you get",
     "s100": "What is included in the filing package?",
-    "s101": "The package includes the cover letter, pro forma Form 1120, Form 5472, supporting statement, and reasonable cause statement when the filing is late. Every filing is reviewed by a tax accountant before it is submitted. Bundled as one PDF, ready for your signature.",
+    "s101": "The package includes one cover letter plus each selected year's Form 5472, pro forma Form 1120 and Part V supporting statement. Each missed tax year without an IRS penalty notice gets its own reasonable-cause statement. A tax accountant who holds an IRS PTIN reviews each package before you check and sign it.",
     "s102": "vs. the alternatives",
     "s103": "Why use Form5472 Prep instead of CPA or DIY?",
     "s104": "Form5472 Prep is a fixed-fee specialist: {value1} ({value2}) or {value3} (ready to sign in {value4}), with tax-accountant review, IRS fax delivery and a timestamped receipt included.",
@@ -212,10 +212,10 @@
     "s146": "Partner sign in",
     "s147": "Already applied? Sign in with your partner email.",
     "s148": "Stop worrying about the {amount1} penalty.",
-    "s149": "File this year's Form 5472 in fifteen minutes. Catch up on prior years in one sitting.",
+    "s149": "Complete the Form 5472 questionnaire in about 15 minutes. You can use the same questionnaire for missed years without an IRS penalty notice.",
     "s150": "IRS Form 5472 and pro forma Form 1120 preparation and filing",
     "s151": "Foreign-owned US single-member LLC owners",
-    "s152": "Done-for-you preparation, review by a PTIN-holding tax accountant and fax delivery to the IRS Ogden PIN Unit of IRS Form 5472 with pro forma Form 1120 for foreign-owned US single-member LLCs. Includes a reasonable-cause statement for late (DIIRSP) filings.",
+    "s152": "We prepare one package for foreign-owned US single-member LLCs, including each selected year's Form 5472, pro forma Form 1120 and Part V supporting statement. Each missed tax year without an IRS penalty notice gets its own reasonable-cause statement. A tax accountant who holds an IRS PTIN reviews the package. You check and sign it before we fax the years together to the IRS Ogden PIN Unit.",
     "s153": "{value1} — {value2}",
     "s154": "Home",
     "s155": "How to file Form 5472 with Form5472 Prep",
@@ -227,7 +227,7 @@
     "absoluteTitle": "File IRS Form 5472 + Pro Forma 1120 — Form5472 Prep",
     "heroDeliverables": {
       "forms": "Filled IRS Form 5472 + pro forma 1120",
-      "reasonableCause": "Reasonable cause statement (if late)",
+      "reasonableCause": "Reasonable-cause statement for preventative late filings without an IRS penalty notice",
       "review": "Reviewed by a PTIN-holding tax accountant",
       "fax": "Faxed to IRS Ogden PIN Unit",
       "moneyBack": "100% money-back if we fail to submit"
@@ -240,11 +240,11 @@
     "s003": "Pricing — Form 5472 Filing for Foreign-Owned LLCs",
     "s004": "October 26, 2026",
     "s005": "What's the difference between the two tiers?",
-    "s006": "Only the turnaround. The filing itself is identical: we prepare your Form 5472 + pro forma 1120, a PTIN-holding tax accountant reviews it, we fax it to the IRS Ogden PIN Unit, and email you the timestamped confirmation. Both tiers also include a reasonable-cause letter on late / DIIRSP filings and a filing reminder in the second week of January for next year. {value1} ({value2}) is ready in {value3}; {value4} ({value5}) is ready to sign in {value6} and comes with priority email support.",
+    "s006": "Both tiers include preparation of Form 5472 and pro forma Form 1120 and review by a tax accountant who holds an IRS PTIN. After you check and sign the package, we fax it to the IRS Ogden PIN Unit and email you the timestamped receipt. Both tiers include a reasonable-cause statement for each missed tax year without an IRS penalty notice and a filing reminder in the second week of January. {value1} ({value2}) is ready in {value3}. {value4} ({value5}) is ready to sign in {value6} and comes with priority email support.",
     "s007": "Is fax filing really included?",
     "s008": "Yes — every plan includes fax delivery to the IRS Ogden PIN Unit and the fax provider's transmission receipt (destination, timestamp, page count, result): evidence of transmission, not IRS acceptance. You don't need your own fax machine.",
     "s009": "What if I'm filing for multiple past years (DIIRSP)?",
-    "s010": "Add {value1} per additional past year on either tier. We include a reasonable-cause statement on every late filing so the IRS Delinquent International Information Return Submission Procedure (DIIRSP) is invoked correctly.",
+    "s010": "Add {value1} per additional past year on either tier. We include a reasonable-cause statement for each late tax year we prepare under DIIRSP. We prepare preventative filings for tax years that are not themselves covered by an IRS penalty notice.",
     "s011": "Are there any hidden fees?",
     "s012": "No. The price you see is the price you pay. No setup fee, no monthly subscription, no per-page fax surcharge.",
     "s013": "Form 5472 + Pro Forma 1120 Filing Service",
@@ -307,7 +307,7 @@
       },
       "1": {
         "heading": "Which service do I need for a missed, dormant or final year?",
-        "description": "A missed year needs a late filing with a reasonable-cause statement, a dormant LLC with no activity can still have a reportable transaction, and a dissolved LLC files a final short-year return. Each situation has its own page."
+        "description": "We prepare preventative filings with a reasonable-cause statement for missed tax years without an IRS penalty notice. A dormant LLC with no activity can still have a reportable transaction, and a dissolved LLC files a final short-year return. Each situation has its own page."
       },
       "2": {
         "heading": "Which service is for accountants, bookkeepers, formation agents and registered agents?",
@@ -339,7 +339,7 @@
       },
       "late-form-5472-filing-service": {
         "h1": "Late Form 5472 Filing Service for Missed Years",
-        "shortBlurb": "Catch-up filings for one or more missed years, with a reasonable-cause statement for each."
+        "shortBlurb": "Preventative filings with a reasonable-cause statement for each missed tax year without an IRS penalty notice."
       },
       "foreign-owned-llc-tax-filing-service": {
         "h1": "Foreign-Owned LLC Tax Filing Service for Non-Resident Owners",
@@ -460,11 +460,11 @@
       },
       "standard-vs-express": {
         "q": "What's the difference between Standard and Express?",
-        "a": "Standard and Express differ only by turnaround. Standard is ready in {days1} business days at {amount1}, while Express is ready for you to check and sign in under {days2} days from your order, {days3} days a week, at {amount2} and adds priority email support. We fax Express filings once you sign, the same as Standard. Both include the same documents, accountant review, and IRS fax delivery."
+        "a": "Standard and Express differ in turnaround and email support. Standard is ready in {days1} business days at {amount1}, while Express is ready for you to check and sign in under {days2} days from your order, {days3} days a week, at {amount2} and adds priority email support. We fax Express filings once you sign, the same as Standard. Both include the same documents, accountant review, and IRS fax delivery."
       },
       "whats-included-for-the-price": {
         "q": "What's included for the price?",
-        "a": "The filing price includes Form 5472, pro forma Form 1120, the Part V supporting statement, review by a PTIN-holding tax accountant, a reasonable cause letter if you are late, IRS fax delivery, a timestamped receipt, filing confirmation, and a reminder before next year’s deadline."
+        "a": "The filing price includes Form 5472, pro forma Form 1120, the Part V supporting statement, review by a tax accountant who holds an IRS PTIN, IRS fax delivery, a timestamped receipt, filing confirmation, and a reminder before next year’s deadline. For preventative filings, it also includes a reasonable-cause statement for each missed tax year without an IRS penalty notice."
       },
       "hidden-fees": {
         "q": "Are there any hidden fees?",
@@ -565,16 +565,16 @@
       },
       "missed-prior-years": {
         "q": "What if I've missed prior years?",
-        "a": "If you missed prior years, you can pick all the years you need to file when you start. We auto-flag the filing as DIIRSP and include a reasonable cause statement requesting penalty abatement, with additional past tax years priced at {amount1} each.",
+        "a": "We prepare preventative filings for missed years without an IRS penalty notice and include a reasonable-cause statement for each missed year. To qualify for the IRS delinquent return procedures, you must have no ongoing IRS civil examination or criminal investigation and no prior IRS contact about the delinquent returns. Each additional past tax year costs {amount1}.",
         "learnMore": "See multi-year pricing"
       },
       "deadline-already-passed": {
         "q": "The deadline already passed this year — what should I do now?",
-        "a": "If the Form 5472 deadline already passed, DIIRSP with a reasonable-cause statement is the standard remedy for a late Form 5472 package. If April 15 was missed without Form 7004, file the actual return under DIIRSP with the late filing package."
+        "a": "If the Form 5472 deadline passed without an extension, prepare a late return. DIIRSP may apply if the IRS has not contacted you about the missing return and you are not under IRS examination or investigation. We prepare preventative filings for tax years that are not themselves covered by an IRS penalty notice."
       },
       "irs-notice-help": {
         "q": "I've received an IRS penalty notice — can you still help?",
-        "a": "No. We handle preventative late filings, made before the IRS sends a penalty notice. If you have already received a CP 215 notice or a §6038A penalty letter, contact a tax attorney or enrolled agent who handles international information return penalties. Separately, if an error in our own preparation ever causes a penalty, we handle the IRS response at no charge.",
+        "a": "We prepare preventative filings for tax years that are not themselves covered by an IRS penalty notice. We do not offer a general notice-response, appeal or penalty-negotiation service. If an error in our own preparation causes a penalty, we handle the IRS response at no charge.",
         "learnMore": "Contact support"
       },
       "ein-needed-for-form-5472": {
@@ -656,7 +656,7 @@
       },
       "irs-received-filing-proof": {
         "q": "How do I know the IRS received my filing?",
-        "a": "Inspect the provider receipt for the destination, timestamp, page count and reported transmission result. Keep it with the exact submitted package. That record is transmission evidence, not an IRS-issued acknowledgment of processing or acceptance. If delivery is uncertain or an IRS notice arrives, contact us and follow the notice's instructions and deadline."
+        "a": "Inspect the provider receipt for the destination, timestamp, page count and reported transmission result. Keep it with the exact submitted package. That record is transmission evidence, not an IRS-issued acknowledgment of processing or acceptance. If delivery is uncertain, contact us. If you receive an IRS notice, follow its instructions and deadline."
       },
       "irs-confirmation": {
         "q": "Will the IRS send me a confirmation?",
@@ -664,7 +664,7 @@
       },
       "next-year-reminder": {
         "q": "Will you remind me next year?",
-        "a": "Yes, we send a reminder in the second week of January for the next filing obligation, with a further reminder in March if it is still outstanding. The January reminder gives over three months’ notice, and for returning customers we pre-fill LLC and owner details from your most recent paid filing."
+        "a": "Yes, we send eligible customers reminders in January and March before the original filing deadline. Eligible customers whose filings are still outstanding may also receive a follow-up after the deadline. Eligible customers who filed a timely extension through us may receive a September reminder before the extended deadline."
       },
       "keep-records": {
         "q": "How long should I keep my records?",
@@ -753,7 +753,7 @@
       "s021": "for DIIRSP late-filing steps",
       "s022": "and the reasonable-cause letter guide",
       "s023": "for abatement letter requirements",
-      "s024": "File the late years — ",
+      "s024": "Start a preventative filing — ",
       "s025": "Statutory exposure under IRC §6038A(d), not a prediction of what the IRS will assess.",
       "s026": "How we calculate this"
     },
@@ -779,7 +779,7 @@
     "s020": "Calm next step",
     "s021": "Estimate first, then fix the filing.",
     "s022": "The number below is not a prediction. It is a statutory framework calculator paired with the IRS's route for filing late information returns.",
-    "s023": "File the late years — ",
+    "s023": "Start a preventative filing — ",
     "s024": "What is the initial penalty?",
     "s025": "The initial penalty is {value1} per Form 5472, per year. We use it as a statutory exposure estimate because the IRS can assess it when required Form 5472 information is late, missing, or substantially incomplete (including systemically when a late return is processed), before you compare the number with the ordinary catch-up route.",
     "s026": "What happens after a notice?",
@@ -787,7 +787,7 @@
     "s028": "What are common triggers?",
     "s029": "Common triggers are never filing, filing Form 5472 without the required pro forma Form 1120, or sending an incomplete package. We also flag no-income cases, since a foreign-owned disregarded LLC can still have a filing obligation when reportable transactions include contributions, distributions, and other owner-LLC activity.",
     "s030": "What is the relief path?",
-    "s031": "If the IRS has not contacted you yet, the relief path is a DIIRSP filing that pairs late information returns with a reasonable-cause statement. We follow the ordinary catch-up route described above: file the missing Form 5472 package, include the statement, and ask the IRS to abate penalties when the facts support reasonable cause.",
+    "s031": "We prepare one package for all missed tax years without an IRS penalty notice. It includes each year's Form 5472, pro forma Form 1120 and Part V supporting statement and its own reasonable-cause statement. We fax the years together.",
     "s032": "How the penalty works",
     "s033": "How does the Form 5472 penalty rule work?",
     "s034": "The initial penalty applies per Form 5472, per year, and continuation penalties can add more after an IRS notice. We show both pieces together because the calculator is a statutory exposure estimate, not a prediction, and the ordinary next step is still to fix the filing with the missing package and reasonable-cause statement.",
@@ -810,7 +810,7 @@
     "s051": "against IRC §6038A(d), Treas. Reg. §1.6038A-4, the Form 5472 instructions (Rev. 12/2024), IRM 20.1.9 and the IRS pages linked above. General information, not tax advice.",
     "s052": "What are common penalty questions?",
     "s053": "Ready to file the late years?",
-    "s054": "We prepare the missing Form 5472 package, pro forma Form 1120, and reasonable-cause statement for DIIRSP catch-up filings.",
+    "s054": "We prepare one package for all missed tax years without an IRS penalty notice. It includes each year's Form 5472, pro forma Form 1120 and Part V supporting statement and its own reasonable-cause statement. We fax the years together.",
     "s055": "Start filing — ",
     "s056": "Home",
     "s057": "Penalty calculator"
@@ -946,7 +946,7 @@
           "3": "Up to you"
         },
         "2": {
-          "0": "Late-filing reasonable cause statement (IRS DIIRSP procedure)",
+          "0": "Reasonable-cause statement for preventative filings without an IRS penalty notice",
           "1": "Included",
           "2": "Usually extra",
           "3": "DIY"

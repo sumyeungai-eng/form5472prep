@@ -24,7 +24,7 @@ export const SOURCES: Record<SourceId, Source> = {
   },
   i5472: {
     id: "i5472",
-    label: "IRS — Instructions for Form 5472 (Rev. 12/2024)",
+    label: "IRS — Instructions for Form 5472",
     url: "https://www.irs.gov/instructions/i5472",
   },
   irc6038a: {

@@ -18,7 +18,7 @@ If you are asking which state your foreign-owned LLC should be in **before forma
 
 ## Does an LLC's state change federal Form 5472?
 
-The formation state does not change the federal ownership, classification or reportable-transaction tests. The [IRS Form 5472 instructions, revised December 2024](https://www.irs.gov/instructions/i5472), define a foreign-owned U.S. disregarded entity and require the relevant information return after reportable related-party dealings. The instructions contain no preferred-state exception.
+The formation state does not change the federal ownership, classification or reportable-transaction tests. The [IRS Form 5472 instructions, revised December 2026](https://www.irs.gov/instructions/i5472), define a foreign-owned U.S. disregarded entity and require the relevant information return after reportable related-party dealings. The instructions contain no preferred-state exception.
 
 An owner contribution can require reporting when a business has no customer income. An owner receiving a distribution can require reporting when the state charges no income-based tax. A state filing marked accepted proves completion of that state submission, rather than submission of an IRS return.
 

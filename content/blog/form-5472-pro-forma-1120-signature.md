@@ -2,7 +2,7 @@
 title: "Can You Electronically Sign Form 5472 and Pro Forma 1120?"
 description: "Separate signing from e-filing, find the actual signature block, and follow the preparation and signing steps for a foreign-owned LLC's filing package."
 date: 2026-09-11
-updated: 2026-11-24
+updated: 2026-12-07
 author: "Form5472 Prep"
 tags: ["form-5472", "pro-forma-1120", "signature", "foreign-owned-llc"]
 draft: false
@@ -16,7 +16,7 @@ Two separate questions matter: how a document is signed, and how it reaches the 
 
 The current [Form 5472, revised December 2023](https://www.irs.gov/pub/irs-pdf/f5472.pdf), has no taxpayer signature block. Do not invent one on its last page or assume every page needs signing.
 
-The relevant block appears near the bottom of page 1 of [Form 1120](https://www.irs.gov/pub/irs-pdf/f1120.pdf). It contains the officer signature, date and title fields, followed by a separate paid-preparer section. The declaration covers the return and accompanying schedules and statements. Read the complete package before signing, not just the cover page.
+The relevant block appears near the bottom of page 1 of [Form 1120](https://www.irs.gov/pub/irs-pdf/f1120.pdf). It contains the officer signature, date and title fields, followed by a separate paid-preparer section. The declaration covers the return and accompanying schedules and statements. Read the complete package before signing, not just the cover page. The filing overview puts the [Form 5472 signature requirements](/irs-form-5472) in the context of preparing and sending the full package.
 
 There is an important qualification. The special Form 5472 instruction limits required pro forma Form 1120 information to the entity's name, address, and items B and E; it does not separately address signing. The general [Form 1120 instructions, “Who Must Sign”](https://www.irs.gov/instructions/i1120), require a signed, dated return by an authorized officer. The owner or an authorized person must sign the pro forma cover.
 

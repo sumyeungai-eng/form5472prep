@@ -120,7 +120,7 @@ export function ContactForm() {
           <option value="in-progress">Filing in progress</option>
           <option value="late-years">Late or past years</option>
           <option value="ein-itin">EIN or ITIN</option>
-          <option value="irs-notice">IRS notice or penalty</option>
+          <option value="irs-notice">IRS notice about a filing we prepared</option>
           <option value="billing">Billing or refund</option>
           <option value="partner">Partner enquiry</option>
           <option value="other">Other</option>

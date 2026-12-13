@@ -2,7 +2,7 @@
 title: "Form 5472 for Turkey Residents with a US LLC"
 description: "A US-Türkiye tax treaty is listed by the IRS, but it changes nothing about Form 5472. See what Turkey residents put in the FTIN box and how filing works."
 date: 2026-09-20
-updated: 2026-09-20
+updated: 2026-12-12
 author: "Form5472 Prep"
 tags: ["form-5472", "turkey", "foreign-owned-llc", "ftin", "digital-nomads"]
 draft: false
@@ -99,7 +99,7 @@ For a 2025 calendar-year LLC the return is generally due **15 April 2026**, with
 
 The Turkish specifics — a treaty that is real but irrelevant here, a vergi kimlik numarası in the FTIN box, lira conversion, a Turkish company as a possible second related party — are routine once seen.
 
-Form5472 Prep prepares the complete package: Form 5472 with the FTIN and reference ID handled correctly, the pro forma Form 1120, and the Part V statement. Each one is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), we fax it to the IRS Ogden PIN Unit, and you get the timestamped confirmation receipt back. Past years include a reasonable cause cover letter.
+Form5472 Prep prepares the complete package: Form 5472 with the FTIN and reference ID handled correctly, the pro forma Form 1120, and the Part V statement. Each one is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), we fax it to the IRS Ogden PIN Unit, and you get the timestamped confirmation receipt back. For missed years without an IRS penalty notice, we include a reasonable-cause statement.
 
 **{{price.standard}}** standard, ready in 5-7 business days. **{{price.express}}** express, ready to sign in under 3 days. **+{{price.additionalYear}}** per additional past tax year. IRS fax delivery included, so you never send an international fax from Türkiye.
 
