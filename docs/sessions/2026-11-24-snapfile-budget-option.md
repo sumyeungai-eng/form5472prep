@@ -36,7 +36,14 @@ One line under the plan cards on `/pricing`:
 - Prerendered `de/pricing.html` and `zh-hans/pricing.html` are entirely English in this
   build (`lang="en"`). That is how main now builds those routes, not this change. The
   de/zh strings for `s057` are in the catalogs.
-- Live check after deploy: see the end of this note.
+- **Deployed:** pushed `1a98341..e7834f1` to `main`. Vercel production deployment
+  `dpl_75QxC5NEgDS9hewuzV9W3zwQeFca` (sha e7834f1) is READY.
+- **Live, 2026-12-14:** https://www.form5472prep.com/pricing shows the line with $49 and
+  the UTM link. https://www.form5472prep.com/faq says "Snapfile sells a $49 filing … per
+  snapfile.tax/pricing on 14 December 2026". The apex domain redirects to `www`, so
+  checks with curl need `-L`.
+- `CLAUDE.md` mentions "three production markers" in `REPO-STATE.md`, but that file
+  doesn't define any. Verification used the deploy record and the pages above.
 
 ## Rules for future editors
 - Always say "affiliated" (de "verbunden", zh "关联"). Never imply Snapfile includes
