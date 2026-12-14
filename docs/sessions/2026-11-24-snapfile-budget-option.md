@@ -52,10 +52,29 @@ One line under the plan cards on `/pricing`:
   catalogs' `snapfile` FAQ answers (the date is a literal there, not a placeholder).
 - `pricing.s057` must stay in all three catalogs (`marketing.test.ts` checks key parity).
 
+## 2026-12-14 (later): comparison post and Snapfile wording refreshed
+- Live snapfile.tax/pricing no longer says "AI system review" or "does not include a human
+  tax professional". It now says "System-checked", "automatic completeness and format
+  checks; no accountant reviews the package", "+$69 per year" and "File now with Snapfile
+  for fast preparation with automatic completeness and format checks, or continue to
+  Form5472Prep.com when you want a professional accountant to review the filing."
+- `content/blog/form-5472-filing-service-comparison.md` was rewritten to match:
+  - every Snapfile $79 is now $49, including the title, description, the closing
+    "gap between $49 and $1,500" and `{{price.standard - 49}}`;
+  - "AI review" became "automatic checks" / "system-checked";
+  - the two stale quotes were replaced with the current page text;
+  - the check-date line now gives Snapfile 14 December 2026 and form5472.online 24 October
+    2026 (not re-checked);
+  - `updated: 2026-12-14`.
+- The `snapfile` FAQ answer (faq.ts plus en/de/zh catalogs) now says "automatic completeness
+  and format checks and no accountant review" instead of "AI system review and no human tax
+  professional".
+- Checks: tsc 0; vitest 6290 passed (only the faq/pricing snapshot wording changed); build
+  passed; the built post has no "$79" and no "AI system".
+- The live post is served from the markdown file. A DB row would override it (`readMerged`
+  in `src/lib/blog.ts`), but the live "updated" date matched the file before this change.
+
 ## Still open
-- **Follow-up:** `content/blog/form-5472-filing-service-comparison.md` still says Snapfile
-  is $79 eight times, as dated statements ("checked 24 October 2026"). It needs a refresh
-  to $49. Not done here: different file, owned by the comparison-post work.
 - **Follow-up:** re-run the ChatGPT buyer-intent baseline in a few weeks to see whether
   Snapfile starts being mentioned.
 - `PRICING_LAST_REVIEWED` (2026-10-26) was left alone, since our own prices did not change.

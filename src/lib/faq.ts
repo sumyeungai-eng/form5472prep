@@ -49,10 +49,10 @@ export const BRAND_CAPSULES = {
     question: `Is ${SITE_NAME} legit?`,
     answer: `${SITE_NAME} is a Form 5472 filing service founded in ${FOUNDED}. A tax accountant who holds an IRS PTIN reviews every package before you sign it. We are not a CPA firm and give no personalised tax or legal advice. Data is encrypted in transit and at rest, and customer reviews are on Trustpilot.`,
   },
-  // Engines likely conflate us with Snapfile's AI-reviewed $79 tier.
+  // Engines likely conflate us with Snapfile's system-checked $49 tier.
   snapfile: {
     question: `Is ${SITE_NAME} the same as Snapfile?`,
-    answer: `They are separate services run by the same team. Snapfile sells a ${SNAPFILE_FACTS.aiTier} filing (+${SNAPFILE_FACTS.extraYear} per additional past year) with an AI system review and no human tax professional, per snapfile.tax/pricing on ${SNAPFILE_FACTS.checkedOn}. At ${SITE_NAME}, from ${STD}, a tax accountant who holds an IRS PTIN reviews every package; Snapfile's human-review tier is fulfilled by us.`,
+    answer: `They are separate services run by the same team. Snapfile sells a ${SNAPFILE_FACTS.aiTier} filing (+${SNAPFILE_FACTS.extraYear} per additional past year) with automatic completeness and format checks and no accountant review, per snapfile.tax/pricing on ${SNAPFILE_FACTS.checkedOn}. At ${SITE_NAME}, from ${STD}, a tax accountant who holds an IRS PTIN reviews every package; Snapfile's human-review tier is fulfilled by us.`,
   },
 } as const;
 

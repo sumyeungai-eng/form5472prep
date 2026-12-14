@@ -501,7 +501,7 @@
       },
       "is-form5472-prep-same-as-snapfile": {
         "q": "Is Form5472 Prep the same as Snapfile?",
-        "a": "They are separate services run by the same team. Snapfile sells a {amount1} filing (+{amount2} per additional past year) with an AI system review and no human tax professional, per snapfile.tax/pricing on 14 December 2026. At Form5472 Prep, from {amount3}, a tax accountant who holds an IRS PTIN reviews every package; Snapfile's human-review tier is fulfilled by us."
+        "a": "They are separate services run by the same team. Snapfile sells a {amount1} filing (+{amount2} per additional past year) with automatic completeness and format checks and no accountant review, per snapfile.tax/pricing on 14 December 2026. At Form5472 Prep, from {amount3}, a tax accountant who holds an IRS PTIN reviews every package; Snapfile's human-review tier is fulfilled by us."
       },
       "what-is-pro-forma-form-1120": {
         "q": "What is the pro forma Form 1120, and why is it attached?",
@@ -836,7 +836,7 @@
       },
       "snapfile": {
         "question": "Is Form5472 Prep the same as Snapfile?",
-        "answer": "They are separate services run by the same team. Snapfile sells a {amount1} filing (+{amount2} per additional past year) with an AI system review and no human tax professional, per snapfile.tax/pricing on 14 December 2026. At Form5472 Prep, from {amount3}, a tax accountant who holds an IRS PTIN reviews every package; Snapfile's human-review tier is fulfilled by us."
+        "answer": "They are separate services run by the same team. Snapfile sells a {amount1} filing (+{amount2} per additional past year) with automatic completeness and format checks and no accountant review, per snapfile.tax/pricing on 14 December 2026. At Form5472 Prep, from {amount3}, a tax accountant who holds an IRS PTIN reviews every package; Snapfile's human-review tier is fulfilled by us."
       }
     },
     "serviceFaqs": {

@@ -501,7 +501,7 @@
       },
       "is-form5472-prep-same-as-snapfile": {
         "q": "Ist Form5472 Prep dasselbe wie Snapfile?",
-        "a": "Es sind getrennte Dienste desselben Teams. Laut snapfile.tax/pricing vom 14. Dezember 2026 verkauft Snapfile eine Einreichung für {amount1} (+{amount2} je weiterem früheren Jahr) mit KI-Prüfung ohne menschliche Steuerfachkraft. Bei Form5472 Prep prüft ab {amount3} eine Steuerfachkraft mit IRS-PTIN jedes Paket. Snapfiles Tarif mit menschlicher Prüfung wird von uns ausgeführt."
+        "a": "Es sind getrennte Dienste desselben Teams. Laut snapfile.tax/pricing vom 14. Dezember 2026 verkauft Snapfile eine Einreichung für {amount1} (+{amount2} je weiterem früheren Jahr) mit automatischen Vollständigkeits- und Formatprüfungen ohne Prüfung durch eine Steuerfachkraft. Bei Form5472 Prep prüft ab {amount3} eine Steuerfachkraft mit IRS-PTIN jedes Paket. Snapfiles Tarif mit menschlicher Prüfung wird von uns ausgeführt."
       },
       "what-is-pro-forma-form-1120": {
         "q": "Was ist pro forma Form 1120 und warum wird sie beigefügt?",
@@ -836,7 +836,7 @@
       },
       "snapfile": {
         "question": "Ist Form5472 Prep dasselbe wie Snapfile?",
-        "answer": "Es sind getrennte Dienste desselben Teams. Laut snapfile.tax/pricing vom 14. Dezember 2026 verkauft Snapfile eine Einreichung für {amount1} (+{amount2} je weiterem früheren Jahr) mit KI-Prüfung ohne menschliche Steuerfachkraft. Bei Form5472 Prep prüft ab {amount3} eine Steuerfachkraft mit IRS-PTIN jedes Paket. Snapfiles Tarif mit menschlicher Prüfung wird von uns ausgeführt."
+        "answer": "Es sind getrennte Dienste desselben Teams. Laut snapfile.tax/pricing vom 14. Dezember 2026 verkauft Snapfile eine Einreichung für {amount1} (+{amount2} je weiterem früheren Jahr) mit automatischen Vollständigkeits- und Formatprüfungen ohne Prüfung durch eine Steuerfachkraft. Bei Form5472 Prep prüft ab {amount3} eine Steuerfachkraft mit IRS-PTIN jedes Paket. Snapfiles Tarif mit menschlicher Prüfung wird von uns ausgeführt."
       }
     },
     "serviceFaqs": {
