@@ -71,6 +71,10 @@ One line under the plan cards on `/pricing`:
   professional".
 - Checks: tsc 0; vitest 6290 passed (only the faq/pricing snapshot wording changed); build
   passed; the built post has no "$79" and no "AI system".
+- Pushed `b4c21a7..d963342`. The change was live about 6 minutes later. The live post shows
+  0 "$79" and 0 "AI system", "updated December 14, 2026" and "What does the extra $100
+  buy". Live /faq: "Snapfile sells a $49 filing (+$69 …) with automatic completeness and
+  format checks and no accountant review, per snapfile.tax/pricing on 14 December 2026".
 - The live post is served from the markdown file. A DB row would override it (`readMerged`
   in `src/lib/blog.ts`), but the live "updated" date matched the file before this change.
 
