@@ -156,10 +156,7 @@ async function failTask(task: LeasedTask, now: Date, error: unknown, signal: Abo
     if (!count) return false;
     writeSignal.throwIfAborted();
     if (task.kind !== "admin.alert") {
-      const subject = task.filingId ? { filingId: task.filingId } : {
-        applicationType: task.applicationType as ApplicationType, applicationId: task.applicationId!,
-      };
-      const alert = paymentAlert(task.paymentRef, subject, "outbox_task_failed", { taskId: task.id });
+      const alert = failureAlert(task);
       await tx.outboxTask.createMany({
         data: [{ ...alert, dedupeKey: `${alert.dedupeKey}:${task.id}` }], skipDuplicates: true,
       });
@@ -168,4 +165,19 @@ async function failTask(task: LeasedTask, now: Date, error: unknown, signal: Abo
   }, signal, remaining);
   if (failed) console.error("[outbox] Task failed", { taskId: task.id, code });
   return failed;
+}
+
+function failureAlert(task: LeasedTask) {
+  if (task.kind === "admin_extra_payment") {
+    const payload = task.payload as Prisma.JsonObject | null;
+    return paymentAlert(task.paymentRef, {}, "extra_payment_task_failed", {
+      sessionId: typeof payload?.sessionId === "string" ? payload.sessionId : null,
+      amountCents: typeof payload?.amountCents === "number" ? payload.amountCents : null,
+      currency: typeof payload?.currency === "string" ? payload.currency : null,
+    });
+  }
+  const subject = task.filingId ? { filingId: task.filingId } : {
+    applicationType: task.applicationType as ApplicationType, applicationId: task.applicationId!,
+  };
+  return paymentAlert(task.paymentRef, subject, "outbox_task_failed", { taskId: task.id });
 }

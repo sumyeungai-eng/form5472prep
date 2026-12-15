@@ -4,7 +4,7 @@ import { sendMetaPurchase } from "@/lib/analytics/metaServer";
 import { apnsConfigured, sendAdminPush } from "@/lib/apns";
 import { notifyApplicationPaid } from "@/lib/applicationNotifications";
 import { requiresReasonableCause } from "@/lib/completeness";
-import { emailAlreadyHandled, sendEmail, sendMagicLinkEmail, sendNewOrderAdminEmail, sendOrderConfirmationEmail } from "@/lib/email";
+import { adminShell, emailAlreadyHandled, sendEmail, sendMagicLinkEmail, sendNewOrderAdminEmail, sendOrderConfirmationEmail } from "@/lib/email";
 import { env } from "@/lib/env";
 import { makeMagicLink } from "@/lib/magicLink";
 import { brandForPartner, partnerBrandFields } from "@/lib/partnerBrand";
@@ -49,6 +49,8 @@ export async function runTask(
   switch (task.kind) {
     case "admin.alert":
       return sendAlert(task, now, signal, remainingMs);
+    case "admin_extra_payment":
+      return sendExtraPaymentEmail(task, signal);
     case "admin.telegram_paid_order":
       return sendPaidOrderAlert(task, signal);
     case "application.admin_paid_email":
@@ -89,6 +91,32 @@ export async function runTask(
     default:
       throw new TaskError("unknown_task");
   }
+}
+
+async function sendExtraPaymentEmail(task: LeasedTask, signal: AbortSignal) {
+  const { amountCents, currency, label, customerEmail, llcName, orderRef, sessionId, paymentIntentId } = readPayload(task);
+  if (typeof amountCents !== "number" || typeof currency !== "string" ||
+      typeof label !== "string" || typeof sessionId !== "string") throw missingSubject();
+  // Preview and stub delivery would store or print customer details.
+  if (!process.env.RESEND_API_KEY || process.env.EMAIL_PREVIEW_DIR) throw new TaskError("handler_failed");
+
+  const value = (field: Prisma.JsonValue | undefined) => typeof field === "string" && field ? field : "(not provided)";
+  const rows: Array<[string, string]> = [
+    ["Amount paid", formatPaymentAmount(amountCents, currency)],
+    ["Customer email", value(customerEmail)],
+    ["LLC name", value(llcName)],
+    ["Order or filing reference", value(orderRef)],
+    ["Stripe session ID", sessionId],
+    ["Payment intent ID", value(paymentIntentId)],
+  ];
+  await sendEmail({
+    to: env.adminEmail,
+    subject: `[Paid] ${label}`,
+    html: adminShell({ tag: "Payment received", heading: label, rows }),
+    text: [label, ...rows.map(([name, detail]) => `${name}: ${detail}`)].join("\n"),
+    log: { kind: task.kind, idempotencyKey: task.dedupeKey },
+    signal,
+  });
 }
 
 async function generateFilingPdf(
@@ -467,6 +495,7 @@ const alertSubjects: Record<Exclude<AlertCode, "outbox_attention">, string> = {
   stale_session: "Payment on a superseded checkout — review and refund in Stripe",
   paid_unexpected_status: "Application paid after a staff status change",
   outbox_task_failed: "Post-payment task needs staff attention",
+  extra_payment_task_failed: "Extra payment notification needs staff attention",
   pdf_generation_needs_review: "PDF generation needs staff review",
   mail_recipient_changed: "Held: the order's owner or saved email changed before sending",
   mail_recipient_missing: "Post-payment email needs a recorded recipient",
@@ -500,7 +529,8 @@ async function sendAlert(task: LeasedTask, now: Clock, signal: AbortSignal, rema
     ? "Saved email changed — confirmation limited to a link-free receipt"
     : alertSubjects[code];
   if (!subject) throw new TaskError("unknown_task");
-  const lines = [subject, `Payment: ${task.paymentRef}`];
+  const lines = [subject];
+  if (code !== "extra_payment_task_failed") lines.push(`Payment: ${task.paymentRef}`);
   const orderId = task.filingId ?? task.applicationId;
   if (orderId) lines.splice(1, 0, `Order: ${orderId}`);
   if (typeof payload.sessionId === "string") lines.push(`Checkout: ${payload.sessionId}`);

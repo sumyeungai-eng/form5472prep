@@ -97,6 +97,9 @@ export const TIER_ORDER: Tier[] = ["standard", "express"];
 export const MULTI_YEAR_ADDON_CENTS = 9900;
 export const MULTI_YEAR_ADDON_LABEL = "Additional past tax year";
 
+export const EXTRA_YEAR_OR_AMENDMENT_CENTS = 9900;
+export const EXTRA_YEAR_OR_AMENDMENT_LABEL = "Additional tax year or amended filing";
+
 // Owner decision 2026-11-29: every partner gets $50 off the tier base and
 // each additional past tax year. Form 7004, EIN and ITIN prices are unchanged.
 export const PARTNER_DISCOUNT_PER_ITEM_CENTS = 5000;

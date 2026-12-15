@@ -1,7 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import type Stripe from "stripe";
 import { prisma } from "@/lib/prisma";
-import { partnerTotalPriceCents, promoDiscountCents, totalPriceCents } from "@/lib/pricing";
+import { EXTRA_YEAR_OR_AMENDMENT_LABEL, partnerTotalPriceCents, promoDiscountCents, totalPriceCents } from "@/lib/pricing";
 import { legacySelect, legacyWhere, insertBackfillTasks, type BackfillTask } from "./legacy";
 import { applicationType, FILING_TASKS, insertFilingPaymentTasks, isPaidCheckout, paymentAlert, paymentReference, paymentTask, validatedCheckoutEmail } from "./tasks";
 
@@ -9,6 +9,29 @@ export const PAYMENT_TRANSACTION_OPTIONS = { maxWait: 8_000, timeout: 10_000 };
 const PAYABLE_STATUSES: ("RECEIVED" | "PAYMENT_PENDING")[] = ["RECEIVED", "PAYMENT_PENDING"];
 
 type RecordResult = { claimed: boolean; filingId?: string; tasksEnqueued: number; enqueued?: BackfillTask[] };
+
+export async function recordExtraCheckoutPayment(session: Stripe.Checkout.Session, paymentRef: string): Promise<RecordResult> {
+  const metadata = session.metadata;
+  const sessionId = session.id;
+  const valid = metadata?.kind === "extra_payment" && metadata.product === "additional_year_or_amendment" &&
+    !["filingId", "applicationType", "applicationId", "partnerId"].some((key) => Object.hasOwn(metadata, key));
+  // Conflicting product and order metadata makes routing unsafe. Surface only Stripe IDs.
+  const kind = "admin_extra_payment";
+  const task = valid ? {
+    ...paymentTask(paymentRef, {}, kind, {
+      amountCents: session.amount_total ?? 0,
+      currency: session.currency ?? "usd",
+      label: EXTRA_YEAR_OR_AMENDMENT_LABEL,
+      customerEmail: session.customer_details?.email || session.customer_email || null,
+      llcName: metadata.llcName || null,
+      orderRef: metadata.orderRef || null,
+      sessionId,
+      paymentIntentId: typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent?.id ?? null,
+    }),
+    dedupeKey: `${sessionId}:${kind}`,
+  } : paymentAlert(paymentRef, {}, "orphaned_payment", { sessionId });
+  return prisma.$transaction((tx) => finish(tx, false, [task]), PAYMENT_TRANSACTION_OPTIONS);
+}
 
 export async function recordCheckoutPayment(input: {
   kind: "filing" | "application";

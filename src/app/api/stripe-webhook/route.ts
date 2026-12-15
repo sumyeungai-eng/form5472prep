@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { env } from "@/lib/env";
 import { drainPaymentOutbox } from "@/lib/outbox/drain";
-import { recordCheckoutPayment } from "@/lib/outbox/record";
+import { recordCheckoutPayment, recordExtraCheckoutPayment } from "@/lib/outbox/record";
 import { isPaidCheckout, paymentReference } from "@/lib/outbox/tasks";
 import { stripe } from "@/lib/stripe";
 
@@ -27,13 +27,17 @@ export async function POST(req: Request) {
     return NextResponse.json({ received: true });
   }
   const session = event.data.object as Stripe.Checkout.Session;
-  if (!isPaidCheckout(session)) return NextResponse.json({ received: true, awaitingPayment: true });
+  const extraPayment = session.metadata?.kind === "extra_payment";
+  const paid = extraPayment ? session.payment_status === "paid" : isPaidCheckout(session);
+  if (!paid) return NextResponse.json({ received: true, awaitingPayment: true });
   const kind = session.metadata?.applicationType ? "application" : "filing";
 
   const paymentRef = paymentReference(session);
   let recorded;
   try {
-    recorded = await recordCheckoutPayment({ kind, session, source: "webhook" });
+    recorded = extraPayment
+      ? await recordExtraCheckoutPayment(session, paymentRef)
+      : await recordCheckoutPayment({ kind, session, source: "webhook" });
   } catch {
     console.error("[stripe-webhook] Payment transaction failed", { paymentRef });
     return NextResponse.json({ received: false }, { status: 500 });

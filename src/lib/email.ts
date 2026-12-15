@@ -307,6 +307,9 @@ export async function sendEmail({ to, subject: rawSubject, html, text, replyTo, 
       headers: {
         Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
+        ...(log?.kind === "admin_extra_payment" && idempotencyKey
+          ? { "Idempotency-Key": idempotencyKey }
+          : {}),
       },
       body: JSON.stringify({
         from: brandedFrom(fromName),

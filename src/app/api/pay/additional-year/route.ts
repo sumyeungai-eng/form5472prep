@@ -1,0 +1,55 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { env } from "@/lib/env";
+import { EXTRA_YEAR_OR_AMENDMENT_CENTS, EXTRA_YEAR_OR_AMENDMENT_LABEL } from "@/lib/pricing";
+import { clientIp, rateLimit, tooManyRequests } from "@/lib/rateLimit";
+import { checkoutEmailSchema } from "@/lib/schemas";
+import { stripe } from "@/lib/stripe";
+import { createBrandedSession } from "@/lib/stripeCheckoutBranding";
+
+const checkoutInput = z.object({
+  email: checkoutEmailSchema,
+  llcName: z.string().trim().min(1).max(120),
+  orderRef: z.string().trim().max(64).default(""),
+});
+
+export async function POST(req: Request) {
+  const limit = await rateLimit("pay-additional-year", clientIp(req), 5, 600);
+  if (!limit.ok) return tooManyRequests(limit.retryAfterSec);
+
+  const parsed = checkoutInput.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: "Enter a valid email and LLC name (up to 120 characters). The optional reference can be up to 64 characters." },
+      { status: 400 },
+    );
+  }
+
+  const { email, llcName, orderRef } = parsed.data;
+  const returnUrl = `${env.appUrl}/pay/additional-year`;
+  try {
+    const session = await createBrandedSession({
+      mode: "payment",
+      custom_text: { submit: { message: "We’ll email you with the next steps after payment." } },
+      payment_method_types: ["card"],
+      adaptive_pricing: { enabled: false },
+      line_items: [{
+        quantity: 1,
+        price_data: {
+          currency: "usd",
+          unit_amount: EXTRA_YEAR_OR_AMENDMENT_CENTS,
+          product_data: { name: EXTRA_YEAR_OR_AMENDMENT_LABEL },
+        },
+      }],
+      customer_email: email,
+      metadata: { kind: "extra_payment", product: "additional_year_or_amendment", llcName, orderRef },
+      success_url: `${returnUrl}/thanks`,
+      cancel_url: returnUrl,
+    }, undefined, (params, options) => stripe().checkout.sessions.create({ ...params, locale: "en" }, options));
+    if (!session.url) throw new Error("Missing Stripe Checkout URL");
+    return NextResponse.json({ url: session.url });
+  } catch {
+    console.error("[pay/additional-year] Stripe Checkout session creation failed");
+    return NextResponse.json({ error: "Could not open checkout. Please try again." }, { status: 502 });
+  }
+}

@@ -285,6 +285,138 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+describe("standalone extra payments", () => {
+  const extraPayment = {
+    id: "cs_extra", payment_intent: "pi_extra", amount_total: 9900, customer_email: "extra-buyer@example.test",
+    metadata: {
+      kind: "extra_payment", product: "additional_year_or_amendment", llcName: "Extra Buyer LLC", orderRef: "Order #42",
+    },
+  };
+
+  it("emails the admin once across repeated or concurrent deliveries without touching filings or Telegram", async () => {
+    const session = event(extraPayment);
+    const completed = (id: string) => ({ id, type: "checkout.session.completed", data: { object: session } });
+    mock.event.mockReturnValueOnce(completed("evt_1")).mockReturnValueOnce(completed("evt_1"))
+      .mockReturnValueOnce(completed("evt_2"));
+
+    const responses = await Promise.all([POST(req()), POST(req()), POST(req())]);
+    expect(responses.map(({ status }) => status)).toEqual([200, 200, 200]);
+    const bodies = await Promise.all(responses.map((response) => response.json()));
+    expect(bodies.map(({ deduplicated }) => deduplicated).sort()).toEqual([false, true, true]);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, options] = fetchMock.mock.calls[0];
+    expect(url).toBe("https://api.resend.com/emails");
+    const key = "cs_extra:admin_extra_payment";
+    expect(options.headers["Idempotency-Key"]).toBe(key);
+    const mail = JSON.parse(options.body);
+    expect(mail.to).toBe("admin@example.test");
+    expect(mail.subject).toBe("[Paid] Additional tax year or amended filing");
+    for (const value of ["$99.00", extraPayment.customer_email, extraPayment.metadata.llcName,
+      extraPayment.metadata.orderRef, extraPayment.id, extraPayment.payment_intent]) {
+      expect(mail.text).toContain(value);
+    }
+    expect(tasks).toEqual([expect.objectContaining({
+      kind: "admin_extra_payment", paymentRef: "pi_extra", status: "DONE", dedupeKey: key,
+      payload: {
+        amountCents: 9900, currency: "usd", label: "Additional tax year or amended filing",
+        customerEmail: extraPayment.customer_email, llcName: extraPayment.metadata.llcName, orderRef: extraPayment.metadata.orderRef,
+        sessionId: extraPayment.id, paymentIntentId: extraPayment.payment_intent,
+      },
+    })]);
+    expect(mock.filing.findUnique).not.toHaveBeenCalled();
+    expect(mock.filing.updateMany).not.toHaveBeenCalled();
+    expect(mock.einApplication.findUnique).not.toHaveBeenCalled();
+    expect(mock.generate).not.toHaveBeenCalled();
+    expect(mock.adminTelegram).not.toHaveBeenCalled();
+    expect(mock.telegram).not.toHaveBeenCalled();
+  });
+
+  it.each(["unpaid", "no_payment_required"] as const)("acknowledges a %s session without notifying", async (payment_status) => {
+    event({ ...extraPayment, payment_status });
+    expect((await POST(req())).status).toBe(200);
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(mock.$transaction).not.toHaveBeenCalled();
+  });
+
+  it("returns 500 if enqueue fails and lets Stripe retry", async () => {
+    event(extraPayment);
+    mock.outboxTask.createMany.mockRejectedValueOnce(unavailable());
+    expect((await POST(req())).status).toBe(500);
+    expect(tasks).toHaveLength(0);
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(await (await POST(req())).json()).toEqual({ received: true, deduplicated: false });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("enqueues a paid async completion and retries delivery using the same Resend key", async () => {
+    event(extraPayment, "checkout.session.async_payment_succeeded");
+    fetchMock.mockRejectedValueOnce(new Error("Connection lost after handing off the request"));
+    expect(await (await POST(req())).json()).toEqual({ received: true, deduplicated: false });
+    expect(tasks[0]).toMatchObject({ status: "PENDING", attempts: 1 });
+    expect(await (await POST(req())).json()).toEqual({ received: true, deduplicated: true });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    await drainOutbox({ budgetMs: 40_000, now: new Date(Number(tasks[0].runAfter) + 1_000) });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock.mock.calls.map(([, options]) => options.headers["Idempotency-Key"]))
+      .toEqual(["cs_extra:admin_extra_payment", "cs_extra:admin_extra_payment"]);
+    expect(fetchMock.mock.calls[0][1].body).toBe(fetchMock.mock.calls[1][1].body);
+    expect(emailLogs.filter(({ status }) => status === "sent")).toHaveLength(1);
+    expect(tasks[0]).toMatchObject({ status: "DONE", attempts: 2 });
+  });
+
+  it("sends a terminal staff alert with only the session ID and amount after eight failed attempts", async () => {
+    event(extraPayment);
+    fetchMock.mockImplementation(async (_url, options) => JSON.parse(options.body).subject.startsWith("[Paid]")
+      ? new Response("Unavailable", { status: 503 })
+      : Response.json({ id: "alert-mail" }));
+    expect((await POST(req())).status).toBe(200);
+    const payment = tasks[0];
+    for (let attempt = 2; attempt <= 8; attempt++) {
+      await drainOutbox({ budgetMs: 40_000, now: new Date(Number(payment.runAfter) + 1_000) });
+      expect(payment).toMatchObject({ attempts: attempt, status: attempt === 8 ? "FAILED" : "PENDING" });
+    }
+    expect(tasks[1]).toMatchObject({ kind: "admin.alert", status: "DONE" });
+    expect(tasks[1].payload).toEqual({ code: "extra_payment_task_failed", sessionId: "cs_extra", amountCents: 9900, currency: "usd" });
+    const lines = ["Extra payment notification needs staff attention", "Checkout: cs_extra", "Amount (minor units): 9900 usd"];
+    expect(mock.adminTelegram).toHaveBeenCalledExactlyOnceWith(lines, expect.any(AbortSignal));
+    expect(JSON.parse(fetchMock.mock.calls.at(-1)![1].body).text).toBe(lines.join("\n"));
+  });
+
+  it("uses the successful email log if the outbox acknowledgement fails", async () => {
+    event(extraPayment);
+    fetchMock.mockImplementationOnce(async () => {
+      expect(tasks[0]).toMatchObject({ status: "LEASED", attempts: 1 });
+      mock.outboxTask.updateMany.mockRejectedValueOnce(unavailable());
+      return Response.json({ id: "delivered-mail" });
+    });
+    expect(await (await POST(req())).json()).toEqual({ received: true, deduplicated: false });
+    expect(tasks[0]).toMatchObject({ status: "LEASED", attempts: 1 });
+    await drainOutbox({ budgetMs: 40_000, now: new Date(Number(tasks[0].leaseExpiresAt) + 1_000) });
+    expect(tasks[0]).toMatchObject({ status: "DONE", attempts: 2 });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  const conflicts: Stripe.Metadata[] = [
+    { filingId: "filing1" }, { applicationType: "ein", applicationId: "app1" },
+    { applicationId: "app1" }, { partnerId: "partner1" }, { partnerId: "" },
+    { filingId: "filing1", applicationType: "ein", applicationId: "app1" },
+    { product: "other_product" }, { product: "" },
+  ];
+  it.each(conflicts)("records conflicting metadata as an unmatched payment (%j)", async (conflict) => {
+    event({ ...extraPayment, metadata: { ...extraPayment.metadata, ...conflict } });
+    expect(await (await POST(req())).json()).toEqual({ received: true, deduplicated: false });
+    expect(await (await POST(req())).json()).toEqual({ received: true, deduplicated: true });
+    expect(tasks).toEqual([expect.objectContaining({
+      kind: "admin.alert", paymentRef: "pi_extra", payload: { code: "orphaned_payment", sessionId: "cs_extra" },
+    })]);
+    expect(mock.adminTelegram).toHaveBeenCalledExactlyOnceWith([
+      "Payment for a missing order — review and refund in Stripe", "Payment: pi_extra", "Checkout: cs_extra",
+    ], expect.any(AbortSignal));
+    expect(mock.filing.updateMany).not.toHaveBeenCalled();
+    expect(mock.einApplication.updateMany).not.toHaveBeenCalled();
+  });
+});
+
 describe("payment and durable fulfilment", () => {
   it("rolls back the claim when task insertion fails and lets Stripe retry", async () => {
     const supersededAt = new Date("2026-12-01");

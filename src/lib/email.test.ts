@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Prisma } from "@prisma/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ORDER_CONFIRMATION_INTRO, sendFaxDeliveredEmail, sendFilingSignedAdminEmail, sendMagicLinkEmail, sendOrderConfirmationEmail } from "@/lib/email";
+import { ORDER_CONFIRMATION_INTRO, sendEmail, sendFaxDeliveredEmail, sendFilingSignedAdminEmail, sendMagicLinkEmail, sendOrderConfirmationEmail } from "@/lib/email";
 import { env } from "@/lib/env";
 import { finalizeFaxDelivered, type FaxFinalizeFiling } from "@/lib/fax/finalize";
 import { prisma } from "@/lib/prisma";
@@ -83,6 +83,41 @@ function minimalOrderArgs() {
     portalLink: "https://form5472prep.com/portal/sample",
   };
 }
+
+describe("Resend idempotency header", () => {
+  const key = "cs_test_extra:admin_extra_payment";
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it.each([
+    { kind: "admin_extra_payment", idempotencyKey: key, expectedHeaders: { "Idempotency-Key": key } },
+    { kind: "admin_extra_payment", idempotencyKey: undefined, expectedHeaders: {} },
+    { kind: "order_confirmation", idempotencyKey: "cs_test_order:order_confirmation", expectedHeaders: {} },
+  ])("sends the expected headers for $kind with key $idempotencyKey", async ({ kind, idempotencyKey, expectedHeaders }) => {
+    vi.stubEnv("RESEND_API_KEY", "test-key");
+    vi.stubEnv("EMAIL_PREVIEW_DIR", "");
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(Response.json({ id: "mail1" }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await sendEmail({
+      to: "admin@example.com",
+      subject: "Payment received",
+      html: "<p>Payment received</p>",
+      text: "Payment received",
+      log: { kind, idempotencyKey },
+    });
+
+    expect(fetchMock).toHaveBeenCalledOnce();
+    expect(fetchMock.mock.calls[0][1]?.headers).toEqual({
+      Authorization: "Bearer test-key",
+      "Content-Type": "application/json",
+      ...expectedHeaders,
+    });
+  });
+});
 
 describe("order confirmation email", () => {
   afterEach(async () => {
