@@ -50,3 +50,10 @@ Follow-ups (not done):
 - The local `~/Documents` git store is corrupt; all git work for this used a fresh `git clone` in `~/Developer/f5472-wt/`. `node_modules` there is a directory of symlinks into `../ship-w2w4/node_modules` with a local `.prisma` client.
 - Codex Sol implemented every round (`codex exec -m gpt-6.2-sol -s workspace-write`); reviews used `codex exec -c model_reasoning_effort=high -s read-only` and a fresh Opus agent.
 - Concurrent session pushed `5b5af26` (auth `?next=` hardening) during this work — disjoint files, merged cleanly.
+
+## Evidence (2026-12-17)
+- Commits: `a088d8b` (feature) + merge `d04316a` onto `5b5af26`; pushed to `main`.
+- Local gate on the merged tree: prisma validate OK, tsc 0, next lint 0, targeted vitest 97 files / 1834 tests pass, `next build` 0.
+- Vercel production deploy `dpl_G6MVPHw6Pog1W4jEjp5bCBzirgq9` READY (vercel-build runs `prisma migrate deploy`, so the additive migration applied with it).
+- Live smoke: `/`, `/start`, `/pay/additional-year`, `/pay/additional-year/thanks` all 200; the page shows the "extra tax year" / "amended return" choice; `POST /api/pay/additional-year` returns 400 for an empty body and for tax year 1990.
+- Not verified live: a real $99 payment → draft → submit (no real payments by agents). First real customer run should be watched by staff.
