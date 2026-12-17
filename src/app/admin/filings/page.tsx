@@ -100,6 +100,7 @@ export default async function AdminFilingsPage({
   if (statusFilter && isFilingStatus(statusFilter)) {
     whereParts.push({ status: statusFilter });
   }
+  if (readyOnly) whereParts.push({ prepaidPaymentRef: null });
   if (reviewOnly) whereParts.push({ inReview: true });
   if (awaitingReviewOnly) {
     whereParts.push({
@@ -113,7 +114,11 @@ export default async function AdminFilingsPage({
     // nobody ever paid for. Money actually received is a post-DRAFT status or
     // a Stripe payment id, the same rule src/lib/admin/traffic.ts uses.
     whereParts.push({
-      OR: [{ status: { in: [...PAID_FILING_STATUSES] } }, { stripePaymentId: { not: null } }],
+      OR: [
+        { status: { in: [...PAID_FILING_STATUSES] } },
+        { stripePaymentId: { not: null } },
+        { status: "DRAFT", prepaidPaymentRef: { not: null }, stripePaymentId: null },
+      ],
     });
   }
   if (partnerFilter === true) whereParts.push({ partnerId: { not: null } });
@@ -124,14 +129,20 @@ export default async function AdminFilingsPage({
         { llcName: { contains: q, mode: "insensitive" } },
         { user: { email: { contains: q, mode: "insensitive" } } },
         { id: { equals: q } },
+        { prepaidPaymentRef: { equals: q } },
       ],
     });
   }
   // Ordered, filtered and limited in SQL (reviewQueueSql).
   // The list filters go INTO the queue SQL so they apply before its LIMIT.
+  // Resolve a payment reference to the unique filing ID for the SQL queue's
+  // existing ID search, so its status, visibility, and priority rules still apply.
+  const queuePaymentMatch = queueView && q
+    ? await prisma.filing.findUnique({ where: { prepaidPaymentRef: q }, select: { id: true } })
+    : null;
   const queueIds = queueView
     ? await reviewQueueIds(prisma, {
-        q: q || undefined,
+        q: queuePaymentMatch?.id ?? (q || undefined),
         status: statusFilter && isFilingStatus(statusFilter) ? statusFilter : undefined,
         partner: partnerFilter,
         inReview: reviewOnly || undefined,
@@ -190,7 +201,7 @@ export default async function AdminFilingsPage({
   // Filtered in JS rather than SQL — completeness isn't expressible as a where
   // clause, and take:100 keeps the pass trivial.
   const visibleFilings = readyOnly
-    ? filings.filter((f) => draftIssues.get(f.id)?.length === 0)
+    ? filings.filter((f) => f.prepaidPaymentRef == null && draftIssues.get(f.id)?.length === 0)
     : filings;
   const turnCounts = new Map<Turn, number>();
   for (const f of visibleFilings) turnCounts.set(turnOfRow(f), (turnCounts.get(turnOfRow(f)) ?? 0) + 1);
@@ -214,6 +225,7 @@ export default async function AdminFilingsPage({
     prisma.filing.count({
       where: {
         status: "DRAFT",
+        prepaidPaymentRef: null,
         userId: { not: null },
         adminHidden: false,
         supersededAt: null,
@@ -524,7 +536,7 @@ export default async function AdminFilingsPage({
                       )}
                     </div>
                     {/* Draft views only: did they actually finish the wizard? */}
-                    {draftIssues.has(f.id) && <CompletenessHint issues={draftIssues.get(f.id)!} />}
+                    {draftIssues.has(f.id) && <CompletenessHint issues={draftIssues.get(f.id)!} prepaid={f.prepaidPaymentRef != null} />}
                     {intake && (
                       <details className="mt-1 max-w-sm text-xs text-amber-900">
                         <summary className="cursor-pointer">{intake.packageMissing ? "Package missing · intake details" : "Intake warnings"}</summary>
@@ -545,7 +557,9 @@ export default async function AdminFilingsPage({
                   <td className="px-4 py-3"><SourceCell filing={f} /></td>
                   <td className="px-4 py-3"><PartnerCell filing={f} /></td>
                   <td className="px-4 py-3 text-right tabular-nums">
-                    <PaidCell status={f.status} amountCents={f.amountPaid} />
+                    {f.status === "DRAFT" && f.prepaidPaymentRef != null && f.stripePaymentId == null
+                      ? <span className="text-sm text-slate-700">Prepaid {formatUsd(f.prepaidAmountCents ?? 0)} (unsubmitted)</span>
+                      : <PaidCell status={f.status} amountCents={f.amountPaid} />}
                   </td>
                   <td className="px-4 py-3 text-slate-500 text-xs whitespace-nowrap">
                     {formatRelative(f.updatedAt)}
@@ -553,7 +567,7 @@ export default async function AdminFilingsPage({
                   <td className="px-4 py-3 text-right align-top">
                     {/* Drafts only — paid/faxed filings are never disposable. */}
                     {f.status === "DRAFT" && (
-                      <DraftActions filingId={f.id} hidden={f.adminHidden} hasEmail={Boolean(f.user?.email)} remindedAt={f.abandonedReminderSentAt?.toISOString() ?? null} />
+                      <DraftActions prepaid={f.prepaidPaymentRef != null} filingId={f.id} hidden={f.adminHidden} hasEmail={Boolean(f.user?.email)} remindedAt={f.abandonedReminderSentAt?.toISOString() ?? null} />
                     )}
                   </td>
                 </tr>
@@ -631,7 +645,7 @@ function SignedCell({ filing: f }: { filing: FilingRow }) {
 
   if (f.status === "DRAFT") {
     return (
-      <span className="text-slate-400" title="Not paid yet — nothing to sign">
+      <span className="text-slate-400" title={f.prepaidPaymentRef != null ? "Draft — nothing to sign yet" : "Not paid yet — nothing to sign"}>
         —
       </span>
     );
@@ -747,11 +761,11 @@ function ExtensionHint({ filing }: { filing: FilingRow }) {
 // Draft triage at a glance: a draft with zero completeness issues is a
 // customer who filled in EVERYTHING and stopped at the payment step — the
 // hottest lead on the list. Anything else is a half-empty abandonment.
-function CompletenessHint({ issues }: { issues: string[] }) {
+function CompletenessHint({ issues, prepaid }: { issues: string[]; prepaid: boolean }) {
   if (issues.length === 0) {
     return (
       <span className="mt-1 block w-fit text-[11px] font-medium rounded-full px-2 py-0.5 bg-emerald-50 text-emerald-700">
-        Ready to pay
+        {prepaid ? "Ready to submit" : "Ready to pay"}
       </span>
     );
   }

@@ -1,6 +1,17 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { YearsStep } from "./FilingWizard";
+import { FilingWizard, YearsStep } from "./FilingWizard";
+import type { ReviewStep } from "./review/ReviewStep";
+
+const checkout = vi.hoisted(() => ({ track: vi.fn(), push: vi.fn(), review: vi.fn() }));
+vi.mock("@/lib/analytics/meta", () => ({ fireMetaInitiateCheckout: checkout.track }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: checkout.push }) }));
+vi.mock("./review/ReviewStep", () => ({
+  ReviewStep: (props: Parameters<typeof ReviewStep>[0]) => {
+    checkout.review(props);
+    return null;
+  },
+}));
 
 type StepFiling = Parameters<typeof YearsStep>[0]["filing"];
 
@@ -30,6 +41,25 @@ function render(filing: StepFiling) {
     <YearsStep filing={filing} onSubmit={async () => {}} onBack={() => {}} onEditFormationDate={() => {}} saving={false} />,
   );
 }
+
+it.each([["pi_extra", 0], [null, 1]])("reports Meta checkout only for a charge (%j)", async (prepaidPaymentRef, calls) => {
+  checkout.track.mockClear();
+  checkout.push.mockClear();
+  const fetchMock = vi.fn().mockResolvedValue(Response.json({ url: "/filings/filing_test?paid=1" }));
+  vi.stubGlobal("fetch", fetchMock);
+  try {
+    renderToStaticMarkup(<FilingWizard step="review" filing={draft({ taxYears: [2025], tier: "standard", prepaidPaymentRef })} />);
+    const props = checkout.review.mock.lastCall?.[0] as Parameters<typeof ReviewStep>[0];
+    await props.onPay("buyer@example.test", true);
+    expect(fetchMock).toHaveBeenCalledWith("/api/checkout", expect.objectContaining({
+      body: JSON.stringify({ filingId: "filing_test", email: "buyer@example.test", faxService: true, renderedPrepaidRef: prepaidPaymentRef }),
+    }));
+    expect(checkout.track).toHaveBeenCalledTimes(calls);
+    expect(checkout.push).toHaveBeenCalledWith("/filings/filing_test?paid=1");
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
 
 describe("YearsStep year picker", () => {
   beforeEach(() => {
@@ -81,4 +111,10 @@ describe("YearsStep partner price summary", () => {
     expect(html).toContain(tier === "standard" ? "$197.00" : "$247.00");
     expect(html).not.toContain("$199.00");
   });
+});
+
+it("hides all additional year and tier prices for prepaid drafts", () => {
+  const html = render(draft({ prepaidPaymentRef: "pi_extra", tier: "standard", taxYears: [2023, 2024, 2025], llcDateIncorporated: "2023-01-01T00:00:00.000Z" }));
+  expect(html).not.toMatch(/\$149|\$99|\$347|extra year.*×/);
+  expect(html).toContain("Continue");
 });

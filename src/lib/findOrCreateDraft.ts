@@ -159,7 +159,7 @@ function normalizedIdentityToken(value: string | null | undefined): string {
 // later, so a draft naming company A has empty taxYears. Reusing that when the
 // customer starts a filing for company B dropped them back into company A.
 export function isUntouchedDraft(f: Filing): boolean {
-  if (f.status !== "DRAFT") return false;
+  if (f.status !== "DRAFT" || f.prepaidPaymentRef != null) return false;
   if (f.taxYears && f.taxYears.length > 0) return false;
   const entered = [
     f.llcName,
@@ -246,6 +246,7 @@ export async function findOrCreateDraftFiling(args: FindOrCreateArgs): Promise<{
   const existing = await prisma.filing.findFirst({
     where: {
       status: "DRAFT",
+      prepaidPaymentRef: null,
       taxYears: { isEmpty: true },
       // Match isUntouchedDraft in the query too, so an older genuinely empty
       // draft is found instead of stopping at a newer one that names a company.

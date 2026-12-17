@@ -41,6 +41,7 @@ describe("POST /api/filings", () => {
   const ownedDraft = {
     id: "filing_1",
     status: "DRAFT",
+    prepaidPaymentRef: null,
     taxYears: { isEmpty: true },
     partnerId: null,
     AND: [

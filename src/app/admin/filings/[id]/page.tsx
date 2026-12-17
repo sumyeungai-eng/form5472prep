@@ -26,8 +26,9 @@ import { housePreparerConfigStatus } from "@/config/housePreparer";
 import { isValidPbaCode } from "@/lib/irsCodes";
 import { StatusBadge } from "../StatusBadge";
 import { AdminPageHeader } from "../../_components/AdminPageHeader";
-import { AdminActions, RerunPreflightButton } from "./AdminActions";
+import { AdminActions, ClearInheritedSsnButton, ConfirmInheritedSsnButton, RerunPreflightButton } from "./AdminActions";
 import { EditFieldsCard } from "./EditFieldsCard";
+import { hasInheritedSsn } from "@/lib/extraPayment/prefillDraft";
 import { OwnerSsnCard } from "./OwnerSsnCard";
 import { isPiiCryptoConfigured } from "@/lib/crypto/pii";
 import { maskSsn } from "@/lib/crypto/ssn";
@@ -66,6 +67,7 @@ export default async function AdminFilingDetailPage({ params }: { params: { id: 
     },
   });
   if (!filing) notFound();
+  const unsubmittedPrepaid = filing.status === "DRAFT" && filing.prepaidPaymentRef != null && filing.stripePaymentId == null;
 
   // Website questions this customer sent before/after ordering (same email).
   const websiteQuestions = filing.user?.email ? await questionsForEmail(filing.user.email, 10) : [];
@@ -290,7 +292,7 @@ export default async function AdminFilingDetailPage({ params }: { params: { id: 
             <div className="text-right">
               <div className="text-xs text-slate-500">Amount paid</div>
               <div className="text-lg font-semibold tabular-nums">
-                {formatUsd(filing.amountPaid)}
+                {unsubmittedPrepaid ? `Prepaid ${formatUsd(filing.prepaidAmountCents ?? 0)} (unsubmitted)` : formatUsd(filing.amountPaid)}
               </div>
             </div>
           </div>
@@ -337,6 +339,8 @@ export default async function AdminFilingDetailPage({ params }: { params: { id: 
         <AdminActions
           filingId={filing.id}
           currentStatus={filing.status}
+          unsubmittedPrepaid={unsubmittedPrepaid}
+          expectedPrepaidRef={filing.prepaidPaymentRef}
           userEmail={filing.user?.email ?? null}
           hasFaxService={filing.faxService}
           hasSignedPdf={!!filing.signedPdfKey}
@@ -449,6 +453,8 @@ export default async function AdminFilingDetailPage({ params }: { params: { id: 
           customerEmail={filing.user?.email ?? null}
           addedAfterPackage={ssnFaxHold}
         />
+        {filing.status === "DRAFT" && !filing.generatedPdfKey && !filing.reviewApprovedPdfKey && !filing.signedPdfKey && !filing.faxedPdfKey && hasInheritedSsn(filing) && <ClearInheritedSsnButton filingId={filing.id} />}
+        {filing.status !== "DRAFT" && hasInheritedSsn(filing) && <ConfirmInheritedSsnButton filingId={filing.id} />}
       </div>
 
       {/* AI compliance check + change log UI removed when the AI plumbing
@@ -589,6 +595,9 @@ export default async function AdminFilingDetailPage({ params }: { params: { id: 
         <DetailCard title="Payment & fax">
           <Field label="Stripe session" value={filing.stripeSessionId} mono />
           <Field label="Stripe payment intent" value={filing.stripePaymentId} mono />
+          {filing.prepaidPaymentRef && (
+            <Field label="Prepaid ($99 page)" value={`${filing.prepaidPaymentRef} · Tax year ${filing.prepaidTaxYear ?? "unknown"}`} mono />
+          )}
           <Field label="Fax job ID" value={filing.faxJobId} mono />
           <Field label="Fax status" value={filing.faxStatus} />
         </DetailCard>

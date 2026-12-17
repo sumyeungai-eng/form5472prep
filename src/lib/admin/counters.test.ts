@@ -91,6 +91,7 @@ describe("getAdminCounters", () => {
     expect(db.filingCount).toHaveBeenNthCalledWith(2, {
       where: {
         status: "DRAFT",
+        prepaidPaymentRef: null,
         userId: { not: null },
         adminHidden: false,
         supersededAt: null,

@@ -1,7 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { readFileSync } from "node:fs";
 import type { Filing } from "@prisma/client";
 import {
   isUntouchedDraft,
+  findOrCreateDraftFiling,
   ownerNamesMatchForReferenceId,
   selectOwnerReferenceIdForOwnerName,
 } from "./findOrCreateDraft";
@@ -23,6 +25,14 @@ function draft(overrides: Partial<Filing> = {}): Filing {
 }
 
 describe("isUntouchedDraft", () => {
+  it("does not reuse a prepaid draft even with cleared identity and years", async () => {
+    const prepaid = draft({ id: "prepaid", prepaidPaymentRef: "pi_extra", userId: "u1", sessionId: null, partnerId: null, inviteExpiresAt: null });
+    expect(isUntouchedDraft(prepaid)).toBe(false);
+    db.findFirst.mockResolvedValue(prepaid);
+    db.create.mockResolvedValue(draft({ id: "fresh" }));
+    await expect(findOrCreateDraftFiling({ userId: "u1", sessionId: undefined })).resolves.toMatchObject({ reused: false, filing: { id: "fresh" } });
+    expect(db.findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: expect.objectContaining({ prepaidPaymentRef: null }) }));
+  });
   it("reuses a draft with nothing typed into it", () => {
     expect(isUntouchedDraft(draft())).toBe(true);
   });
@@ -49,6 +59,16 @@ describe("isUntouchedDraft", () => {
     expect(isUntouchedDraft(draft({ taxYears: [2025] }))).toBe(false);
     expect(isUntouchedDraft(draft({ status: "PAID" }))).toBe(false);
   });
+});
+
+const db = vi.hoisted(() => ({ findFirst: vi.fn(), create: vi.fn() }));
+vi.mock("@/lib/prisma", () => ({ prisma: { filing: db } }));
+vi.mock("next/headers", () => ({ cookies: () => ({ get: () => undefined }) }));
+
+it("fences both orphan cleanup queries against prepaid drafts without executing the script", () => {
+  const source = readFileSync(new URL("../../scripts/cleanup_orphan_drafts.ts", import.meta.url), "utf8");
+  expect(source).toMatch(/findMany\(\{\s*where: \{[^}]*prepaidPaymentRef: null/);
+  expect(source).toMatch(/deleteMany\(\{\s*where: \{[^\n]*prepaidPaymentRef: null/);
 });
 
 describe("owner reference ID owner-name matching", () => {

@@ -45,8 +45,8 @@ export async function POST(req: Request, { params }: { params: { id: string } })
     return handleDraftAction(params.id, action);
   }
 
-  // SSN entry / Reveal carry the plaintext SSN: admin website sessions only,
-  // never a device (iOS) bearer token (SSN capture spec S3).
+  // Prepaid revocation and sensitive SSN actions require a web admin session.
+  // Device (iOS) bearer tokens cannot invoke them through this route.
   const webOnly = isWebAdminOnlyFilingAction(action);
   if (webOnly && principal?.via === "bearer") {
     return NextResponse.json(
@@ -134,6 +134,7 @@ async function handleDraftAction(
       userId: true,
       llcName: true,
       abandonedReminderSentAt: true,
+      prepaidPaymentRef: true,
       user: { select: { email: true, locale: true, emailMarketingOptOut: true } },
     },
   });
@@ -164,19 +165,25 @@ async function handleDraftAction(
     }
 
     case "deleteDraft": {
+      if (filing.prepaidPaymentRef) {
+        return NextResponse.json({ error: "This return is already paid for. Contact us if it needs to change." }, { status: 409 });
+      }
       // Every relation pointing at Filing (FilingYearData, PlaidConnection,
       // Message, FilingChangeLog) declares onDelete: Cascade, and BankStatement
       // cascades off FilingYearData — so one delete takes the whole subtree.
       // Wrapped in a transaction anyway so that if a non-cascading relation is
       // added later, its explicit cleanup lands atomically with the row.
       const deleted = await prisma.$transaction((tx) =>
-        tx.filing.deleteMany({ where: { id: filing.id, status: "DRAFT" } }),
+        tx.filing.deleteMany({ where: { id: filing.id, status: "DRAFT", prepaidPaymentRef: null } }),
       );
       if (!deleted.count) return NextResponse.json({ error: "filing is no longer a draft" }, { status: 409 });
       return NextResponse.json({ ok: true });
     }
 
     case "sendDraftReminder": {
+      if (filing.prepaidPaymentRef) {
+        return NextResponse.json({ error: "This return is already paid for. Contact us if it needs to change." }, { status: 409 });
+      }
       // Manual version of the daily abandoned-draft cron: same template, same
       // magic link, same opt-out rules — just triggered the moment an admin
       // spots a hot half-finished draft instead of waiting for the nightly run.

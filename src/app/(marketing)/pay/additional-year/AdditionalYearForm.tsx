@@ -7,6 +7,8 @@ import { Field, Input } from "@/components/ui/input";
 const checkoutError = "Could not open checkout. Please try again.";
 
 export function AdditionalYearForm({ price }: { price: string }) {
+  const [purpose, setPurpose] = useState<"extra_year" | "amendment" | "">("");
+  const currentYear = new Date().getUTCFullYear();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
 
@@ -22,7 +24,7 @@ export function AdditionalYearForm({ price }: { price: string }) {
       const response = await fetch("/api/pay/additional-year", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+        body: JSON.stringify({ ...data, ...(purpose === "extra_year" ? { taxYear: Number(data.taxYear) } : {}) }),
       });
       const result = await response.json();
       if (response.ok && typeof result.url === "string" && result.url) {
@@ -44,6 +46,27 @@ export function AdditionalYearForm({ price }: { price: string }) {
       <Field label="LLC name">
         <Input name="llcName" autoComplete="organization" required maxLength={120} />
       </Field>
+      <fieldset className="space-y-2">
+        <legend className="text-sm font-medium text-slate-700">What are you paying for?</legend>
+        <label className="flex items-center gap-2 text-sm">
+          <input type="radio" name="purpose" value="extra_year" required checked={purpose === "extra_year"} onChange={() => setPurpose("extra_year")} />
+          An extra tax year
+        </label>
+        <label className="flex items-center gap-2 text-sm">
+          <input type="radio" name="purpose" value="amendment" required checked={purpose === "amendment"} onChange={() => setPurpose("amendment")} />
+          An amended return
+        </label>
+      </fieldset>
+      {purpose === "extra_year" && (
+        <Field label="Which tax year?">
+          <select name="taxYear" required defaultValue="" className="h-11 w-full rounded-md border border-slate-300 bg-white px-3 text-sm">
+            <option value="" disabled>Select a tax year</option>
+            {Array.from({ length: currentYear - 2018 + 1 }, (_, i) => currentYear - i).map((year) => (
+              <option key={year} value={year}>{year}</option>
+            ))}
+          </select>
+        </Field>
+      )}
       <Field label="Order or filing reference (optional)">
         <Input name="orderRef" maxLength={64} />
       </Field>

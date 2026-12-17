@@ -3,12 +3,18 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 // Mirrors the Prisma-mocking pattern used in src/lib/supersedeDrafts.test.ts.
 const db = vi.hoisted(() => ({
   filingFindUnique: vi.fn(),
+  filingFindFirst: vi.fn(),
+  filingUpdateMany: vi.fn(),
+  userUpsert: vi.fn(),
 }));
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
+    user: { upsert: db.userUpsert },
     filing: {
       findUnique: db.filingFindUnique,
+      findFirst: db.filingFindFirst,
+      updateMany: db.filingUpdateMany,
     },
   },
 }));
@@ -25,7 +31,8 @@ vi.mock("@/lib/partner/auth", () => ({
   getCurrentPartner: partnerAuth.getCurrentPartner,
 }));
 
-import { partnerOwnsFiling } from "./session";
+vi.mock("next/headers", () => ({ cookies: () => ({ get: (name: string) => name === "fs_session" ? { value: "session1" } : undefined }) }));
+import { bindFilingToEmail, partnerOwnsFiling } from "./session";
 
 describe("partnerOwnsFiling", () => {
   beforeEach(() => {
@@ -94,6 +101,8 @@ describe("toClientFiling", () => {
       reviewApprovedBy: "a@gmail.com",
       preflightOverrideBy: "a@gmail.com",
       preflightOverrideReason: "internal",
+      ownerSsnConfirmedAt: new Date("2026-10-07T00:00:00Z"),
+      ownerSsnConfirmedBy: "a@gmail.com",
       reviewApprovedAt: "2026-10-07T00:00:00Z",
     });
     expect(out).toEqual({ id: "f1", llcName: "Synthetic Test LLC", reviewApprovedAt: "2026-10-07T00:00:00Z" });
@@ -191,5 +200,32 @@ describe("toClientFiling", () => {
     });
     expect(out).toEqual({ id: "f1", preflightStatus: "failed" });
     expect(JSON.stringify(out)).not.toContain("Internal admin narrative");
+  });
+});
+
+describe("prepaid account binding (bind-email and save-for-later)", () => {
+  it.each(["pi_extra", null])("keeps the original recipient for prepaid ref %s (including revoked)", async (prepaidPaymentRef) => {
+    partnerAuth.getCurrentPartner.mockResolvedValue(null);
+    const user = { id: "u1", email: "original@example.test" };
+    db.filingFindFirst.mockResolvedValueOnce({ prepaidPaymentRef, prepaidSourceFilingId: "source1", user });
+    await expect(bindFilingToEmail("f1", "other@example.test")).resolves.toEqual(user);
+    expect(db.filingFindFirst).toHaveBeenCalledWith({
+      where: { id: "f1", OR: [{ sessionId: "session1" }], AND: [{ OR: [
+        { prepaidPaymentRef: { not: null } }, { prepaidSourceFilingId: { not: null } },
+      ] }] },
+      include: { user: true },
+    });
+    expect(db.userUpsert).not.toHaveBeenCalled();
+    expect(db.filingUpdateMany).not.toHaveBeenCalled();
+  });
+  it("fences a normal email binding against a concurrently established prepayment", async () => {
+    db.filingFindFirst.mockResolvedValueOnce(null);
+    db.userUpsert.mockResolvedValueOnce({ id: "other" });
+    db.filingUpdateMany.mockResolvedValueOnce({ count: 0 });
+    await expect(bindFilingToEmail("f1", "other@example.test")).rejects.toThrow("caller no longer holds filing");
+    expect(db.filingUpdateMany).toHaveBeenCalledWith({
+      where: { id: "f1", OR: [{ sessionId: "session1" }], prepaidPaymentRef: null, prepaidSourceFilingId: null },
+      data: { userId: "other" },
+    });
   });
 });

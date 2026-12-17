@@ -157,8 +157,10 @@ async function failTask(task: LeasedTask, now: Date, error: unknown, signal: Abo
     writeSignal.throwIfAborted();
     if (task.kind !== "admin.alert") {
       const alert = failureAlert(task);
+      const extraPaymentKind = task.kind === "extra_payment.prefill_draft" || task.kind === "admin_extra_payment"
+        ? `:${task.kind}` : "";
       await tx.outboxTask.createMany({
-        data: [{ ...alert, dedupeKey: `${alert.dedupeKey}:${task.id}` }], skipDuplicates: true,
+        data: [{ ...alert, dedupeKey: `${alert.dedupeKey}${extraPaymentKind}:${task.id}` }], skipDuplicates: true,
       });
     }
     return true;
@@ -168,6 +170,13 @@ async function failTask(task: LeasedTask, now: Date, error: unknown, signal: Abo
 }
 
 function failureAlert(task: LeasedTask) {
+  if (task.kind === "extra_payment.prefill_draft") {
+    const payload = task.payload as Prisma.JsonObject | null;
+    return paymentAlert(task.paymentRef, {}, "extra_payment_task_failed", {
+      sessionId: typeof payload?.sessionId === "string" ? payload.sessionId : null,
+      taskId: task.id,
+    });
+  }
   if (task.kind === "admin_extra_payment") {
     const payload = task.payload as Prisma.JsonObject | null;
     return paymentAlert(task.paymentRef, {}, "extra_payment_task_failed", {

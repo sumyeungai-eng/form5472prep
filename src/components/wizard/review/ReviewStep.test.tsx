@@ -223,3 +223,13 @@ describe("partner review prices", () => {
     expect(render({ ...baseFiling, partnerId: "p1", tier: "test", taxYears: [2023, 2024, 2025] })).toContain("Pay $0.00 securely");
   });
 });
+
+it("shows only the already-paid message and submit button for prepaid drafts", () => {
+  const html = render({ ...baseFiling, taxYears: [2024, 2025], prepaidPaymentRef: "pi_extra", prepaidTaxYear: 2025, prepaidAmountCents: 8750 });
+  expect(html).toContain("Already paid");
+  expect(html).toContain("$87.50");
+  expect(html).toContain("receipt to your account email");
+  expect(html).not.toContain('type="email"');
+  expect(html).toContain("Submit my return");
+  expect(html).not.toMatch(/role="radiogroup"|\$149|\$99\.00|\$248|Pay .* securely/);
+});

@@ -53,6 +53,9 @@ export type ReviewStepFiling = {
   tier: string | null;
   funnelSource: string | null;
   partnerId?: string | null;
+  prepaidPaymentRef?: string | null;
+  prepaidTaxYear?: number | null;
+  prepaidAmountCents?: number | null;
 };
 
 // Layout: the step switches to two columns (details left, sticky order
@@ -93,6 +96,7 @@ export function ReviewStep({
 }) {
   const w = useWizardText();
   const isClient = viewer === "client";
+  const prepaid = !!filing.prepaidPaymentRef;
   const isPartner = viewer === "partner";
   // Tier is pre-selected upstream (/pricing, /start?tier=) but the customer
   // can still switch it here. This is the last screen before payment and the
@@ -161,7 +165,7 @@ export function ReviewStep({
   const [emailError, setEmailError] = useState<string | null>(null);
   const [paying, setPaying] = useState(false);
   const saveEmail = useStepSave(() => email, email, async (value) => {
-    if (!isClient && !isPartner) await onSaveEmail?.(value);
+    if (!isClient && !isPartner && !prepaid) await onSaveEmail?.(value);
   }, onSaveReady);
   const warningMessages = new Set(intakeWarnings.map(({ year, label, message }) => [
     year ? w("{v0} ({v1})", { v0: w(label), v1: year }) : w(label),
@@ -169,9 +173,9 @@ export function ReviewStep({
   ].filter(Boolean).join(" — ")));
 
   async function handlePay() {
-    // Partner pays under their own account: /api/checkout takes the receipt
-    // address from the partner session, so no email is collected here.
-    if (isPartner) {
+    // Partner and prepaid submissions use the account receipt address, so
+    // no email is collected here.
+    if (isPartner || prepaid) {
       setPaying(true);
       try {
         await onPay("", true);
@@ -217,18 +221,67 @@ export function ReviewStep({
     }
   }
 
+  const checkoutControls = (
+    <>
+      {isPartner ? (
+        <p className="text-sm text-slate-600">
+          {w("The receipt goes to your partner account email.")}</p>
+      ) : prepaid ? (
+        <p className="text-sm text-slate-600">{w("We'll send your receipt to your account email.")}</p>
+      ) : (
+        <Field
+          label={w("Email address")}
+          hint={w("We send your filing receipt and an access link to this address.")}
+          error={emailError ?? undefined}
+        >
+          <Input
+            type="email"
+            value={email}
+            disabled={paying}
+            onChange={(e) => { setEmail(e.target.value); setEmailError(null); }}
+            placeholder="you@example.com"
+            autoComplete="email"
+            className="h-11 aria-[invalid=true]:border-red-400 aria-[invalid=true]:focus:border-red-500 aria-[invalid=true]:focus:ring-red-500"
+          />
+        </Field>
+      )}
+      {/* Blocked while a tier switch is in flight: checkout prices off the
+          stored filing.tier, so paying mid-PATCH could charge the plan the
+          customer just switched away from. */}
+      <Button
+        type="button"
+        size="lg"
+        onClick={handlePay}
+        disabled={paying || saving || tierSaving}
+        aria-busy={paying}
+        className="h-12 w-full text-base shadow-lg shadow-accent/20"
+      >
+        {paying ? (
+          <>
+            <Loader2 aria-hidden className="mr-2 h-4 w-4 animate-spin" />
+            {prepaid ? w("Submitting…") : w("Redirecting…")}</>
+        ) : (
+          <>
+            <Lock aria-hidden className="mr-2 h-4 w-4" />
+            {prepaid ? w("Submit my return") : w("Pay {v0} securely", { v0: formatUsd(dueNow) })}
+          </>
+        )}
+      </Button>
+    </>
+  );
+
   return (
     <div className="[container-type:inline-size]">
       <header className="border-b border-slate-200 pb-6">
         <p className="flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.15em] text-accent">
           <Lock aria-hidden className="h-3 w-3" />
-          {isClient ? w("Last step") : w("Last step before payment")}
+          {isClient || prepaid ? w("Last step") : w("Last step before payment")}
         </p>
         <h2 className="mt-2 font-serif text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
-          {isClient ? w("Review") : w("Review & pay")}
+          {isClient || prepaid ? w("Review") : w("Review & pay")}
         </h2>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600">
-          {isClient
+          {isClient || prepaid
             ? w("Confirm everything looks right.")
             : w("After payment, we prepare one package with a Form 5472 and pro forma 1120 for each selected year. We include a reasonable-cause statement for each missed year without an IRS penalty notice.")}
         </p>
@@ -274,7 +327,7 @@ export function ReviewStep({
             </div>
           </section>
 
-          {!isTestFiling && !isClient && (
+          {!isTestFiling && !isClient && !prepaid && (
             <section aria-labelledby="review-turnaround-title">
               <SectionHeading
                 id="review-turnaround-title"
@@ -356,6 +409,14 @@ export function ReviewStep({
           aria-label={w("Order summary and payment")}
           className="[@container(min-width:44rem)]:sticky [@container(min-width:44rem)]:top-6 [@container(min-width:44rem)]:col-start-2 [@container(min-width:44rem)]:row-span-2 [@container(min-width:44rem)]:row-start-1 [@container(min-width:44rem)]:self-start"
         >
+          {prepaid ? (
+            <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xl shadow-slate-900/[0.06]">
+              <p className="font-medium text-emerald-700">
+                {w("Already paid — your {v0} payment covers tax year {v1}.", { v0: formatUsd(filing.prepaidAmountCents ?? 0), v1: filing.prepaidTaxYear ?? "" })}
+              </p>
+              {checkoutControls}
+            </section>
+          ) : (
           <OrderSummary
             llcName={filing.llcName}
             taxYears={filing.taxYears}
@@ -367,49 +428,9 @@ export function ReviewStep({
             total={total}
             dueNow={dueNow}
           >
-            {isPartner ? (
-              <p className="text-sm text-slate-600">
-                {w("The receipt goes to your partner account email.")}</p>
-            ) : (
-              <Field
-                label={w("Email address")}
-                hint={w("We send your filing receipt and an access link to this address.")}
-                error={emailError ?? undefined}
-              >
-                <Input
-                  type="email"
-                  value={email}
-                  disabled={paying}
-                  onChange={(e) => { setEmail(e.target.value); setEmailError(null); }}
-                  placeholder="you@example.com"
-                  autoComplete="email"
-                  className="h-11 aria-[invalid=true]:border-red-400 aria-[invalid=true]:focus:border-red-500 aria-[invalid=true]:focus:ring-red-500"
-                />
-              </Field>
-            )}
-            {/* Blocked while a tier switch is in flight: checkout prices off the
-                stored filing.tier, so paying mid-PATCH could charge the plan the
-                customer just switched away from. */}
-            <Button
-              type="button"
-              size="lg"
-              onClick={handlePay}
-              disabled={paying || saving || tierSaving}
-              aria-busy={paying}
-              className="h-12 w-full text-base shadow-lg shadow-accent/20"
-            >
-              {paying ? (
-                <>
-                  <Loader2 aria-hidden className="mr-2 h-4 w-4 animate-spin" />
-                  {w("Redirecting…")}</>
-              ) : (
-                <>
-                  <Lock aria-hidden className="mr-2 h-4 w-4" />
-                  {w("Pay {v0} securely", { v0: formatUsd(dueNow) })}
-                </>
-              )}
-            </Button>
+            {checkoutControls}
           </OrderSummary>
+          )}
         </aside>
         )}
 

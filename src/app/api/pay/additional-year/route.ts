@@ -11,7 +11,9 @@ const checkoutInput = z.object({
   email: checkoutEmailSchema,
   llcName: z.string().trim().min(1).max(120),
   orderRef: z.string().trim().max(64).default(""),
-});
+  purpose: z.enum(["extra_year", "amendment"]),
+  taxYear: z.number().int().min(2018).refine((year) => year <= new Date().getUTCFullYear()).optional(),
+}).refine((data) => data.purpose !== "extra_year" || data.taxYear !== undefined, { path: ["taxYear"] });
 
 export async function POST(req: Request) {
   const limit = await rateLimit("pay-additional-year", clientIp(req), 5, 600);
@@ -20,12 +22,12 @@ export async function POST(req: Request) {
   const parsed = checkoutInput.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
     return NextResponse.json(
-      { error: "Enter a valid email and LLC name (up to 120 characters). The optional reference can be up to 64 characters." },
+      { error: "Enter a valid email and LLC name (up to 120 characters). The optional reference can be up to 64 characters. Choose a payment purpose and a valid tax year for an extra return." },
       { status: 400 },
     );
   }
 
-  const { email, llcName, orderRef } = parsed.data;
+  const { email, llcName, orderRef, purpose, taxYear } = parsed.data;
   const returnUrl = `${env.appUrl}/pay/additional-year`;
   try {
     const session = await createBrandedSession({
@@ -42,8 +44,11 @@ export async function POST(req: Request) {
         },
       }],
       customer_email: email,
-      metadata: { kind: "extra_payment", product: "additional_year_or_amendment", llcName, orderRef },
-      success_url: `${returnUrl}/thanks`,
+      metadata: {
+        kind: "extra_payment", product: "additional_year_or_amendment", llcName, orderRef, purpose,
+        ...(purpose === "extra_year" ? { taxYear: String(taxYear) } : {}),
+      },
+      success_url: `${returnUrl}/thanks?for=${purpose === "extra_year" ? "year" : "amendment"}`,
       cancel_url: returnUrl,
     }, undefined, (params, options) => stripe().checkout.sessions.create({ ...params, locale: "en" }, options));
     if (!session.url) throw new Error("Missing Stripe Checkout URL");

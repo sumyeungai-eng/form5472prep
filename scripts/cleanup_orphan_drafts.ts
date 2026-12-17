@@ -9,6 +9,7 @@ async function main() {
   const candidates = await prisma.filing.findMany({
     where: {
       status: "DRAFT",
+      prepaidPaymentRef: null,
       llcName: null,
       taxYears: { isEmpty: true },
       updatedAt: { lt: oneHourAgo },
@@ -21,7 +22,7 @@ async function main() {
   }
   if (candidates.length > 0) {
     const r = await prisma.filing.deleteMany({
-      where: { id: { in: candidates.map((c) => c.id) }, status: "DRAFT" },
+      where: { id: { in: candidates.map((c) => c.id) }, status: "DRAFT", prepaidPaymentRef: null },
     });
     console.log(`deleted ${r.count} row(s)`);
   }

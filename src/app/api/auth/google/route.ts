@@ -98,6 +98,7 @@ export async function POST(req: Request) {
     where: {
       userId: user.id,
       status: "DRAFT",
+      ...(intent === "start" ? { prepaidPaymentRef: null } : {}),
       partnerId: null,
       OR: [{ sessionId: null }, { sessionId }],
       AND: [{ OR: [{ inviteExpiresAt: null }, { inviteExpiresAt: { lte: new Date() } }] }],

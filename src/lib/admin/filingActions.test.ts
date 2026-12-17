@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // Prisma is mocked so the updateField tests below assert on the exact `data`
@@ -13,6 +14,7 @@ const db = vi.hoisted(() => ({
   yearFindUnique: vi.fn(),
   yearUpdate: vi.fn((args: unknown) => ({ op: "filingYearData.update", args })),
   createLog: vi.fn((args: unknown) => ({ op: "log.create", args })),
+  updateOutbox: vi.fn(),
   // Latest "preflightOverride" change-log row (the override's approvedFailures).
   findFirstLog: vi.fn(async (_args: unknown): Promise<unknown> => null),
   // Change-log rows for the SSN fax hold (latest signed-PDF upload).
@@ -22,8 +24,9 @@ const db = vi.hoisted(() => ({
   transaction: vi.fn(async (ops: unknown): Promise<unknown> =>
     typeof ops === "function"
       ? (ops as (tx: unknown) => Promise<unknown>)({
-          filing: { updateMany: db.updateMany, update: db.update },
+          filing: { updateMany: db.updateMany, update: db.update, findUnique: db.findUnique },
           filingChangeLog: { create: db.createLog },
+          outboxTask: { updateMany: db.updateOutbox },
         })
       : ops),
 }));
@@ -76,6 +79,9 @@ vi.mock("@/lib/prisma", () => ({
     $queryRaw: db.queryRaw,
   },
 }));
+const prepaidPayment = vi.hoisted(() => ({ record: vi.fn(), drain: vi.fn() }));
+vi.mock("@/lib/outbox/record", () => ({ recordPrepaidFilingPayment: prepaidPayment.record }));
+vi.mock("@/lib/outbox/drain", () => ({ drainPaymentOutbox: prepaidPayment.drain }));
 vi.mock("@/lib/fax", () => ({
   submitFax: fax.submitFax,
   TelnyxSubmitRejectedError: fax.TelnyxSubmitRejectedError,
@@ -114,12 +120,16 @@ import {
   isReviewedPdfKey,
   isValidForceOverride,
   MANUAL_FAX_CLAIM,
+  PACKAGE_DATA_CHANGE_WHERE,
   refaxDecision,
   runFilingAction,
   SIDE_EFFECTING_ACTIONS,
   WEB_ADMIN_ONLY_FILING_ACTIONS,
 } from "./filingActions";
 import { filingToPackageInput } from "@/lib/pdf/packageInput";
+import { hasInheritedSsn } from "@/lib/extraPayment/prefillDraft";
+import { ownerSsnNewerThanPackage, saveOwnerSsn } from "@/lib/ownerSsn";
+import { decryptPii, encryptPii } from "@/lib/crypto/pii";
 import { generatePackage as mockedGeneratePackage, PackageDataError } from "@/lib/pdf/generatePackage";
 
 describe("SIDE_EFFECTING_ACTIONS", () => {
@@ -140,12 +150,399 @@ describe("SIDE_EFFECTING_ACTIONS", () => {
     expect(FILING_ACTION_NAMES).toContain("requestOwnerSsn");
     expect(FILING_ACTION_NAMES).not.toContain("revealOwnerSsn");
     expect(FILING_ACTION_NAMES).not.toContain("setOwnerSsn");
-    expect([...WEB_ADMIN_ONLY_FILING_ACTIONS].sort()).toEqual(["revealOwnerSsn", "setOwnerSsn"]);
+    expect(FILING_ACTION_NAMES).not.toContain("revokePrepaid");
+    expect(FILING_ACTION_NAMES).not.toContain("clearInheritedSsn");
+    expect(FILING_ACTION_NAMES).not.toContain("confirmInheritedSsn");
+    expect([...WEB_ADMIN_ONLY_FILING_ACTIONS].sort()).toEqual(["clearInheritedSsn", "confirmInheritedSsn", "revealOwnerSsn", "revokePrepaid", "setOwnerSsn"]);
   });
 
   it("offers rerunPreflight as an action that needs no idempotency key (it writes no PDF and sends nothing)", () => {
     expect(FILING_ACTION_NAMES).toContain("rerunPreflight");
     expect(SIDE_EFFECTING_ACTIONS.has("rerunPreflight")).toBe(false);
+  });
+});
+
+describe("admin prepaid draft actions", () => {
+  const filing = {
+    id: "prepaid1", status: "DRAFT", prepaidPaymentRef: "pi_extra", stripePaymentId: null,
+    prepaidSourceFilingId: "source1", prepaidAt: new Date("2026-12-17"), taxYears: [2025],
+    createdAt: new Date("2026-12-17"),
+    ownerName: "Jane Owner", ownerItin: "912345678", ownerFtin: "old-ftin",
+    ownerSsnCiphertext: "encrypted", ownerSsnLast4: "5678",
+    ownerSsnSubmittedAt: new Date("2025-01-01"), ownerSsnSubmittedBy: "client",
+    ownerSsnConfirmedAt: null, ownerSsnConfirmedBy: null,
+    generatedPdfKey: null, reviewApprovedPdfKey: null, signedPdfKey: null, faxedPdfKey: null,
+  };
+  const ctx = { adminId: "admin_1", force: true, reason: "legacy admin override" };
+  beforeEach(() => {
+    vi.clearAllMocks();
+    db.findUnique.mockResolvedValue(filing);
+    db.updateMany.mockResolvedValue({ count: 1 });
+    prepaidPayment.record.mockResolvedValue({ claimed: true, paymentRef: "pi_extra" });
+    prepaidPayment.drain.mockResolvedValue(undefined);
+  });
+
+  it.each([["ownerName", "New Owner"], ["ownerItin", "923456789"], ["ownerFtin", "new-ftin"]])(
+    "clears inherited SSN in the same transaction when staff change %s", async (field, value) => {
+      await runFilingAction(filing.id, "updateField", { field, value }, ctx);
+      expect(db.transaction).toHaveBeenCalledWith(expect.any(Function));
+      expect(db.updateMany).toHaveBeenLastCalledWith(expect.objectContaining({
+        where: { id: filing.id, status: "DRAFT", generatedPdfKey: null, reviewApprovedPdfKey: null, signedPdfKey: null, faxedPdfKey: null },
+        data: expect.objectContaining({ [field]: value, ownerSsnCiphertext: null, ownerSsnLast4: null, ownerSsnSubmittedAt: null, ownerSsnSubmittedBy: null }),
+      }));
+      expect(db.createLog).toHaveBeenCalledWith(expect.objectContaining({
+        data: expect.objectContaining({ source: "admin", field: "ownerSsn", beforeJson: { ssn: "•••-••-••••" }, afterJson: { ssn: null } }),
+      }));
+    },
+  );
+
+  it.each([["ownerName", "  JANE   OWNER "], ["ownerFtin", ""]])("retains the SSN for %s normalization/blank", async (field, value) => {
+    await runFilingAction(filing.id, "updateField", { field, value }, ctx);
+    expect(db.update.mock.calls.at(-1)?.[0]).not.toMatchObject({ data: { ownerSsnCiphertext: null } });
+  });
+
+  it("preserves plain linked return owner-edit behavior", async () => {
+    db.findUnique.mockResolvedValue({ ...filing, prepaidPaymentRef: null, prepaidSourceFilingId: null, linkedToFilingId: "source1" });
+    await runFilingAction(filing.id, "updateField", { field: "ownerName", value: "New Owner" }, ctx);
+    expect(db.update.mock.calls.at(-1)?.[0]).not.toMatchObject({ data: { ownerSsnCiphertext: null } });
+    expect(db.createLog).not.toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ field: "ownerSsn" }) }));
+  });
+
+  it("returns 409 if an artefact appears before the guarded owner edit", async () => {
+    db.updateMany.mockResolvedValueOnce({ count: 0 });
+    await expect(runFilingAction(filing.id, "updateField", { field: "ownerName", value: "New Owner" }, ctx))
+      .rejects.toMatchObject({ status: 409, message: "Package changed — reload" });
+  });
+
+  it("does not clear a newly submitted SSN during an owner edit or revocation", async () => {
+    db.findUnique.mockResolvedValue({ ...filing, ownerSsnSubmittedAt: new Date("2026-12-18") });
+    await runFilingAction(filing.id, "updateField", { field: "ownerName", value: "New Owner" }, ctx);
+    expect(db.updateMany).not.toHaveBeenCalled();
+    await runFilingAction(filing.id, "revokePrepaid", { reason: "Refunded" }, ctx);
+    expect(db.updateMany.mock.calls[0][0]).toMatchObject({ data: { prepaidPaymentRef: null, prepaidAt: filing.prepaidAt } });
+    expect(db.updateMany.mock.calls[0][0]).not.toMatchObject({ data: { ownerSsnCiphertext: null } });
+    expect(db.createLog).not.toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ field: "ownerSsn" }) }));
+  });
+
+  it("allows owner correction with an artefact when the SSN was entered after prepayment", async () => {
+    db.findUnique.mockResolvedValue({
+      ...filing, status: "PAID", stripePaymentId: "pi_extra", generatedPdfKey: "package.pdf",
+      ownerSsnSubmittedAt: new Date("2026-12-18"),
+    });
+    await expect(runFilingAction(filing.id, "updateField", { field: "ownerName", value: "New Owner" }, ctx))
+      .resolves.toMatchObject({ ok: true });
+    expect(db.update).toHaveBeenCalledWith(expect.objectContaining({ data: { ownerName: "New Owner" } }));
+    expect(db.createLog).not.toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ field: "ownerSsn" }) }));
+  });
+
+  it("clears an inherited SSN only with a reason and writes a masked log", async () => {
+    await expect(runFilingAction(filing.id, "clearInheritedSsn", { reason: " " }, ctx)).rejects.toMatchObject({ status: 400 });
+    await runFilingAction(filing.id, "clearInheritedSsn", { reason: "Wrong owner" }, ctx);
+    expect(db.updateMany).toHaveBeenCalledWith(expect.objectContaining({
+      data: { ownerSsnCiphertext: null, ownerSsnLast4: null, ownerSsnSubmittedAt: null, ownerSsnSubmittedBy: null, faxCopyToClient: false },
+    }));
+    expect(db.createLog).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({
+      field: "ownerSsn", beforeJson: { ssn: "•••-••-••••" }, afterJson: { ssn: null }, reason: "Wrong owner",
+    }) }));
+    db.findUnique.mockResolvedValue({ ...filing, ownerSsnSubmittedAt: new Date("2026-12-18") });
+    await expect(runFilingAction(filing.id, "clearInheritedSsn", { reason: "Wrong owner" }, ctx)).rejects.toMatchObject({ status: 409 });
+  });
+
+  it.each(["PAID", "PDF_GENERATED", "SIGNATURE_PENDING", "SIGNED_UPLOADED", "FAXED", "CONFIRMED", "FAILED"])(
+    "confirms the inherited SSN in %s without modifying the SSN or any package", async (status) => {
+      const current = { ...filing, status };
+      db.findUnique.mockResolvedValue(current);
+      const now = new Date("2026-12-18T10:00:00Z");
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(now);
+      try {
+        await expect(runFilingAction(filing.id, "confirmInheritedSsn", { reason: "Verified with client" }, ctx)).resolves.toEqual({ ok: true });
+      } finally {
+        vi.useRealTimers();
+      }
+      expect(db.updateMany).toHaveBeenCalledWith({
+        where: {
+          id: filing.id, status, prepaidSourceFilingId: filing.prepaidSourceFilingId, prepaidAt: filing.prepaidAt,
+          ownerSsnCiphertext: filing.ownerSsnCiphertext, ownerSsnSubmittedAt: filing.ownerSsnSubmittedAt,
+          ownerSsnConfirmedAt: null,
+        },
+        data: { ownerSsnConfirmedAt: now, ownerSsnConfirmedBy: ctx.adminId },
+      });
+      expect(hasInheritedSsn({ ...current, ownerSsnConfirmedAt: now })).toBe(false);
+      expect(db.createLog).toHaveBeenCalledWith({ data: {
+        filingId: filing.id, adminId: ctx.adminId, source: "admin", field: "ownerSsnConfirmedAt",
+        beforeJson: { ssn: "•••-••-••••", inherited: true },
+        afterJson: { ssn: "•••-••-••••", inherited: false, confirmedBy: "admin" },
+        reason: "Staff confirmed the SSN belongs to the current owner. Verified with client",
+      } });
+      expect(pdf.generatePackage).not.toHaveBeenCalled();
+    },
+  );
+
+  it("refuses to confirm an inherited SSN on a draft", async () => {
+    await expect(runFilingAction(filing.id, "confirmInheritedSsn", { reason: "Checked" }, ctx))
+      .rejects.toMatchObject({ status: 409, code: "ssn_confirm_not_allowed" });
+    expect(db.updateMany).not.toHaveBeenCalled();
+    expect(db.createLog).not.toHaveBeenCalled();
+  });
+
+  it("allows staff to correct the owner after confirming the inherited SSN", async () => {
+    const current = { ...filing, status: "PAID", stripePaymentId: "pi_extra", generatedPdfKey: "package.pdf" };
+    db.findUnique.mockResolvedValue(current);
+    db.updateMany.mockImplementationOnce(async (arg) => {
+      Object.assign(current, (arg as { data: unknown }).data);
+      return { count: 1 };
+    });
+    await expect(runFilingAction(filing.id, "updateField", { field: "ownerName", value: "New Owner" }, ctx))
+      .rejects.toMatchObject({ code: "inherited_ssn" });
+    await runFilingAction(filing.id, "confirmInheritedSsn", { reason: "Verified with client" }, ctx);
+    expect(hasInheritedSsn(current)).toBe(false);
+    await expect(runFilingAction(filing.id, "updateField", { field: "ownerName", value: "New Owner" }, ctx)).resolves.toMatchObject({ ok: true });
+    expect(db.update).toHaveBeenCalledWith(expect.objectContaining({ data: { ownerName: "New Owner" } }));
+    expect(current.ownerSsnCiphertext).toBe(filing.ownerSsnCiphertext);
+  });
+
+  it("confirms a legacy inherited SSN without changing its missing prepaidAt", async () => {
+    db.findUnique.mockResolvedValue({ ...filing, status: "PAID", prepaidAt: null });
+    await runFilingAction(filing.id, "confirmInheritedSsn", { reason: "Verified with client" }, ctx);
+    const data = (db.updateMany.mock.calls[0][0] as { data: { ownerSsnConfirmedAt: Date; ownerSsnConfirmedBy: string } }).data;
+    expect(data).toEqual({ ownerSsnConfirmedAt: expect.any(Date), ownerSsnConfirmedBy: ctx.adminId });
+    expect(hasInheritedSsn({ ...filing, prepaidAt: null, ...data })).toBe(false);
+  });
+
+  it("requires a reason and an admin identity and refuses a missing or already-confirmed SSN", async () => {
+    db.findUnique.mockResolvedValue({ ...filing, status: "PAID" });
+    await expect(runFilingAction(filing.id, "confirmInheritedSsn", { reason: " " }, ctx)).rejects.toMatchObject({ code: "reason_required" });
+    await expect(runFilingAction(filing.id, "confirmInheritedSsn", { reason: "Checked" }, { adminId: null })).rejects.toMatchObject({ code: "identity_required" });
+    for (const changes of [{ ownerSsnCiphertext: null }, { ownerSsnSubmittedAt: new Date("2026-12-18") }, { ownerSsnConfirmedAt: new Date() }]) {
+      db.findUnique.mockResolvedValue({ ...filing, status: "PAID", ...changes });
+      await expect(runFilingAction(filing.id, "confirmInheritedSsn", { reason: "Checked" }, ctx)).rejects.toMatchObject({ code: "ssn_not_inherited" });
+    }
+    expect(db.updateMany).not.toHaveBeenCalled();
+    expect(db.createLog).not.toHaveBeenCalled();
+  });
+
+  it("does not record a confirmation if the inherited SSN changed concurrently", async () => {
+    db.findUnique.mockResolvedValue({ ...filing, status: "PAID" });
+    db.updateMany.mockResolvedValueOnce({ count: 0 });
+    await expect(runFilingAction(filing.id, "confirmInheritedSsn", { reason: "Checked" }, ctx)).rejects.toMatchObject({ code: "filing_state_changed" });
+    expect(db.createLog).not.toHaveBeenCalled();
+  });
+
+  it.each(["clearInheritedSsn", "confirmInheritedSsn", "revokePrepaid"] as const)(
+    "rejects SSN-shaped reasons before %s can write to the change log", async (action) => {
+      db.findUnique.mockResolvedValue({ ...filing, status: action === "confirmInheritedSsn" ? "PAID" : "DRAFT" });
+      for (const reason of [
+        "Checked 123-45-6789", "Checked 123 45 6789", "Checked 123-45 6789",
+        "Checked 123\u201045\u20106789", "Checked 123\u201145\u20116789",
+        "Checked 123\u201245\u20136789", "Checked 123\u201445\u22126789",
+        "Checked １２３-４５-６７８９", "Checked 123.45.6789", "Checked 123/45/6789",
+        "Checked 123⁄45⁄6789", "Checked 123∕45∕6789", "Checked 123／45／6789",
+        "Checked 123_45_6789", "Checked 123,45,6789", "Checked ١٢٣-٤٥-٦٧٨٩",
+        "Checked ١٢٣٤٥٦٧٨٩٠", "Checked 123\u00ad45\u00ad6789",
+        "Checked 123\u200b45\u200b6789", "Checked 12\u200d3-4\u200c5-67\u00ad89",
+        "Ref 01234567890", "x".repeat(498) + "123-45-6789",
+      ]) {
+        await expect(runFilingAction(filing.id, action, { reason }, ctx)).rejects.toMatchObject({
+          status: 400, message: "Please don't include an SSN in the reason.",
+        });
+      }
+      expect(db.findUnique).not.toHaveBeenCalled();
+      expect(db.transaction).not.toHaveBeenCalled();
+      expect(db.updateMany).not.toHaveBeenCalled();
+      expect(db.update).not.toHaveBeenCalled();
+      expect(db.createLog).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each(["customer", "admin"] as const)("invalidates confirmation only when %s enters a different SSN", async (source) => {
+    vi.stubEnv("PII_ENCRYPTION_KEY", Buffer.alloc(32, 1).toString("base64"));
+    try {
+      const current = {
+        ...filing, status: "PAID",
+        ownerSsnCiphertext: encryptPii("123456789"), ownerSsnLast4: "6789",
+        ownerSsnConfirmedAt: new Date("2026-12-18"), ownerSsnConfirmedBy: "admin_1",
+      };
+      db.findUnique.mockResolvedValue(current);
+      const entry = {
+        filingId: filing.id, source, submittedBy: source === "admin" ? "admin_1" : "client",
+        adminId: source === "admin" ? "admin_1" : null,
+      };
+      await expect(saveOwnerSsn({ ...entry, ssn: "123-45-6789", confirm: "123456789" }))
+        .resolves.toMatchObject({ unchanged: true });
+      expect(db.updateMany).not.toHaveBeenCalled();
+      expect(db.createLog).not.toHaveBeenCalled();
+
+      await expect(saveOwnerSsn({ ...entry, ssn: "234-56-7890", confirm: "234567890" }))
+        .resolves.toMatchObject({ unchanged: false, replaced: true });
+      expect(db.updateMany).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+        data: expect.objectContaining({
+          ownerSsnCiphertext: expect.any(String), ownerSsnLast4: "7890",
+          ownerSsnConfirmedAt: null, ownerSsnConfirmedBy: null,
+        }),
+      }));
+      const { data } = db.updateMany.mock.calls[0][0] as { data: { ownerSsnCiphertext: string } };
+      expect(decryptPii(data.ownerSsnCiphertext)).toBe("234567890");
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("preserves confirmation for a legacy same-number entry missing its submission timestamp", async () => {
+    vi.stubEnv("PII_ENCRYPTION_KEY", Buffer.alloc(32, 1).toString("base64"));
+    try {
+      const current = {
+        ...filing, status: "PAID", ownerSsnCiphertext: encryptPii("123456789"),
+        ownerSsnLast4: "6789", ownerSsnSubmittedAt: null,
+        ownerSsnConfirmedAt: new Date("2026-12-18"), ownerSsnConfirmedBy: "admin_1",
+      };
+      db.findUnique.mockResolvedValue(current);
+      await saveOwnerSsn({
+        filingId: filing.id, source: "admin", submittedBy: "admin_1", adminId: "admin_1",
+        ssn: "123456789", confirm: "123456789",
+      });
+      expect(db.updateMany).toHaveBeenCalledExactlyOnceWith({
+        where: expect.objectContaining({ ownerSsnCiphertext: current.ownerSsnCiphertext }),
+        data: { ownerSsnLast4: "6789", ownerSsnSubmittedAt: expect.any(Date), ownerSsnSubmittedBy: "admin_1" },
+      });
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it.each(["generatedPdfKey", "reviewApprovedPdfKey", "signedPdfKey", "faxedPdfKey"])(
+    "refuses owner edits with an inherited SSN and %s", async (key) => {
+      db.findUnique.mockResolvedValue({ ...filing, status: "DRAFT", [key]: "package.pdf" });
+      await expect(runFilingAction(filing.id, "updateField", { field: "ownerName", value: "New Owner" }, ctx))
+        .rejects.toMatchObject({ status: 409, code: "inherited_ssn" });
+      expect(db.updateMany).not.toHaveBeenCalled();
+      expect(db.createLog).not.toHaveBeenCalled();
+      await expect(runFilingAction(filing.id, "clearInheritedSsn", { reason: "Wrong owner" }, ctx))
+        .rejects.toMatchObject({ status: 409 });
+      expect(db.updateMany).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each(["PAID", "PDF_GENERATED", "SIGNATURE_PENDING", "SIGNED_UPLOADED", "FAXED", "CONFIRMED", "FAILED"])(
+    "refuses both inherited SSN clear paths in %s even without artefacts", async (status) => {
+      db.findUnique.mockResolvedValue({ ...filing, status, stripePaymentId: "pi_extra" });
+      await expect(runFilingAction(filing.id, "updateField", { field: "ownerName", value: "New Owner" }, ctx))
+        .rejects.toMatchObject({ status: 409, message: "This return carries an SSN copied from the customer's earlier order. Enter the new owner's SSN with the SSN tool first, then change the owner." });
+      await expect(runFilingAction(filing.id, "clearInheritedSsn", { reason: "Wrong owner" }, ctx))
+        .rejects.toMatchObject({ status: 409 });
+      expect(db.updateMany).not.toHaveBeenCalled();
+      expect(db.createLog).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([null, "source1"])("allows normally paid web admin rewinds with source %s and the legacy force override", async (source) => {
+    db.findUnique.mockResolvedValue({ ...filing, prepaidPaymentRef: null, prepaidSourceFilingId: source, stripePaymentId: "pi_normal", status: "SIGNED_UPLOADED" });
+    await expect(runFilingAction(filing.id, "setStatus", {
+      status: "PDF_GENERATED", expectedStatus: "SIGNED_UPLOADED", expectedPrepaidRef: null,
+    }, ctx)).resolves.toEqual({ ok: true });
+    expect(db.updateMany).toHaveBeenCalledWith({
+      where: { id: filing.id, status: "SIGNED_UPLOADED", prepaidPaymentRef: null },
+      data: { status: "PDF_GENERATED" },
+    });
+  });
+
+  it("preserves the iOS legacy force override path without web status fields", async () => {
+    db.findUnique.mockResolvedValue({ ...filing, prepaidPaymentRef: null, prepaidSourceFilingId: null, status: "SIGNED_UPLOADED" });
+    await expect(runFilingAction(filing.id, "setStatus", { status: "PDF_GENERATED" }, ctx))
+      .resolves.toEqual({ ok: true });
+    expect(db.update).toHaveBeenCalledWith({
+      where: { id: filing.id }, data: { status: "PDF_GENERATED" }, select: { id: true },
+    });
+  });
+
+  it("rejects a stale expected status before writing", async () => {
+    db.findUnique.mockResolvedValue({ ...filing, prepaidPaymentRef: null, prepaidSourceFilingId: null, status: "SIGNED_UPLOADED" });
+    await expect(runFilingAction(filing.id, "setStatus", {
+      status: "PDF_GENERATED", expectedStatus: "PAID", expectedPrepaidRef: null,
+    }, ctx)).rejects.toMatchObject({ status: 409, message: "This order changed — reload" });
+    expect(db.updateMany).not.toHaveBeenCalled();
+  });
+
+  it.each([null, "pi_extra"])("rejects prepaid backwards status even with expected ref %s", async (ref) => {
+    db.findUnique.mockResolvedValue({ ...filing, status: "SIGNED_UPLOADED" });
+    await expect(runFilingAction(filing.id, "setStatus", { status: "PDF_GENERATED", expectedPrepaidRef: ref }, ctx))
+      .rejects.toMatchObject({ status: 409 });
+    expect(db.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("fences an otherwise forward status change from a stale browser", async () => {
+    db.findUnique.mockResolvedValue({ ...filing, prepaidPaymentRef: null, status: "PAID" });
+    db.updateMany.mockResolvedValueOnce({ count: 0 });
+    await expect(runFilingAction(filing.id, "setStatus", { status: "PDF_GENERATED", expectedStatus: "PAID", expectedPrepaidRef: null }, ctx))
+      .rejects.toMatchObject({ status: 409, message: "This order changed — reload" });
+    expect(db.updateMany).toHaveBeenCalledWith({ where: { id: filing.id, status: "PAID", prepaidPaymentRef: null }, data: { status: "PDF_GENERATED" } });
+    expect(db.createLog).not.toHaveBeenCalled();
+  });
+
+  it("uses the prepaid payment claim and inline outbox for an admin mark paid", async () => {
+    await expect(runFilingAction(filing.id, "setStatus", { status: "PAID", expectedPrepaidRef: "pi_extra" }, ctx)).resolves.toEqual({ ok: true });
+    expect(prepaidPayment.record).toHaveBeenCalledWith(filing.id, {
+      adminId: ctx.adminId, reason: ctx.reason, expectedPrepaidRef: "pi_extra",
+    });
+    expect(prepaidPayment.drain).toHaveBeenCalledWith("pi_extra", expect.any(Number));
+    expect(prepaidPayment.drain.mock.calls[0][1]).toBeLessThanOrEqual(performance.now());
+    expect(db.update).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { prepaidPaymentRef: null }, { prepaidPaymentRef: "pi_other" },
+    { status: "PDF_GENERATED", stripePaymentId: "pi_extra" },
+    { status: "SIGNED_UPLOADED", stripePaymentId: "pi_extra" },
+  ])("rejects a stale mark-paid button after %j", async (changes) => {
+    db.findUnique.mockResolvedValue({ ...filing, ...changes });
+    await expect(runFilingAction(filing.id, "setStatus", { status: "PAID", expectedPrepaidRef: "pi_extra" }, ctx))
+      .rejects.toMatchObject({ status: 409, message: "This order changed — reload" });
+    expect(prepaidPayment.record).not.toHaveBeenCalled();
+    expect(db.update).not.toHaveBeenCalled();
+  });
+
+  it("uses the guarded claim even if the caller omits the expected reference", async () => {
+    await runFilingAction(filing.id, "setStatus", { status: "PAID" }, ctx);
+    expect(prepaidPayment.record).toHaveBeenCalledWith(filing.id, expect.objectContaining({ expectedPrepaidRef: "pi_extra" }));
+    expect(db.update).not.toHaveBeenCalled();
+  });
+
+  it("refuses any other status override", async () => {
+    await expect(runFilingAction(filing.id, "setStatus", { status: "FAILED" }, ctx)).rejects.toMatchObject({
+      status: 409, message: "Use Revoke prepaid first.",
+    });
+    expect(db.update).not.toHaveBeenCalled();
+  });
+
+  it.each(["regeneratePdf", "retryFax", "uploadReviewedPdf", "approveForSignature", "uploadSignedPdf", "resendOrderConfirmation"] as const)(
+    "refuses %s until submitted", async (action) => {
+      await expect(runFilingAction(filing.id, action, {}, ctx)).rejects.toMatchObject({ status: 409, message: "Submit or mark paid first" });
+      expect(db.update).not.toHaveBeenCalled();
+    },
+  );
+
+  it("requires a real reason and atomically revokes only the unclaimed prepaid reference", async () => {
+    await expect(runFilingAction(filing.id, "revokePrepaid", {}, ctx)).rejects.toMatchObject({ status: 400 });
+    await runFilingAction(filing.id, "revokePrepaid", { reason: "Refunded" }, ctx);
+    expect(db.updateMany).toHaveBeenCalledWith({
+      where: { id: filing.id, status: "DRAFT", stripePaymentId: null, prepaidPaymentRef: "pi_extra", ownerSsnCiphertext: filing.ownerSsnCiphertext, ownerSsnSubmittedAt: filing.ownerSsnSubmittedAt, ownerSsnConfirmedAt: null, generatedPdfKey: null, reviewApprovedPdfKey: null, signedPdfKey: null, faxedPdfKey: null },
+      data: {
+        prepaidPaymentRef: null, prepaidAmountCents: null, prepaidTaxYear: null, prepaidLivemode: null, prepaidAt: filing.prepaidAt,
+        ownerSsnCiphertext: null, ownerSsnLast4: null, ownerSsnSubmittedAt: null, ownerSsnSubmittedBy: null,
+      },
+    });
+    expect(db.createLog).toHaveBeenCalledWith(expect.objectContaining({
+      data: expect.objectContaining({ field: "ownerSsn", beforeJson: { ssn: "•••-••-••••" }, afterJson: { ssn: null } }),
+    }));
+    expect(db.createLog).toHaveBeenCalledWith({ data: expect.objectContaining({ field: "prepaidPaymentRef", beforeJson: "pi_extra", reason: "Refunded" }) });
+    expect(db.updateOutbox).toHaveBeenCalledWith(expect.objectContaining({
+      where: { paymentRef: "pi_extra", kind: "extra_payment.prefill_draft" },
+      data: expect.objectContaining({ status: "DONE", result: { prepaidRevoked: true } }),
+    }));
+    db.updateMany.mockResolvedValueOnce({ count: 0 });
+    await expect(runFilingAction(filing.id, "revokePrepaid", { reason: "Refunded" }, ctx)).rejects.toMatchObject({ status: 409 });
+    db.findUnique.mockResolvedValue({ ...filing, stripePaymentId: "pi_extra", status: "PAID" });
+    await expect(runFilingAction(filing.id, "revokePrepaid", { reason: "Refunded" }, ctx)).rejects.toMatchObject({ status: 409 });
   });
 });
 
@@ -397,6 +794,24 @@ describe("regeneratePdf", () => {
       reviewApprovedBy: null,
       status: "PDF_GENERATED",
     });
+  });
+
+  it("keeps the original pre-flight-only fallback when the package pointer changes during a re-run", async () => {
+    db.findUnique
+      .mockResolvedValueOnce({ ...initialFiling, reviewApprovedAt: null, signaturePngKey: null, signedPdfKey: null })
+      .mockResolvedValueOnce(packageFiling);
+    db.update.mockImplementationOnce(() => {
+      throw new Prisma.PrismaClientKnownRequestError("No row matched", { code: "P2025", clientVersion: "test" });
+    });
+    await expect(runFilingAction("filing_1", "rerunPreflight", {}, { adminId: "admin_1" }))
+      .resolves.toMatchObject({ ok: true, ran: true });
+    expect(db.update).toHaveBeenCalledTimes(2);
+    expect((db.update.mock.calls[0][0] as { where: unknown }).where).toEqual({
+      id: "filing_1", generatedPdfKey: initialFiling.generatedPdfKey, reviewApprovedAt: null,
+    });
+    expect(db.update.mock.calls[1][0]).toMatchObject({ where: { id: "filing_1" }, data: { preflightStatus: "passed" } });
+    expect((db.update.mock.calls[1][0] as { data: unknown }).data).not.toHaveProperty("generatedPdfKey");
+    expect(db.findUnique).toHaveBeenCalledTimes(2);
   });
 
   it("names the missing tax year when staff regenerate a package", async () => {
@@ -1368,6 +1783,23 @@ describe("resendOrderConfirmation", () => {
     expect(storage.putPdf).toHaveBeenCalledOnce();
   });
 
+  it("refuses a post-signature inherited SSN owner correction and still suppresses attachments", async () => {
+    const stored = {
+      ...initialFiling, ...packageFiling, ownerSsnCiphertext: "encrypted", ownerSsnLast4: "6789",
+      ownerSsnSubmittedAt: new Date("2026-09-20"), ownerSsnSubmittedBy: "client",
+      prepaidAt: new Date("2026-12-17"), status: "SIGNED_UPLOADED", prepaidSourceFilingId: "source1",
+      prepaidPaymentRef: "pi_extra", stripePaymentId: "pi_extra",
+      generatedPdfKey: "generated.pdf", reviewApprovedPdfKey: "generated.pdf", signedPdfKey: "signed.pdf",
+    };
+    db.findUnique.mockResolvedValue(stored);
+    await expect(runFilingAction("filing_1", "updateField", { field: "ownerName", value: "New Owner" }, { adminId: "admin_1" }))
+      .rejects.toMatchObject({ status: 409, code: "inherited_ssn" });
+    expect(db.createLog).not.toHaveBeenCalled();
+    await expect(runFilingAction("filing_1", "resendOrderConfirmation", {}, { adminId: "admin_1" }))
+      .resolves.toMatchObject({ pdfAttached: false });
+    expect(email.sendOrderConfirmationEmail).toHaveBeenCalledWith(expect.objectContaining({ pdfBytes: null, signatures: [] }));
+  });
+
   it("never attaches a package that carries the owner's SSN (SSN capture S3)", async () => {
     db.findUnique
       .mockResolvedValueOnce({ ...initialFiling, reviewApprovedAt: null, reviewApprovedBy: null, ownerSsnLast4: "6789" })
@@ -1563,6 +1995,33 @@ describe("retryFax pre-flight gate", () => {
     });
     await runFilingAction("filing_1", "retryFax", {}, { adminId: "admin_1" });
     expect(fax.submitFax).toHaveBeenCalled();
+  });
+
+  it("confirms a reviewed and signed inherited SSN without making the package stale or holding the fax", async () => {
+    const current = {
+      ...filing, prepaidPaymentRef: "pi_extra", stripePaymentId: "pi_extra", prepaidSourceFilingId: "source1",
+      prepaidAt: new Date("2026-10-09T00:00:00Z"), ownerSsnCiphertext: "encrypted", ownerSsnLast4: "5678",
+      ownerSsnSubmittedAt: new Date("2026-10-08T00:00:00Z"), ownerSsnSubmittedBy: "client",
+      ownerSsnConfirmedAt: null, ownerSsnConfirmedBy: null,
+      reviewApprovedAt: new Date("2026-10-10T00:00:00Z"), signedAt: new Date("2026-10-11T00:00:00Z"),
+    };
+    db.findUnique.mockResolvedValue(current);
+    db.updateMany.mockImplementationOnce(async (arg) => {
+      Object.assign(current, (arg as { data: unknown }).data);
+      return { count: 1 };
+    });
+    await runFilingAction(filing.id, "confirmInheritedSsn", { reason: "Verified with client" }, { adminId: "admin_1" });
+    expect(current).toMatchObject({
+      ownerSsnConfirmedAt: expect.any(Date), ownerSsnConfirmedBy: "admin_1",
+      ownerSsnSubmittedAt: new Date("2026-10-08T00:00:00Z"), ownerSsnSubmittedBy: "client",
+    });
+    const log = (db.createLog.mock.calls[0][0] as { data: { field: string } }).data;
+    expect(log.field).toBe("ownerSsnConfirmedAt");
+    expect(isPackageDataChangeField(log.field)).toBe(false);
+    expect(PACKAGE_DATA_CHANGE_WHERE.OR).toContainEqual({ field: { in: expect.not.arrayContaining([log.field]) } });
+    expect(ownerSsnNewerThanPackage(current)).toBe(false);
+    await expect(runFilingAction(filing.id, "retryFax", {}, { adminId: "admin_1" })).resolves.toMatchObject({ ok: true });
+    expect(fax.submitFax).toHaveBeenCalledTimes(1);
   });
 
   it("calls submitFax when failed pre-flight has an override", async () => {

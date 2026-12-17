@@ -3,18 +3,20 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Prisma } from "@prisma/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ORDER_CONFIRMATION_INTRO, sendEmail, sendFaxDeliveredEmail, sendFilingSignedAdminEmail, sendMagicLinkEmail, sendOrderConfirmationEmail } from "@/lib/email";
+import { ORDER_CONFIRMATION_INTRO, sendEmail, sendFaxDeliveredEmail, sendFilingSignedAdminEmail, sendMagicLinkEmail, sendOrderConfirmationEmail, sendPrepaidDraftEmail } from "@/lib/email";
 import { env } from "@/lib/env";
 import { finalizeFaxDelivered, type FaxFinalizeFiling } from "@/lib/fax/finalize";
 import { prisma } from "@/lib/prisma";
 
-const { findEmailLog, createInviteClaim } = vi.hoisted(() => ({
+const { findEmailLog, createInviteClaim, queryRaw } = vi.hoisted(() => ({
+  queryRaw: vi.fn(),
   findEmailLog: vi.fn<(query: { where: Prisma.EmailLogWhereInput }) => Promise<{ id: string } | null>>(async () => null),
   createInviteClaim: vi.fn<(query: Prisma.IdempotencyRecordCreateManyArgs) => Promise<{ count: number }>>(async () => ({ count: 1 })),
 }));
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
+    $queryRaw: queryRaw,
     emailLog: {
       create: vi.fn(async () => ({ id: "synthetic-log" })),
       findFirst: findEmailLog,
@@ -55,8 +57,7 @@ async function usePreviewDir() {
   process.env.EMAIL_PREVIEW_DIR = PREVIEW_DIR;
 }
 
-async function readRenderedOrderEmail(result: unknown) {
-  const subject = "Order confirmed - Form5472 Prep filing (2024)";
+async function readRenderedOrderEmail(result: unknown, subject = "Order confirmed - Form5472 Prep filing (2024)") {
   const slug = slugifySubject(subject);
   const expectedHtmlPath = join(PREVIEW_DIR, `${slug}.html`);
   const expectedTextPath = join(PREVIEW_DIR, `${slug}.txt`);
@@ -94,6 +95,7 @@ describe("Resend idempotency header", () => {
 
   it.each([
     { kind: "admin_extra_payment", idempotencyKey: key, expectedHeaders: { "Idempotency-Key": key } },
+    { kind: "extra_payment.prefill_draft", idempotencyKey: key, expectedHeaders: { "Idempotency-Key": key } },
     { kind: "admin_extra_payment", idempotencyKey: undefined, expectedHeaders: {} },
     { kind: "order_confirmation", idempotencyKey: "cs_test_order:order_confirmation", expectedHeaders: {} },
   ])("sends the expected headers for $kind with key $idempotencyKey", async ({ kind, idempotencyKey, expectedHeaders }) => {
@@ -119,11 +121,91 @@ describe("Resend idempotency header", () => {
   });
 });
 
+describe("prepaid draft email", () => {
+  afterEach(async () => {
+    delete process.env.EMAIL_PREVIEW_DIR;
+    if (PREVIEW_DIR) await rm(PREVIEW_DIR, { recursive: true, force: true });
+    PREVIEW_DIR = "";
+  });
+
+  it("sends byte-identical Resend requests with the same key at different clock times", async () => {
+    vi.stubEnv("RESEND_API_KEY", "synthetic-key");
+    vi.stubEnv("EMAIL_PREVIEW_DIR", "");
+    queryRaw.mockResolvedValue([{ id: "draft1", userId: "u1", partnerId: null, savedEmail: "buyer@example.com" }]);
+    const fetchMock = vi.fn<typeof fetch>().mockImplementation(async () => Response.json({ id: "mail1" }));
+    vi.stubGlobal("fetch", fetchMock);
+    const { makeMagicLink } = await vi.importActual<typeof import("@/lib/magicLink")>("@/lib/magicLink");
+    const createdAt = new Date("2026-12-17T10:00:00Z");
+    const key = "cs_extra:extra_payment.prefill_draft";
+    const send = () => sendPrepaidDraftEmail({
+      email: "buyer@example.com", userId: "u1", filingId: "draft1", llcName: "Acme LLC", taxYear: 2025, amountCents: 9900,
+      link: makeMagicLink("u1", createdAt), signal: new AbortController().signal, idempotencyKey: key,
+    });
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      vi.setSystemTime(createdAt);
+      await send();
+      vi.setSystemTime(new Date(createdAt.getTime() + 120_000));
+      await send();
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+      const [first, second] = fetchMock.mock.calls.map(([, request]) => request);
+      expect(first?.headers).toHaveProperty("Idempotency-Key", key);
+      expect(second?.headers).toEqual(first?.headers);
+      expect(second?.body).toBe(first?.body);
+    } finally {
+      vi.useRealTimers();
+      vi.unstubAllEnvs();
+      vi.unstubAllGlobals();
+      queryRaw.mockReset();
+    }
+  });
+
+  it("explains the received payment and links to the pre-filled return", async () => {
+    await usePreviewDir();
+    const link = "https://example.test/auth/token?next=%2Ffilings%2Fdraft1%2Fedit";
+    const subject = "Your 2025 Form 5472 return is ready to finish";
+    await sendPrepaidDraftEmail({
+      email: "buyer@example.com", userId: "u1", filingId: "draft1", llcName: "Acme & Partners LLC",
+      taxYear: 2025, amountCents: 12345, link, signal: new AbortController().signal, idempotencyKey: "cs_extra:extra_payment.prefill_draft",
+    });
+    const text = await readFile(join(PREVIEW_DIR, `${slugifySubject(subject)}.txt`), "utf8");
+    const html = await readFile(join(PREVIEW_DIR, `${slugifySubject(subject)}.html`), "utf8");
+    expect(text).toContain("We've received your $123.45 payment for Acme & Partners LLC.");
+    expect(text).toContain("Your LLC and owner details are already filled in.");
+    expect(text).toContain("tax year 2025");
+    expect(text).toContain(link);
+    expect(html).toContain("$123.45 payment for Acme &amp; Partners LLC");
+    expect(html).toContain(link);
+    expect(text).not.toContain(env.adminEmail);
+  });
+});
+
 describe("order confirmation email", () => {
   afterEach(async () => {
     delete process.env.EMAIL_PREVIEW_DIR;
     if (PREVIEW_DIR) await rm(PREVIEW_DIR, { recursive: true, force: true });
     PREVIEW_DIR = "";
+  });
+
+  it("itemizes the prepaid year in both receipt formats and keeps retail receipts unchanged", async () => {
+    await usePreviewDir();
+    const prepaid = await readRenderedOrderEmail(await sendOrderConfirmationEmail({
+      ...minimalOrderArgs(), prepaid: true, amountPaidCents: 9900, taxYears: [2024, 2025],
+    }), "Order confirmed - Form5472 Prep filing (2024, 2025)");
+    expect(prepaid.html).toContain("Additional tax year (prepaid)");
+    expect(prepaid.text).toContain("Additional tax year (prepaid): $99.00");
+    for (const body of [prepaid.html, prepaid.text]) {
+      expect(body.match(/\$99\.00/g)).toHaveLength(2);
+      expect(body).not.toContain("$149");
+      expect(body).not.toMatch(/Standard —|Tier: Standard/);
+    }
+
+    const retail = await readRenderedOrderEmail(await sendOrderConfirmationEmail(minimalOrderArgs()));
+    for (const body of [retail.html, retail.text]) {
+      expect(body).toContain("Standard");
+      expect(body.match(/\$149\.00/g)).toHaveLength(2);
+      expect(body).not.toContain("Additional tax year (prepaid)");
+    }
   });
 
   it("renders the reasonable-cause sentence when required", async () => {

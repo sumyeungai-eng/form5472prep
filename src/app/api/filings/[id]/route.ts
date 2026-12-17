@@ -9,6 +9,7 @@ import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { totalPriceCents, partnerTotalPriceCents, isTier } from "@/lib/pricing";
 import { del } from "@/lib/storage";
+import { clearInheritedSsnOnOwnerChange, INHERITED_SSN_OWNER_FIELDS, NO_PACKAGE_ARTIFACTS } from "@/lib/extraPayment/prefillDraft";
 import { collectFilingStorageKeys, type FilingWithKeys } from "@/lib/filingStorageKeys";
 import { isValidPbaCode } from "@/lib/irsCodes";
 import { normalizeUsStateCode } from "@/lib/pdf/textFormat";
@@ -270,7 +271,7 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
   if (!clearedExtensionYear.success || (clearedExtensionYear.data !== undefined && requestedYears?.length !== 0)) {
     return invalid("extensionAnswerYear", "Expected the Form 7004 year when clearing tax years");
   }
-  if (hasKey("tier") && typeof body.tier !== "string") return invalid("tier", "Expected a tier");
+  if (!filing.prepaidPaymentRef && hasKey("tier") && typeof body.tier !== "string") return invalid("tier", "Expected a tier");
   if (hasKey("isFinalReturn") && typeof body.isFinalReturn !== "boolean") {
     return invalid("isFinalReturn", "Expected true or false");
   }
@@ -386,7 +387,9 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
   }
 
   // Allow updating tier directly (the /pricing CTA + /start?tier= flow sets it).
-  if (typeof body.tier === "string" && isTier(body.tier)) {
+  if (filing.prepaidPaymentRef) {
+    if (hasKey("tier")) data.tier = "standard";
+  } else if (typeof body.tier === "string" && isTier(body.tier)) {
     data.tier = body.tier;
   }
 
@@ -631,7 +634,7 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
   }
 
   // Either pricing input can change independently in a draft.
-  if (data.taxYears !== undefined || data.tier !== undefined) {
+  if (!filing.prepaidPaymentRef && (data.taxYears !== undefined || data.tier !== undefined)) {
     const tierValue = (data.tier as string) ?? filing.tier;
     const yearCount = ((data.taxYears as number[] | undefined) ?? filing.taxYears).length;
     data.amountPaid = filing.partnerId
@@ -929,8 +932,20 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
 
   const updated = await prisma.$transaction(async (tx) => {
     const where = { id: filing.id, status: "DRAFT" as const, OR: scope };
-    const { count } = await tx.filing.updateMany({ where, data: { ...data, updatedAt: new Date() } });
+    // Lock before reading the current owner identity. A concurrent edit may
+    // have changed the owner since the initial authorization read.
+    const checkInheritedSsn = filing.prepaidSourceFilingId && INHERITED_SSN_OWNER_FIELDS.some((field) => hasKey(field));
+    const { count } = await tx.filing.updateMany({
+      where, data: { ...(checkInheritedSsn ? {} : data), updatedAt: new Date() },
+    });
     if (!count) return null;
+    if (checkInheritedSsn) {
+      const ssn = await clearInheritedSsnOnOwnerChange(tx, filing.id, data, "customer");
+      await tx.filing.updateMany({
+        where: { ...where, ...(ssn === "cleared" ? NO_PACKAGE_ARTIFACTS : {}) },
+        data,
+      });
+    }
 
     // The guarded update holds the row lock through the rest of the save.
     // Merge only the intake keys this request touched with the latest values.
@@ -974,7 +989,7 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
         };
       }
     }
-    if (email.success) {
+    if (email.success && !(filing.prepaidPaymentRef || filing.prepaidSourceFilingId)) {
       const normalized = email.data.toLowerCase();
       const user = await tx.user.upsert({
         where: { email: normalized },
@@ -1069,6 +1084,10 @@ export async function DELETE(_: Request, { params }: { params: { id: string } })
     );
   }
 
+  if (filing.prepaidPaymentRef) {
+    return NextResponse.json({ error: "This return is already paid for. Contact us if it needs to change." }, { status: 409 });
+  }
+
   // Read the key-bearing fields/relations BEFORE the delete so we know what to
   // purge from object storage afterward. BankStatement doesn't relate to
   // Filing directly (it hangs off FilingYearData), so it's fetched via
@@ -1107,7 +1126,7 @@ export async function DELETE(_: Request, { params }: { params: { id: string } })
   // above and this delete must never lose the paid row.
   const deleted = await prisma.$transaction(async (tx) => {
     await tx.$executeRawUnsafe(`SET LOCAL form5472.allow_message_delete = 'true'`);
-    return tx.filing.deleteMany({ where: { id: filing.id, status: "DRAFT" } });
+    return tx.filing.deleteMany({ where: { id: filing.id, status: "DRAFT", prepaidPaymentRef: null } });
   });
   if (!deleted.count) {
     return NextResponse.json({ error: "This filing can no longer be deleted." }, { status: 409 });

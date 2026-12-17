@@ -70,6 +70,17 @@ export const LINKED_RETURN_COPY_FIELDS = [
 // priorForm5472Filed, hasUsSourceIncome, usTaxWithheld, every Form 7004 /
 // final-return / reasonable-cause answer and all figures.
 
+export function copyReturnIdentity(
+  source: Pick<Prisma.FilingUncheckedCreateInput, (typeof LINKED_RETURN_COPY_FIELDS)[number]>,
+  exclude: readonly (typeof LINKED_RETURN_COPY_FIELDS)[number][] = [],
+): Prisma.FilingUncheckedCreateInput {
+  const copied: Record<string, unknown> = {};
+  for (const field of LINKED_RETURN_COPY_FIELDS) {
+    if (!exclude.includes(field)) copied[field] = source[field];
+  }
+  return copied as Prisma.FilingUncheckedCreateInput;
+}
+
 export function parseLinkedTaxYears(input: unknown, now = new Date()): number[] | null {
   if (!Array.isArray(input) || input.length === 0 || input.length > 5) return null;
   const maxYear = now.getUTCFullYear();
@@ -97,12 +108,9 @@ export async function createLinkedReturn(args: {
     rootId === source.id ? source : await prisma.filing.findUnique({ where: { id: rootId } });
   if (!root) throw new LinkedReturnError(404, "The original order could not be found.");
 
-  const copied: Record<string, unknown> = {};
-  for (const field of LINKED_RETURN_COPY_FIELDS) copied[field] = root[field];
-
   const created = await prisma.filing.create({
     data: {
-      ...(copied as Prisma.FilingUncheckedCreateInput),
+      ...copyReturnIdentity(root),
       linkedToFilingId: root.id,
       status: "PAID",
       // Same order, same payment: the extra return is due on the root's clock.

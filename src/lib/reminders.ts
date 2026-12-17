@@ -100,7 +100,10 @@ export async function findEligibleUsers(
   const users = await prisma.user.findMany({
     where: {
       emailMarketingOptOut: false,
-      filings: { none: { partnerId: { not: null } } },
+      filings: { none: { OR: [
+        { partnerId: { not: null } },
+        { status: "DRAFT", prepaidPaymentRef: { not: null }, prepaidTaxYear: taxYear },
+      ] } },
       reminders: { none: { year: taxYear, campaign } },
       OR: extended
         ? [{ extensionApplications: { some: { ...paidApplication, taxYear, faxDeliveredAt: { not: null } } } }]

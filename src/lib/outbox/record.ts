@@ -1,7 +1,9 @@
 import type { Prisma } from "@prisma/client";
 import type Stripe from "stripe";
 import { prisma } from "@/lib/prisma";
-import { EXTRA_YEAR_OR_AMENDMENT_LABEL, partnerTotalPriceCents, promoDiscountCents, totalPriceCents } from "@/lib/pricing";
+import { logFilingChange } from "@/lib/admin/mutations";
+import { requiresReasonableCause } from "@/lib/completeness";
+import { EXTRA_YEAR_OR_AMENDMENT_CENTS, EXTRA_YEAR_OR_AMENDMENT_LABEL, partnerTotalPriceCents, promoDiscountCents, totalPriceCents } from "@/lib/pricing";
 import { legacySelect, legacyWhere, insertBackfillTasks, type BackfillTask } from "./legacy";
 import { applicationType, FILING_TASKS, insertFilingPaymentTasks, isPaidCheckout, paymentAlert, paymentReference, paymentTask, validatedCheckoutEmail } from "./tasks";
 
@@ -20,17 +22,97 @@ export async function recordExtraCheckoutPayment(session: Stripe.Checkout.Sessio
   const task = valid ? {
     ...paymentTask(paymentRef, {}, kind, {
       amountCents: session.amount_total ?? 0,
-      currency: session.currency ?? "usd",
+      currency: session.currency ?? "unknown",
       label: EXTRA_YEAR_OR_AMENDMENT_LABEL,
       customerEmail: session.customer_details?.email || session.customer_email || null,
       llcName: metadata.llcName || null,
       orderRef: metadata.orderRef || null,
+      ...(metadata.purpose ? { purpose: metadata.purpose } : {}),
+      ...(metadata.taxYear ? { taxYear: metadata.taxYear } : {}),
       sessionId,
       paymentIntentId: typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent?.id ?? null,
     }),
     dedupeKey: `${sessionId}:${kind}`,
   } : paymentAlert(paymentRef, {}, "orphaned_payment", { sessionId });
-  return prisma.$transaction((tx) => finish(tx, false, [task]), PAYMENT_TRANSACTION_OPTIONS);
+  const tasks = [task];
+  const taxYear = Number(metadata?.taxYear);
+  if (valid && metadata.purpose === "extra_year" && Number.isInteger(taxYear) &&
+      taxYear >= 2018 && taxYear <= new Date().getUTCFullYear()) {
+    const prefillKind = "extra_payment.prefill_draft";
+    if (session.amount_total !== EXTRA_YEAR_OR_AMENDMENT_CENTS || session.currency !== "usd") {
+      tasks.push(paymentAlert(paymentRef, {}, "extra_payment_unmatched", { sessionId, reason: "amount_mismatch" }));
+    } else tasks.push({
+      ...paymentTask(paymentRef, {}, prefillKind, {
+        paymentRef, sessionId, customerEmail: validatedCheckoutEmail(session),
+        llcName: metadata.llcName || "", taxYear, amountCents: session.amount_total ?? 0, livemode: session.livemode,
+      }),
+      dedupeKey: `${sessionId}:${prefillKind}`,
+    });
+  }
+  return prisma.$transaction((tx) => finish(tx, false, tasks), PAYMENT_TRANSACTION_OPTIONS);
+}
+
+export async function recordPrepaidFilingPayment(
+  filingId: string,
+  admin?: { adminId: string | null; reason?: string; expectedPrepaidRef?: string; expectedStatus?: string },
+  expectedPrepaidRef?: string,
+): Promise<RecordResult & { paymentRef?: string }> {
+  return prisma.$transaction(async (tx) => {
+    const where = { id: filingId };
+    const filing = await tx.filing.findUnique({ where });
+    if (!filing?.prepaidPaymentRef || filing.partnerId) return { claimed: false, tasksEnqueued: 0 };
+    const paymentRef = filing.prepaidPaymentRef;
+    if (expectedPrepaidRef !== undefined && paymentRef !== expectedPrepaidRef) return { claimed: false, tasksEnqueued: 0 };
+    if (admin?.expectedStatus !== undefined && filing.status !== admin.expectedStatus) return { claimed: false, tasksEnqueued: 0 };
+    if (admin?.expectedPrepaidRef && (paymentRef !== admin.expectedPrepaidRef ||
+        (filing.status !== "DRAFT" && filing.status !== "PAID"))) {
+      return { claimed: false, tasksEnqueued: 0 };
+    }
+    const claim = await tx.filing.updateMany({
+      where: { ...where, status: "DRAFT", stripePaymentId: null, prepaidPaymentRef: paymentRef, partnerId: null, userId: filing.userId },
+      data: {
+        stripePaymentId: paymentRef, amountPaid: filing.prepaidAmountCents ?? 0, paidAt: new Date(), status: "PAID",
+        partnerHidden: false, adminHidden: false, supersededAt: null, supersededById: null,
+        // The admin path bypasses checkout's classification re-pin.
+        ...(admin ? { faxService: true, isDiirsp: requiresReasonableCause(filing) } : {}),
+      },
+    });
+    if (!claim.count) {
+      const current = await tx.filing.findUnique({
+        where, select: { stripePaymentId: true, status: true, partnerId: true, userId: true },
+      });
+      return current?.stripePaymentId === paymentRef && current.status !== "DRAFT" && !current.partnerId &&
+        current.userId === filing.userId && (!admin?.expectedPrepaidRef || current.status === "PAID") &&
+        (admin?.expectedStatus === undefined || current.status === admin.expectedStatus)
+        ? { claimed: false, filingId, paymentRef, tasksEnqueued: 0 }
+        : { claimed: false, tasksEnqueued: 0 };
+    }
+    const current = await tx.filing.findUniqueOrThrow({ where, include: { user: { select: { email: true } } } });
+    const alerts = current.taxYears.length === 1 && current.taxYears[0] === current.prepaidTaxYear
+      ? [] : [paymentAlert(paymentRef, { filingId }, "prepaid_year_mismatch")];
+    if (current.tier !== "standard") alerts.push(paymentAlert(paymentRef, { filingId }, "prepaid_tier_changed"));
+    if (current.prepaidSourceFilingId) {
+      const source = await tx.filing.findUnique({ where: { id: current.prepaidSourceFilingId }, select: { llcEin: true } });
+      if (source && (source.llcEin ?? "").replace(/\D/g, "") !== (current.llcEin ?? "").replace(/\D/g, "")) {
+        alerts.push(paymentAlert(paymentRef, { filingId }, "prepaid_identity_changed"));
+      }
+    }
+    const enqueued = await insertFilingPaymentTasks(tx, paymentRef, {
+      filingId, partnerId: null, kinds: FILING_TASKS, alerts,
+      mail: {
+        recipientUserId: current.userId, recipientEmail: current.user?.email ?? null,
+        amountCents: current.amountPaid, currency: "usd", live: current.prepaidLivemode ?? false,
+      },
+    });
+    if (admin) {
+      await logFilingChange({
+        tx, filingId, adminId: admin.adminId, source: "admin",
+        field: "status", before: "DRAFT", after: "PAID",
+        reason: admin.reason ?? "Marked prepaid filing paid",
+      });
+    }
+    return { claimed: true, filingId, paymentRef, tasksEnqueued: enqueued.length };
+  }, PAYMENT_TRANSACTION_OPTIONS);
 }
 
 export async function recordCheckoutPayment(input: {

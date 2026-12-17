@@ -15,7 +15,7 @@ export const FILING_TASKS = [
 
 export type ApplicationType = "ein" | "itin" | "extension";
 type FilingTaskKind = (typeof FILING_TASKS)[number];
-type TaskKind = FilingTaskKind | "application.admin_paid_email" | "admin_extra_payment" |
+type TaskKind = FilingTaskKind | "application.admin_paid_email" | "admin_extra_payment" | "extra_payment.prefill_draft" |
   "application.customer_paid_email" | "admin.alert";
 type Subject = { filingId: string } | { applicationType: ApplicationType; applicationId: string } | Record<string, never>;
 
@@ -39,7 +39,7 @@ export function paymentMail(
 export type AlertCode = "overpaid" | "orphaned_payment" | "stale_session" | "duplicate_charge" |
   "paid_unexpected_status" | "outbox_task_failed" | "pdf_generation_needs_review" | "mail_recipient_changed" |
   "mail_recipient_missing" | "mail_checkout_email_used" | "mail_no_valid_email" | "mail_partner_email_invalid" |
-  "outbox_attention" | "extra_payment_task_failed";
+  "outbox_attention" | "extra_payment_task_failed" | "extra_payment_unmatched" | "prepaid_year_mismatch" | "prepaid_tier_changed" | "prepaid_identity_changed" | "prepaid_ssn_cleared" | "prepaid_ssn_owner_changed";
 
 export const OUTBOX_ATTENTION_KEY_PREFIX = "cron:outbox:attention:";
 

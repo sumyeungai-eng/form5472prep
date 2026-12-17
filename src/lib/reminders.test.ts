@@ -1,9 +1,12 @@
 import { Prisma } from "@prisma/client";
+import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { abandonedDraftAudience, findEligibleUsers, irsFilingDate, runCampaign } from "./reminders";
 
-const { findMany, create, deleteMany, send } = vi.hoisted(() => ({
+const { findMany, create, deleteMany, send, dashboardFilings, dashboardRow } = vi.hoisted(() => ({
   findMany: vi.fn(),
+  dashboardFilings: vi.fn(),
+  dashboardRow: vi.fn(() => null),
   create: vi.fn(),
   deleteMany: vi.fn(),
   send: {
@@ -13,7 +16,24 @@ const { findMany, create, deleteMany, send } = vi.hoisted(() => ({
     september: vi.fn(),
   },
 }));
-vi.mock("@/lib/prisma", () => ({ prisma: { user: { findMany }, reminderSent: { create, deleteMany } } }));
+vi.mock("@/lib/prisma", () => ({
+  prisma: {
+    user: { findMany }, reminderSent: { create, deleteMany },
+    filing: { findMany: dashboardFilings },
+    einApplication: { findMany: async () => [] },
+    itinApplication: { findMany: async () => [] },
+    message: { groupBy: async () => [] },
+  },
+}));
+vi.mock("@/lib/session", () => ({
+  requireUser: async () => ({ id: "u1", email: "owner@example.test" }),
+  claimAccountFilings: async () => ({ userId: "u1" }),
+}));
+vi.mock("next-intl/server", () => ({
+  getTranslations: async () => Object.assign((key: string) => key, { has: () => true }),
+  getLocale: async () => "en",
+}));
+vi.mock("@/app/(app)/dashboard/DashboardRow", () => ({ DashboardRow: dashboardRow }));
 vi.mock("@/lib/email", () => ({
   sendJanuaryReminderEmail: send.january,
   sendMarchReminderEmail: send.march,
@@ -74,14 +94,17 @@ describe("findEligibleUsers", () => {
   });
 
   it.each(["january", "march", "april", "september"] as const)(
-    "excludes any partner filing, opt-outs, and prior sends from %s at the query boundary",
+    "excludes partner filings, prepaid drafts for the target year, opt-outs, and prior sends from %s at the query boundary",
     async (campaign) => {
       findMany.mockResolvedValueOnce([]);
       await findEligibleUsers(campaign, 2025);
       expect(findMany.mock.lastCall?.[0].where).toMatchObject({
         emailMarketingOptOut: false,
         reminders: { none: { campaign, year: 2025 } },
-        filings: { none: { partnerId: { not: null } } },
+        filings: { none: { OR: [
+          { partnerId: { not: null } },
+          { status: "DRAFT", prepaidPaymentRef: { not: null }, prepaidTaxYear: 2025 },
+        ] } },
       });
     },
   );
@@ -621,5 +644,40 @@ describe("abandonedDraftAudience", () => {
     expect(where.llcName).toEqual({ not: null });
     expect(where.adminHidden).toBe(false);
     expect(where.supersededAt).toBeNull();
+  });
+});
+
+describe("dashboard renewal coverage and prepaid drafts", () => {
+  const prior = {
+    id: "prior", status: "PAID", llcName: "Example LLC", taxYears: [2025],
+    tier: "standard", updatedAt: new Date("2026-11-20"), amountPaid: 14900,
+  };
+  const draft = {
+    ...prior, id: "draft", status: "DRAFT", taxYears: [],
+    prepaidTaxYear: 2026, prepaidPaymentRef: "pi_extra", prepaidAmountCents: 9900, stripePaymentId: null,
+  };
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2027-01-12T12:00:00Z"));
+    dashboardRow.mockReturnValue(null);
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it("counts the prepaid year as covered even when the edited taxYears are empty", async () => {
+    const { default: DashboardPage } = await import("@/app/(app)/dashboard/page");
+    dashboardFilings.mockResolvedValueOnce([prior, draft]);
+    expect(renderToStaticMarkup(await DashboardPage())).not.toContain('href="/start"');
+    dashboardFilings.mockResolvedValueOnce([prior, { ...draft, prepaidPaymentRef: null }]);
+    expect(renderToStaticMarkup(await DashboardPage())).toContain('href="/start"');
+  });
+
+  it("passes the finish-and-submit label and prepaid amount to the dashboard row", async () => {
+    const { default: DashboardPage } = await import("@/app/(app)/dashboard/page");
+    dashboardFilings.mockResolvedValueOnce([draft]);
+    renderToStaticMarkup(await DashboardPage());
+    expect(dashboardRow).toHaveBeenCalledWith(expect.objectContaining({
+      statusLabel: "Draft · Prepaid — finish and submit", amountPaid: 9900, canDelete: false,
+    }), expect.anything());
   });
 });

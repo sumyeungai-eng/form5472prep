@@ -2,9 +2,10 @@ import { describe, expect, it, vi } from "vitest";
 
 const deleteMany = vi.hoisted(() => vi.fn());
 const del = vi.hoisted(() => vi.fn());
+const owned = vi.hoisted(() => vi.fn(async (): Promise<Record<string, unknown>> => ({ id: "filing_1", status: "DRAFT" })));
 vi.mock("@/lib/session", async (orig) => ({
   ...(await orig<typeof import("@/lib/session")>()),
-  getOwnedFiling: async () => ({ id: "filing_1", status: "DRAFT" }),
+  getOwnedFiling: owned,
 }));
 vi.mock("next/headers", () => ({ cookies: () => ({ get: () => undefined }) }));
 vi.mock("@/lib/partner/auth", () => ({ getCurrentPartner: async () => null }));
@@ -24,7 +25,17 @@ describe("customer draft delete", () => {
     deleteMany.mockResolvedValueOnce({ count: 0 });
     const res = await DELETE(new Request("https://example.test/api/filings/filing_1"), { params: { id: "filing_1" } });
     expect(res.status).toBe(409);
-    expect(deleteMany).toHaveBeenCalledWith({ where: { id: "filing_1", status: "DRAFT" } });
+    expect(deleteMany).toHaveBeenCalledWith({ where: { id: "filing_1", status: "DRAFT", prepaidPaymentRef: null } });
     expect(del).not.toHaveBeenCalled();
   });
+});
+
+it("refuses a prepaid draft before deleting storage or rows", async () => {
+  deleteMany.mockClear();
+  owned.mockResolvedValueOnce({ id: "filing_1", status: "DRAFT", prepaidPaymentRef: "pi_extra" });
+  const res = await DELETE(new Request("https://example.test/api/filings/filing_1"), { params: { id: "filing_1" } });
+  expect(res.status).toBe(409);
+  expect(await res.json()).toEqual({ error: "This return is already paid for. Contact us if it needs to change." });
+  expect(deleteMany).not.toHaveBeenCalled();
+  expect(del).not.toHaveBeenCalled();
 });

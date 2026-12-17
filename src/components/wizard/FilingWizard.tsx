@@ -208,6 +208,9 @@ type Filing = {
   // Source attribution slug captured from ?src= on the landing page that
   // sent the visitor to /start. Used for sales-attribution reporting.
   funnelSource: string | null;
+  prepaidPaymentRef?: string | null;
+  prepaidTaxYear?: number | null;
+  prepaidAmountCents?: number | null;
   yearData: {
     taxYear: number;
     totalAssetsYearEnd: string;
@@ -582,7 +585,7 @@ export const FilingWizard = forwardRef<FilingWizardHandle, FilingWizardProps>(fu
               const res = await fetch("/api/checkout", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ filingId: filing.id, email, faxService }),
+                body: JSON.stringify({ filingId: filing.id, email, faxService, renderedPrepaidRef: filing.prepaidPaymentRef ?? null }),
               });
               if (!res.ok) {
                 const body = await res.json().catch(() => ({}));
@@ -590,7 +593,7 @@ export const FilingWizard = forwardRef<FilingWizardHandle, FilingWizardProps>(fu
                 return;
               }
               const { url } = await res.json();
-              fireMetaInitiateCheckout({
+              if (!filing.prepaidPaymentRef) fireMetaInitiateCheckout({
                 filingId: filing.id,
                 // Report the amount actually about to be charged (promo
                 // applied) so ad-platform value optimisation isn't trained on
@@ -2175,7 +2178,7 @@ export function YearsStep({
         <DeterminationFlag filingId={filing.id} sentence={determinationSentence} />
       )}
       <div className="rounded-md bg-slate-50 p-4 text-sm">
-        {!hidePrice && (
+        {!hidePrice && !filing.prepaidPaymentRef && (
           <>
             <p className="font-medium">
               {w(activeTier.label)}: {formatUsd(activeTier.priceCents)}

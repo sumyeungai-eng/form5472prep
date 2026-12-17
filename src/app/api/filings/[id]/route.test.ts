@@ -7,9 +7,14 @@ const session = vi.hoisted(() => ({
 const db = vi.hoisted(() => {
   const update = vi.fn();
   const upsert = vi.fn();
+  const userUpsert = vi.fn();
+  const enqueue = vi.fn();
   return {
     update,
     upsert,
+    userUpsert,
+    enqueue,
+    logChange: vi.fn(),
     transaction: vi.fn(
       async (fn: (tx: {
         filing: { update: typeof update };
@@ -27,6 +32,8 @@ const db = vi.hoisted(() => {
               findUnique: async () => stored,
             },
             filingYearData: { upsert },
+            user: { upsert: userUpsert },
+            outboxTask: { createMany: enqueue },
           } as Parameters<typeof fn>[0]);
         },
     ),
@@ -53,6 +60,10 @@ vi.mock("@/lib/prisma", () => ({
       upsert: db.upsert,
     },
   },
+}));
+vi.mock("@/lib/admin/mutations", async (original) => ({
+  ...await original<typeof import("@/lib/admin/mutations")>(),
+  logFilingChange: db.logChange,
 }));
 vi.mock("@/lib/storage", () => ({
   del: vi.fn(),
@@ -923,5 +934,127 @@ describe("PATCH write-time ownership", () => {
     session.getOwnedFiling.mockResolvedValue(draft);
     expect((await PATCH(request(body), params)).status).toBe(400);
     expect(db.transaction).not.toHaveBeenCalled();
+  });
+});
+
+describe("prepaid draft PATCH", () => {
+  const original = {
+    id: "prepaid1", status: "DRAFT", userId: "u1", prepaidPaymentRef: "pi_extra",
+    prepaidSourceFilingId: "source1", prepaidAt: new Date("2026-12-17"), tier: "standard", amountPaid: 0, taxYears: [2025],
+    ownerName: "Jane Owner", ownerItin: "912345678", ownerFtin: "old-ftin",
+    ownerSsnCiphertext: "encrypted", ownerSsnLast4: "5678",
+    ownerSsnSubmittedAt: new Date("2025-01-01"), ownerSsnSubmittedBy: "client",
+    ownerSsnConfirmedAt: null,
+  };
+  let saved: Record<string, unknown>;
+  const patch = (body: Record<string, unknown>) => PATCH(new Request("https://example.test/api/filings/prepaid1", {
+    method: "PATCH", body: JSON.stringify(body),
+  }), { params: { id: "prepaid1" } });
+
+  beforeEach(() => {
+    saved = { ...original };
+    session.getOwnedFiling.mockImplementation(async () => ({ ...saved }));
+    db.update.mockImplementation(async ({ data }) => ({ ...Object.assign(saved, data) }));
+    db.update.mockClear();
+    db.logChange.mockClear();
+    db.enqueue.mockClear();
+  });
+
+  it("saves years and ignores an email rebind and an express tier without requoting", async () => {
+    expect((await patch({ email: "other@example.test", tier: "express", taxYears: [2024, 2025] })).status).toBe(200);
+    expect(saved).toMatchObject({ taxYears: [2024, 2025], tier: "standard", amountPaid: 0, userId: "u1" });
+  });
+
+  it("ignores even a malformed tier change while saving other fields", async () => {
+    expect((await patch({ tier: null, llcName: "Updated LLC" })).status).toBe(200);
+    expect(saved).toMatchObject({ tier: "standard", llcName: "Updated LLC", amountPaid: 0 });
+  });
+
+  it.each([{ ownerName: "New Owner" }, { ownerItin: "923456789" }, { ownerFtin: "new-ftin" }])("clears inherited SSN when owner identity changes: %j", async (body) => {
+    expect((await patch(body)).status).toBe(200);
+    expect(saved).toMatchObject({ ...body, ownerSsnCiphertext: null, ownerSsnLast4: null, ownerSsnSubmittedAt: null, ownerSsnSubmittedBy: null });
+    expect(db.update).toHaveBeenCalledWith(expect.objectContaining({
+      data: expect.objectContaining({ ...body, ownerSsnCiphertext: null, ownerSsnLast4: null }),
+    }));
+    expect(db.logChange).toHaveBeenCalledWith(expect.objectContaining({ field: "ownerSsn", before: { ssn: "•••-••-••••" }, after: { ssn: null } }));
+    expect(db.enqueue).toHaveBeenCalledExactlyOnceWith({
+      data: [{
+        kind: "admin.alert", filingId: "prepaid1", paymentRef: "filing:prepaid1",
+        dedupeKey: "pay:filing:prepaid1:admin.alert:prepaid_ssn_cleared",
+        payload: { code: "prepaid_ssn_cleared" },
+      }],
+      skipDuplicates: true,
+    });
+    expect(db.update).toHaveBeenCalledWith(expect.objectContaining({
+      where: expect.objectContaining({ status: "DRAFT", generatedPdfKey: null, reviewApprovedPdfKey: null, signedPdfKey: null, faxedPdfKey: null }),
+      data: expect.objectContaining({ ownerSsnCiphertext: null }),
+    }));
+    const log = db.logChange.mock.calls[0][0];
+    expect(JSON.stringify({ before: log.before, after: log.after, reason: log.reason })).not.toMatch(/5678|encrypted/);
+  });
+
+  it("keeps the SSN for a normalized equivalent name or blank taxpayer ID", async () => {
+    expect((await patch({ ownerName: "  JANE   OWNER ", ownerFtin: "" })).status).toBe(200);
+    expect(saved.ownerSsnCiphertext).toBe("encrypted");
+    expect(db.logChange).not.toHaveBeenCalled();
+    expect(db.enqueue).not.toHaveBeenCalled();
+  });
+
+  it.each(["generatedPdfKey", "reviewApprovedPdfKey", "signedPdfKey", "faxedPdfKey"])(
+    "keeps inherited SSN without blocking the customer when a %s artefact exists", async (key) => {
+      saved[key] = "package.pdf";
+      expect((await patch({ ownerName: "New Owner" })).status).toBe(200);
+      expect(saved).toMatchObject({ ownerName: "New Owner", ownerSsnCiphertext: "encrypted", ownerSsnLast4: "5678" });
+      expect(db.enqueue).toHaveBeenCalledExactlyOnceWith({
+        data: [{
+          kind: "admin.alert", filingId: "prepaid1", paymentRef: "filing:prepaid1",
+          dedupeKey: expect.stringMatching(/^pay:filing:prepaid1:admin\.alert:prepaid_ssn_owner_changed:[0-9a-f-]+$/),
+          payload: { code: "prepaid_ssn_owner_changed" },
+        }],
+        skipDuplicates: true,
+      });
+      expect(db.logChange).not.toHaveBeenCalled();
+    },
+  );
+
+  it("enqueues distinct alerts for two consecutive blocked inherited-SSN owner changes", async () => {
+    saved.generatedPdfKey = "package.pdf";
+    expect((await patch({ ownerName: "New Owner" })).status).toBe(200);
+    expect((await patch({ ownerName: "Another Owner" })).status).toBe(200);
+    expect(saved).toMatchObject({ ownerName: "Another Owner", ownerSsnCiphertext: "encrypted" });
+    expect(db.enqueue).toHaveBeenCalledTimes(2);
+    const alerts = db.enqueue.mock.calls.map(([args]) => args.data[0]);
+    expect(new Set(alerts.map((alert) => alert.dedupeKey)).size).toBe(2);
+    for (const alert of alerts) {
+      expect(alert).toEqual({
+        kind: "admin.alert", filingId: "prepaid1", paymentRef: "filing:prepaid1",
+        dedupeKey: expect.stringMatching(/^pay:filing:prepaid1:admin\.alert:prepaid_ssn_owner_changed:[0-9a-f-]+$/),
+        payload: { code: "prepaid_ssn_owner_changed" },
+      });
+    }
+  });
+
+  it("preserves an SSN entered after the prepaid payment", async () => {
+    const submittedAt = new Date("2026-12-18");
+    saved.ownerSsnSubmittedAt = submittedAt;
+    expect((await patch({ ownerName: "New Owner" })).status).toBe(200);
+    expect(saved).toMatchObject({ ownerName: "New Owner", ownerSsnCiphertext: "encrypted", ownerSsnSubmittedAt: submittedAt });
+    expect(db.logChange).not.toHaveBeenCalled();
+  });
+
+  it("keeps a revoked draft bound to its original account while saving other fields", async () => {
+    saved = { ...original, prepaidPaymentRef: null };
+    expect((await patch({ email: "other@example.test", llcName: "Updated LLC" })).status).toBe(200);
+    expect(saved).toMatchObject({ userId: "u1", llcName: "Updated LLC" });
+  });
+
+  it("rebinds an ordinary draft and persists other intake data in the same statement", async () => {
+    saved = { ...original, prepaidPaymentRef: null, prepaidSourceFilingId: null };
+    db.userUpsert.mockResolvedValueOnce({ id: "u2" });
+    expect((await patch({ email: "other@example.test", reviewEmail: "other@example.test", llcName: "Changed LLC" })).status).toBe(200);
+    expect(saved).toMatchObject({ userId: "u2", llcName: "Changed LLC" });
+    const rebinding = db.update.mock.calls.filter(([args]) => args.data.userId === "u2");
+    expect(rebinding).toHaveLength(1);
+    expect(JSON.stringify(rebinding[0][0].data.validationIssuesJson)).toContain("other@example.test");
   });
 });

@@ -66,6 +66,7 @@ async function notifyAdmin(filingId: string, replaced: boolean): Promise<void> {
         filingId,
         field: OWNER_SSN_CHANGE_FIELD,
         source: "customer",
+        afterJson: { path: ["submittedBy"], equals: "client" },
         changedAt: { gte: new Date(Date.now() - ADMIN_EMAIL_THROTTLE_MS) },
       },
     });

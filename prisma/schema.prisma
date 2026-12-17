@@ -136,6 +136,12 @@ model Filing {
   // admin status->PAID; linked returns copy the root's). Set once, only when
   // null — src/lib/paidAt.ts. Drives the admin review-queue due chip.
   paidAt          DateTime?
+  prepaidPaymentRef String? @unique
+  prepaidAmountCents Int?
+  prepaidTaxYear Int?
+  prepaidLivemode Boolean?
+  prepaidAt DateTime?
+  prepaidSourceFilingId String?
 
   // Entity info
   llcName             String?
@@ -183,6 +189,8 @@ model Filing {
   ownerSsnLast4            String?
   ownerSsnSubmittedAt      DateTime?
   ownerSsnSubmittedBy      String?
+  ownerSsnConfirmedAt      DateTime?
+  ownerSsnConfirmedBy      String?
   ownerSsnRequestedAt      DateTime?
   // Wave 3 questionnaire (docs/TASK-5472-generator-fixes.md, amendments sec. 10). All nullable:
   // orders created before these questions existed keep null, and the reviewer is told what is unanswered.

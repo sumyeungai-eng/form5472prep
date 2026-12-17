@@ -307,7 +307,7 @@ export async function sendEmail({ to, subject: rawSubject, html, text, replyTo, 
       headers: {
         Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
-        ...(log?.kind === "admin_extra_payment" && idempotencyKey
+        ...((log?.kind === "admin_extra_payment" || log?.kind === "extra_payment.prefill_draft") && idempotencyKey
           ? { "Idempotency-Key": idempotencyKey }
           : {}),
       },
@@ -540,6 +540,34 @@ export async function sendMagicLinkEmail(
   });
 }
 
+export async function sendPrepaidDraftEmail(args: {
+  email: string;
+  userId: string;
+  filingId: string;
+  llcName: string | null;
+  taxYear: number;
+  amountCents: number;
+  link: string;
+  brand?: EmailBrand;
+  idempotencyKey: string;
+  signal: AbortSignal;
+}) {
+  const subject = `Your ${args.taxYear} Form 5472 return is ready to finish`;
+  const body = `We've received your ${formatUsd(args.amountCents)} payment for ${args.llcName || "your LLC"}. Your LLC and owner details are already filled in. You only need to complete the details for tax year ${args.taxYear}.`;
+  return sendEmail({
+    to: args.email, subject, signal: args.signal,
+    fromName: args.brand?.name, replyTo: args.brand?.replyTo,
+    expectedRecipient: { userId: args.userId, partnerId: null, checkSavedEmail: true },
+    log: { kind: "extra_payment.prefill_draft", filingId: args.filingId, idempotencyKey: args.idempotencyKey },
+    text: customerText("there", `${body}\n\nFinish your return: ${args.link}`, undefined, args.brand),
+    html: customerShell({
+      heading: subject, salutation: "there",
+      bodyHtml: `<p style="margin:0 0 24px;color:${EMAIL_STYLES.subtle};line-height:1.6;font-size:15px;">${escapeHtml(body)}</p>`,
+      cta: { label: "Finish your return", url: args.link }, brand: args.brand,
+    }),
+  });
+}
+
 // ---------- 1b. Partner login link ----------
 
 export async function sendPartnerLoginEmail(email: string, link: string, partnerName: string) {
@@ -616,6 +644,7 @@ type OrderConfirmationArgs = FilingMailDelivery & {
   taxYears: number[];
   tier: Tier;
   amountPaidCents: number; // total paid (may or may not include fax fee)
+  prepaid?: boolean;
   currency?: string;
   faxService: boolean; // true = we fax it; false = customer self-faxes
   portalLink: string;
@@ -763,6 +792,12 @@ export async function sendOrderConfirmationEmail(args: OrderConfirmationArgs) {
     ? `<tr><td style="padding:4px 0;color:${EMAIL_STYLES.muted};">${adjustmentLabel}</td><td align="right" style="padding:4px 0;">${formatUsd(adjustmentCents)}</td></tr>`
     : "";
 
+  const receiptItemsHtml = args.prepaid
+    ? `<tr><td style="padding:4px 0;color:${EMAIL_STYLES.muted};">Additional tax year (prepaid)</td><td align="right" style="padding:4px 0;">${paidAmount}</td></tr>`
+    : `<tr><td style="padding:4px 0;color:${EMAIL_STYLES.muted};">${t("orderConfirmation.bodyHtml5")}</td><td align="right" style="padding:4px 0;">${escapeHtml(tierLabel)} — ${tierPrice}</td></tr>
+          ${faxFeeRowHtml}
+          ${multiYearRowHtml}${adjustmentRowHtml}`;
+
   const step3Html = `<li style="margin-bottom:6px;">${t("orderConfirmation.body2")}</li>`;
   const step3Text = t("orderConfirmation.body");
 
@@ -786,9 +821,7 @@ export async function sendOrderConfirmationEmail(args: OrderConfirmationArgs) {
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;color:${EMAIL_STYLES.ink};">
           <tr><td style="padding:4px 0;color:${EMAIL_STYLES.muted};">LLC</td><td align="right" style="padding:4px 0;">${escapeHtml(llcLine)}</td></tr>
           <tr><td style="padding:4px 0;color:${EMAIL_STYLES.muted};">${t("orderConfirmation.bodyHtml4", { v14: taxYears.length > 1 ? t("shared.pluralSuffix") : "" })}</td><td align="right" style="padding:4px 0;">${escapeHtml(yearsLabel)}</td></tr>
-          <tr><td style="padding:4px 0;color:${EMAIL_STYLES.muted};">${t("orderConfirmation.bodyHtml5")}</td><td align="right" style="padding:4px 0;">${escapeHtml(tierLabel)} — ${tierPrice}</td></tr>
-          ${faxFeeRowHtml}
-          ${multiYearRowHtml}${adjustmentRowHtml}
+          ${receiptItemsHtml}
           <tr><td style="padding:10px 0 4px;border-top:1px solid ${EMAIL_STYLES.border};font-weight:600;">${t("orderConfirmation.bodyHtml6")}</td><td align="right" style="padding:10px 0 4px;border-top:1px solid ${EMAIL_STYLES.border};font-weight:600;">${paidAmount}</td></tr>
         </table>
       </td></tr>
@@ -813,6 +846,13 @@ export async function sendOrderConfirmationEmail(args: OrderConfirmationArgs) {
     ? t("orderConfirmation.multiYearTextLine", { v0: extraYears, v1: extraYears === 1 ? "" : t("shared.pluralSuffix"), v2: formatUsd(addOnCents) })
     : "";
 
+
+  const receiptItemsText = args.prepaid
+    ? `Additional tax year (prepaid): ${paidAmount}\n`
+    : t("orderConfirmation.text3", { v0: tierLabel, v1: tierPrice }) +
+      faxFeeTextLine +
+      multiYearTextLine +
+      (adjustmentCents !== 0 ? `${adjustmentLabel}: ${formatUsd(adjustmentCents)}\n` : "");
 
   const nextStepsText = hasPdf
     ? t("orderConfirmation.nextStepsText4") +
@@ -861,10 +901,7 @@ export async function sendOrderConfirmationEmail(args: OrderConfirmationArgs) {
       t("orderConfirmation.text6") +
       t("orderConfirmation.text5", { v0: llcLine }) +
       t("orderConfirmation.text4", { v0: yearsLabel }) +
-      t("orderConfirmation.text3", { v0: tierLabel, v1: tierPrice }) +
-      faxFeeTextLine +
-      multiYearTextLine +
-      (adjustmentCents !== 0 ? `${adjustmentLabel}: ${formatUsd(adjustmentCents)}\n` : "") +
+      receiptItemsText +
       t("orderConfirmation.text2", { v0: paidAmount }) +
       "\n" +
       nextStepsText + "\n" +

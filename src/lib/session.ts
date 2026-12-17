@@ -171,6 +171,8 @@ export const STAFF_ONLY_FILING_FIELDS = [
   // Who added the owner's SSN: "client", or an admin id / the shared-login
   // label (SSN capture, 2026-10-15).
   "ownerSsnSubmittedBy",
+  "ownerSsnConfirmedAt",
+  "ownerSsnConfirmedBy",
 ] as const;
 
 // Columns that never leave the server for ANY client — customer, partner or
@@ -446,15 +448,27 @@ export async function bindFilingToEmail(filingId: string, email: string, inviteS
   const scope = requestScope(currentUser?.id ?? null, getSessionId());
   if (partner) scope.push({ partnerId: partner.id });
 
+  const inviteExpiry = inviteScope ? inviteCookieExpiry(filingId, inviteScope) : null;
+  if (inviteExpiry) scope.push({ id: filingId, inviteExpiresAt: inviteExpiry });
+  const prepaid = await prisma.filing.findFirst({
+    where: { id: filingId, OR: scope, AND: [{ OR: [
+      { prepaidPaymentRef: { not: null } }, { prepaidSourceFilingId: { not: null } },
+    ] }] },
+    include: { user: true },
+  });
+  // Save-for-later sends the link to the returned user, so always return the
+  // existing account for a prepaid filing regardless of the typed email.
+  if (prepaid?.prepaidPaymentRef || prepaid?.prepaidSourceFilingId) {
+    if (!prepaid.user) throw new FilingAccessLostError(filingId);
+    return prepaid.user;
+  }
   const user = await prisma.user.upsert({
     where: { email: normalized },
     update: {},
     create: { email: normalized },
   });
-  const inviteExpiry = inviteScope ? inviteCookieExpiry(filingId, inviteScope) : null;
-  if (inviteExpiry) scope.push({ id: filingId, inviteExpiresAt: inviteExpiry });
   const { count } = await prisma.filing.updateMany({
-    where: { id: filingId, OR: scope },
+    where: { id: filingId, OR: scope, prepaidPaymentRef: null, prepaidSourceFilingId: null },
     data: { userId: user.id },
   });
   if (count === 0) throw new FilingAccessLostError(filingId);

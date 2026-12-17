@@ -124,6 +124,7 @@ export async function POST(req: Request) {
     const draftWhere: Prisma.FilingWhereInput = {
       id: filing.id,
       status: FilingStatus.DRAFT,
+      prepaidPaymentRef: null,
       taxYears: { isEmpty: true },
       partnerId: null,
       AND: [

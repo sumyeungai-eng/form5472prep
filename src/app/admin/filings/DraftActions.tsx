@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 type Props = {
   filingId: string;
   hidden: boolean;
+  prepaid?: boolean;
   /** Whether the draft captured a customer email — nothing to remind without one. */
   hasEmail: boolean;
   /** ISO timestamp of the last "finish your filing" nudge (cron or manual), if any. */
@@ -17,7 +18,7 @@ type Props = {
  * standard "pick up where you left off" email, or archive/destroy the row. Only
  * ever rendered for DRAFT rows — the API re-checks that guard server-side.
  */
-export function DraftActions({ filingId, hidden, hasEmail, remindedAt }: Props) {
+export function DraftActions({ filingId, hidden, hasEmail, remindedAt, prepaid = false }: Props) {
   const router = useRouter();
   const [refreshing, startTransition] = useTransition();
   const [busy, setBusy] = useState(false);
@@ -71,7 +72,7 @@ export function DraftActions({ filingId, hidden, hasEmail, remindedAt }: Props) 
     <div className="flex flex-col items-end gap-1">
       <div className="flex items-center justify-end gap-3">
         {/* The productive action first — Hide/Delete are cleanup. */}
-        {justSent ? (
+        {prepaid ? null : justSent ? (
           <span className="text-xs text-slate-400">Reminded just now</span>
         ) : remindedAt ? (
           // Already nudged: state the fact instead of offering a fresh-looking
@@ -118,14 +119,14 @@ export function DraftActions({ filingId, hidden, hasEmail, remindedAt }: Props) 
             >
               Hide
             </button>
-            <button
+            {!prepaid && <button
               type="button"
               onClick={onDelete}
               disabled={disabled}
               className="text-xs text-red-600 hover:text-red-700 disabled:opacity-50"
             >
               Delete
-            </button>
+            </button>}
           </>
         )}
       </div>

@@ -1,4 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { readFileSync } from "node:fs";
+import { DraftActions } from "@/app/admin/filings/DraftActions";
+import { AdminActions, ClearInheritedSsnButton, ConfirmInheritedSsnButton } from "@/app/admin/filings/[id]/AdminActions";
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 
 // The web admin route hands every workflow action a blanket
 // { force: true, reason: "legacy admin override" } for its legacy gates. These
@@ -32,15 +38,16 @@ vi.mock("@/lib/admin/filingActions", () => ({
   FilingActionError: actions.FilingActionError,
   runFilingAction: actions.runFilingAction,
   // Same list as WEB_ADMIN_ONLY_FILING_ACTIONS (pinned in filingActions.test.ts).
-  isWebAdminOnlyFilingAction: (action: string) => ["setOwnerSsn", "revealOwnerSsn"].includes(action),
+  isWebAdminOnlyFilingAction: (action: string) => ["setOwnerSsn", "revealOwnerSsn", "revokePrepaid", "clearInheritedSsn", "confirmInheritedSsn"].includes(action),
 }));
-const db = vi.hoisted(() => ({ findUnique: vi.fn(), updateMany: vi.fn(), deleteMany: vi.fn(), transaction: vi.fn() }));
-vi.mock("@/lib/prisma", () => ({ prisma: { filing: db, $transaction: db.transaction } }));
+const db = vi.hoisted(() => ({ findUnique: vi.fn(), findMany: vi.fn(), queryRaw: vi.fn(), updateMany: vi.fn(), deleteMany: vi.fn(), transaction: vi.fn() }));
+vi.mock("@/lib/prisma", () => ({ prisma: { filing: db, $queryRaw: db.queryRaw, $transaction: db.transaction } }));
 vi.mock("@/lib/email", () => ({ sendAbandonedDraftReminderEmail: vi.fn() }));
 vi.mock("@/lib/magicLink", () => ({ makeMagicLink: () => "https://x.test/magic" }));
 vi.mock("@/lib/unsubscribeToken", () => ({ makeUnsubscribeLink: () => "https://x.test/unsub" }));
 
 import { POST } from "./route";
+import { sendAbandonedDraftReminderEmail } from "@/lib/email";
 
 const post = (body: unknown) =>
   POST(new Request("http://localhost/api/admin/filings/filing_1", { method: "POST", body: JSON.stringify(body) }), {
@@ -62,11 +69,73 @@ describe("POST /api/admin/filings/[id] draft actions", () => {
     });
   });
 
+  it.each(["deleteDraft", "sendDraftReminder"])("refuses %s for prepaid drafts", async (action) => {
+    db.findUnique.mockResolvedValueOnce({ id: "filing_1", status: "DRAFT", prepaidPaymentRef: "pi_extra", userId: "u1", user: { email: "buyer@example.test" } });
+    db.deleteMany.mockClear();
+    const res = await post({ action });
+    expect(res.status).toBe(409);
+    expect(await res.json()).toEqual({ error: "This return is already paid for. Contact us if it needs to change." });
+    expect(db.deleteMany).not.toHaveBeenCalled();
+    expect(sendAbandonedDraftReminderEmail).not.toHaveBeenCalled();
+  });
+
   it("fences draft deletion on the current draft status", async () => {
     db.transaction.mockImplementationOnce((run) => run({ filing: db }));
     db.deleteMany.mockResolvedValueOnce({ count: 0 });
     expect((await post({ action: "deleteDraft" })).status).toBe(409);
-    expect(db.deleteMany).toHaveBeenCalledWith({ where: { id: "filing_1", status: "DRAFT" } });
+    expect(db.deleteMany).toHaveBeenCalledWith({ where: { id: "filing_1", status: "DRAFT", prepaidPaymentRef: null } });
+  });
+
+  it("hides prepaid delete and reminder controls, keeping ordinary draft controls", () => {
+    const props = { filingId: "draft", hidden: false, hasEmail: true, remindedAt: null };
+    const prepaid = renderToStaticMarkup(createElement(DraftActions, { ...props, prepaid: true }));
+    expect(prepaid).toContain("Hide");
+    expect(prepaid).not.toContain("Delete");
+    expect(prepaid).not.toContain("Send reminder");
+    const ordinary = renderToStaticMarkup(createElement(DraftActions, props));
+    expect(ordinary).toContain("Delete");
+    expect(ordinary).toContain("Send reminder");
+  });
+
+  it("includes prepaid unsubmitted drafts in paid-only list and displays their prepaid amount", () => {
+    const list = readFileSync(new URL("../../../../admin/filings/page.tsx", import.meta.url), "utf8");
+    expect(list).toMatch(/if \(paidOnly\) \{[\s\S]*?OR: \[[\s\S]*?\{ status: "DRAFT", prepaidPaymentRef: \{ not: null \}, stripePaymentId: null \}/);
+    expect(list).toContain("Prepaid {formatUsd(f.prepaidAmountCents ?? 0)} (unsubmitted)");
+    const detail = readFileSync(new URL("../../../../admin/filings/[id]/page.tsx", import.meta.url), "utf8");
+    expect(detail).toContain("formatUsd(filing.prepaidAmountCents ?? 0)");
+  });
+
+  it("excludes prepaid drafts from both recovery views", () => {
+    const list = readFileSync(new URL("../../../../admin/filings/page.tsx", import.meta.url), "utf8");
+    expect(list).toContain("if (readyOnly) whereParts.push({ prepaidPaymentRef: null })");
+    expect(list).toContain("filings.filter((f) => f.prepaidPaymentRef == null && draftIssues.get(f.id)?.length === 0)");
+    expect(list).toMatch(/status: "DRAFT",\s*prepaidPaymentRef: null,\s*userId: \{ not: null \},\s*adminHidden: false,\s*supersededAt: null,\s*updatedAt: \{ gte: since \}/);
+  });
+
+  it("sends the displayed status with both web status writes and hides SSN clearing outside ungenerated drafts", () => {
+    const actions = readFileSync(new URL("../../../../admin/filings/[id]/AdminActions.tsx", import.meta.url), "utf8");
+    expect(actions).toContain('action: "setStatus", status: "PAID", expectedStatus: currentStatus, expectedPrepaidRef');
+    expect(actions).toContain('action: "setStatus", status, expectedStatus: currentStatus, expectedPrepaidRef');
+    const page = readFileSync(new URL("../../../../admin/filings/[id]/page.tsx", import.meta.url), "utf8");
+    expect(page).toContain('filing.status === "DRAFT" && !filing.generatedPdfKey && !filing.reviewApprovedPdfKey && !filing.signedPdfKey && !filing.faxedPdfKey && hasInheritedSsn(filing) && <ClearInheritedSsnButton');
+    expect(page).toContain('{filing.status !== "DRAFT" && hasInheritedSsn(filing) && <ConfirmInheritedSsnButton');
+  });
+
+  it("offers mark paid and revoke prepaid only for unsubmitted prepaid drafts", () => {
+    const props = {
+      filingId: "draft", currentStatus: "DRAFT", userEmail: "buyer@example.test",
+      hasFaxService: true, hasSignedPdf: false, hasGeneratedPdf: false, hasCustomerSignature: false,
+      hasFaxedPdf: false, hasFaxReceipt: false, canResendFaxConfirmation: false, preflightStatus: null,
+      preflightOverrideBy: null, reviewApprovedAt: null, reviewApprovedBy: null, faxedAt: null,
+    };
+    const prepaid = renderToStaticMarkup(createElement(AdminActions, { ...props, unsubmittedPrepaid: true }));
+    expect(prepaid).toContain("Mark paid");
+    expect(prepaid).toContain("Revoke prepaid");
+    expect(prepaid).toContain("Resend magic link");
+    expect(renderToStaticMarkup(createElement(ClearInheritedSsnButton, { filingId: "draft" }))).toContain("Clear inherited SSN");
+    expect(renderToStaticMarkup(createElement(ConfirmInheritedSsnButton, { filingId: "draft" }))).toContain("Confirm inherited SSN");
+    expect(prepaid).not.toContain("Regenerate PDF");
+    expect(renderToStaticMarkup(createElement(AdminActions, props))).not.toContain("Revoke prepaid");
   });
 });
 
@@ -137,7 +206,7 @@ describe("POST /api/admin/filings/[id] — SSN actions are admin-website only (S
     auth.isAdmin.mockResolvedValue(true);
   });
 
-  it.each(["revealOwnerSsn", "setOwnerSsn"])("refuses %s for a device (iOS) bearer token", async (action) => {
+  it.each(["revealOwnerSsn", "setOwnerSsn", "revokePrepaid", "clearInheritedSsn", "confirmInheritedSsn"])("refuses %s for a device (iOS) bearer token", async (action) => {
     auth.getAdminPrincipal.mockResolvedValue({ adminId: "admin_1", email: "a@x.test", via: "bearer" });
     const res = await post({ action, ssn: "123-45-6789", confirm: "123-45-6789" });
     expect(res.status).toBe(403);
@@ -154,6 +223,16 @@ describe("POST /api/admin/filings/[id] — SSN actions are admin-website only (S
     expect(actions.runFilingAction.mock.calls.at(-1)?.[1]).toBe("revealOwnerSsn");
   });
 
+  it("allows SSN confirmation from the admin website and passes the reason and admin identity", async () => {
+    auth.getAdminPrincipal.mockResolvedValue({ adminId: "admin_1", email: "a@x.test", via: "cookie" });
+    actions.runFilingAction.mockResolvedValue({ ok: true });
+    const body = { action: "confirmInheritedSsn", reason: "Verified with client" };
+    const res = await post(body);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("cache-control")).toBe("no-store");
+    expect(actions.runFilingAction).toHaveBeenCalledWith("filing_1", body.action, body, expect.objectContaining({ adminId: "admin_1", approver: "admin_1" }));
+  });
+
   it("serves Reveal to the shared password login too, attributed to the team", async () => {
     auth.getAdminPrincipal.mockResolvedValue(null);
     const res = await post({ action: "revealOwnerSsn" });
@@ -167,4 +246,24 @@ describe("POST /api/admin/filings/[id] — SSN actions are admin-website only (S
     const res = await post({ action: "requestOwnerSsn" });
     expect(res.status).toBe(200);
   });
+});
+
+it("admin filings search matches an exact prepaid payment reference at the query boundary", async () => {
+  const { default: AdminFilingsPage } = await import("@/app/admin/filings/page");
+  const stop = new Error("query boundary");
+  db.findMany.mockRejectedValueOnce(stop);
+  await expect(AdminFilingsPage({ searchParams: { q: " pi_extra " } })).rejects.toThrow(stop);
+  expect(db.findMany).toHaveBeenCalledWith(expect.objectContaining({
+    where: { AND: expect.arrayContaining([{ OR: expect.arrayContaining([{ prepaidPaymentRef: { equals: "pi_extra" } }]) }]) },
+  }));
+});
+
+it("resolves an exact prepaid payment reference to the filing ID for review queue search", async () => {
+  const { default: AdminFilingsPage } = await import("@/app/admin/filings/page");
+  db.findUnique.mockResolvedValueOnce({ id: "filing_1" });
+  const stop = new Error("queue boundary");
+  db.queryRaw.mockRejectedValueOnce(stop);
+  await expect(AdminFilingsPage({ searchParams: { q: "pi_extra", queue: "1" } })).rejects.toThrow(stop);
+  expect(db.findUnique).toHaveBeenCalledWith({ where: { prepaidPaymentRef: "pi_extra" }, select: { id: true } });
+  expect(db.queryRaw.mock.lastCall?.[0].values).toContain("filing_1");
 });

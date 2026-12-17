@@ -1,5 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { POST } from "./route";
+import { renderToStaticMarkup } from "react-dom/server";
+import AdditionalYearThanksPage from "@/app/(marketing)/pay/additional-year/thanks/page";
+
 
 const mocks = vi.hoisted(() => ({ create: vi.fn(), rateLimit: vi.fn() }));
 vi.mock("@/lib/stripe", () => ({ stripe: () => ({ checkout: { sessions: { create: mocks.create } } }) }));
@@ -9,7 +12,7 @@ vi.mock("@/lib/rateLimit", async (original) => ({
   rateLimit: mocks.rateLimit,
 }));
 
-const input = { email: " buyer@example.com ", llcName: " Example LLC ", orderRef: "Order #12 / 2025" };
+const input = { email: " buyer@example.com ", llcName: " Example LLC ", orderRef: "Order #12 / 2025", purpose: "extra_year", taxYear: 2025 };
 const checkoutUrl = "https://checkout.stripe.com/c/pay/cs_test";
 const request = (body: unknown = input) => new Request("https://example.test/api/pay/additional-year", {
   method: "POST",
@@ -46,21 +49,52 @@ describe("additional year Checkout", () => {
       }],
       customer_email: "buyer@example.com",
       metadata: {
-        kind: "extra_payment", product: "additional_year_or_amendment", llcName: "Example LLC", orderRef: input.orderRef,
+        kind: "extra_payment", product: "additional_year_or_amendment", llcName: "Example LLC", orderRef: input.orderRef, purpose: "extra_year", taxYear: "2025",
       },
-      success_url: "https://example.test/pay/additional-year/thanks",
+      success_url: "https://example.test/pay/additional-year/thanks?for=year",
       cancel_url: "https://example.test/pay/additional-year",
     }, undefined);
   });
 
+  it("recalculates the tax year bound after UTC New Year without reloading the module", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      vi.setSystemTime(new Date("2026-12-31T23:59:59Z"));
+      expect((await POST(request({ ...input, taxYear: 2027 }))).status).toBe(400);
+      vi.setSystemTime(new Date("2027-01-01T00:00:00Z"));
+      expect((await POST(request({ ...input, taxYear: 2027 }))).status).toBe(200);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("accepts an omitted order reference", async () => {
-    expect((await POST(request({ email: input.email, llcName: input.llcName }))).status).toBe(200);
+    expect((await POST(request({ email: input.email, llcName: input.llcName, purpose: "amendment" }))).status).toBe(200);
     expect(mocks.create).toHaveBeenCalledWith(expect.objectContaining({
-      metadata: expect.objectContaining({ orderRef: "" }),
+      metadata: expect.objectContaining({ orderRef: "", purpose: "amendment" }),
+      success_url: "https://example.test/pay/additional-year/thanks?for=amendment",
     }), undefined);
+    expect(mocks.create.mock.calls[0][0].metadata).not.toHaveProperty("taxYear");
+  });
+
+  it("only mentions a potentially pre-filled return on the extra-year thanks page", () => {
+    const year = renderToStaticMarkup(AdditionalYearThanksPage({ searchParams: { for: "year" } }));
+    const amendment = renderToStaticMarkup(AdditionalYearThanksPage({ searchParams: { for: "amendment" } }));
+    const unknown = renderToStaticMarkup(AdditionalYearThanksPage({ searchParams: {} }));
+    expect(year).toContain("pre-filled return");
+    expect(amendment).toContain("Our team will be in touch about your amended return.");
+    expect(amendment).not.toContain("pre-filled return");
+    expect(unknown).not.toContain("pre-filled return");
   });
 
   it.each([
+    ["missing purpose", { purpose: undefined }],
+    ["invalid purpose", { purpose: "other" }],
+    ["missing tax year", { taxYear: undefined }],
+    ["year before 2018", { taxYear: 2017 }],
+    ["future tax year", { taxYear: new Date().getUTCFullYear() + 1 }],
+    ["fractional tax year", { taxYear: 2025.5 }],
+    ["string tax year", { taxYear: "2025" }],
     ["invalid email", { email: "buyer@localhost" }],
     ["blank LLC name", { llcName: "   " }],
     ["overlong LLC name", { llcName: "a".repeat(121) }],

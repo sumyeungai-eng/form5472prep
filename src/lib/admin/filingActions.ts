@@ -4,6 +4,7 @@ import { isPdfEncodable, PDF_TEXT_MESSAGE } from "@/lib/pdfText";
 import { Prisma, type FilingStatus } from "@prisma/client";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { CLEARED_INHERITED_SSN, clearInheritedSsnOnOwnerChange, hasInheritedSsn, INHERITED_SSN_OWNER_FIELDS, logInheritedSsnClear, NO_PACKAGE_ARTIFACTS } from "@/lib/extraPayment/prefillDraft";
 import { resolveTier } from "@/lib/pricing";
 import { makeMagicLink } from "@/lib/magicLink";
 import {
@@ -79,6 +80,9 @@ import {
 
 export type FilingActionName =
   | "setStatus"
+  | "revokePrepaid"
+  | "clearInheritedSsn"
+  | "confirmInheritedSsn"
   | "resendOrderConfirmation"
   | "resendMagicLink"
   | "sendSignReminder"
@@ -136,12 +140,13 @@ export const FILING_ACTION_NAMES = [
   "requestOwnerSsn",
 ] as const satisfies readonly FilingActionName[];
 
-// Admin-WEBSITE-only actions. They carry (setOwnerSsn) or return
-// (revealOwnerSsn) the plaintext SSN, so they are deliberately NOT in
-// FILING_ACTION_NAMES — the admin v1 (iOS) API allow-list, whose idempotency
-// store persists results — and the web route refuses them for bearer-token
-// (device) callers. Spec S3: the v1 API only ever sees the SSN masked.
+// Website-only payment revocation and SSN tools are deliberately excluded
+// from the admin v1 (iOS) allow-list. The web route also refuses these actions
+// for device bearer tokens. The v1 API only ever sees the SSN masked.
 export const WEB_ADMIN_ONLY_FILING_ACTIONS = [
+  "revokePrepaid",
+  "clearInheritedSsn",
+  "confirmInheritedSsn",
   "setOwnerSsn",
   "revealOwnerSsn",
 ] as const satisfies readonly FilingActionName[];
@@ -314,6 +319,9 @@ const payloadSchema = z.object({}).catchall(z.unknown());
 const filingSelect = {
   id: true,
   status: true,
+  prepaidPaymentRef: true,
+  prepaidSourceFilingId: true,
+  stripePaymentId: true,
   tier: true,
   amountPaid: true,
   llcName: true,
@@ -1332,12 +1340,30 @@ export async function runFilingAction(
   }
   const body = parsedPayload.data;
 
+  if ((action === "revokePrepaid" || action === "clearInheritedSsn" || action === "confirmInheritedSsn") &&
+      typeof body.reason === "string") {
+    const normalizedReason = body.reason.normalize("NFKC")
+      .replace(new RegExp("\\p{Cf}", "gu"), "")
+      .replace(new RegExp("[\\p{Pd}\\u2212\\u2044\\u2215\\uFF0F/._,]", "gu"), "-");
+    if (new RegExp("\\p{Nd}{3}[-\\s]*\\p{Nd}{2}[-\\s]*\\p{Nd}{4}|\\p{Nd}{9,}", "u").test(normalizedReason)) {
+      throw new FilingActionError(400, "ssn_in_reason", "Please don't include an SSN in the reason.");
+    }
+  }
+
   const filing = await prisma.filing.findUnique({
     where: { id: filingId },
     select: filingSelect,
   });
   if (!filing) {
     throw new FilingActionError(404, "not_found", "filing not found");
+  }
+
+  const unsubmittedPrepaid = filing.status === "DRAFT" && filing.prepaidPaymentRef != null && filing.stripePaymentId == null;
+  if (unsubmittedPrepaid && [
+    "regeneratePdf", "resendOrderConfirmation", "retryFax", "approveForSignature",
+    "uploadReviewedPdf", "uploadSignedPdf",
+  ].includes(action)) {
+    throw new FilingActionError(409, "prepaid_unsubmitted", "Submit or mark paid first");
   }
 
   switch (action) {
@@ -1347,15 +1373,61 @@ export async function runFilingAction(
         throw new FilingActionError(400, "invalid_status", "invalid status");
       }
       const nextStatus = next as FilingStatus;
+      const expectedStatus = body.expectedStatus;
+      const hasExpectedStatus = Object.hasOwn(body, "expectedStatus");
+      const expectedPrepaidRef = body.expectedPrepaidRef;
+      const hasExpectedRef = Object.hasOwn(body, "expectedPrepaidRef");
+      const stalePrepaid = hasExpectedRef && expectedPrepaidRef !== (filing.prepaidPaymentRef ?? null);
+      const progression: FilingStatus[] = ["DRAFT", "PAID", "PDF_GENERATED", "SIGNATURE_PENDING", "SIGNED_UPLOADED", "FAXED", "CONFIRMED"];
+      // FAILED is a recoverable side state; the normal progression cannot rewind.
+      const backwards = (nextStatus === "DRAFT" && filing.status !== "DRAFT") ||
+        (progression.includes(nextStatus) && progression.indexOf(nextStatus) < progression.indexOf(filing.status));
+      const isPrepaid = filing.prepaidPaymentRef != null || expectedPrepaidRef != null;
+      if ((hasExpectedStatus && expectedStatus !== filing.status) || stalePrepaid || (isPrepaid && backwards)) {
+        throw new FilingActionError(409, "filing_state_changed", "This order changed — reload");
+      }
+      if (unsubmittedPrepaid) {
+        if (nextStatus !== "PAID") {
+          throw new FilingActionError(409, "prepaid_unsubmitted", "Use Revoke prepaid first.");
+        }
+        const started = performance.now();
+        const { recordPrepaidFilingPayment } = await import("@/lib/outbox/record");
+        const result = await recordPrepaidFilingPayment(filing.id, {
+          adminId: ctx.adminId, reason: ctx.reason, expectedPrepaidRef: filing.prepaidPaymentRef!,
+          ...(hasExpectedStatus ? { expectedStatus: filing.status } : {}),
+        });
+        if (!result.paymentRef) {
+          throw new FilingActionError(409, "filing_state_changed", "This order changed — reload");
+        }
+        const { paymentRef } = result;
+        await import("@/lib/outbox/drain").then(({ drainPaymentOutbox }) =>
+          drainPaymentOutbox(paymentRef, started),
+        ).catch(() => {
+          console.error("[admin prepaid] Outbox drain failed", { filingId, paymentRef: result.paymentRef });
+        });
+        return { ok: true };
+      }
+      if (nextStatus === "PAID" && expectedPrepaidRef !== undefined &&
+          filing.prepaidPaymentRef && filing.status === "PAID") {
+        // Already claimed; never overwrite a later status from a stale button.
+        return { ok: true };
+      }
       if (!isLegalTransition(filing.status, nextStatus) && !isValidForceOverride(ctx)) {
         throw new TransitionError(filing.status, nextStatus);
       }
-      // Cast to satisfy Prisma's enum type. We validated against the same set.
-      await prisma.filing.update({
-        where: { id: filing.id },
-        data: { status: nextStatus },
-        select: { id: true },
-      });
+      if (hasExpectedRef || hasExpectedStatus) {
+        const updated = await prisma.filing.updateMany({
+          where: { id: filing.id, status: filing.status, prepaidPaymentRef: filing.prepaidPaymentRef ?? null },
+          data: { status: nextStatus },
+        });
+        if (!updated.count) throw new FilingActionError(409, "filing_state_changed", "This order changed — reload");
+      } else {
+        await prisma.filing.update({
+          where: { id: filing.id },
+          data: { status: nextStatus },
+          select: { id: true },
+        });
+      }
       if (nextStatus === "PAID") await stampPaidAt(filing.id); // offline/manual payment; set once
       await logFilingChange({
         filingId: filing.id,
@@ -1377,6 +1449,122 @@ export async function runFilingAction(
           });
         } catch {}
       }
+      return { ok: true };
+    }
+
+    case "revokePrepaid": {
+      if (!unsubmittedPrepaid) {
+        throw new FilingActionError(409, "prepaid_not_revocable", "Only an unsubmitted prepaid draft can be revoked.");
+      }
+      const reason = typeof body.reason === "string" ? body.reason.trim().slice(0, 500) : "";
+      if (!reason) throw new FilingActionError(400, "reason_required", "Enter a reason for revoking the prepaid payment.");
+      await prisma.$transaction(async (tx) => {
+        const current = await tx.filing.findUnique({
+          where: { id: filing.id },
+          select: { prepaidSourceFilingId: true, prepaidAt: true, ownerSsnCiphertext: true, ownerSsnSubmittedAt: true, ownerSsnConfirmedAt: true },
+        });
+        if (!current) throw new FilingActionError(409, "filing_state_changed", "Prepaid filing state changed. Reload and try again.");
+        const inherited = hasInheritedSsn(current);
+        const revoked = await tx.filing.updateMany({
+          where: {
+            id: filing.id, status: "DRAFT", stripePaymentId: null, prepaidPaymentRef: filing.prepaidPaymentRef,
+            ownerSsnCiphertext: current.ownerSsnCiphertext, ownerSsnSubmittedAt: current.ownerSsnSubmittedAt,
+            ownerSsnConfirmedAt: current.ownerSsnConfirmedAt,
+            ...(inherited ? NO_PACKAGE_ARTIFACTS : {}),
+          },
+          data: {
+            prepaidPaymentRef: null, prepaidAmountCents: null, prepaidTaxYear: null,
+            // Retain the historical cutoff when there is a source filing so
+            // subsequently entered SSNs remain distinguishable after revocation.
+            prepaidLivemode: null, prepaidAt: current.prepaidSourceFilingId ? current.prepaidAt : null,
+            ...(inherited ? CLEARED_INHERITED_SSN : {}),
+          },
+        });
+        if (!revoked.count) {
+          throw new FilingActionError(409, "filing_state_changed", "Prepaid filing state changed. Reload and try again.");
+        }
+        await logFilingChange({
+          tx, filingId, adminId: ctx.adminId, source: "admin",
+          field: "prepaidPaymentRef", before: filing.prepaidPaymentRef, after: null, reason,
+        });
+        if (inherited) {
+          await logInheritedSsnClear(tx, filingId, "admin", ctx.adminId, "Cleared inherited SSN when prepaid payment was revoked");
+        }
+        // Keep the original payment task as a durable record of revocation.
+        // A failed ready-email task or a replay must not recreate this draft.
+        await tx.outboxTask.updateMany({
+          where: { paymentRef: filing.prepaidPaymentRef!, kind: "extra_payment.prefill_draft" },
+          data: { status: "DONE", leaseToken: null, leaseExpiresAt: null, lastErrorCode: null, result: { prepaidRevoked: true } },
+        });
+      });
+      return { ok: true };
+    }
+
+    case "clearInheritedSsn": {
+      if (filing.status !== "DRAFT" || Object.keys(NO_PACKAGE_ARTIFACTS).some((key) => filing[key as keyof typeof NO_PACKAGE_ARTIFACTS] != null)) {
+        throw new FilingActionError(409, "ssn_clear_not_allowed", "Only a draft without a package can have its inherited SSN cleared.");
+      }
+      const reason = typeof body.reason === "string" ? body.reason.trim().slice(0, 500) : "";
+      if (!reason) throw new FilingActionError(400, "reason_required", "Enter a reason for clearing the inherited SSN.");
+      await prisma.$transaction(async (tx) => {
+        const current = await tx.filing.findUnique({
+          where: { id: filing.id },
+          select: { prepaidSourceFilingId: true, prepaidAt: true, ownerSsnCiphertext: true, ownerSsnSubmittedAt: true, ownerSsnConfirmedAt: true },
+        });
+        if (!current || !hasInheritedSsn(current)) {
+          throw new FilingActionError(409, "ssn_not_inherited", "This return has no inherited SSN.");
+        }
+        const updated = await tx.filing.updateMany({
+          where: {
+            id: filing.id, status: "DRAFT", ...NO_PACKAGE_ARTIFACTS, ownerSsnCiphertext: current.ownerSsnCiphertext,
+            ownerSsnSubmittedAt: current.ownerSsnSubmittedAt, prepaidAt: current.prepaidAt,
+            ownerSsnConfirmedAt: null,
+          },
+          data: { ...CLEARED_INHERITED_SSN, faxCopyToClient: false },
+        });
+        if (!updated.count) throw new FilingActionError(409, "filing_state_changed", "This order changed — reload");
+        await logInheritedSsnClear(tx, filingId, "admin", ctx.adminId, reason);
+      });
+      return { ok: true };
+    }
+
+    case "confirmInheritedSsn": {
+      if (filing.status === "DRAFT") {
+        throw new FilingActionError(409, "ssn_confirm_not_allowed", "Submit the draft before confirming its inherited SSN.");
+      }
+      const reason = typeof body.reason === "string" ? body.reason.trim().slice(0, 500) : "";
+      if (!reason) throw new FilingActionError(400, "reason_required", "Enter a reason for confirming the inherited SSN.");
+      const who = ctx.approver ?? ctx.adminId;
+      if (!who) throw new FilingActionError(403, "identity_required", "Sign in again to confirm the inherited SSN.");
+      await prisma.$transaction(async (tx) => {
+        const current = await tx.filing.findUnique({
+          where: { id: filing.id },
+          select: { status: true, prepaidSourceFilingId: true, prepaidAt: true, ownerSsnCiphertext: true, ownerSsnSubmittedAt: true, ownerSsnConfirmedAt: true },
+        });
+        if (!current || !hasInheritedSsn(current)) {
+          throw new FilingActionError(409, "ssn_not_inherited", "This return has no inherited SSN.");
+        }
+        if (current.status === "DRAFT") {
+          throw new FilingActionError(409, "ssn_confirm_not_allowed", "Submit the draft before confirming its inherited SSN.");
+        }
+        const updated = await tx.filing.updateMany({
+          where: {
+            id: filing.id, status: current.status, prepaidSourceFilingId: current.prepaidSourceFilingId, prepaidAt: current.prepaidAt,
+            ownerSsnCiphertext: current.ownerSsnCiphertext, ownerSsnSubmittedAt: current.ownerSsnSubmittedAt,
+            ownerSsnConfirmedAt: null,
+          },
+          data: {
+            ownerSsnConfirmedAt: new Date(), ownerSsnConfirmedBy: who,
+          },
+        });
+        if (!updated.count) throw new FilingActionError(409, "filing_state_changed", "This order changed — reload");
+        await logFilingChange({
+          tx, filingId, adminId: ctx.adminId, source: "admin", field: "ownerSsnConfirmedAt",
+          before: { ssn: "•••-••-••••", inherited: true },
+          after: { ssn: "•••-••-••••", inherited: false, confirmedBy: "admin" },
+          reason: `Staff confirmed the SSN belongs to the current owner. ${reason}`,
+        });
+      });
       return { ok: true };
     }
 
@@ -1448,6 +1636,7 @@ export async function runFilingAction(
         taxYears: filing.taxYears,
         tier: resolveTier(filing.tier).tier,
         amountPaidCents: filing.amountPaid,
+        prepaid: filing.prepaidPaymentRef != null && filing.stripePaymentId === filing.prepaidPaymentRef,
         faxService: filing.faxService,
         portalLink: makeMagicLink(recipient.id),
         receiptUrl: null,
@@ -2249,13 +2438,13 @@ export async function runFilingAction(
         (k) => k !== field && toJson(update[k]) !== beforeOf(k),
       );
       const logReason = reason || ctx.reason || null;
-      await prisma.$transaction([
-        prisma.filing.update({
+      const editOperations = (client: Prisma.TransactionClient, includeUpdate = true) => [
+        ...(includeUpdate ? [client.filing.update({
           where: { id: filing.id },
           data: update as unknown as never,
           select: { id: true },
-        }),
-        prisma.filingChangeLog.create({
+        })] : []),
+        client.filingChangeLog.create({
           data: {
             filingId: filing.id,
             adminId: ctx.adminId,
@@ -2268,7 +2457,7 @@ export async function runFilingAction(
           select: { id: true },
         }),
         ...derivedKeys.map((k) =>
-          prisma.filingChangeLog.create({
+          client.filingChangeLog.create({
             data: {
               filingId: filing.id,
               adminId: ctx.adminId,
@@ -2281,7 +2470,26 @@ export async function runFilingAction(
             select: { id: true },
           }),
         ),
-      ]);
+      ];
+      if (filing.prepaidSourceFilingId && INHERITED_SSN_OWNER_FIELDS.some((ownerField) => ownerField === field)) {
+        await prisma.$transaction(async (tx) => {
+          await tx.filing.update({ where: { id: filing.id }, data: { updatedAt: new Date() }, select: { id: true } });
+          const ssn = await clearInheritedSsnOnOwnerChange(tx, filing.id, update, "admin", ctx.adminId);
+          if (ssn === "blocked") {
+            throw new FilingActionError(409, "inherited_ssn", "This return carries an SSN copied from the customer's earlier order. Enter the new owner's SSN with the SSN tool first, then change the owner.");
+          }
+          if (ssn === "cleared") {
+            const saved = await tx.filing.updateMany({
+              where: { id: filing.id, status: "DRAFT", ...NO_PACKAGE_ARTIFACTS },
+              data: update as Prisma.FilingUpdateManyMutationInput,
+            });
+            if (!saved.count) throw new FilingActionError(409, "package_changed", "Package changed — reload");
+          }
+          for (const operation of editOperations(tx, ssn !== "cleared")) await operation;
+        });
+      } else {
+        await prisma.$transaction(editOperations(prisma));
+      }
       // Spec item 1: every change-logged save re-runs pre-flight on the new data.
       const rerun = await rerunAfterDataEdit(filing, ctx, `updateField:${field}`);
       return {

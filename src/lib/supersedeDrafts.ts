@@ -78,6 +78,7 @@ export async function supersedeDraftsFor(
     where: {
       status: "DRAFT",
       supersededAt: null,
+      prepaidPaymentRef: null,
       id: { not: paid.id },
       OR: ownerClauses,
     },
@@ -106,6 +107,7 @@ export async function supersedeDraftsFor(
       })),
       status: "DRAFT",
       supersededAt: null,
+      prepaidPaymentRef: null,
     },
     data: {
       supersededAt: new Date(),

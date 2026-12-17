@@ -128,6 +128,7 @@ async function processCohort(issues: CronIssues, opts: CohortOpts) {
   const drafts = await prisma.filing.findMany({
     where: {
       ...abandonedDraftAudience(),
+      prepaidPaymentRef: null,
       updatedAt: { lte: idleAtLeast, gte: notOlderThan },
       ...stamp(claimField, null),
     },
@@ -157,7 +158,7 @@ async function processCohort(issues: CronIssues, opts: CohortOpts) {
     // one claim wins.
     const claimedAt = new Date();
     const [claim] = await prisma.filing.updateManyAndReturn({
-      where: { id: f.id, ...stamp(claimField, null), updatedAt: f.updatedAt },
+      where: { id: f.id, prepaidPaymentRef: null, ...stamp(claimField, null), updatedAt: f.updatedAt },
       data: stamp(claimField, claimedAt),
       select: { updatedAt: true },
     });

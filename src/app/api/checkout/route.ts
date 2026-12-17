@@ -20,19 +20,28 @@ import { brandForFiling } from "@/lib/partnerBrand";
 import { createBrandedSession } from "@/lib/stripeCheckoutBranding";
 import { stampPaidAt } from "@/lib/paidAt";
 
+export const maxDuration = 60;
+
 export async function POST(req: Request) {
-  const { filingId, email } = await req.json();
+  const started = performance.now();
+  const body = await req.json();
+  const { filingId, email, renderedPrepaidRef } = body;
   if (typeof filingId !== "string") return NextResponse.json({ error: "Not found" }, { status: 404 });
   const typedEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
   const filing = await getOwnedFiling(filingId);
   if (!filing) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  if (filing.status !== "DRAFT")
+  const hasRenderedRef = Object.hasOwn(body, "renderedPrepaidRef");
+  if (hasRenderedRef && renderedPrepaidRef !== (filing.prepaidPaymentRef ?? null)) {
+    return NextResponse.json({ error: "This return changed — please reload." }, { status: 409 });
+  }
+  const prepaidPaid = filing.prepaidPaymentRef && filing.stripePaymentId === filing.prepaidPaymentRef;
+  if (filing.status !== "DRAFT" && !prepaidPaid)
     return NextResponse.json({ error: "Already paid" }, { status: 409 });
 
   // The partner's end client never pays us. Only the partner who owns the
   // filing may check out, and their identity (not the typed email) is used.
   const payingPartner = filing.partnerId && (await partnerOwnsFiling(filing.id)) ? await getCurrentPartner() : null;
-  if (filing.partnerId && !payingPartner)
+  if (filing.partnerId && (!payingPartner || filing.prepaidPaymentRef))
     return NextResponse.json({ error: "Your provider completes payment for this filing." }, { status: 403 });
 
   const filingYearData = await prisma.filing.findUnique({
@@ -43,6 +52,18 @@ export async function POST(req: Request) {
 
   const issues = filingCompletionIssues(filing, yearDataRows);
   const warnings = issues.length > 0 ? { warnings: issues } : {};
+
+  async function submitPrepaid(expectedPrepaidRef: string) {
+    const { recordPrepaidFilingPayment } = await import("@/lib/outbox/record");
+    const result = await recordPrepaidFilingPayment(filingId, undefined, expectedPrepaidRef);
+    if (!result.paymentRef) return NextResponse.json({ error: "This return changed — please reload." }, { status: 409 });
+    const { paymentRef } = result;
+    await import("@/lib/outbox/drain").then(({ drainPaymentOutbox }) => drainPaymentOutbox(paymentRef, started)).catch(() => {
+      console.error("[checkout prepaid] Outbox drain failed", { filingId, paymentRef: result.paymentRef });
+    });
+    return NextResponse.json({ url: `${env.appUrl}/filings/${filingId}?paid=1`, ...warnings });
+  }
+  if (filing.status !== "DRAFT" && prepaidPaid) return submitPrepaid(filing.prepaidPaymentRef!);
 
   // Tier is pre-selected at /pricing (or /start?tier=), changeable by the
   // customer on the wizard's Review step, and stored on Filing.tier. Standard
@@ -99,7 +120,7 @@ export async function POST(req: Request) {
   });
 
   // Retire a previous payable price before opening its replacement.
-  if (!isTestTier(filing.tier) && filing.stripeSessionId) {
+  if (!filing.prepaidPaymentRef && !isTestTier(filing.tier) && filing.stripeSessionId) {
     const decision = await preparePreviousCheckout(
       filing.stripeSessionId, expectedChargeCents, stripe().checkout.sessions, console.warn,
     );
@@ -118,16 +139,21 @@ export async function POST(req: Request) {
   if (!current || current.partnerId !== filing.partnerId) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
+  if ((hasRenderedRef && renderedPrepaidRef !== (current.prepaidPaymentRef ?? null)) ||
+      (filing.prepaidPaymentRef && current.prepaidPaymentRef !== filing.prepaidPaymentRef)) {
+    return NextResponse.json({ error: "This return changed — please reload." }, { status: 409 });
+  }
   if (current.status !== "DRAFT") {
+    if (current.prepaidPaymentRef && current.stripePaymentId === current.prepaidPaymentRef && !current.partnerId) return submitPrepaid(current.prepaidPaymentRef!);
     return NextResponse.json({ error: "Already paid" }, { status: 409 });
   }
   let userId = current.userId;
-  if (!userId && stripeEmail.success) {
+  if (!current.prepaidPaymentRef && !userId && stripeEmail.success) {
     const user = await prisma.user.upsert({
       where: { email: stripeEmail.data }, update: {}, create: { email: stripeEmail.data },
     });
     const bound = await prisma.filing.updateMany({
-      where: { id: current.id, status: "DRAFT", userId: null, sessionId: current.sessionId, partnerId: current.partnerId },
+      where: { id: current.id, status: "DRAFT", userId: null, sessionId: current.sessionId, partnerId: current.partnerId, prepaidPaymentRef: null },
       data: { userId: user.id },
     });
     if (bound.count) {
@@ -138,11 +164,20 @@ export async function POST(req: Request) {
       if (!current || current.partnerId !== filing.partnerId) {
         return NextResponse.json({ error: "Not found" }, { status: 404 });
       }
+      if (hasRenderedRef && renderedPrepaidRef !== (current.prepaidPaymentRef ?? null)) {
+        return NextResponse.json({ error: "This return changed — please reload." }, { status: 409 });
+      }
       if (current.status !== "DRAFT") {
+        if (current.prepaidPaymentRef && current.stripePaymentId === current.prepaidPaymentRef && !current.partnerId) return submitPrepaid(current.prepaidPaymentRef!);
         return NextResponse.json({ error: "Already paid" }, { status: 409 });
       }
       userId = current.userId;
     }
+  }
+
+  if (current.prepaidPaymentRef) {
+    if (current.partnerId) return NextResponse.json({ error: "Your provider completes payment for this filing." }, { status: 403 });
+    return submitPrepaid(current.prepaidPaymentRef!);
   }
 
   // ─── Admin-only $0 test path ───

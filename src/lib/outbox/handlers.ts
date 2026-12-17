@@ -4,7 +4,8 @@ import { sendMetaPurchase } from "@/lib/analytics/metaServer";
 import { apnsConfigured, sendAdminPush } from "@/lib/apns";
 import { notifyApplicationPaid } from "@/lib/applicationNotifications";
 import { requiresReasonableCause } from "@/lib/completeness";
-import { adminShell, emailAlreadyHandled, sendEmail, sendMagicLinkEmail, sendNewOrderAdminEmail, sendOrderConfirmationEmail } from "@/lib/email";
+import { adminShell, emailAlreadyHandled, sendEmail, sendMagicLinkEmail, sendNewOrderAdminEmail, sendOrderConfirmationEmail, sendPrepaidDraftEmail } from "@/lib/email";
+import { prefillDraftFromExtraPayment } from "@/lib/extraPayment/prefillDraft";
 import { env } from "@/lib/env";
 import { makeMagicLink } from "@/lib/magicLink";
 import { brandForPartner, partnerBrandFields } from "@/lib/partnerBrand";
@@ -15,7 +16,7 @@ import {
   CLEARED_PREFLIGHT_OVERRIDE, persistNewPackagePreflight, preflightResultColumns,
 } from "@/lib/pdf/persistPreflight";
 import { runPreflight } from "@/lib/pdf/preflight";
-import { resolveTier, tierLabel } from "@/lib/pricing";
+import { EXTRA_YEAR_OR_AMENDMENT_CENTS, resolveTier, tierLabel } from "@/lib/pricing";
 import { prisma } from "@/lib/prisma";
 import { checkoutEmailSchema, effectiveDueDateUtc, extensionUnclear, formatDueDate } from "@/lib/schemas";
 import { del, putPdf } from "@/lib/storage";
@@ -51,6 +52,8 @@ export async function runTask(
       return sendAlert(task, now, signal, remainingMs);
     case "admin_extra_payment":
       return sendExtraPaymentEmail(task, signal);
+    case "extra_payment.prefill_draft":
+      return prefillExtraPayment(task, now, signal, remainingMs);
     case "admin.telegram_paid_order":
       return sendPaidOrderAlert(task, signal);
     case "application.admin_paid_email":
@@ -94,7 +97,7 @@ export async function runTask(
 }
 
 async function sendExtraPaymentEmail(task: LeasedTask, signal: AbortSignal) {
-  const { amountCents, currency, label, customerEmail, llcName, orderRef, sessionId, paymentIntentId } = readPayload(task);
+  const { amountCents, currency, label, customerEmail, llcName, orderRef, sessionId, paymentIntentId, purpose, taxYear } = readPayload(task);
   if (typeof amountCents !== "number" || typeof currency !== "string" ||
       typeof label !== "string" || typeof sessionId !== "string") throw missingSubject();
   // Preview and stub delivery would store or print customer details.
@@ -102,21 +105,81 @@ async function sendExtraPaymentEmail(task: LeasedTask, signal: AbortSignal) {
 
   const value = (field: Prisma.JsonValue | undefined) => typeof field === "string" && field ? field : "(not provided)";
   const rows: Array<[string, string]> = [
-    ["Amount paid", formatPaymentAmount(amountCents, currency)],
+    ["Amount paid", currency === "unknown" ? `${amountCents} minor units (currency unavailable)` : formatPaymentAmount(amountCents, currency)],
     ["Customer email", value(customerEmail)],
     ["LLC name", value(llcName)],
     ["Order or filing reference", value(orderRef)],
     ["Stripe session ID", sessionId],
     ["Payment intent ID", value(paymentIntentId)],
   ];
+  if (typeof purpose === "string") rows.push(["Purpose", purpose === "extra_year" ? "Extra tax year" : purpose === "amendment" ? "Amended return" : value(purpose)]);
+  if (typeof taxYear === "string") rows.push(["Tax year", taxYear]);
+  if (purpose === "extra_year") rows.push(["Payment reference", task.paymentRef]);
+  const prefillNote = purpose === "extra_year" && amountCents === EXTRA_YEAR_OR_AMENDMENT_CENTS && currency === "usd"
+    ? "If this customer has an account with a matching LLC, a pre-filled draft was created automatically — search /admin/filings for this payment reference."
+    : "No automatic draft — handle manually.";
   await sendEmail({
     to: env.adminEmail,
     subject: `[Paid] ${label}`,
-    html: adminShell({ tag: "Payment received", heading: label, rows }),
-    text: [label, ...rows.map(([name, detail]) => `${name}: ${detail}`)].join("\n"),
+    html: adminShell({ tag: "Payment received", heading: label, rows, extraHtml: prefillNote ? `<p>${prefillNote}</p>` : undefined }),
+    text: [label, ...rows.map(([name, detail]) => `${name}: ${detail}`), ...(prefillNote ? [prefillNote] : [])].join("\n"),
     log: { kind: task.kind, idempotencyKey: task.dedupeKey },
     signal,
   });
+}
+
+async function prefillExtraPayment(task: LeasedTask, now: Clock, signal: AbortSignal, remainingMs: () => number) {
+  const { sessionId, customerEmail, llcName, taxYear, amountCents, livemode } = readPayload(task);
+  if (typeof sessionId !== "string" || typeof llcName !== "string" || typeof taxYear !== "number" ||
+      typeof amountCents !== "number" || typeof livemode !== "boolean" ||
+      (customerEmail !== null && typeof customerEmail !== "string")) throw missingSubject();
+
+  const result = await prefillDraftFromExtraPayment({
+    paymentRef: task.paymentRef, sessionId, customerEmail, llcName, taxYear, amountCents, livemode,
+  }, task, now);
+  const alert = (reason: string) => withOutboxWrite(async (tx, signal) => {
+    signal.throwIfAborted();
+    const done = await tx.outboxTask.updateMany({
+      where: ownsLease(task, now()),
+      data: {
+        status: "DONE", leaseToken: null, leaseExpiresAt: null, lastErrorCode: null,
+        result: { outcome: reason },
+      },
+    });
+    if (done.count) {
+      await tx.outboxTask.createMany({
+        data: [paymentAlert(task.paymentRef, {}, "extra_payment_unmatched", { sessionId, reason })],
+        skipDuplicates: true,
+      });
+    }
+    signal.throwIfAborted();
+    return { completed: done.count };
+  }, signal, remainingMs);
+  if (!("filingId" in result)) return alert(result.outcome);
+  signal.throwIfAborted();
+  if (await emailAlreadyHandled(task.dedupeKey)) return;
+  const filing = await prisma.filing.findUnique({
+    where: { id: result.filingId },
+    select: { status: true, stripePaymentId: true, prepaidPaymentRef: true, userId: true, partnerId: true, user: { select: { email: true } }, partner: { select: partnerBrandFields } },
+  });
+  if (filing?.prepaidPaymentRef !== task.paymentRef || filing.status !== "DRAFT" || filing.stripePaymentId !== null) return;
+  if (filing?.partnerId) {
+    return alert("partner_order");
+  }
+  const email = checkoutEmailSchema.safeParse(filing?.user?.email);
+  // Never send an account sign-in link to a different address after an owner edit.
+  if (!filing?.userId || !email.success || email.data.toLowerCase() !== customerEmail) {
+    return alert("mail_recipient_changed");
+  }
+  if (!process.env.RESEND_API_KEY || process.env.EMAIL_PREVIEW_DIR) throw new TaskError("handler_failed");
+  const delivered = await sendPrepaidDraftEmail({
+    email: email.data.toLowerCase(), userId: filing.userId, filingId: result.filingId, llcName, taxYear, amountCents,
+    link: `${makeMagicLink(filing.userId, task.createdAt)}?next=${encodeURIComponent(`/filings/${result.filingId}/edit`)}`,
+    brand: brandForPartner(filing.partner) ?? undefined, idempotencyKey: task.dedupeKey, signal,
+  });
+  if (delivered?.recipientChanged || delivered?.partnerEmailInvalid || delivered?.dropped) {
+    return alert("mail_recipient_changed");
+  }
 }
 
 async function generateFilingPdf(
@@ -378,12 +441,14 @@ function matchesSavedEmail(user: { id: string; email: string } | null, mail: Pay
 
 async function sendReceiptOnly(
   task: LeasedTask, filingId: string, mail: PaymentMail & { recipientUserId: string; recipientEmail: string },
-  now: Clock, signal: AbortSignal, remainingMs: () => number, checkSavedEmail = false,
+  now: Clock, signal: AbortSignal, remainingMs: () => number, checkSavedEmail = false, prepaid = false,
 ): Promise<TaskOutcome> {
   const amount = formatPaymentAmount(mail.amountCents, mail.currency);
   const message = `We received your payment of ${amount} for your Form 5472 order. Our team will be in touch.`;
   const sent = await sendEmail({
-    to: mail.recipientEmail, subject: "Form 5472 order confirmed", text: message, html: `<p>${message}</p>`, signal,
+    to: mail.recipientEmail, subject: "Form 5472 order confirmed",
+    text: prepaid ? `${message}\n\nAdditional tax year (prepaid): ${amount}\nTotal paid: ${amount}` : message,
+    html: prepaid ? `<p>${message}</p><p>Additional tax year (prepaid): ${amount}<br>Total paid: ${amount}</p>` : `<p>${message}</p>`, signal,
     log: { kind: "order_confirmation", filingId, idempotencyKey: task.dedupeKey },
     expectedRecipient: { userId: mail.recipientUserId, partnerId: null, ...(checkSavedEmail ? { checkSavedEmail } : {}) },
   });
@@ -396,9 +461,10 @@ async function sendConfirmation(
   now: Clock, signal: AbortSignal, remainingMs: () => number,
 ): Promise<TaskOutcome> {
   if (!mail.recipientUserId || mail.recipientEmail === null) throw missingSubject();
+  const prepaid = filing.prepaidPaymentRef != null && filing.prepaidPaymentRef === task.paymentRef;
   const recipient = { ...mail, recipientUserId: mail.recipientUserId, recipientEmail: mail.recipientEmail };
   if (!partnerId && receiptOnly) {
-    return sendReceiptOnly(task, filing.id, recipient, now, signal, remainingMs);
+    return sendReceiptOnly(task, filing.id, recipient, now, signal, remainingMs, false, prepaid);
   }
   const receiptAfterChange = async (user: { id: string; email: string } | null) => {
     const saved = checkoutEmailSchema.safeParse(user?.email);
@@ -419,7 +485,7 @@ async function sendConfirmation(
       return updated.count;
     }, signal, remainingMs);
     if (!leased) return { completed: 0 };
-    return sendReceiptOnly(task, filing.id, { ...recipient, recipientEmail: saved.data }, now, signal, remainingMs, true);
+    return sendReceiptOnly(task, filing.id, { ...recipient, recipientEmail: saved.data }, now, signal, remainingMs, true, prepaid);
   };
   if (!partnerId && !matchesSavedEmail(filing.user, mail)) return receiptAfterChange(filing.user);
   let receiptUrl: string | null = null;
@@ -458,7 +524,7 @@ async function sendConfirmation(
     locale: filing.user?.locale, email: mail.recipientEmail, filingId: filing.id, partnerId, signal,
     expectedRecipient: { userId: mail.recipientUserId, partnerId, checkSavedEmail: matchesSaved },
     llcName: filing.llcName, taxYears: filing.taxYears, tier: resolveTier(filing.tier).tier,
-    amountPaidCents: mail.amountCents, currency: mail.currency, faxService: filing.faxService,
+    amountPaidCents: mail.amountCents, currency: mail.currency, faxService: filing.faxService, prepaid,
     portalLink: matchesSaved ? makeMagicLink(mail.recipientUserId) : `${env.appUrl}/partner`,
     packageGenerated,
     receiptUrl, funnelSource: filing.funnelSource, isFinalReturn: filing.isFinalReturn,
@@ -496,6 +562,12 @@ const alertSubjects: Record<Exclude<AlertCode, "outbox_attention">, string> = {
   paid_unexpected_status: "Application paid after a staff status change",
   outbox_task_failed: "Post-payment task needs staff attention",
   extra_payment_task_failed: "Extra payment notification needs staff attention",
+  extra_payment_unmatched: "Extra payment could not be matched automatically",
+  prepaid_year_mismatch: "Prepaid filing tax years differ from the paid tax year",
+  prepaid_tier_changed: "Prepaid filing service tier changed",
+  prepaid_identity_changed: "Prepaid filing EIN differs from the source filing",
+  prepaid_ssn_cleared: "Inherited SSN cleared after customer owner edit — staff review needed",
+  prepaid_ssn_owner_changed: "Owner changed while inherited SSN remains on file — staff review needed",
   pdf_generation_needs_review: "PDF generation needs staff review",
   mail_recipient_changed: "Held: the order's owner or saved email changed before sending",
   mail_recipient_missing: "Post-payment email needs a recorded recipient",
@@ -530,12 +602,13 @@ async function sendAlert(task: LeasedTask, now: Clock, signal: AbortSignal, rema
     : alertSubjects[code];
   if (!subject) throw new TaskError("unknown_task");
   const lines = [subject];
-  if (code !== "extra_payment_task_failed") lines.push(`Payment: ${task.paymentRef}`);
+  if (code !== "prepaid_ssn_cleared" && code !== "prepaid_ssn_owner_changed" && (code !== "extra_payment_task_failed" || typeof payload.taskId === "string")) lines.push(`Payment: ${task.paymentRef}`);
   const orderId = task.filingId ?? task.applicationId;
   if (orderId) lines.splice(1, 0, `Order: ${orderId}`);
   if (typeof payload.sessionId === "string") lines.push(`Checkout: ${payload.sessionId}`);
   if (typeof payload.amountCents === "number") lines.push(`Amount (minor units): ${payload.amountCents} ${payload.currency}`);
   if (typeof payload.differenceCents === "number") lines.push(`Difference: ${formatUsd(payload.differenceCents)}`);
+  if (code === "extra_payment_unmatched" && typeof payload.reason === "string") lines.push(`Reason: ${payload.reason}`);
   if (typeof payload.status === "string") lines.push(`Status: ${payload.status}`);
   if (typeof payload.taskId === "string") lines.push(`Task: ${payload.taskId}`);
   if (orderId) lines.push(`${env.appUrl}${adminPath(task)}`);

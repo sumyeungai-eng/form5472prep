@@ -27,6 +27,7 @@ type MockFiling = {
   llcName: string | null;
   taxYears: number[];
   stripeSessionId: string | null;
+  prepaidPaymentRef: string | null;
   supersededAt: Date | null;
   supersededById: string | null;
 };
@@ -43,6 +44,7 @@ function filing(overrides: Partial<MockFiling>): MockFiling {
     llcName: null,
     taxYears: [],
     stripeSessionId: null,
+    prepaidPaymentRef: null,
     supersededAt: null,
     supersededById: null,
     ...overrides,
@@ -67,6 +69,7 @@ function seed(rows: MockFiling[]) {
     filings.filter((row) => (
       row.status === where.status &&
       row.supersededAt === null &&
+      row.prepaidPaymentRef === (where as { prepaidPaymentRef?: string | null }).prepaidPaymentRef &&
       row.id !== where.id.not &&
       ownerMatches(row, where.OR)
     )).map(({ id, userId, sessionId, partnerId, llcName, taxYears }) => ({
@@ -79,7 +82,7 @@ function seed(rows: MockFiling[]) {
     for (const row of filings) {
       if (where.OR.some(({ taxYears, ...fields }) =>
         Object.entries(fields).every(([key, value]) => row[key as keyof MockFiling] === value) &&
-        JSON.stringify(row.taxYears) === JSON.stringify(taxYears.equals)) && row.status === where.status && row.supersededAt === null) {
+        JSON.stringify(row.taxYears) === JSON.stringify(taxYears.equals)) && row.status === where.status && row.supersededAt === null && row.prepaidPaymentRef === (where as { prepaidPaymentRef?: string | null }).prepaidPaymentRef) {
         row.supersededAt = data.supersededAt;
         row.supersededById = data.supersededById;
         count++;
@@ -95,6 +98,16 @@ describe("supersedeDraftsFor", () => {
     db.findMany.mockReset();
     db.updateMany.mockReset();
     filings = [];
+  });
+
+  it("never supersedes a matching prepaid draft", async () => {
+    const ordinary = filing({ id: "ordinary", userId: "u1", llcName: "Acme LLC", taxYears: [2025] });
+    const prepaid = { ...ordinary, id: "prepaid", prepaidPaymentRef: "pi_extra" };
+    seed([{ ...ordinary, id: "paid", status: "PAID" }, ordinary, prepaid]);
+    await expect(supersedeDraftsFor("paid")).resolves.toBe(1);
+    expect(prepaid.supersededAt).toBeNull();
+    expect(db.findMany.mock.calls[0][0].where.prepaidPaymentRef).toBeNull();
+    expect(db.updateMany.mock.calls[0][0].where.prepaidPaymentRef).toBeNull();
   });
 
   it("preserves drafts whose owner, company or years changed after the read", async () => {

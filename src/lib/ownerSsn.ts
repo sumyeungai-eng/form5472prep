@@ -118,7 +118,8 @@ export async function saveOwnerSsn(opts: {
   // means a package built after the first entry is not wrongly held by the
   // fax gate (ownerSsnNewerThanPackage). A value that cannot be decrypted is
   // treated as different and overwritten.
-  if (filing.ownerSsnCiphertext && filing.ownerSsnSubmittedAt && sameSsn(filing.ownerSsnCiphertext, checked.ssn)) {
+  const sameNumber = filing.ownerSsnCiphertext != null && sameSsn(filing.ownerSsnCiphertext, checked.ssn);
+  if (sameNumber && filing.ownerSsnSubmittedAt) {
     return {
       last4: checked.last4,
       submittedAt: filing.ownerSsnSubmittedAt,
@@ -127,15 +128,22 @@ export async function saveOwnerSsn(opts: {
     };
   }
 
-  const ciphertext = encryptPii(checked.ssn);
   const submittedAt = new Date();
   const written = await prisma.$transaction(async (tx) => {
     // Conditional on the status so a fax that went out between the check and
     // this write can never get a new number under it.
     const { count } = await tx.filing.updateMany({
-      where: { id: filing.id, status: { notIn: [...ssnLockedStatuses(opts.source), ...SSN_NOT_YET_STATUSES] } },
+      where: {
+        id: filing.id, status: { notIn: [...ssnLockedStatuses(opts.source), ...SSN_NOT_YET_STATUSES] },
+        // A legacy same-number entry may still need a submission timestamp.
+        ...(sameNumber ? { ownerSsnCiphertext: filing.ownerSsnCiphertext } : {}),
+      },
       data: {
-        ownerSsnCiphertext: ciphertext,
+        ...(sameNumber ? {} : {
+          ownerSsnCiphertext: encryptPii(checked.ssn),
+          ownerSsnConfirmedAt: null,
+          ownerSsnConfirmedBy: null,
+        }),
         ownerSsnLast4: checked.last4,
         ownerSsnSubmittedAt: submittedAt,
         ownerSsnSubmittedBy: opts.submittedBy,

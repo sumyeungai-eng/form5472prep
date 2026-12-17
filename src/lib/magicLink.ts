@@ -27,8 +27,8 @@ function sigEqual(a: string, b: string): boolean {
   return crypto.timingSafeEqual(ab, bb);
 }
 
-export function makeMagicLink(userId: string): string {
-  const expiresAt = Math.floor(Date.now() / 1000) + TTL_SECONDS;
+export function makeMagicLink(userId: string, issuedAt?: Date): string {
+  const expiresAt = Math.floor((issuedAt?.getTime() ?? Date.now()) / 1000) + TTL_SECONDS;
   const payload = `${userId}:${expiresAt}`;
   const token = `${payload}.${sign(`login:${payload}`)}`;
   return `${env.appUrl}/auth/${encodeURIComponent(token)}`;

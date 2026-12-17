@@ -82,7 +82,8 @@ export default async function DashboardPage() {
   const taxYear = taxYearForSend();
   const showRenewalBanner =
     filings.some((f) => RENEWAL_ELIGIBLE_STATUSES.includes(clientFilingStatus(f.status))) &&
-    !filings.some((f) => f.taxYears.includes(taxYear));
+    !filings.some((f) => f.taxYears.includes(taxYear) ||
+      (f.status === "DRAFT" && f.prepaidPaymentRef && f.stripePaymentId == null && f.prepaidTaxYear === taxYear));
 
   const [einApps, itinApps] = await Promise.all([
     prisma.einApplication.findMany({
@@ -155,6 +156,7 @@ export default async function DashboardPage() {
           {filings.map((f) => {
             const delivery = clientFaxStatus(f.status);
             const s = STATUS[delivery ?? f.status] ?? { label: f.status, tone: "slate" as const };
+            const prepaidDraft = f.status === "DRAFT" && Boolean(f.prepaidPaymentRef) && f.stripePaymentId == null;
             return (
               <DashboardRow
                 key={f.id}
@@ -168,11 +170,11 @@ export default async function DashboardPage() {
                   month: "short",
                   day: "numeric",
                 })}
-                amountPaid={f.amountPaid}
+                amountPaid={prepaidDraft ? f.prepaidAmountCents ?? 0 : f.amountPaid}
                 includedInOrder={Boolean(f.linkedToFilingId)}
-                statusLabel={t.has(s.label) ? t(s.label) : s.label}
+                statusLabel={prepaidDraft ? "Draft · Prepaid — finish and submit" : t.has(s.label) ? t(s.label) : s.label}
                 statusTone={s.tone}
-                canDelete={f.status === "DRAFT"}
+                canDelete={f.status === "DRAFT" && !prepaidDraft}
                 unreadMessages={unreadByFiling.get(f.id) ?? 0}
                 hasFiledDocuments={delivery === "delivered"}
               />

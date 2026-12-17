@@ -176,7 +176,7 @@ describe("abandoned-draft-reminder", () => {
     expect(await response.json()).toMatchObject({ first: { sent: 0, errors: 1 } });
     expect(mocks.sendAbandonedReminder).toHaveBeenCalledOnce();
     expect(mocks.updateManyAndReturn).toHaveBeenCalledExactlyOnceWith({
-      where: { id: filing.id, abandonedReminderSentAt: null, updatedAt: filing.updatedAt },
+      where: { id: filing.id, prepaidPaymentRef: null, abandonedReminderSentAt: null, updatedAt: filing.updatedAt },
       data: { abandonedReminderSentAt: now },
       select: { updatedAt: true },
     });
@@ -209,7 +209,7 @@ describe("abandoned-draft-reminder", () => {
     const response = await abandonedDraftReminder(request(name));
     expect(await response.json()).toMatchObject({ first: { eligible: 200, skipped: 199, errors: 1 } });
     for (const [query] of mocks.findMany.mock.calls) {
-      expect(query).toMatchObject({ orderBy: [{ updatedAt: "asc" }, { id: "asc" }], take: 200 });
+      expect(query).toMatchObject({ where: { prepaidPaymentRef: null }, orderBy: [{ updatedAt: "asc" }, { id: "asc" }], take: 200 });
     }
     expect(mocks.updateMany).toHaveBeenCalledOnce();
     expect(mocks.alert).toHaveBeenCalledExactlyOnceWith([
