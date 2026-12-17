@@ -47,6 +47,15 @@ describe("magic link ?next=", () => {
   it("falls back to the dashboard for an absolute URL", async () => {
     expect(await go("https://evil.com/x")).toBe("https://app.example.test/dashboard");
   });
+  it.each(["/dashboard", "/filings/abc/edit", "/start?utm_source=email&utm_medium=lifecycle"])("accepts the in-app path %s", async (next) => {
+    expect(await go(next)).toBe(`https://app.example.test${next}`);
+  });
+  it.each(["//evil.com", "/\\evil.com", "/%5Cevil.com", "/%2Fevil.com", "/\t/evil.com", "https://evil.com", "javascript:alert(1)", "/%E0%A4%A", "/..//evil.com", "/%2e%2e//evil.com", "/.//evil.com", "/a\u0085b"])(
+    "rejects %j and falls back to the dashboard",
+    async (next) => {
+      expect(await go(next)).toBe("https://app.example.test/dashboard");
+    },
+  );
   it("falls back to the dashboard with no next", async () => {
     expect(await go(null)).toBe("https://app.example.test/dashboard");
   });
