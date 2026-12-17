@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { verifyMagicLinkToken } from "@/lib/magicLink";
 import { makeUserToken } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
+import { env } from "@/lib/env";
 import { I18N_ENABLED } from "@/config/i18n-switch.mjs";
 
 // Click target for magic-link emails. Implemented as a Route Handler (not a
@@ -29,12 +30,7 @@ export async function GET(req: Request, { params }: { params: { token: string } 
 
   // Honor an optional ?next= deeplink so transactional emails can drop the
   // user directly onto the sign page (or any other in-app page) after auth.
-  // Whitelisted to same-origin relative paths to prevent open redirects.
-  const nextParam = new URL(req.url).searchParams.get("next");
-  const safeNext =
-    nextParam && nextParam.startsWith("/") && !nextParam.startsWith("//")
-      ? nextParam
-      : "/dashboard";
+  const safeNext = safeNextPath(new URL(req.url).searchParams.get("next"));
 
   // 303 ensures the browser follows with GET (POST/PUT semantics don't apply
   // here, but Vercel's edge can otherwise be inconsistent on 307 from a GET).
@@ -76,4 +72,32 @@ export async function GET(req: Request, { params }: { params: { token: string } 
     }
   }
   return response;
+}
+
+// Same-origin relative paths only, to prevent open redirects. Browsers turn
+// "/\evil.com" into "//evil.com" and strip tabs/newlines, so backslashes and
+// control characters are refused; checked raw and once-decoded so encoded
+// forms like "/%5Cevil.com" or "/%2Fevil.com" are refused too.
+function safeNextPath(next: string | null): string {
+  const fallback = "/dashboard";
+  if (!next) return fallback;
+  let decoded: string;
+  try {
+    decoded = decodeURIComponent(next);
+  } catch {
+    return fallback;
+  }
+  for (const value of [next, decoded]) {
+    if (!value.startsWith("/") || value[1] === "/" || /[\\\x00-\x1f\x7f-\x9f]/.test(value)) return fallback;
+  }
+  try {
+    // Dot segments ("/..//evil.com") can still resolve to a "//" path, so
+    // check the resolved URL and hand back its normalised path.
+    const base = new URL(env.appUrl);
+    const url = new URL(next, base);
+    if (url.origin !== base.origin || url.pathname.startsWith("//")) return fallback;
+    return url.pathname + url.search + url.hash;
+  } catch {
+    return fallback;
+  }
 }
