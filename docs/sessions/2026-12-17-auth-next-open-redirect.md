@@ -8,7 +8,7 @@
 `~/Documents/Claude work/form5472` was not touched (its git store is corrupt).
 
 ## What shipped
-- The old check (`startsWith("/") && !startsWith("//")`) accepted `/\evil.com`. Browsers turn that into `//evil.com`, a protocol-relative URL that leads off-site.
+- The old check (`startsWith("/") && !startsWith("//")`) accepted `/\evil.com` and dot-segment inputs such as `/..//evil.com`. These did NOT actually leave the site: the redirect is built as `${origin}${safeNext}`, and Next normalises a leading `//`. Another session later called the report a false alarm. The owner chose to keep this as defence in depth (2026-12-17), so the check no longer relies on Next's slash normalisation.
 - New private helper `safeNextPath()` in the route. It accepts `next` only when all of these hold:
   - It starts with a single `/`, and its second character is not `/`. This is checked on the raw value and again after one decode.
   - It contains no backslash and no C0/DEL/C1 control characters.
