@@ -117,7 +117,7 @@ describe("POST /api/client-error", () => {
     vi.advanceTimersByTime(HOUR_MS - 1);
     await POST(report({ path: "/start", digest }));
     expect(mocks.sendAdminTelegram).toHaveBeenCalledOnce();
-    expect(mocks.sendAdminTelegram.mock.calls[0][0]).toContain("Route families: other");
+    expect(mocks.sendAdminTelegram.mock.calls[0][0]).toContain("Route families: start");
     for (const [line] of vi.mocked(console.warn).mock.calls) {
       expect(line).toContain('"digestFp"');
       expect(line).not.toContain(digest);
@@ -162,39 +162,36 @@ describe("POST /api/client-error", () => {
     expect(mocks.sendAdminTelegram).toHaveBeenCalledOnce();
   });
 
-  it("pages a family in cooldown when the fixed global window expires", async () => {
-    const filings = () => POST(report({ path: "/filings" }));
-    await POST(report({ path: "/dashboard" }));
-    vi.advanceTimersByTime(59 * 60_000);
-    await filings();
-    await filings();
-    expect(mocks.sendAdminTelegram).toHaveBeenCalledTimes(2);
-
-    vi.advanceTimersByTime(2 * 60_000);
-    await filings();
-    expect(mocks.sendAdminTelegram).toHaveBeenCalledTimes(3);
-    expect(mocks.sendAdminTelegram.mock.calls.map(([lines]) => lines[2])).toEqual([
-      "Route families: dashboard", "Route families: filings", "Route families: filings",
-    ]);
-    await filings();
-    expect(mocks.sendAdminTelegram).toHaveBeenCalledTimes(3);
-
-    vi.advanceTimersByTime(58 * 60_000);
-    await filings();
-    expect(mocks.sendAdminTelegram).toHaveBeenCalledTimes(4);
-  });
-
-  it("keeps the global fallback open after failed delivery", async () => {
+  it("does not bypass a family cooldown when a different family is eligible", async () => {
     await POST(report({ path: "/dashboard" }));
     vi.advanceTimersByTime(59 * 60_000);
     await POST(report({ path: "/filings" }));
-    await POST(report({ path: "/portal" }));
     vi.advanceTimersByTime(2 * 60_000);
-    mocks.sendAdminTelegram.mockResolvedValueOnce(false);
-    await Promise.all([POST(report({ path: "/filings" })), POST(report({ path: "/portal" }))]);
-    expect(mocks.sendAdminTelegram).toHaveBeenCalledTimes(5);
-    await POST(report({ path: "/portal" }));
-    expect(mocks.sendAdminTelegram).toHaveBeenCalledTimes(5);
+    await POST(report({ path: "/filings" }));
+    expect(mocks.sendAdminTelegram).toHaveBeenCalledTimes(2);
+    await POST(report({ path: "/dashboard" }));
+    expect(mocks.sendAdminTelegram).toHaveBeenCalledTimes(3);
+  });
+
+  it.each(["meta-webindexer/1.1", "bingbot/2.0", "Googlebot", "Baiduspider"])(
+    "logs %s without consuming a customer alert", async agent => {
+      const req = report({ path: "/partner/sign-in" });
+      req.headers.set("user-agent", agent);
+      await POST(req);
+      expect(console.warn).toHaveBeenCalledWith(expect.stringContaining('"crawler":true'));
+      expect(mocks.sendAdminTelegram).not.toHaveBeenCalled();
+      await POST(report({ path: "/partner/sign-in" }));
+      expect(mocks.sendAdminTelegram).toHaveBeenCalledOnce();
+    },
+  );
+
+  it("groups isolated general reports but immediately alerts for payments", async () => {
+    for (let i = 0; i < 2; i++) await POST(report({ path: "/pricing" }));
+    expect(mocks.sendAdminTelegram).not.toHaveBeenCalled();
+    await POST(report({ path: "/pay/additional-year" }));
+    expect(mocks.sendAdminTelegram).toHaveBeenCalledOnce();
+    await POST(report({ path: "/blog" }));
+    expect(mocks.sendAdminTelegram.mock.calls[1][0]).toContain("Reports: 3");
   });
 
   it.each([

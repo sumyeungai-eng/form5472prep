@@ -1071,3 +1071,13 @@ model SupportMailSyncRun {
 
   @@index([startedAt])
 }
+
+// One row per hashed alert group. Only the recent report times are needed.
+model OpsAlertWindow {
+  key         String   @id
+  reports     DateTime[]
+  mutedUntil  DateTime
+  claim       String?
+  updatedAt   DateTime @updatedAt
+  @@index([updatedAt])
+}

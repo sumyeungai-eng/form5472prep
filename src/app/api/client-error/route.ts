@@ -1,33 +1,14 @@
+import { notifyOnce } from "@/lib/opsWindow";
 import { createHmac } from "node:crypto";
 import { alertClientErrorBurst, clientRouteFamily, logOpsIssue, newOpsReference } from "@/lib/errorAlert";
 
 export const dynamic = "force-dynamic";
 
 const MAX_BODY_BYTES = 2 * 1024;
-const WINDOW_MS = 60 * 60 * 1000;
-const ADMIN_THRESHOLD = 5;
-type Family = ReturnType<typeof clientRouteFamily>;
-type PageWindow = {
-  reportsByTime: Map<number, number>;
-  reportCount: number;
-  lastAlertAt: number;
-  sending?: Promise<void>;
-};
-
-// Shortcut: the counter is process-local. Upgrade to durable incidents in Wave 2.
-const pageWindows = new Map<Family, PageWindow>();
-let nonAdminWindowStartedAt = -Infinity;
-const nonAdminSends = new Set<Promise<void>>();
-
-function expireReports(window: PageWindow, now: number) {
-  const reports = window.reportsByTime.entries();
-  for (let report = reports.next(); !report.done; report = reports.next()) {
-    const [reportedAt, count] = report.value;
-    if (now - reportedAt < WINDOW_MS) break;
-    window.reportsByTime.delete(reportedAt);
-    window.reportCount -= count;
-  }
-}
+// A crawler can execute the error boundary. Retain the report for diagnostics,
+// but never let a known crawler consume a customer's notification window.
+const CRAWLER = /bot\b|crawler|spider|meta-webindexer|facebookexternalhit|meta-externalagent|lighthouse|headlesschrome/i;
+const pending = new Map<string, Promise<void>>();
 
 async function readReportBody(request: Request): Promise<string | null> {
   const reader = request.body?.getReader();
@@ -68,56 +49,27 @@ export async function POST(request: Request) {
       return new Response(null, { status: 204 });
     }
 
-    const now = Date.now();
     const reference = newOpsReference();
     const routeFamily = clientRouteFamily(path);
     const secret = process.env.SESSION_SECRET;
     const digestFp = secret && typeof digest === "string" && digest.length > 0
       ? createHmac("sha256", secret).update("client-error-digest\0" + digest).digest("hex").slice(0, 12)
       : undefined;
-    logOpsIssue("client-error", { reference, routeFamily, digestFp });
+    const crawler = CRAWLER.test(request.headers.get("user-agent") ?? "");
+    logOpsIssue("client-error", { reference, routeFamily, digestFp, ...(crawler ? { crawler } : {}) });
+    if (crawler) return new Response(null, { status: 204 });
 
-    const pageWindow: PageWindow = pageWindows.get(routeFamily) ?? {
-      reportsByTime: new Map(), reportCount: 0, lastAlertAt: -Infinity,
-    };
-    pageWindows.set(routeFamily, pageWindow);
-    expireReports(pageWindow, now);
-    pageWindow.reportsByTime.set(now, (pageWindow.reportsByTime.get(now) ?? 0) + 1);
-    pageWindow.reportCount++;
-
-    // Share an in-flight send. A waiting report can try if delivery fails.
-    while (pageWindow.sending) await pageWindow.sending;
-    const isNonAdmin = routeFamily !== "admin";
-    const familyReady = now - pageWindow.lastAlertAt >= WINDOW_MS;
-    if (!familyReady && isNonAdmin) {
-      while (Date.now() - nonAdminWindowStartedAt >= WINDOW_MS && nonAdminSends.size) {
-        await Promise.race(nonAdminSends);
-      }
-    }
-    const sendTime = Date.now();
-    const globalReady = isNonAdmin && sendTime - nonAdminWindowStartedAt >= WINDOW_MS;
-    if ((familyReady || globalReady) && sendTime - now < WINDOW_MS) {
-      expireReports(pageWindow, sendTime);
-      const threshold = isNonAdmin ? 1 : ADMIN_THRESHOLD;
-      if (pageWindow.reportCount < threshold) return new Response(null, { status: 204 });
-      const sending = alertClientErrorBurst(reference, pageWindow.reportCount, [routeFamily])
-        .then((sent) => {
-          if (!sent) return;
-          const deliveredAt = Date.now();
-          if (familyReady) pageWindow.lastAlertAt = deliveredAt;
-          // A successful page starts a fixed global window without extending an open one.
-          if (isNonAdmin && deliveredAt - nonAdminWindowStartedAt >= WINDOW_MS) {
-            nonAdminWindowStartedAt = deliveredAt;
-          }
-        }, () => {})
-        .finally(() => {
-          pageWindow.sending = undefined;
-          nonAdminSends.delete(sending);
-        });
-      pageWindow.sending = sending;
-      if (isNonAdmin) nonAdminSends.add(sending);
-      await sending;
-    }
+    const threshold = routeFamily === "admin" ? 5 : routeFamily === "other" ? 3 : 1;
+    // Serialize local sends so a waiting report can recover a failed delivery.
+    // The database enforces the cooldown across different instances.
+    const work = (pending.get(routeFamily) ?? Promise.resolve()).then(async () => {
+      const result = await notifyOnce("browser:" + routeFamily, threshold,
+        count => alertClientErrorBurst(reference, count, [routeFamily]));
+      if (result === "delivery-failed") console.error("[ops] client-alert-failed", { reference, routeFamily });
+    }).catch(() => {});
+    pending.set(routeFamily, work);
+    await work;
+    if (pending.get(routeFamily) === work) pending.delete(routeFamily);
   } catch {
     // Invalid reports and monitoring failures must never cause another error.
   }

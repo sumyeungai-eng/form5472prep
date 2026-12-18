@@ -24,6 +24,7 @@ vi.mock("@/lib/prisma", () => ({
       findMany: mocks.findMany, findFirst: mocks.findFirst,
       updateMany: mocks.updateMany, updateManyAndReturn: mocks.updateManyAndReturn,
     },
+    opsAlertWindow: { deleteMany: mocks.deleteMany },
     pageView: { updateMany: mocks.updateMany, deleteMany: mocks.deleteMany },
     visitor: { updateMany: mocks.updateMany, deleteMany: mocks.deleteMany },
   },

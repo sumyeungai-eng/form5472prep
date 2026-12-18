@@ -1,11 +1,9 @@
 import { NextResponse } from "next/server";
 import { sendAdminTelegram } from "@/lib/telegram";
 import { isOpsIdentifier, logOpsIssue, newOpsReference, opsErrorClass, redactOpsMessage } from "@/lib/errorAlert";
+import { notifyOnce } from "@/lib/opsWindow";
 
-const HOUR_MS = 60 * 60 * 1000;
 const RETRYABLE_ALERT_THRESHOLD = 3;
-// Like errorAlert.ts, keep deduplication per instance.
-const lastAlerts = new Map<string, number>();
 
 export type CronIssues = {
   errors: number;
@@ -64,17 +62,6 @@ async function reportCronIssues(
     return;
   }
   const key = JSON.stringify([name, ids, kind]);
-  const now = Date.now();
-  lastAlerts.forEach((sentAt, oldKey) => {
-    if (now - sentAt >= HOUR_MS) lastAlerts.delete(oldKey);
-  });
-  if (lastAlerts.has(key)) {
-    logOpsIssue(name, { ...report, alert: "deduped" });
-    return;
-  }
-  // Claim before awaiting so concurrent runs cannot send duplicate alerts.
-  lastAlerts.set(key, now);
-
   const lines = [`Cron: ${name}`, `Errors: ${errors}`, `Attention: ${attention}`];
   // Support mail keeps its origin/main Telegram format until Wave 2.
   if (name !== "support-mail-sync") lines.push(`Retryable: ${retryable}`, `Ref: ${reference}`);
@@ -89,12 +76,6 @@ async function reportCronIssues(
       lines.push(id);
     }
   }
-  let sent = false;
-  try {
-    sent = await sendAdminTelegram(lines);
-  } catch {
-    // Keep delivery failures from changing the cron outcome.
-  }
-  if (!sent && lastAlerts.get(key) === now) lastAlerts.delete(key);
-  logOpsIssue(name, { ...report, alert: sent ? "sent" : "delivery-failed" });
+  const alert = await notifyOnce("cron:" + key, 1, () => sendAdminTelegram(lines));
+  logOpsIssue(name, { ...report, alert });
 }

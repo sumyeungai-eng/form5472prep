@@ -1,3 +1,4 @@
+import { withDbRetry, dbConnectivityErrorCode } from "@/lib/dbRetry";
 import { prisma } from "@/lib/prisma";
 
 // Public-facing "social proof" counter — total filings that reached the IRS
@@ -9,13 +10,13 @@ import { prisma } from "@/lib/prisma";
 // is expected to render alternate copy (a generic accountant-review badge).
 export async function getConfirmedFilingsCount(): Promise<number> {
   try {
-    return await prisma.filing.count({
+    return await withDbRetry(() => prisma.filing.count({
       where: { status: { in: ["FAXED", "CONFIRMED"] } },
-    });
+    }), { shouldRetry: error => !!dbConnectivityErrorCode(error) });
   } catch (err) {
     // DB hiccup shouldn't break the homepage — fall through to "0" which
     // the caller renders as the alternate copy.
-    console.warn("[stats] getConfirmedFilingsCount failed", err);
+    console.warn("[stats] getConfirmedFilingsCount failed", dbConnectivityErrorCode(err) ?? "unexpected");
     return 0;
   }
 }

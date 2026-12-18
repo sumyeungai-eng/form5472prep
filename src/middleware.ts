@@ -1,7 +1,7 @@
 // No middleware-level auth: route handlers and pages enforce their own
 // access checks via getCurrentUser() / getOwnedFiling() from lib/session.
 //
-// The one thing middleware does is FIRST-TOUCH attribution capture: on a
+// Middleware also captures first-touch attribution. On a
 // visitor's very first page request we derive the acquisition channel from the
 // URL params + Referer header and drop it in the `f5472_attr` cookie. It has
 // to happen here because it's the only place that sees the entry request to
@@ -12,6 +12,7 @@
 // overwritten (see the long explanation in lib/attribution.ts). Everything in
 // here stays synchronous and DB-free; this runs on every page request.
 
+import { I18N_ENABLED } from "@/config/i18n-switch.mjs";
 import { NextResponse, type NextRequest } from "next/server";
 import {
   ATTR_COOKIE,
@@ -22,6 +23,11 @@ import {
 import { isPortalHost } from "@/lib/partner/portalHost";
 
 export function middleware(req: NextRequest) {
+  // The homepage has no POST handler. Locale switching is the only server
+  // action and is disabled in this build. Reject POST before Next dispatch.
+  if (!I18N_ENABLED && req.nextUrl.pathname === "/" && req.method === "POST") {
+    return new NextResponse(null, { status: 405, headers: { Allow: "GET, HEAD, OPTIONS" } });
+  }
   const res = NextResponse.next();
 
   // Partner clients' portal domain: no attribution cookie (its name is ours).

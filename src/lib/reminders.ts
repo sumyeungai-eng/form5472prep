@@ -11,6 +11,13 @@ import { makeMagicLink } from "@/lib/magicLink";
 import { effectiveDueDateUtc, isExtensionValid } from "@/lib/schemas";
 import { makeUnsubscribeLink } from "@/lib/unsubscribeToken";
 
+// Exclude documentation domains before applying cohort limits. A test account
+// must never consume the send slot of a real recipient or trigger a daily 422.
+const reservedRecipients: Prisma.UserWhereInput[] = [
+  "@example.com", "@example.net", "@example.org", ".example.com", ".example.net", ".example.org",
+  ".invalid", ".test", ".example", ".localhost",
+].map(endsWith => ({ email: { endsWith, mode: "insensitive" } }));
+
 export type Campaign = "january" | "march" | "april" | "september";
 
 // Filing statuses that mean "they paid us money for this year" — used to
@@ -100,6 +107,7 @@ export async function findEligibleUsers(
   const users = await prisma.user.findMany({
     where: {
       emailMarketingOptOut: false,
+      NOT: reservedRecipients,
       filings: { none: { OR: [
         { partnerId: { not: null } },
         { status: "DRAFT", prepaidPaymentRef: { not: null }, prepaidTaxYear: taxYear },
@@ -345,6 +353,7 @@ export function abandonedDraftAudience(): Prisma.FilingWhereInput {
     user: {
       is: {
         emailMarketingOptOut: false,
+        NOT: reservedRecipients,
         filings: {
           none: {
             OR: [

@@ -1,13 +1,11 @@
 import { randomBytes } from "node:crypto";
 import { sendAdminTelegram } from "@/lib/telegram";
+import { notifyOnce } from "@/lib/opsWindow";
 
-const HOUR_MS = 60 * 60 * 1000;
 const EMAIL_IN_MESSAGE = new RegExp(
   "[\\p{L}\\p{N}.!#$%&'*+/=?^_`{|}~-]+@[\\p{L}\\p{N}.-]*[\\p{L}\\p{N}]",
   "gu",
 );
-// shortcut: per-instance dedupe; use a DB row if alerts get noisy
-const lastAlerts = new Map<string, number>();
 
 export function newOpsReference(): string {
   return randomBytes(4).toString("hex");
@@ -42,11 +40,15 @@ export function numericErrorDigest(digest: unknown): string | undefined {
   return typeof digest === "string" && /^\d{1,20}$/.test(digest) ? digest : undefined;
 }
 
-type ClientRouteFamily = "filings" | "admin" | "partner" | "dashboard" | "applications" | "file" | "portal" | "other";
+type ClientRouteFamily = "filings" | "admin" | "partner" | "dashboard" | "applications" | "file" | "portal" | "start" | "sign-in" | "pay" | "invite" | "other";
 
 export function clientRouteFamily(path: string): ClientRouteFamily {
   const segment = path.split(/[/?#]/, 2)[1];
   switch (segment) {
+    case "start":
+    case "sign-in":
+    case "pay":
+    case "invite":
     case "filings":
     case "admin":
     case "partner":
@@ -63,7 +65,7 @@ export function clientRouteFamily(path: string): ClientRouteFamily {
 export async function alertClientErrorBurst(reference: string, count: number, families: ClientRouteFamily[]) {
   return sendAdminTelegram([
     "Browser errors — Form5472 Prep",
-    `Reports: ${count}`,
+    `Reports: ${count >= 100 ? "100+" : count}`,
     `Route families: ${families.join(", ")}`,
     `Ref: ${reference}`,
     "Check server logs for details.",
@@ -79,7 +81,6 @@ export async function alertServerError({ path, digest, message, identifiers }: {
   try {
     const pathname = new URL(path, "https://internal.invalid").pathname;
     const key = digest ? `digest:${digest}` : `path:${pathname}:${redactOpsMessage(message ?? "").slice(0, 80)}`;
-    const now = Date.now();
     const reference = newOpsReference();
     const event = digest === "plaid-item-remove-failed" || digest === "plaid-connection-persist-failed"
       ? digest : "application-error";
@@ -88,14 +89,6 @@ export async function alertServerError({ path, digest, message, identifiers }: {
       const id = identifiers?.[label];
       if (id && isOpsIdentifier(id)) safeIdentifiers[label] = id;
     }
-    lastAlerts.forEach((sentAt, oldKey) => {
-      if (now - sentAt >= HOUR_MS) lastAlerts.delete(oldKey);
-    });
-    const deduped = lastAlerts.has(key);
-    logOpsIssue("server-error", { reference, event, digest: numericErrorDigest(digest), identifiers: safeIdentifiers, deduped });
-    if (deduped) return;
-    // Claim before awaiting so simultaneous errors cannot flood Telegram.
-    lastAlerts.set(key, now);
     const lines = [
       "Application error — Form5472 Prep",
       `Event: ${event}`,
@@ -103,7 +96,9 @@ export async function alertServerError({ path, digest, message, identifiers }: {
       "Check server logs for details.",
     ];
     for (const [label, id] of Object.entries(safeIdentifiers)) lines.push(`${label}: ${id}`);
-    await sendAdminTelegram(lines);
+    const alert = await notifyOnce(JSON.stringify(["server", key, safeIdentifiers]), 1, () => sendAdminTelegram(lines));
+    logOpsIssue("server-error", { reference, event, digest: numericErrorDigest(digest), identifiers: safeIdentifiers,
+      deduped: alert === "deduped", ...(alert === "delivery-failed" ? { alert } : {}) });
   } catch {
     // Monitoring must never turn an application error into another failure.
   }

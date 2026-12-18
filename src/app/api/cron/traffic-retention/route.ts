@@ -30,6 +30,10 @@ export const GET = withCronAuth("traffic-retention", async () => {
     },
   });
 
+  await prisma.opsAlertWindow.deleteMany({
+    where: { updatedAt: { lt: new Date(now - 7 * day) } },
+  });
+
   return NextResponse.json({
     pageViewIpsNulled: pageViewIpsNulled.count,
     visitorIpsNulled: visitorIpsNulled.count,

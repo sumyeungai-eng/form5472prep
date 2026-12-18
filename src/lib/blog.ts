@@ -4,7 +4,7 @@ import matter from "gray-matter";
 import readingTime from "reading-time";
 import type { Post as PostRow } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { dbConnectivityErrorCode } from "@/lib/dbRetry";
+import { dbConnectivityErrorCode, withDbRetry } from "@/lib/dbRetry";
 import { PriceTokenError, renderPriceTokens } from "@/lib/blog-price-tokens";
 
 // Hybrid blog: markdown files on disk + a Postgres `Post` table.
@@ -425,18 +425,35 @@ function logDbFallback(error: unknown, op: "findMany" | "findUnique", slug?: str
   }
 }
 
-async function listRows(): Promise<PostRow[] | null> {
+// Share only concurrent reads. Never cache a failed read or keep DB edits stale.
+let listing: Promise<PostRow[] | null> | undefined;
+const bySlugInFlight = new Map<string, Promise<PostRow | null | undefined>>();
+const retryOptions = { shouldRetry: (error: unknown) => !!dbConnectivityErrorCode(error) };
+
+function listRows() {
+  return listing ??= loadRows().finally(() => { listing = undefined; });
+}
+
+async function loadRows(): Promise<PostRow[] | null> {
   try {
-    return await prisma.post.findMany();
+    return await withDbRetry(() => prisma.post.findMany(), retryOptions);
   } catch (err) {
     logDbFallback(err, "findMany");
     return null;
   }
 }
 
-async function readRow(slug: string): Promise<PostRow | null | undefined> {
+function readRow(slug: string) {
+  const prior = bySlugInFlight.get(slug);
+  if (prior) return prior;
+  const reading = loadRow(slug).finally(() => { bySlugInFlight.delete(slug); });
+  bySlugInFlight.set(slug, reading);
+  return reading;
+}
+
+async function loadRow(slug: string): Promise<PostRow | null | undefined> {
   try {
-    return await prisma.post.findUnique({ where: { slug } });
+    return await withDbRetry(() => prisma.post.findUnique({ where: { slug } }), retryOptions);
   } catch (err) {
     logDbFallback(err, "findUnique", slug);
     // `undefined` = couldn't ask; `null` = asked, no such row.

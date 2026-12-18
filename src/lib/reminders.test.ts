@@ -621,6 +621,15 @@ describe("runCampaign", () => {
 });
 
 describe("abandonedDraftAudience", () => {
+  it("filters documentation accounts before a reminder slot is claimed", () => {
+    expect(abandonedDraftAudience().user).toMatchObject({
+      is: { NOT: expect.arrayContaining([
+        { email: { endsWith: "@example.com", mode: "insensitive" } },
+        { email: { endsWith: ".test", mode: "insensitive" } },
+      ]) },
+    });
+  });
+
   it("excludes partner drafts and other drafts of customers with any partner filing", () => {
     const where = abandonedDraftAudience();
     expect(where.partnerId).toBeNull();

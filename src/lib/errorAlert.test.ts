@@ -47,12 +47,12 @@ describe("alertServerError", () => {
     expect(telegram.sendAdminTelegram).toHaveBeenCalledTimes(3);
   });
 
-  it("never throws when Telegram throws, including concurrent retries", async () => {
+  it("releases the claim without throwing on Telegram failure", async () => {
     telegram.sendAdminTelegram.mockRejectedValue(new Error("Telegram unavailable"));
     const error = { path: "/filings/one", message: "render failed" };
     await expect(alertServerError(error)).resolves.toBeUndefined();
     await expect(alertServerError(error)).resolves.toBeUndefined();
-    expect(telegram.sendAdminTelegram).toHaveBeenCalledTimes(1);
+    expect(telegram.sendAdminTelegram).toHaveBeenCalledTimes(2);
   });
 
   it("correlates the safe event and identifiers with the Telegram reference", async () => {
