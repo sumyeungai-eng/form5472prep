@@ -12,9 +12,38 @@ declare global {
   }
 }
 
+// A failed write must never reuse a stale grant in the same page session.
+let storageWriteFailed = false;
+
+export function readMetaConsent(): "granted" | "denied" | null {
+  try {
+    if (storageWriteFailed || typeof window === "undefined") return null;
+    const saved = window.localStorage.getItem(META_CONSENT_KEY);
+    return saved === "granted" || saved === "denied" ? saved : null;
+  } catch {
+    // Storage can be disabled or inaccessible in a restricted browser.
+    return null;
+  }
+}
+
+export function saveMetaConsent(value: "granted" | "denied") {
+  try {
+    window.localStorage.setItem(META_CONSENT_KEY, value);
+    storageWriteFailed = false;
+  } catch {
+    storageWriteFailed = true;
+    return false;
+  }
+  try {
+    document.cookie = `${META_CONSENT_KEY}=${value}; Max-Age=31536000; Path=/; SameSite=Lax; Secure`;
+  } catch {
+    // Some browsers disallow cookies independently of local storage.
+  }
+  return true;
+}
+
 export function hasMetaMarketingConsent(): boolean {
-  if (typeof window === "undefined") return false;
-  return window.localStorage.getItem(META_CONSENT_KEY) === "granted";
+  return readMetaConsent() === "granted";
 }
 
 function fire(
@@ -24,7 +53,11 @@ function fire(
   eventId: string,
 ): void {
   if (!META_PIXEL_ID || !hasMetaMarketingConsent()) return;
-  window.fbq?.(kind, name, params, { eventID: eventId });
+  try {
+    window.fbq?.(kind, name, params, { eventID: eventId });
+  } catch {
+    // Marketing must never block filing creation or navigation to checkout.
+  }
 }
 
 export function fireMetaLead(filingId: string): void {

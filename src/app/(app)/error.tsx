@@ -66,8 +66,13 @@ export default function CustomerError(props: { error: Error & { digest?: string 
   });
   useEffect(() => {
     let active = true;
-    const cookie = document.cookie.split(";").find((part) => part.trim().startsWith("NEXT_LOCALE="));
-    const locale = effectiveLocale(cookie ? cookie.trim().slice("NEXT_LOCALE=".length) : localeFromAcceptLanguage(navigator.languages.join(",")));
+    let cookie: string | undefined;
+    try {
+      cookie = document.cookie.split(";").find((part) => part.trim().startsWith("NEXT_LOCALE="));
+    } catch {
+      // The error screen must also render when browser storage is blocked.
+    }
+    const locale = effectiveLocale(cookie ? cookie.trim().slice("NEXT_LOCALE=".length) : localeFromAcceptLanguage(navigator.languages?.join(",") ?? navigator.language ?? "en"));
     if (locale === "en") return;
     Promise.all([
       import(`../../../messages/${locale}/common.json`),

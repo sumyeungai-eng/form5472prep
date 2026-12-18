@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { META_CONSENT_KEY, META_PIXEL_ID } from "@/lib/analytics/meta";
+import { readMetaConsent, saveMetaConsent, META_PIXEL_ID } from "@/lib/analytics/meta";
 import { onPortalHost } from "@/lib/partner/portalHost";
 
 type Consent = "granted" | "denied" | null;
@@ -43,24 +43,25 @@ export function MetaPixel() {
 
   useEffect(() => {
     if (!META_PIXEL_ID) return;
-    const saved = window.localStorage.getItem(META_CONSENT_KEY);
-    if (saved === "granted" || saved === "denied") setConsent(saved);
+    setConsent(readMetaConsent());
   }, []);
 
   useEffect(() => {
     if (consent !== "granted") return;
     // Admin traffic is the operator, not a prospect — never feed it to Meta.
     if (isAdminPath || onPortalHost()) return;
-    initializePixel();
-    window.fbq?.("track", "PageView");
+    try {
+      initializePixel();
+      window.fbq?.("track", "PageView");
+    } catch {
+      // Ignore a blocked tracking script without taking down the page.
+    }
   }, [consent, pathname, isAdminPath]);
 
   if (!META_PIXEL_ID || isAdminPath || consent !== null) return null;
 
   function choose(value: Exclude<Consent, null>) {
-    window.localStorage.setItem(META_CONSENT_KEY, value);
-    document.cookie = `${META_CONSENT_KEY}=${value}; Max-Age=31536000; Path=/; SameSite=Lax; Secure`;
-    setConsent(value);
+    setConsent(saveMetaConsent(value) ? value : "denied");
   }
 
   return (

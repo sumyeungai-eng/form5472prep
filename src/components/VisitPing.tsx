@@ -18,17 +18,20 @@ export function VisitPing() {
       w: window.innerWidth,
     });
 
-    const blob = new Blob([body], { type: "application/json" });
-    const sent = navigator.sendBeacon?.("/api/session/ping", blob) ?? false;
-    if (sent) return;
+    try {
+      const blob = new Blob([body], { type: "application/json" });
+      if (navigator.sendBeacon?.("/api/session/ping", blob)) return;
+    } catch {
+      // A restricted browser can throw instead of returning false.
+    }
 
-    fetch("/api/session/ping", {
+    void Promise.resolve().then(() => fetch("/api/session/ping", {
       method: "POST",
       body,
       keepalive: true,
       credentials: "same-origin",
       headers: { "Content-Type": "application/json" },
-    }).catch(() => {});
+    })).catch(() => {});
   }, [pathname]);
 
   return null;
