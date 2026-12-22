@@ -141,6 +141,8 @@ async function readFile(slug: string): Promise<Post | null> {
 }
 
 const ARTWORK_ALTS: Record<string, string> = {
+  "is-form5472-prep-legit":
+    "A filing sheet with person, document, number and tick icons illustrates checking whether Form5472 Prep is legitimate",
   "best-form-5472-filing-service-2027":
     "A filing sheet beside a checklist with three items ticked illustrates choosing a Form 5472 filing service",
   "form-5472-by-country-of-residence":

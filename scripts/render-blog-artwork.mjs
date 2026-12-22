@@ -271,6 +271,7 @@ const POSTS = {
   "w-8ben-e-for-foreign-owned-llc": { accent: C.navy, motif: "split", glyphs: ["doc", "two", "globe", "check"] },
   "delaware-llc-annual-tax-2027": { accent: C.navySoft, motif: "calendar", glyphs: ["calendar", "hash", "doc", "check"] },
   "us-sales-tax-vs-vat-foreign-owned-llc": { accent: C.teal, motif: "globe", glyphs: ["globe", "hash", "doc", "check"] },
+  "is-form5472-prep-legit": { accent: C.teal, motif: "card", glyphs: ["person", "doc", "hash", "check"] },
   "best-form-5472-filing-service-2027": { accent: C.amber, motif: "checklist", glyphs: ["person", "hash", "doc", "check"] },
   "form-5472-filing-service-comparison": { accent: C.navySoft, motif: "split", glyphs: ["hash", "person", "doc", "check"] },
   "form-5472-deadline-tomorrow-urgent-filing": { accent: C.clay, motif: "calendar", glyphs: ["calendar", "pen", "doc", "check"] },
