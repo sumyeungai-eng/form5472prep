@@ -49,3 +49,8 @@ Follow-ups:
 
 ## Lane notes
 Built by a Claude (Opus) agent. Codex reviewed the first version (verdict FIX); its four points are in this branch.
+
+## Release (2026-12-22)
+- Owner approved the fix. Codex reviewed twice: FIX (four findings, all applied), then SHIP.
+- After the rebase on 630de00b: 483 targeted tests passed (5 files), `tsc` exit 0, build exit 0. Pushed to `main`.
+- `tsc` fails with TS6053 if it runs while `next build` is rewriting `.next/types`; run it before or after the build.
