@@ -151,7 +151,7 @@ export default function PrivacyPage() {
         <li>
           <strong>YouTube (Google):</strong> if you play a video on our site, your browser loads
           YouTube&apos;s player, and YouTube receives data such as your IP address. Nothing is
-          sent to YouTube before you press play.
+          sent to YouTube until you press play or choose a video chapter.
         </li>
       </ul>
       <p>

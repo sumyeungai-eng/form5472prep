@@ -84,6 +84,9 @@ export function VideoGuide({ video }: { video: Video }) {
           <div key={chapter.start} className="mt-4">
             <h3 className="font-semibold text-ink">{chapter.title}</h3>
             <p className="mt-1 text-sm leading-relaxed text-slate-700">{chapter.transcript}</p>
+            {chapter.onScreen && (
+              <p className="mt-1 text-sm leading-relaxed text-slate-700">On screen: {chapter.onScreen}</p>
+            )}
           </div>
         ))}
       </details>
