@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  SS4_LINE_7D_BLANK_WARNING,
+  SS4_LINE_9B_BLANK_WARNING,
   defaultSs4Options,
   normalizeUsDate,
   parseSs4Options,
@@ -143,6 +145,12 @@ describe("defaultSs4Options", () => {
 });
 
 describe("parseSs4Options", () => {
+  it("loads options saved for the December 2025 form and never prefills line 7d", () => {
+    const saved = { ...defaultSs4Options(source), responsibleParty: "Ana Test", responsiblePartyTin: "Foreign" };
+    expect(parseSs4Options(JSON.parse(JSON.stringify(saved)), source)).toEqual(saved);
+    expect(defaultSs4Options(source).responsiblePartyTin).toBe("");
+  });
+
   it("survives garbage input", () => {
     expect(parseSs4Options("oops", source)).toEqual(defaultSs4Options(source));
     expect(parseSs4Options(null, source)).toEqual(defaultSs4Options(source));
@@ -209,7 +217,8 @@ describe("ss4Warnings", () => {
     };
     expect(ss4Warnings(options)).toEqual([
       "County and state is blank.",
-      "Responsible party TIN is blank.",
+      SS4_LINE_7D_BLANK_WARNING,
+      SS4_LINE_9B_BLANK_WARNING,
       "Business start date is blank.",
       "Reason is Other, but the specify field is blank.",
       "Activity is Other, but the specify field is blank.",
@@ -220,6 +229,7 @@ describe("ss4Warnings", () => {
     const options = {
       ...defaultSs4Options(source),
       responsiblePartyTin: "000-00-0000",
+      incorporationState: "Wyoming",
       activityOtherText: "Retail",
     };
     expect(ss4Warnings(options)).toEqual([]);

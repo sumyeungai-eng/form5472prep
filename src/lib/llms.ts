@@ -565,7 +565,7 @@ Source: ${SITE_URL}/ein and ${SITE_URL}/itin
 
 ## EIN — ${EIN_PRICE}
 
-An EIN (Employer Identification Number) is the 9-digit IRS tax ID for the LLC itself; Form 5472 requires it. The IRS online EIN application needs an SSN or ITIN, so a foreign owner without one applies on Form SS-4 by fax or phone. We prepare Form SS-4 (a responsible party without a US tax ID enters "Foreign" on line 7b) and submit it through the IRS fax or phone application route. No identity documents are mailed or certified. Typical delivery: 1–5 business days once we have your documents. You receive the EIN by email plus the completed Form SS-4; the IRS mails its CP 575 confirmation letter separately.
+An EIN (Employer Identification Number) is the 9-digit IRS tax ID for the LLC itself; Form 5472 requires it. The IRS online EIN application needs an SSN or ITIN, so a foreign owner without one applies on Form SS-4 by fax or phone. We prepare Form SS-4 (a responsible party without a US tax ID enters "Foreign" on line 7d) and submit it through the IRS fax or phone application route. No identity documents are mailed or certified. Typical delivery: 1–5 business days once we have your documents. You receive the EIN by email plus the completed Form SS-4; the IRS mails its CP 575 confirmation letter separately.
 
 ## ITIN — ${ITIN_PRICE}
 

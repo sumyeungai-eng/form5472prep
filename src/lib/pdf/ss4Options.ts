@@ -158,8 +158,8 @@ const ENCODING_WARNING_FIELDS = {
   streetAddressLine: "Line 5a",
   streetCityStateZip: "Line 5b",
   countyAndState: "Line 6",
-  responsibleParty: "Line 7a",
-  responsiblePartyTin: "Line 7b",
+  responsibleParty: "Line 7c",
+  responsiblePartyTin: "Line 7d",
   llcMembers: "Line 8b",
   entityOtherText: "Line 9a",
   incorporationState: "Line 9b",
@@ -283,10 +283,17 @@ export function unencodableChars(raw: string): string {
   return chars;
 }
 
+// Never prefilled: we do not ask the customer whether they are ineligible for an SSN or ITIN.
+export const SS4_LINE_7D_BLANK_WARNING =
+  'Line 7d (SSN, ITIN, or EIN) is blank, but the IRS says an entry is required. Enter the SSN or ITIN. The instructions allow "foreign" or N/A only "if the responsible party doesn\u2019t have and is ineligible to obtain an SSN or ITIN". Confirm that with the customer first.';
+export const SS4_LINE_9B_BLANK_WARNING =
+  "Line 9b is blank. The December 2026 form asks all entity types for the state or foreign country where the entity was organized.";
+
 export function ss4Warnings(o: Ss4Options): string[] {
   const warnings: string[] = [];
   if (!o.countyAndState.trim()) warnings.push("County and state is blank.");
-  if (!o.responsiblePartyTin.trim()) warnings.push("Responsible party TIN is blank.");
+  if (!o.responsiblePartyTin.trim()) warnings.push(SS4_LINE_7D_BLANK_WARNING);
+  if (!o.incorporationState.trim() && !o.incorporationCountry.trim()) warnings.push(SS4_LINE_9B_BLANK_WARNING);
   if (!o.businessStartDate.trim()) warnings.push("Business start date is blank.");
   if (o.reason === "other" && !o.reasonSpecify.trim()) warnings.push("Reason is Other, but the specify field is blank.");
   if (o.entityType === "other" && !o.entityOtherText.trim()) warnings.push("Entity type is Other, but the specify field is blank.");

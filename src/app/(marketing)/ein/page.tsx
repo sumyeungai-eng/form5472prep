@@ -37,7 +37,7 @@ const serviceFaq = [
   },
   {
     q: "Do I need to mail my passport or get documents certified for an EIN?",
-    a: "No. Unlike an ITIN application, an EIN does not require you to submit or certify any identity documents. On Form SS-4, line 7b, a responsible party without a US tax ID simply enters \"Foreign.\" That's the entire identity requirement — there is no passport to mail and nothing to certify.",
+    a: "No. Unlike an ITIN application, an EIN does not require you to submit or certify any identity documents. On Form SS-4, line 7d, a responsible party without a US tax ID simply enters \"Foreign.\" That's the entire identity requirement — there is no passport to mail and nothing to certify.",
   },
   {
     q: "What information do I need to provide?",
@@ -74,7 +74,7 @@ const steps = [
     icon: FileText,
     title: "Receive the prepared Form SS-4",
     anchor: "#step-2",
-    body: "We complete Form SS-4 from your answers. For a responsible party without a US Social Security Number or ITIN, line 7b is entered as \"Foreign\" — that is the entire identity requirement, so nothing is certified and nothing is mailed. You do not need to read the form line by line; if anything in your answers is unclear, we email you before the form goes to the IRS.",
+    body: "We complete Form SS-4 from your answers. For a responsible party without a US Social Security Number or ITIN, line 7d is entered as \"Foreign\" — that is the entire identity requirement, so nothing is certified and nothing is mailed. You do not need to read the form line by line; if anything in your answers is unclear, we email you before the form goes to the IRS.",
   },
   {
     icon: Phone,
@@ -268,7 +268,7 @@ export default function EinPage() {
             </p>
             <p className="text-slate-600 leading-relaxed">
               No SSN, no ITIN, and no passport are required for the EIN itself — on Form SS-4 the
-              responsible party simply enters <strong>&quot;Foreign&quot;</strong> on line 7b.
+              responsible party simply enters <strong>&quot;Foreign&quot;</strong> on line 7d.
             </p>
           </div>
           <div className="rounded-xl border border-accent/20 bg-white p-6 space-y-4">

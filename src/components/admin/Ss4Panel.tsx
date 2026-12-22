@@ -157,15 +157,15 @@ export function Ss4Panel({ id, llcName, options, hasPrepared, preparedSource, ha
       </FieldGroup>
 
       <FieldGroup title="Responsible party">
-        <TextInput label="Name" value={current.responsibleParty} onChange={(value) => setText("responsibleParty", value)} />
-        <TextInput label="TIN" value={current.responsiblePartyTin} onChange={(value) => setText("responsiblePartyTin", value)} />
+        <TextInput label="Name (line 7c)" value={current.responsibleParty} onChange={(value) => setText("responsibleParty", value)} />
+        <TextInput label="SSN, ITIN, or EIN (line 7d)" value={current.responsiblePartyTin} onChange={(value) => setText("responsiblePartyTin", value)} />
       </FieldGroup>
 
       <FieldGroup title="Type and reason">
         <SelectInput label="Entity type" value={current.entityType} options={ENTITY_TYPES} onChange={(value) => setCurrent((prev) => ({ ...prev, entityType: value }))} />
         <TextInput label="Entity other text" value={current.entityOtherText} onChange={(value) => setText("entityOtherText", value)} />
-        <TextInput label="State of incorporation" value={current.incorporationState} onChange={(value) => setText("incorporationState", value)} />
-        <TextInput label="Country of incorporation" value={current.incorporationCountry} onChange={(value) => setText("incorporationCountry", value)} />
+        <TextInput label="State where organized (line 9b)" value={current.incorporationState} onChange={(value) => setText("incorporationState", value)} />
+        <TextInput label="Foreign country where organized (line 9b)" value={current.incorporationCountry} onChange={(value) => setText("incorporationCountry", value)} />
         <SelectInput label="Reason" value={current.reason} options={REASONS} onChange={(value) => setCurrent((prev) => ({ ...prev, reason: value }))} />
         <TextInput label="Reason specify" value={current.reasonSpecify} onChange={(value) => setText("reasonSpecify", value)} />
         <TextInput label="Business start date" value={current.businessStartDate} onChange={(value) => setText("businessStartDate", value)} />
