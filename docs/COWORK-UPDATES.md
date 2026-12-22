@@ -21,7 +21,7 @@
 | Tax year 2026 | **Pre-order**: pay now, finish in January |
 | When customers see their forms | Only after our team has checked and released them |
 | PDF generator | 2.6.0 |
-| Video guides | https://www.youtube.com/channel/UCaSAnHKR537MpDSxqrH4HrA. Fine to send to customers. The videos give general information, not tax advice |
+| Video guides | https://www.form5472prep.com/videos lists every video that is out. Each has its own page with the key points, chapters and full transcript. YouTube channel: https://www.youtube.com/channel/UCaSAnHKR537MpDSxqrH4HrA. Both are fine to send to customers. The videos give general information, not tax advice |
 
 ## 2026 pre-orders
 
@@ -67,6 +67,8 @@
 ## Update log (newest first)
 
 ### 22 December 2026
+- **Video pages:** there is now a page for each video at `/videos`, with the key points, chapters and full transcript. The website footer links to it. New videos appear there by themselves, usually within an hour or so of going public.
+- **Privacy policy:** on the video pages, YouTube's player loads when the page opens, so YouTube receives data such as the visitor's IP address then. On all other pages, nothing goes to YouTube until the visitor presses play or picks a chapter. The privacy page now says this (owner decision).
 - **YouTube videos:** two guides are public on our channel (Form5472 Prep): "How to File Form 5472" and "Late Form 5472". They also play on `/file-form-5472` and `/late-form-5472`. Eight more go public by 21 January 2027, on Tuesdays and Thursdays, and each then appears on its guide page by itself.
 - **Correction, $99 price:** for 2026 it is only for an existing customer whose LLC has closed or is closing. The page now asks them to confirm this. Everyone else pays the normal price.
 - **2026 pre-orders opened** (see above).

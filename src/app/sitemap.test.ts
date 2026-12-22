@@ -56,6 +56,7 @@ describe("sitemap static page dates", () => {
     ["/about", "2026-10-26"],
     ["/faq", "2026-12-13"],
     ["/security", "2026-11-24"],
+    ["/privacy", "2026-12-22"],
     ["/form-5472-penalty", "2026-12-22"],
     ["/services/form-5472-filing-for-dormant-llc", "2026-12-22"],
     ["/data-retention", "2026-11-24"],
@@ -76,6 +77,23 @@ describe("sitemap country hub", () => {
     const row = (await sitemap()).find((r) => new URL(r.url).pathname === "/form-5472-by-country");
     expect(row).toBeDefined();
     expect(new Date(row!.lastModified as Date | string).toISOString().slice(0, 10)).toBe("2026-09-18");
+  });
+});
+
+describe("sitemap video pages", () => {
+  it("lists the hub and released watch pages only, dated by release", async () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date("2026-12-30T00:00:00Z"));
+      getAllPosts.mockResolvedValue([]);
+      const rows = (await sitemap()).filter((r) => new URL(r.url).pathname.startsWith("/videos"));
+      expect(rows.map((r) => [new URL(r.url).pathname, (r.lastModified as Date).toISOString()])).toEqual([
+        ["/videos", "2026-12-29T14:00:00.000Z"],
+        ["/videos/form-5472-penalty", "2026-12-29T14:00:00.000Z"],
+        ["/videos/how-to-file-form-5472", "2026-12-22T14:10:27.000Z"],
+        ["/videos/late-form-5472-past-years", "2026-12-22T14:09:57.000Z"],
+      ]);
+    } finally { vi.useRealTimers(); }
   });
 });
 

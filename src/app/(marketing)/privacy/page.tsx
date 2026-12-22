@@ -14,7 +14,7 @@ export const metadata = {
 
 export default function PrivacyPage() {
   return (
-    <LegalLayout title="Privacy Policy" lastUpdated="2026-11-24">
+    <LegalLayout title="Privacy Policy" lastUpdated="2026-12-22">
       <h2>1. Who we are</h2>
       <p>
         Form5472 Prep is the data controller for personal information you submit through the
@@ -149,9 +149,10 @@ export default function PrivacyPage() {
           allowed to use your data only to provide its service to us.
         </li>
         <li>
-          <strong>YouTube (Google):</strong> if you play a video on our site, your browser loads
-          YouTube&apos;s player, and YouTube receives data such as your IP address. Nothing is
-          sent to YouTube until you press play or choose a video chapter.
+          <strong>YouTube (Google):</strong> on our video pages (addresses starting /videos/),
+          YouTube&apos;s player loads when you open the page, so YouTube receives data such as
+          your IP address then. On our other pages, nothing is sent to YouTube until you press
+          play or choose a video chapter.
         </li>
       </ul>
       <p>

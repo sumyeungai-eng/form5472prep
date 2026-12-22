@@ -118,6 +118,7 @@ export function MarketingChrome({ children, locale = "en" }: { children: React.R
                 <li><Link href={localizedPath(locale, "/partners")}  className="hover:text-ink">{t("chrome.s021")}</Link></li>
                 <li><Link href={localizedPath(locale, "/partner/sign-in")}  className="hover:text-ink">{t("chrome.s022")}</Link></li>
                 <li><Link href={localizedPath(locale, "/blog")}  className="hover:text-ink">{t("chrome.s023")}</Link></li>
+                <li><Link href={localizedPath(locale, "/videos")}  className="hover:text-ink">{t("chrome.videos")}</Link></li>
                 <li><Link href={localizedPath(locale, "/faq")}  className="hover:text-ink">{t("chrome.s024")}</Link></li>
                 <li><Link href={localizedPath(locale, "/contact")}  className="hover:text-ink">{t("chrome.s007")}</Link></li>
                 <li><Link href={localizedPath(locale, "/about")}  className="hover:text-ink">{t("chrome.s025")}</Link></li>

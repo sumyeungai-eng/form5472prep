@@ -212,6 +212,7 @@ const CORE_PAGES: readonly PageLink[] = [
   ["Partners", "/partners", "Partner program for accountants, formation agents, and registered agents: every partner filing is white-label (we never email the partner's clients; the partner sends their links and pays per filing)."],
   ["Guides index", "/blog", "Jargon-free guides for foreign-owned US LLC owners on Form 5472, pro forma 1120, DIIRSP catch-up filings, and related topics."],
   COUNTRY_HUB_PAGE,
+  ["Video guides", "/videos", "Short Form 5472 videos for foreign owners of a US single-member LLC, each on its own page with key points, chapters and the full transcript."],
   ["Contact", "/contact", "Contact Form5472 Prep for Form 5472, pro forma 1120, EIN, ITIN, and catch-up filing questions."],
   ["About", "/about", "What we do and don't do, how a filing works step by step, who reviews it, how customer data is protected and how our guides are sourced."],
   COMPARISON_HUB_PAGE,

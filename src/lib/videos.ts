@@ -1,7 +1,7 @@
 import { ORG_REF, SITE_URL } from "@/lib/seo";
 
-// The YouTube walkthrough for each guide page. A video renders only once its
-// uploadDate has passed, which must match the release time scheduled in YouTube
+// The YouTube walkthrough for each guide page, also shown on its own watch page
+// (/videos/<slug>). A video appears anywhere only once its uploadDate has passed, which must match the release time scheduled in YouTube
 // Studio: if the schedule moves, change it here too. Its thumbnail must exist at
 // public/videos/<slug>.jpg (1280x720). Transcripts are the recorded captions.
 export type Video = {
@@ -13,6 +13,8 @@ export type Video = {
   durationSeconds: number;
   title: string;
   description: string;
+  /** 3 to 5 takeaways for the watch page. Only what this video's transcript says, qualifiers included. */
+  keyPoints: string[];
   /** onScreen: text the narration points at but does not read out. */
   chapters: { start: number; title: string; transcript: string; onScreen?: string }[];
 };
@@ -26,6 +28,13 @@ export const VIDEOS: Video[] = [
     durationSeconds: 319,
     title: "How to File Form 5472 for a Foreign-Owned US LLC",
     description: "A foreign-owned US disregarded LLC with reportable transactions files Form 5472 attached to a pro forma Form 1120, by fax or mail.",
+    keyPoints: [
+      "This covers a US LLC with one owner who is a foreign person, where the LLC has not chosen to be taxed as a corporation. It must file for any year with a reportable transaction with a related party, and the owner is a related party.",
+      "The package is Form 5472 attached to a mostly blank (pro forma) Form 1120. It goes to the IRS by fax or mail, not online.",
+      "Prepare a separate Form 5472 for each related party that has reportable transactions.",
+      "For a calendar year, the filing is generally due April 15. Sending Form 7004 by the original deadline generally gives 6 more months.",
+      "If you do not file, or do not keep the required records, the penalty starts at $25,000 per affected related party, per tax year. A substantially incomplete form counts as missing.",
+    ],
     chapters: [
       { start: 0, title: "How do you file Form 5472?", transcript: "How do you file Form 5472? Attach it to a mostly blank corporate tax return called Form 1120 and send both to the IRS by fax or mail. This is for a US LLC with just 1 owner. That owner is a foreign person, and the LLC hasn't chosen to be taxed as a corporation." },
       { start: 20, title: "Does your LLC need to file this year?", transcript: "Does your LLC need to file this year? Yes, if it had a reportable transaction with a related party. As the owner, you're a related party. Step 1. Check this year's transactions. Say you paid to set up our fictional company, Tarnwick Ridge LLC. That alone means it must file. Money you invest or withdraw as the owner counts too. So do closing costs you pay personally. You can skip the form only if the LLC had no reportable transactions with any related party that year, foreign or US." },
@@ -45,6 +54,13 @@ export const VIDEOS: Video[] = [
     durationSeconds: 301,
     title: "How to Fax Form 5472 to the IRS (and Keep Proof You Sent It)",
     description: "Fax the signed pro forma 1120 and attached Form 5472 to the IRS's dedicated number at 300 DPI or higher, and save the transmission report.",
+    keyPoints: [
+      "For a US LLC with one foreign owner that has not chosen to be taxed as a corporation, fax the signed pro forma Form 1120, each Form 5472 and the required attachments together, at 300 dpi or higher.",
+      "The IRS lists 855-887-7737 for this filing. Check the number in the current Form 5472 instructions before you send.",
+      "Someone with authority to sign for the LLC signs and dates Form 1120 first. A paid preparer generally completes and signs their own section too.",
+      "For a calendar year, the deadline is generally April 15. Faxing Form 7004 to the same number by the original deadline generally gives 6 more months.",
+      "A successful fax report shows that the fax went through, not that the IRS processed or accepted the filing. Keep it with an exact copy of everything you sent.",
+    ],
     chapters: [
       { start: 0, title: "How do you fax Form 5472 to the IRS?", transcript: "How do you fax Form 5472 to the IRS? Fax it together with a signed, mostly blank corporate return called Form 1120. Use the special IRS fax number and send at 300 dpi or higher. This is for a US LLC with just 1 owner. That owner is a foreign person, and the LLC hasn't chosen to be taxed as a corporation." },
       { start: 24, title: "When does your LLC need to file?", transcript: "When does your LLC need to file? When it has a reportable transaction with a related party. You count as a related party. Others can qualify too, whether foreign or US. Say you invested in our fictional company, Tarnwick Ridge LLC. That alone means the LLC must file. The mostly blank 1120 is called a pro forma return. You can fax the forms or mail them. You can't file them online." },
@@ -64,6 +80,13 @@ export const VIDEOS: Video[] = [
     durationSeconds: 302,
     title: "Late Form 5472: How to Catch Up on Past Years (Reasonable Cause)",
     description: "For each missed year requiring Form 5472, attach it to that year's pro forma 1120 and consider including a reasonable-cause statement.",
+    keyPoints: [
+      "This is for a US LLC with one foreign owner that has not chosen to be taxed as a corporation. Check each year for reportable transactions with a related party. For older years, the tax year must start on or after January 1, 2017, and end on or after December 13, 2017.",
+      "Each missed year needs its own pro forma Form 1120, with a separate Form 5472 for each related party that had reportable transactions.",
+      "Before you send anything, check whether you already filed for that year or heard from the IRS. If so, find out how to correct the problem first.",
+      "You can attach a reasonable-cause statement to each late return, giving all the facts under penalties of perjury. The IRS considers reasonable cause and good faith case by case. Relief from the initial penalty is never assured, and the IRS may charge it before considering your statement.",
+      "For tax years starting in 2018 or later, the penalty starts at $25,000 per affected related party, per tax year. It can apply again if the problem continues beyond 90 days after the IRS mails notice.",
+    ],
     chapters: [
       { start: 0, title: "How do I catch up on Form 5472?", transcript: "How do you catch up if you missed Form 5472? File separately for each year you missed a required form. This video is for you if you're the only owner of a US LLC, you're a foreign person, and your LLC hasn't chosen to be taxed as a corporation. Each year needs a pro forma Form 1120. That’s a mostly blank corporate return. Attach a separate Form 5472 for each related party with reportable transactions." },
       { start: 29, title: "Which years do I need to file for?", transcript: "Which years do you need to file for? Check each year for transactions the LLC must report with someone connected to it, like you, its owner. The IRS calls you a related party. For older years, check both dates. The tax year must start on or after January 1, 2017, and end on or after December 13, 2017. Take a fictional company, Tarnwick Ridge LLC. Its owner paid to set it up in year 1 and took money out in year 2. Both count as reportable transactions, so the LLC needs to file for both years. Money you invest or take out as an owner goes in Part V. Genuine owner loans go in Part IV. You can skip Form 5472 only if the LLC had no reportable transactions with any related party that year, foreign or US. Missing information can give the IRS more time to work out how much tax you owe. That window can stay open until at least 3 years after you supply the information." },
@@ -82,6 +105,13 @@ export const VIDEOS: Video[] = [
     durationSeconds: 284,
     title: "Final Form 5472 When You Close a Foreign-Owned LLC: Step by Step",
     description: "If your foreign-owned LLC had reportable transactions in its final year, attach Form 5472 to a pro forma 1120 and check \"Final return\" on the 1120.",
+    keyPoints: [
+      "A US LLC with one foreign owner that has not chosen to be taxed as a corporation still files Form 5472 for its closing year if it had a reportable transaction. A final withdrawal by the owner counts.",
+      "The final filing is generally due on the 15th day of the 4th month after the LLC legally closes. In the video's example, closing on August 31 means a December 15 deadline.",
+      "Check Final return in item E of the pro forma Form 1120, even if the LLC closes on December 31. If the final year is shorter than usual, enter its start and end dates at the top.",
+      "The LLC's EIN is permanent, but you can ask the IRS to deactivate it. First file any outstanding returns and pay any taxes owed.",
+      "Keep required records for as long as they might matter for taxes, and at least until the IRS deadlines for assessing and collecting tax have both passed.",
+    ],
     chapters: [
       { start: 0, title: "Do I need a final Form 5472 when I close my LLC?", transcript: "Does closing your LLC mean filing Form 5472? Yes, if the LLC had a reportable transaction that year, like a final withdrawal by you as owner. This video is for you if you're the only owner of a US LLC, you're a foreign person, and your LLC hasn't chosen to be taxed as a corporation. You can skip Form 5472 only if the LLC had no reportable transactions with any related party that year, foreign or US." },
       { start: 31, title: "Which payments count in the final year?", transcript: "Which payments count in the final year? Money you invest or take out as an owner counts. As the owner, you're what the IRS calls a related party. Complete a separate Form 5472 for each related party with reportable transactions. Take a fictional company, Tarnwick Ridge LLC. Its owner withdraws the remaining balance. So Tarnwick Ridge must file. Include payments between the LLC and a related party to legally close the business." },
@@ -101,6 +131,13 @@ export const VIDEOS: Video[] = [
     durationSeconds: 195,
     title: "Form 5472 With No Income: Does Your Foreign-Owned LLC Still File?",
     description: "A foreign-owned US disregarded LLC must file Form 5472 if it had a reportable related-party transaction, even if it earned no income.",
+    keyPoints: [
+      "A US LLC with one foreign owner that has not chosen to be taxed as a corporation must file Form 5472 for any year with a reportable related-party transaction, even if it earned nothing.",
+      "Formation costs the owner paid, money the owner put in to open the bank account and money the owner takes back out are all reportable transactions.",
+      "The LLC can skip the form only if it had no reportable transactions at all that year. Keep your records either way, because there is a penalty for not keeping the required ones too.",
+      "A no-income year uses the same package as any other: Form 5472 attached to a pro forma Form 1120, sent by fax or mail.",
+      "For a calendar year, the filing is generally due April 15. If you do not file on time, the penalty starts at $25,000 per affected related party, per tax year.",
+    ],
     chapters: [
       { start: 0, title: "Do I need to file Form 5472 if my LLC had no income?", transcript: "Do you need to file Form 5472 if your LLC had no income? If you're the only owner of a US LLC, you're a foreign person, and you put money in or took money out, then yes. A US LLC with one foreign owner must file Form 5472 for any year it has a reportable transaction with a related party, even if it earned nothing." },
       { start: 24, title: "What counts as a reportable transaction when there’s no income?", transcript: "This video covers a US LLC with one owner, where that owner is a foreign person, and the LLC hasn't chosen to be taxed as a corporation. As the owner, you count as a related party. Take a fictional company, Tarnwick Ridge LLC. It earned nothing this year. But its owner paid the formation costs, and put in money to open the bank account. Both are reportable transactions. So is any money the owner takes back out. Sales, rent, services, and loans between the LLC and a related party can count too. And if there's more than one related party with reportable transactions, each one needs its own Form 5472." },
@@ -117,6 +154,13 @@ export const VIDEOS: Video[] = [
     durationSeconds: 186,
     title: "Form 5472 Reportable Transactions: What Counts (Contributions Too)",
     description: "Form 5472 covers specified related-party transactions, including owner contributions and distributions for a foreign-owned US disregarded LLC.",
+    keyPoints: [
+      "For a US LLC with one foreign owner that has not chosen to be taxed as a corporation, money the owner invests or takes out counts as a reportable transaction.",
+      "The owner is a related party. People or companies connected to the owner or the LLC may qualify too, but a payment from an unrelated customer does not count.",
+      "Capital contributions and distributions go in Part V, with a note describing each one. Money the owner lends to the LLC goes in Part IV.",
+      "Property, rights and services can count even when no money changes hands. For noncash deals or deals below full value with a foreign related party, also check Part VI and attach a description.",
+      "You cannot leave out small amounts. The form can be skipped only if the LLC had no reportable transactions with any related party that year, foreign or US.",
+    ],
     chapters: [
       { start: 0, title: "What counts as a reportable transaction on Form 5472?", transcript: "What counts as a reportable transaction on Form 5472? Money you invest or take out as the owner counts. This is for a US LLC with just 1 owner. That owner is a foreign person, and the LLC hasn't chosen to be taxed as a corporation." },
       { start: 17, title: "Who counts as a related party?", transcript: "Who counts as a related party? You do. Use Part II for your details. People or companies connected to you or the LLC may qualify too. A payment from an unrelated customer doesn't count. File a separate Form 5472 for each related party with reportable transactions that year. Attach the forms to a mostly blank corporate return called a pro forma 1120. For a US related party, you still file. You can leave individual transactions out of Parts IV–VI." },
@@ -134,6 +178,13 @@ export const VIDEOS: Video[] = [
     durationSeconds: 196,
     title: "Form 5472 Penalty: $25,000 Explained — Triggers and How to Avoid It",
     description: "For tax years starting in 2018 or later, the Form 5472 penalty starts at $25,000 per affected related party per year.",
+    keyPoints: [
+      "For tax years starting in 2018 or later, the penalty starts at $25,000 per affected related party, per tax year.",
+      "Missing a required filing, filing late, using the wrong method or failing to keep required records can all trigger it. A substantially incomplete form counts as missing.",
+      "For those same years, if the problem continues beyond 90 days after the IRS mails a notice, another $25,000 per affected related party applies for each additional 30-day period or part of one. There is no fixed maximum.",
+      "The IRS may excuse the initial late-filing penalty if you show reasonable cause and good faith. Explain all the facts in writing under penalties of perjury. The IRS decides case by case, so relief is never assured.",
+      "To avoid the penalty, file correctly and on time and keep records of each transaction. For a calendar year, the deadline is generally April 15.",
+    ],
     chapters: [
       { start: 0, title: "How much is the Form 5472 penalty?", transcript: "How much is the Form 5472 penalty? For tax years starting in 2018 or later, it starts at $25,000 per affected related party, per tax year. A related party is someone connected to the LLC, like you, its owner. This video is for you if you're the only owner of a US LLC, you're a foreign person, and your LLC hasn't chosen to be taxed as a corporation." },
       { start: 25, title: "What triggers the penalty?", transcript: "What triggers the penalty? Missing a required filing, filing late, using the wrong method or failing to keep required records can all trigger it. A substantially incomplete form counts as missing. You need to file for any year the LLC has a transaction it must report with a related party. Money you invest in the LLC or take out as an owner counts. For years starting before 2018, the penalty was $10,000." },
@@ -151,6 +202,13 @@ export const VIDEOS: Video[] = [
     durationSeconds: 184,
     title: "Form 5472 Deadline and Extension: April 15 and Form 7004 Explained",
     description: "For calendar-year LLCs, Form 5472 is usually due April 15, and a timely, correctly completed Form 7004 generally adds six months.",
+    keyPoints: [
+      "For a calendar year, Form 5472 and the pro forma Form 1120 it is attached to are usually due together the following April 15. If the deadline falls on a weekend or legal holiday, you can file the next business day.",
+      "The LLC follows its owner's US tax year. If the owner does not have one, use January through December.",
+      "For a short first year, the deadline is usually the 15th of the 4th month after that year ends. If you legally close the LLC, count from the closing date.",
+      "Form 7004, completed correctly and filed by the regular deadline, generally gives 6 more months. The IRS usually does not confirm approval, but it notifies you if it denies the request.",
+      "Once the deadline has passed, it is too late to use Form 7004 for that return. If you do not file as required, the penalty starts at $25,000 per affected related party, per tax year.",
+    ],
     chapters: [
       { start: 0, title: "When is Form 5472 due?", transcript: "When is Form 5472 due? For a calendar year, it's usually due the following April 15. This is for you if you're the only owner of a US LLC, you're a foreign person, and the LLC hasn't chosen to be taxed as a corporation." },
       { start: 16, title: "Does my LLC have to file?", transcript: "Does your LLC have to file? Yes, if your LLC had a reportable transaction with you or another related party. For example, investing your own money counts, even if the LLC earned nothing. File a separate Form 5472 for each related party with reportable transactions. Attach Form 5472 to a mostly blank corporate tax return called a pro forma 1120. Both are due together." },
@@ -168,6 +226,13 @@ export const VIDEOS: Video[] = [
     durationSeconds: 213,
     title: "Form 5472 Mistakes: 7 Errors Foreign-Owned LLCs Should Avoid",
     description: "Avoid address errors, missed transactions in zero-income years, omitted contributions, e-filing, wrong destinations, currency errors and late filing.",
+    keyPoints: [
+      "Use the address of the main office where you run the LLC, not your registered agent's address.",
+      "A US LLC with one foreign owner that has not chosen to be taxed as a corporation still files in a year with no income if it had a reportable transaction with a related party. Money the owner invests counts.",
+      "Owner contributions and distributions go in Part V with a statement describing the transfer. A genuine loan between you and the LLC goes in Part IV.",
+      "You cannot file online. Fax or mail Form 5472 and the pro forma Form 1120 together, using the number or address in the Form 5472 instructions.",
+      "Report Part IV amounts in US dollars and attach a list of the exchange rates you used. For a calendar year, the filing is usually due the following April 15.",
+    ],
     chapters: [
       { start: 0, title: "What Form 5472 mistakes should you avoid?", transcript: "What Form 5472 mistakes should you avoid? Don't use the wrong address or overlook money you invested when your LLC earned nothing. These 7 checks are for you if you're the only owner of a US LLC, you're a foreign person, and the LLC hasn't chosen to be taxed as a corporation. As the owner, you count as a related party. If you don't file as required or keep the required records, the penalty starts at $25,000 per affected related party, per tax year. A form with substantial information missing counts as unfiled." },
       { start: 36, title: "Can you use your registered agent's address?", transcript: "Can you use your registered agent's address? No. The instructions for Form 1120, the corporate tax return, say to use the main office where you run the LLC. If someone else gets your mail, write C/O, meaning “care of,” on the street address line, followed by their name and address. For a foreign address on Form 5472, line 1a, spell out the country name." },
@@ -187,6 +252,13 @@ export const VIDEOS: Video[] = [
     durationSeconds: 193,
     title: "Wyoming LLC Non-Resident Tax Filing: Same Form 5472 as Delaware?",
     description: "The same federal Form 5472 rules apply whether you formed your LLC in Wyoming, Delaware or another US state.",
+    keyPoints: [
+      "The same Form 5472 rules apply in Wyoming, Delaware and every other US state. The video covers a US LLC with one foreign owner that has not chosen to be taxed as a corporation.",
+      "US citizens and US tax residents do not become foreign owners just by living abroad.",
+      "Generally, the LLC files if it had a reportable transaction with you or another related party. Money you invest counts, even with no sales.",
+      "The return uses the address of the main office where you run the LLC, even if that is abroad. The Form 1120 instructions rule out your registered agent's address.",
+      "Paying state fees does not cover Form 5472. Send any required forms to the IRS separately.",
+    ],
     chapters: [
       { start: 0, title: "Does Form 5472 work differently in Wyoming and Delaware?", transcript: "Does Form 5472 work differently in Wyoming and Delaware? No. The same rules apply nationwide. This is for you if you're the only owner of a US LLC, you're a foreign person, and the LLC hasn't chosen to be taxed as a corporation." },
       { start: 17, title: "Does living abroad make me a foreign owner?", transcript: "Does living abroad make you a foreign owner? No. US citizens and US tax residents don't qualify just by living abroad. For income tax, the IRS generally treats you and the LLC as one. For this reporting rule, it treats the LLC as a separate corporation." },
@@ -200,12 +272,24 @@ export const VIDEOS: Video[] = [
   },
 ];
 
-export function getVideoForPath(path: string, now = Date.now()): Video | null {
-  return VIDEOS.find((v) => v.path === path && Date.parse(v.uploadDate) <= now) ?? null;
+/** Newest first. The only release check: everything public must go through it. */
+export function getReleasedVideos(now = Date.now()): Video[] {
+  return VIDEOS.filter((v) => Date.parse(v.uploadDate) <= now).sort(
+    (a, b) => Date.parse(b.uploadDate) - Date.parse(a.uploadDate),
+  );
 }
 
-export function videoJsonLd(video: Video) {
-  const pageUrl = `${SITE_URL}${video.path}`;
+export function getVideoForPath(path: string, now = Date.now()): Video | null {
+  return getReleasedVideos(now).find((v) => v.path === path) ?? null;
+}
+
+export function getVideoBySlug(slug: string, now = Date.now()): Video | null {
+  return getReleasedVideos(now).find((v) => v.slug === slug) ?? null;
+}
+
+/** `path` is the page the markup is on: Google requires Clip URLs to point at that same page. */
+export function videoJsonLd(video: Video, path = video.path) {
+  const pageUrl = `${SITE_URL}${path}`;
   return {
     "@type": "VideoObject",
     "@id": `${pageUrl}#video`,

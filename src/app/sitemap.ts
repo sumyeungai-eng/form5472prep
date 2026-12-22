@@ -19,6 +19,7 @@ import { LAST_REVIEWED_ISO as PENALTY_REVIEWED } from "@/lib/tools/penalty/sourc
 import { TX_CHECKER_LAST_REVIEWED } from "@/lib/tools/reportable-transactions/sources";
 import { LAST_REVIEWED as STATE_FEES_REVIEWED } from "@/lib/tools/state-fees/data";
 import { serviceSitemapEntries } from "@/lib/services-pages";
+import { getReleasedVideos } from "@/lib/videos";
 
 // ISR: the post list comes partly from the database, so the sitemap has to
 // refresh between deploys as admins publish.
@@ -40,7 +41,7 @@ const STATIC_PAGE_UPDATED: Record<string, string> = {
   "/about": ABOUT_LAST_REVIEWED,
   "/editorial-policy": "2026-09-21",
   "/terms": "2026-09-21",
-  "/privacy": "2026-09-21",
+  "/privacy": "2026-12-22",
   "/cookies": "2026-09-21",
   "/data-retention": DATA_RETENTION_LAST_UPDATED,
   "/security": SECURITY_LAST_UPDATED,
@@ -170,7 +171,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.9,
     }));
 
-  const urls = [...staticUrls, ...landingUrls, ...postUrls, ...tagUrls];
+  // Watch pages 404 until their video is public, so only released ones are listed.
+  const videos = getReleasedVideos();
+  const videoUrls: MetadataRoute.Sitemap = [
+    { url: `${base}/videos`, lastModified: day(videos[0]?.uploadDate), changeFrequency: "weekly", priority: 0.6 },
+    ...videos.map((v) => ({
+      url: `${base}/videos/${v.slug}`,
+      lastModified: day(v.uploadDate),
+      changeFrequency: "yearly" as const,
+      priority: 0.6,
+    })),
+  ];
+
+  const urls = [...staticUrls, ...landingUrls, ...videoUrls, ...postUrls, ...tagUrls];
   if (!MARKETING_LOCALES_INDEXABLE) return urls;
   for (const path of LOCALIZED_MARKETING_PATHS) {
     const languages = marketingLanguageAlternates(path)!;

@@ -35,6 +35,13 @@ describe("legal page source content", () => {
     expect(privacy).toMatch(/fax/i);
   });
 
+  it("says when YouTube receives data: on opening a video page, on a click elsewhere", () => {
+    const privacy = read(pages.privacy).replace(/\s+/g, " ");
+
+    expect(privacy).toContain("on our video pages (addresses starting /videos/), YouTube&apos;s player loads when you open the page");
+    expect(privacy).toContain("On our other pages, nothing is sent to YouTube until you press play or choose a video chapter.");
+  });
+
   it("documents signature image retention", () => {
     const retention = read(pages.dataRetention);
 
