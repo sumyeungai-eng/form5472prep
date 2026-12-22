@@ -4,7 +4,7 @@ import Image from "next/image";
 import { Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 // Type-only: a value import would ship every transcript in the client bundle.
-import type { PublishedVideo } from "@/lib/videos";
+import type { Video } from "@/lib/videos";
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
@@ -15,7 +15,7 @@ export function startFromQuery(search: string, durationSeconds: number): number 
   return t && /^\d+$/.test(t) && Number(t) < durationSeconds ? Number(t) : null;
 }
 
-export function VideoGuide({ video }: { video: PublishedVideo }) {
+export function VideoGuide({ video }: { video: Video }) {
   // null = not playing, so nothing is requested from YouTube. `run` restarts the
   // player when the same chapter is chosen again.
   const [player, setPlayer] = useState<{ start: number; run: number } | null>(null);

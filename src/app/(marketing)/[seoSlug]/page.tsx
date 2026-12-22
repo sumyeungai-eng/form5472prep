@@ -36,6 +36,8 @@ import { getVideoForPath, videoJsonLd } from "@/lib/videos";
 
 // Lock the route to only the known slugs — anything else 404s.
 export const dynamicParams = false;
+// Lets a scheduled video appear after its release time without a deploy.
+export const revalidate = 3600;
 
 const INLINE_LINK_RE = /\[([^\]]+)\]\((\/[^)\s]+)\)/g;
 

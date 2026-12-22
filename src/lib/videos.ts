@@ -1,28 +1,27 @@
 import { ORG_REF, SITE_URL } from "@/lib/seo";
 
-// The YouTube walkthrough for each guide page. A video renders only once BOTH
-// youtubeId and uploadDate are filled in; its thumbnail must then exist at
+// The YouTube walkthrough for each guide page. A video renders only once its
+// uploadDate has passed, which must match the release time scheduled in YouTube
+// Studio: if the schedule moves, change it here too. Its thumbnail must exist at
 // public/videos/<slug>.jpg (1280x720). Transcripts are the recorded captions.
 export type Video = {
   path: string;
   slug: string;
-  youtubeId: string | null;
+  youtubeId: string;
   /** ISO 8601 with a time zone, e.g. "2027-01-05T09:00:00Z". */
-  uploadDate: string | null;
+  uploadDate: string;
   durationSeconds: number;
   title: string;
   description: string;
   chapters: { start: number; title: string; transcript: string }[];
 };
 
-export type PublishedVideo = Video & { youtubeId: string; uploadDate: string };
-
 export const VIDEOS: Video[] = [
   {
     path: "/file-form-5472",
     slug: "how-to-file-form-5472",
-    youtubeId: null,
-    uploadDate: null,
+    youtubeId: "5dH5Mh3N1Bk",
+    uploadDate: "2026-12-22T06:10:27-08:00",
     durationSeconds: 319,
     title: "How to File Form 5472 for a Foreign-Owned US LLC",
     description: "A foreign-owned US disregarded LLC with reportable transactions files Form 5472 attached to a pro forma Form 1120, by fax or mail.",
@@ -40,8 +39,8 @@ export const VIDEOS: Video[] = [
   {
     path: "/form-5472-fax-number",
     slug: "fax-form-5472-to-irs",
-    youtubeId: null,
-    uploadDate: null,
+    youtubeId: "p8tzcxGJTMQ",
+    uploadDate: "2027-01-07T14:00:00Z",
     durationSeconds: 301,
     title: "How to Fax Form 5472 to the IRS (and Keep Proof You Sent It)",
     description: "Fax the signed pro forma 1120 and attached Form 5472 to the IRS's dedicated number at 300 DPI or higher, and save the transmission report.",
@@ -59,8 +58,8 @@ export const VIDEOS: Video[] = [
   {
     path: "/late-form-5472",
     slug: "late-form-5472-past-years",
-    youtubeId: null,
-    uploadDate: null,
+    youtubeId: "4pcBnF8CHww",
+    uploadDate: "2026-12-22T06:09:57-08:00",
     durationSeconds: 302,
     title: "Late Form 5472: How to Catch Up on Past Years (Reasonable Cause)",
     description: "For each missed year requiring Form 5472, attach it to that year's pro forma 1120 and consider including a reasonable-cause statement.",
@@ -77,8 +76,8 @@ export const VIDEOS: Video[] = [
   {
     path: "/blog/final-form-5472-closing-foreign-owned-llc",
     slug: "final-form-5472-closing-llc",
-    youtubeId: null,
-    uploadDate: null,
+    youtubeId: "O544ILXmfeA",
+    uploadDate: "2027-01-19T14:00:00Z",
     durationSeconds: 284,
     title: "Final Form 5472 When You Close a Foreign-Owned LLC: Step by Step",
     description: "If your foreign-owned LLC had reportable transactions in its final year, attach Form 5472 to a pro forma 1120 and check \"Final return\" on the 1120.",
@@ -96,8 +95,8 @@ export const VIDEOS: Video[] = [
   {
     path: "/blog/form-5472-dormant-llc-no-income",
     slug: "form-5472-no-income",
-    youtubeId: null,
-    uploadDate: null,
+    youtubeId: "qvUmW36YupE",
+    uploadDate: "2027-01-14T14:00:00Z",
     durationSeconds: 195,
     title: "Form 5472 With No Income: Does Your Foreign-Owned LLC Still File?",
     description: "A foreign-owned US disregarded LLC must file Form 5472 if it had a reportable related-party transaction, even if it earned no income.",
@@ -112,8 +111,8 @@ export const VIDEOS: Video[] = [
   {
     path: "/blog/form-5472-reportable-transactions-examples",
     slug: "reportable-transactions",
-    youtubeId: null,
-    uploadDate: null,
+    youtubeId: "29gDjAbb6Sc",
+    uploadDate: "2027-01-12T14:00:00Z",
     durationSeconds: 186,
     title: "Form 5472 Reportable Transactions: What Counts (Contributions Too)",
     description: "Form 5472 covers specified related-party transactions, including owner contributions and distributions for a foreign-owned US disregarded LLC.",
@@ -129,8 +128,8 @@ export const VIDEOS: Video[] = [
   {
     path: "/form-5472-penalty",
     slug: "form-5472-penalty",
-    youtubeId: null,
-    uploadDate: null,
+    youtubeId: "F-WUP8lXKws",
+    uploadDate: "2026-12-29T14:00:00Z",
     durationSeconds: 196,
     title: "Form 5472 Penalty: $25,000 Explained — Triggers and How to Avoid It",
     description: "For tax years starting in 2018 or later, the Form 5472 penalty starts at $25,000 per affected related party per year.",
@@ -146,8 +145,8 @@ export const VIDEOS: Video[] = [
   {
     path: "/form-5472-deadline",
     slug: "form-5472-deadline-extension",
-    youtubeId: null,
-    uploadDate: null,
+    youtubeId: "I81N-G0tk34",
+    uploadDate: "2027-01-05T14:00:00Z",
     durationSeconds: 184,
     title: "Form 5472 Deadline and Extension: April 15 and Form 7004 Explained",
     description: "For calendar-year LLCs, Form 5472 is usually due April 15, and a timely, correctly completed Form 7004 generally adds six months.",
@@ -163,8 +162,8 @@ export const VIDEOS: Video[] = [
   {
     path: "/form-5472-instructions",
     slug: "common-form-5472-mistakes",
-    youtubeId: null,
-    uploadDate: null,
+    youtubeId: "EbKchtqVXXA",
+    uploadDate: "2026-12-31T14:00:00Z",
     durationSeconds: 213,
     title: "Form 5472 Mistakes: 7 Errors Foreign-Owned LLCs Should Avoid",
     description: "Avoid address errors, missed transactions in zero-income years, omitted contributions, e-filing, wrong destinations, currency errors and late filing.",
@@ -182,8 +181,8 @@ export const VIDEOS: Video[] = [
   {
     path: "/wyoming-llc-form-5472",
     slug: "wyoming-delaware-llc-non-resident",
-    youtubeId: null,
-    uploadDate: null,
+    youtubeId: "moRT2GyJHw0",
+    uploadDate: "2027-01-21T14:00:00Z",
     durationSeconds: 193,
     title: "Wyoming LLC Non-Resident Tax Filing: Same Form 5472 as Delaware?",
     description: "The same federal Form 5472 rules apply whether you formed your LLC in Wyoming, Delaware or another US state.",
@@ -200,12 +199,11 @@ export const VIDEOS: Video[] = [
   },
 ];
 
-export function getVideoForPath(path: string): PublishedVideo | null {
-  const video = VIDEOS.find((v) => v.path === path);
-  return video?.youtubeId && video.uploadDate ? (video as PublishedVideo) : null;
+export function getVideoForPath(path: string, now = Date.now()): Video | null {
+  return VIDEOS.find((v) => v.path === path && Date.parse(v.uploadDate) <= now) ?? null;
 }
 
-export function videoJsonLd(video: PublishedVideo) {
+export function videoJsonLd(video: Video) {
   const pageUrl = `${SITE_URL}${video.path}`;
   return {
     "@type": "VideoObject",

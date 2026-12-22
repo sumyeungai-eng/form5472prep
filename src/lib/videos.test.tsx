@@ -1,9 +1,9 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { startFromQuery, VideoGuide } from "@/components/VideoGuide";
-import { getVideoForPath, type PublishedVideo, VIDEOS, videoJsonLd } from "@/lib/videos";
+import { getVideoForPath, VIDEOS, videoJsonLd } from "@/lib/videos";
 
-const published: PublishedVideo = { ...VIDEOS[0], youtubeId: "TESTID12345", uploadDate: "2027-01-05T09:00:00Z" };
+const published = VIDEOS[0];
 
 describe("videos data", () => {
   it("has ten distinct pages with ordered chapters and transcripts", () => {
@@ -17,10 +17,14 @@ describe("videos data", () => {
     }
   });
 
-  it("publishes only with both an ID and a time-zoned upload date", () => {
+  it("shows a video only from its time-zoned release time", () => {
+    expect(new Set(VIDEOS.map((v) => v.youtubeId)).size).toBe(10);
     for (const v of VIDEOS) {
-      expect(getVideoForPath(v.path) !== null).toBe(Boolean(v.youtubeId && v.uploadDate));
-      if (v.uploadDate) expect(v.uploadDate).toMatch(/T\d\d:\d\d(:\d\d)?(Z|[+-]\d\d:\d\d)$/);
+      expect(v.youtubeId).toMatch(/^[\w-]{11}$/);
+      expect(v.uploadDate).toMatch(/T\d\d:\d\d:\d\d(Z|[+-]\d\d:\d\d)$/);
+      const release = Date.parse(v.uploadDate);
+      expect(getVideoForPath(v.path, release - 1)).toBeNull();
+      expect(getVideoForPath(v.path, release)).toBe(v);
     }
   });
 
