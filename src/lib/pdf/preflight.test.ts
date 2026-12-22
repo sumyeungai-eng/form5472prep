@@ -765,8 +765,20 @@ describe("pre-flight 2.3.0: totals, preparer, prior years (items 7, 8, 10)", () 
     const startsLater = twoYearRecord();
     startsLater.taxYears.shift();
     startsLater.formationDate = "2025-03-01T00:00:00.000Z";
+    startsLater.taxYears[0].line1jChecked = true; // "no": 2027 is the first filing year
+    startsLater.taxYears[0].form5472.fields.push({ form: "5472-2027", field: form5472FieldMap["1j_initialYear"], value: true });
     const result = await preflightOf(startsLater);
+    expect(ids(result.failures)).not.toContain("A15");
     expect(result.warnings).toContainEqual({ id: "W15", message: expect.stringContaining("An earlier year may not have been filed.") });
+    // It describes our draft, never a staff-uploaded PDF, which it has not read.
+    expect(result.warnings.find((w) => w.id === "W15")?.message).toMatch(/Our generated draft has line 1j checked for tax year 2027\..*If a reviewed PDF was uploaded, look at line 1j in that PDF/);
+  });
+
+  it("A15 fails when the first filing year is recorded without line 1j", async () => {
+    const record = twoYearRecord();
+    record.taxYears.shift();
+    record.formationDate = "2025-03-01T00:00:00.000Z";
+    expect(ids((await preflightOf(record)).failures)).toContain("A15");
   });
 });
 

@@ -22,7 +22,7 @@ import { generatePackage, PackageDataError, type GeneratedPackage, type Signatur
 import { filingToPackageInput } from "@/lib/pdf/packageInput";
 import { clipPartVRowAmounts, convertLegacyCosts, isIsoDate, MAX_USD_CENTS, PAID_VIA, PART_V_CATEGORIES, parseDecimalAmount, parseUsdCents, toPartVRow, toPartVRows } from "@/lib/partV";
 import { assignYearRowIds, storedYearRowsById, unchangedYearField, withLegacyYearRowIds, yearTextTruncation } from "@/lib/yearJsonRows";
-import { periodEndFor } from "@/lib/pdf/generatePackage";
+import { formationYearOf, line1jYear, periodEndFor } from "@/lib/pdf/generatePackage";
 import { normalizeUsStateCode } from "@/lib/pdf/textFormat";
 import { isReviewedPdfKey, newUnsignedPdfKey } from "@/lib/pdf/packageKeys";
 import { runPreflight, type PreflightIssue, type PreflightResult } from "@/lib/pdf/preflight";
@@ -340,6 +340,8 @@ const filingSelect = {
   priorForm5472Filed: true,
   hasUsSourceIncome: true,
   usTaxWithheld: true,
+  // Release gate, line 1j (packageHasOldLine1j).
+  llcDateIncorporated: true,
   llcBusinessActivity: true,
   llcBusinessCode: true,
   ownerName: true,
@@ -892,6 +894,12 @@ type ReleaseCheckFiling = Pick<
   | "generatedPdfKey"
   | "preflightOverrideBy"
   | "preflightOverrideReason"
+  | "generatorVersion"
+  | "llcDateIncorporated"
+  | "priorForm5472Filed"
+  | "reviewApprovedAt"
+  | "signaturePngKey"
+  | "signedPdfKey"
 > & {
   yearData?: Array<{
     taxYear: number;
@@ -901,11 +909,25 @@ type ReleaseCheckFiling = Pick<
   }> | null;
 };
 
+// Generators before 2.5.4 ticked line 1j in the formation year only. True when
+// that put it on the wrong year in a GENERATED package nobody has released or
+// signed yet; every other package is left alone.
+function packageHasOldLine1j(filing: ReleaseCheckFiling): boolean {
+  if (isReviewedPdfKey(filing.generatedPdfKey)) return false;
+  if (filing.reviewApprovedAt || filing.signaturePngKey || filing.signedPdfKey) return false;
+  if ((filing.generatorVersion ?? "").localeCompare("2.5.4", "en", { numeric: true }) >= 0) return false;
+  // "No" is the only answer whose year changed in 2.5.4.
+  if (filing.priorForm5472Filed !== "no") return false;
+  const formationYear = formationYearOf(filing);
+  return line1jYear(filing.taxYears, formationYear, "no") !== formationYear;
+}
+
 // The one server-side rule for handing a package to the client: used by
 // approveForSignature, uploadReviewedPdf (web and v1 API alike, both go
 // through runFilingAction) and the admin page's release button. In order:
 //   1. pre-flight has run;
 //   2. on the current data (no package-data change logged after it ran);
+//      and not a pre-2.5.4 generated package with line 1j on the wrong year;
 //   3. no A32 — a late year without an admin cause is never releasable, with
 //      or without an override (same rule as the fax gate). Not for a reviewed
 //      upload: its statement is in the PDF staff checked (owner, 2026-11-03);
@@ -943,6 +965,15 @@ export async function canReleaseToClient(
       ok: false,
       code: "preflight_stale",
       message: "The order data changed after pre-flight last ran. Click \"Re-run pre-flight\" first.",
+    };
+  }
+  if (!opts.reviewedUpload && packageHasOldLine1j(filing)) {
+    return {
+      ok: false,
+      code: "line_1j_outdated",
+      message:
+        "Regenerate the package: line 1j. This PDF was built before line 1j followed the first year of filing Form 5472, " +
+        "so the box is wrong. Regenerate it, check the new PDF, then release it.",
     };
   }
   const a32 =

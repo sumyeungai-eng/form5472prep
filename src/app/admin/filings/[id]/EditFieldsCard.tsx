@@ -58,7 +58,7 @@ const FIELDS: Array<{
   // An SSN never goes here (plain text): it has its own encrypted card below.
   { key: "ownerItin", label: "Owner ITIN (not an SSN — use the SSN card)" },
   { key: "ownerReferenceId", label: "Owner Reference ID" },
-  { key: "priorForm5472Filed", label: "Prior Form 5472 filed", kind: "select", options: PRIOR_FORM_OPTIONS },
+  { key: "priorForm5472Filed", label: "Form 5472 filed for a year earlier than the first tax year in this order", kind: "select", options: PRIOR_FORM_OPTIONS },
   { key: "hasUsSourceIncome", label: "Has US-source income", kind: "select", options: BOOLEAN_OPTIONS },
   { key: "usTaxWithheld", label: "US tax withheld", kind: "select", options: BOOLEAN_OPTIONS },
   // Legacy order-level customer text. Never printed (rules doc H4): the RCS

@@ -969,6 +969,43 @@ describe("approveForSignature", () => {
     expect(email.sendReadyToSignEmail).not.toHaveBeenCalled();
   });
 
+  // Formed 2022, first Form 5472 for 2024: generators before 2.5.4 left line 1j blank.
+  const oldLine1j = {
+    ...filing,
+    taxYears: [2024],
+    // A cause for the late year, so the A32 rule does not decide these cases.
+    yearData: [{ taxYear: 2024, rcsAdminNarrative: "I learned of the requirement in 2026." }],
+    llcDateIncorporated: new Date("2022-03-10T00:00:00.000Z"),
+    priorForm5472Filed: "no",
+    generatorVersion: "2.5.3",
+  };
+  const release = (row: Record<string, unknown>) => {
+    db.findUnique.mockResolvedValue(row);
+    return runFilingAction("filing_1", "approveForSignature", { expectedPdfKey: row.generatedPdfKey }, { adminId: "admin_1" });
+  };
+
+  it("holds an unreleased pre-2.5.4 package whose line 1j is on the wrong year", async () => {
+    for (const generatorVersion of ["2.5.3", null]) {
+      await expect(release({ ...oldLine1j, generatorVersion })).rejects.toMatchObject({
+        status: 409, code: "line_1j_outdated", message: expect.stringContaining("Regenerate the package: line 1j"),
+      });
+    }
+    expect(db.updateMany).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["built by 2.5.4", { generatorVersion: "2.5.4" }],
+    ["built by a later version", { generatorVersion: "2.5.10" }],
+    ["starting in the formation year", { llcDateIncorporated: new Date("2024-03-10T00:00:00.000Z") }],
+    ["with a Yes answer", { priorForm5472Filed: "yes" }],
+    ["with no answer", { priorForm5472Filed: null }],
+    ["that is a reviewed upload", { generatedPdfKey: "filing_1_reviewed_1.pdf" }],
+    ["already released", { reviewApprovedAt: new Date("2026-09-21T00:00:00.000Z") }],
+    ["already signed", { signaturePngKey: "client.png" }],
+  ])("does not apply the line 1j hold to a package %s", async (_case, change) => {
+    await expect(release({ ...oldLine1j, ...change })).resolves.toMatchObject({ ok: true });
+  });
+
   it.each(["SIGNED_UPLOADED", "FAXED", "CONFIRMED"] as const)(
     "rejects %s filings",
     async (status) => {

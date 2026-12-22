@@ -21,7 +21,7 @@ import {
   form1120_2025FieldMap,
   form1120PaidPreparerFieldMaps,
 } from "./fieldMaps";
-import { line1jYear, type PackageRecord, type PackageRecordYear } from "./generatePackage";
+import { formationYearOf, recordLine1jYear, type PackageRecord, type PackageRecordYear } from "./generatePackage";
 import { isValidPbaCode } from "@/lib/irsCodes";
 import { validatePackage } from "./validatePackage";
 import { hasFxProblem } from "@/lib/partV";
@@ -392,19 +392,19 @@ function checkA14(record: PackageRecord, result: MutableResult) {
   }
 }
 
-// A15: 1j is ticked on the year line1jYear() picks, and on no other.
+// A15: 1j is recorded as ticked on the year line1jYear() picks, and on no other
+// (the validator checks the printed box, A43).
 // W15 / W15b ask the reviewer to confirm the prior-filing answer behind it. A
 // package that starts in the formation year has no earlier year to miss; a
 // ticked 1j alone proves nothing, because it rests on the client's own "no".
 function checkA15(record: PackageRecord, result: MutableResult) {
-  const formationYear = record.formationDate ? new Date(record.formationDate).getUTCFullYear() : null;
   const earliest = record.taxYears.reduce<PackageRecordYear | null>(
     (min, year) => (min === null || year.taxYear < min.taxYear ? year : min),
     null,
   );
   if (earliest === null) return;
   const prior = earliest.priorForm5472Filed;
-  const expectedYear = line1jYear(record.taxYears.map((year) => year.taxYear), formationYear, prior);
+  const expectedYear = recordLine1jYear(record);
   for (const year of record.taxYears) {
     const expected = year.taxYear === expectedYear;
     const m = selectForm5472Template(year.taxYear).fieldMap;
@@ -413,9 +413,14 @@ function checkA15(record: PackageRecord, result: MutableResult) {
       fail(result, "A15", `Tax year ${year.taxYear}: Form 5472 line 1j does not match the prior-filing answer.`);
     }
   }
-  const startsAtFormation = earliest.isFormationYear ?? earliest.taxYear === formationYear;
-  const line1jState = expectedYear === null ? "Line 1j is not checked" : `Line 1j is checked for tax year ${expectedYear}`;
-  const confirm = `${line1jState}; confirm the first tax year this LLC files Form 5472 for, checking its other orders with us too.`;
+  const startsAtFormation =
+    earliest.isFormationYear ?? earliest.taxYear === formationYearOf({ llcDateIncorporated: record.formationDate });
+  // Pre-flight reads our generated draft, never a staff-uploaded PDF, so the
+  // text must not say what the client's PDF shows.
+  const confirm =
+    `Our generated draft has line 1j ${expectedYear === null ? "unchecked" : `checked for tax year ${expectedYear}`}. ` +
+    "Confirm the first tax year this LLC files Form 5472 for, checking its other orders with us too. " +
+    "If a reviewed PDF was uploaded, look at line 1j in that PDF: this check did not read it.";
   if (prior == null) {
     warn(result, "W15b", `Prior-filing question not answered. ${confirm}`);
   } else if (startsAtFormation && prior !== "no") {

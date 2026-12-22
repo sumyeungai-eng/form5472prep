@@ -17,7 +17,7 @@ import { describePbaCode, isValidPbaCode } from "@/lib/irsCodes";
 import { BUSINESS_ACTIVITIES } from "@/lib/irsCodes/presets";
 import { form5472CoveredDebtFields, form5472PartVIIQuestions, selectForm5472Template } from "./fieldMaps";
 import { drawnTextWidth } from "./fitText";
-import { form1120MapForRevision, type PackageRecord, type PackageRecordYear } from "./generatePackage";
+import { form1120MapForRevision, recordLine1jYear, type PackageRecord, type PackageRecordYear } from "./generatePackage";
 import { US_STATE_NAMES } from "./textFormat";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -38,7 +38,7 @@ import { US_STATE_NAMES } from "./textFormat";
 //
 // Codes (A37/A38 and W42-W45 are reserved by the sys-p0 lane):
 //   A39 clip box   A40 name/EIN/year   A41 1f/1h/Part V total   A42 PBA codes
-//   A43 lines 2/3/43   A44 4a == 8a   A45 formation state   A46 1120 header
+//   A43 lines 1j/2/3/43   A44 4a == 8a   A45 formation state   A46 1120 header
 //   A47 perjury wording   A48 Part V dates   A49 foreign address   A50 FTIN
 //   A51 validator could not read the package (set by the pre-flight wrapper)
 //   W46 formation state missing   W47 1d text vs code description
@@ -456,6 +456,7 @@ export async function validatePackage(bytes: Uint8Array, record: PackageRecord):
     }
   }
 
+  const line1jYear = recordLine1jYear(record);
   for (const year of record.taxYears) {
     const ty = year.taxYear;
     const p1120 = startPage(record, "Form 1120", ty);
@@ -494,7 +495,12 @@ export async function validatePackage(bytes: Uint8Array, record: PackageRecord):
       fail("A40", `Tax year ${ty}: Form 1120 header year prints "${yy}".`);
     }
 
-    // A43: lines 2 and 3 ticked; 43a and 43b left blank.
+    // A43: line 1j ticked on the first filing year only; lines 2 and 3 ticked;
+    // 43a and 43b left blank.
+    const line1jPrinted = (await read5472(m["1j_initialYear"]))?.checked ?? false;
+    if (line1jPrinted !== (ty === line1jYear)) {
+      fail("A43", `Tax year ${ty}: Form 5472 line 1j is ${line1jPrinted ? "ticked" : "not ticked"} on the printed page, but the prior-filing answer requires the opposite.`);
+    }
     if (!(await read5472(m.box2_foreign50pct))?.checked) fail("A43", `Tax year ${ty}: Form 5472 line 2 is not ticked on the printed page.`);
     if (!(await read5472(m.box3_foreignOwnedUsDE))?.checked) fail("A43", `Tax year ${ty}: Form 5472 line 3 is not ticked on the printed page.`);
     for (const name of form5472CoveredDebtFields(m)) {

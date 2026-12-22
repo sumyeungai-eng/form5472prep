@@ -170,7 +170,7 @@
     "pleaseAddThe2LetterStateFrom": "Ajoutez le code d’État à 2 lettres figurant dans vos Articles of Organization. Vous pouvez continuer ; notre équipe le confirmera avec vous avant le dépôt.",
     "whereDoesTheLLCMainlyDoBusiness": "Où la LLC exerce-t-elle principalement son activité ?",
     "thisIsAboutTheLLCNotAbout": "Cette question concerne la LLC. La plupart des LLC américaines choisissent United States.",
-    "hasAForm5472BeenFiledFor": "Un Form 5472 a-t-il déjà été déposé pour cette LLC pour une année antérieure ?",
+    "hasAForm5472BeenFiledFor": "Un Form 5472 a-t-il déjà été déposé pour cette LLC pour une année antérieure à la première année fiscale de cette commande ?",
     "select": "Sélectionnez…",
     "yes": "Oui",
     "no": "Non",

@@ -932,7 +932,7 @@ function EntityStep({
         </Select>
       </Field>
       <Field
-        label={w("Has a Form 5472 been filed for this LLC for any earlier year?")}
+        label={w("Has a Form 5472 been filed for this LLC for any year earlier than the first tax year in this order?")}
         error={errors.priorForm5472Filed?.message}
       >
         <Select {...register("priorForm5472Filed")}>

@@ -499,7 +499,7 @@ export function periodStartFor(
 }
 
 // The LLC's formation year in UTC, or null when no formation date is on file.
-function formationYearOf(f: { llcDateIncorporated?: Date | string | null }): number | null {
+export function formationYearOf(f: { llcDateIncorporated?: Date | string | null }): number | null {
   if (!f.llcDateIncorporated) return null;
   const formed =
     f.llcDateIncorporated instanceof Date
@@ -757,9 +757,9 @@ function ownerUsIdSourceFor(f: Filing): "ssn" | "itin" | null {
   return f.ownerItin ? "itin" : null;
 }
 
-// The one tax year in the package whose Form 5472 ticks line 1j, or null.
-// Shared with pre-flight A15. IRS instructions, line 1j: the first year the
-// corporation files a Form 5472, which is not always its formation year.
+// The one tax year in the package whose Form 5472 ticks line 1j, or null. IRS
+// instructions, line 1j: the first year the corporation files a Form 5472,
+// which is not always its formation year.
 // Unanswered (older orders): only the formation year, where no earlier year exists.
 export function line1jYear(
   taxYears: number[],
@@ -770,6 +770,15 @@ export function line1jYear(
   if (priorForm5472Filed === "no") return Math.min(...taxYears);
   if (priorForm5472Filed == null && formationYear !== null && taxYears.includes(formationYear)) return formationYear;
   return null;
+}
+
+// The same rule on a package's record, for pre-flight A15 and the PDF validator.
+export function recordLine1jYear(record: PackageRecord): number | null {
+  return line1jYear(
+    record.taxYears.map((year) => year.taxYear),
+    formationYearOf({ llcDateIncorporated: record.formationDate }),
+    record.taxYears[0]?.priorForm5472Filed,
+  );
 }
 
 function shouldCheckLine1j(f: Filing, year: number): boolean {

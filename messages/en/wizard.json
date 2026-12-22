@@ -170,7 +170,7 @@
     "pleaseAddThe2LetterStateFrom": "Please add the 2-letter state from your Articles of Organization. You can continue without it; our team will confirm it with you before filing.",
     "whereDoesTheLLCMainlyDoBusiness": "Where does the LLC mainly do business?",
     "thisIsAboutTheLLCNotAbout": "This is about the LLC, not about you. Most U.S. LLCs answer United States.",
-    "hasAForm5472BeenFiledFor": "Has a Form 5472 been filed for this LLC for any earlier year?",
+    "hasAForm5472BeenFiledFor": "Has a Form 5472 been filed for this LLC for any year earlier than the first tax year in this order?",
     "select": "Select…",
     "yes": "Yes",
     "no": "No",

@@ -170,7 +170,7 @@
     "pleaseAddThe2LetterStateFrom": "请填写Articles of Organization中的2字母州代码。您可以先继续，我们会在提交前与您确认。",
     "whereDoesTheLLCMainlyDoBusiness": "LLC主要在哪里开展业务？",
     "thisIsAboutTheLLCNotAbout": "此问题针对LLC，而非您个人。大多数美国LLC选择United States。",
-    "hasAForm5472BeenFiledFor": "以前是否曾为此LLC提交过Form 5472？",
+    "hasAForm5472BeenFiledFor": "是否曾为此LLC提交过早于本订单首个税务年度的Form 5472？",
     "select": "请选择…",
     "yes": "是",
     "no": "否",

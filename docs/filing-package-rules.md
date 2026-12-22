@@ -125,7 +125,7 @@ Source: `docs/reviews/2026-10-13-preflight-generator-spec.md` (house rules 1-6, 
 | A12 | Part V and Part VI totals compute line 1f, line 1h equals the sum of 1f, and line 1g equals the number of forms. | Yes |
 | A13 | The Part V box is checked and every Part V row has a real date in the tax period, description, and nonzero amount. | Yes |
 | A14 | The Part VI box and statement are present if and only if a non-cash transfer exists. | Yes |
-| A15 | Line 1j is checked on the year `line1jYear()` picks from the prior Form 5472 filing answer, and on no other. | Yes |
+| A15 | Line 1j is checked on the year `line1jYear()` picks from the prior Form 5472 filing answer, and on no other. A15 checks the package record; A43 in `validatePackage.ts` reads the printed box in the produced PDF against the same rule. | Yes |
 | A16 | Line 1o uses a permitted LLC-country source and is not sourced from the owner country. | Yes |
 | A17 | Owner address includes province/state and postal code, unless a no-postal-code flag is explicit. | Yes |
 | A18 | FTIN fields are either a real FTIN or exactly `None`, and are never blank or duplicated from the U.S. ID. | Yes |
@@ -173,7 +173,7 @@ Implementation status is based on reading `src/lib/pdf/preflight.ts`: `runPrefli
 
 W02 is implemented in `src/lib/pdf/preflight.ts` as a warning, not a blocking assertion.
 
-W15 and W15b (2026-12-22): one warning per package. Each ends by saying whether line 1j is checked and for which year, and asks the reviewer to confirm the first tax year the LLC files Form 5472 for, checking its other orders with us too. `An earlier year may not have been filed.` is not raised when the EARLIEST tax year in the package contains the formation date (`isFormationYear`); then no earlier year exists. A checked line 1j no longer suppresses it, because the check mark rests on the client's own `no`.
+W15 and W15b (2026-12-22): one warning per package. Each ends by saying what our generated draft has on line 1j, asks the reviewer to confirm the first tax year the LLC files Form 5472 for (checking its other orders with us too), and asks staff to look at line 1j in the reviewed PDF if one was uploaded, because pre-flight never reads that file. `An earlier year may not have been filed.` is not raised when the EARLIEST tax year in the package contains the formation date (`isFormationYear`); then no earlier year exists. A checked line 1j no longer suppresses it, because the check mark rests on the client's own `no`.
 
 ## Pre-flight lifecycle (spec items 1 and 12, decisions D10 and D11)
 

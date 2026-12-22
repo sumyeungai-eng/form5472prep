@@ -51,4 +51,23 @@ describe("Form 5472 line 1j, read back from the generated PDF", () => {
       warning === null ? [] : [expect.stringContaining(warning)],
     );
   }, 60_000);
+
+  it.each([
+    ["blank", "no", "yes", "not ticked"],
+    ["ticked", "yes", "no", "ticked"],
+  ] as const)("fails when the record is right but the printed box is wrongly %s", async (_box, recorded, printed, wording) => {
+    const build = (priorForm5472Filed: string) => generatePackage({
+      ...F10NoExtension,
+      llcDateIncorporated: new Date("2022-03-10T00:00:00.000Z"),
+      priorForm5472Filed,
+      taxYears: [2024],
+      yearData: [{ ...F10NoExtension.yearData[0], taxYear: 2024, rcsAdminNarrative: adminNarrative(2024) }],
+    }, reviewFinalisedAt);
+    // Same package except for the answer, so only the line 1j box differs.
+    const { record } = await build(recorded);
+    const other = await build(printed);
+    // A30 compares the build timestamp, which is not what this test is about.
+    const { failures } = await runPreflight({ ...record, generatedAt: other.record.generatedAt }, other.bytes);
+    expect(failures).toEqual([{ id: "A43", message: expect.stringContaining(`line 1j is ${wording} on the printed page`) }]);
+  }, 60_000);
 });
