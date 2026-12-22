@@ -87,6 +87,7 @@ model Partner {
   contactPhone           String? // shown to clients
   portalDomain           String?   @unique // the partner's own address for client pages, e.g. sign.firm.com
   portalDomainVerifiedAt DateTime? // set while the address is proven to reach this app
+  clientEmailsEnabled    Boolean   @default(false) // partner lets us email links to their clients in their name
   active          Boolean  @default(true) // admin can deactivate to revoke access
   createdAt       DateTime @default(now())
   notes           String? // admin-only notes about this partner

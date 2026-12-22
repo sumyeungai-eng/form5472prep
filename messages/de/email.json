@@ -336,15 +336,6 @@
     "quoted": "Ihre Frage ({v3}):",
     "salutation": "Kunde"
   },
-  "clientIntake": {
-    "label": "Meine Einreichung öffnen",
-    "salutation": "Kunde",
-    "text": "{v0} hat die Einreichung für {v1} begonnen. Bitte beantworten Sie die übrigen Fragen und laden Sie Ihre Dokumente hoch.\n\nIhre Einreichung öffnen:\n\n{v2}\n\nDieser Link ist 7 Tage gültig. Falls Sie diese Nachricht nicht erwartet haben, können Sie sie ignorieren.",
-    "subject": "Ihre Angaben für {v0} ergänzen",
-    "bodyHtml": "\n      {v1} hat die Einreichung für {tag0}{v2}{tag1} begonnen. Bitte beantworten Sie die übrigen Fragen und laden Sie Ihre Dokumente hoch.\n    ",
-    "bodyHtml2": "Dieser Link ist 7 Tage gültig.",
-    "heading": "Für Ihre Einreichung von Form 5472 fehlen noch Ihre Angaben"
-  },
   "resumeFiling": {
     "label": "Meine Einreichung fortsetzen",
     "salutation": "Kunde",

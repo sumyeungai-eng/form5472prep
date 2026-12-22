@@ -101,6 +101,8 @@
   there, and any new root-layout tracker/brand must check `onPortalHost()`.
   Colour intake UI with `accent`, not `blue-*`. Only the owning partner can pay
   for a partner filing.
+  Links a partner emails to their own client go only through `src/lib/partner/clientLinkEmail.ts` (off until the
+  partner opts in, `PARTNER_MAIL_FROM` is set and their links open on an address that is not ours).
 - **Generator 2.4.0** (`docs/sessions/2026-11-02-generator-fix-spec.md`): the RCS
   formation state comes ONLY from `Filing.llcFormationState` (never an address
   field; omitted when missing; optional for customers). Pre-flight ends with the

@@ -36,6 +36,7 @@ export function PartnerFilingRow({
   signedPdfKey,
   archived,
   clientInvitedAgo,
+  canEmailClient,
 }: {
   id: string;
   llcName: string | null;
@@ -51,6 +52,7 @@ export function PartnerFilingRow({
   signedPdfKey: string | null;
   archived: boolean;
   clientInvitedAgo: string | null;
+  canEmailClient: boolean; // the partner switched on emails in their name
 }) {
   const router = useRouter();
   const [showCopy, setShowCopy] = useState(false);
@@ -73,6 +75,9 @@ export function PartnerFilingRow({
   const [clientCopyError, setClientCopyError] = useState<string | null>(null);
   const [clientCopiedLink, setClientCopiedLink] = useState<string | null>(null);
   const [clientCopyConfirmed, setClientCopyConfirmed] = useState(false);
+
+  const [emailing, setEmailing] = useState(false);
+  const [emailedTo, setEmailedTo] = useState<string | null>(null);
 
   const isDraft = status === "DRAFT";
   const canSendSignLink = CAN_SEND_SIGN_LINK.includes(status) && !hasSignature;
@@ -149,6 +154,45 @@ export function PartnerFilingRow({
       setClientCopyError(err instanceof Error ? err.message : "Could not create link");
     } finally {
       setClientCopying(false);
+    }
+  }
+
+  async function emailLink(scope: "edit" | "sign") {
+    const [email, setError, close, route] =
+      scope === "sign"
+        ? ([copyEmailInput, setCopyError, setShowCopy, "send-sign-link"] as const)
+        : ([clientCopyEmailInput, setClientCopyError, setShowClientCopy, "send-client-link"] as const);
+    if (!email.includes("@")) {
+      setError("Enter a valid client email");
+      return;
+    }
+    setEmailing(true);
+    setEmailedTo(null);
+    setError(null);
+    // Emailing makes a new link, so one shown for copying stops working.
+    setCopiedLink(null);
+    setClientCopiedLink(null);
+    try {
+      const res = await fetch(`/api/partner/filings/${id}/${route}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        throw new Error(
+          res.status >= 500
+            ? "The email was not sent, and earlier links to this filing may have stopped working. Copy a new link, or try again later."
+            : (body?.error ?? "Could not send the email"),
+        );
+      }
+      setEmailedTo(email);
+      close(false);
+      router.refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not send the email");
+    } finally {
+      setEmailing(false);
     }
   }
 
@@ -290,7 +334,7 @@ export function PartnerFilingRow({
             className="inline-flex items-center gap-1.5 text-sm text-accent hover:underline"
           >
             <Copy className="h-3.5 w-3.5" />
-            Copy client link
+            {canEmailClient ? "Send client link" : "Copy client link"}
           </button>
         )}
 
@@ -308,7 +352,7 @@ export function PartnerFilingRow({
             className="inline-flex items-center gap-1.5 text-sm text-accent hover:underline"
           >
             <Copy className="h-3.5 w-3.5" />
-            Copy sign link
+            {canEmailClient ? "Send sign link" : "Copy sign link"}
           </button>
         )}
 
@@ -356,18 +400,21 @@ export function PartnerFilingRow({
       </div>
       )}
 
+      <p role="status" className="mt-2 text-xs text-emerald-700 empty:hidden">{emailedTo && `Link emailed to ${emailedTo}`}</p>
       {archiveError && <p className="mt-2 text-xs text-red-600">{archiveError}</p>}
 
       {!showDelete && (canInviteClient || canSendSignLink) && (
         <p className="mt-2 text-xs text-slate-500">
-          Send this link to your client from your own email. We never email your clients.
+          {canEmailClient
+            ? "Copy the link into your own message, or have it emailed in your name. Each new link replaces the last one."
+            : "Send this link to your client from your own email. We never email your clients."}
         </p>
       )}
 
       {showCopy && (
         <div className="mt-3 rounded-md border border-slate-200 bg-slate-50 p-3">
           <label className="block text-xs font-medium text-slate-600 mb-1.5">
-            Client email — used to bind the sign link before you paste it into your own email
+            {canEmailClient ? "Client email" : "Client email — used to bind the sign link before you paste it into your own email"}
           </label>
           <div className="flex flex-wrap gap-2">
             <input
@@ -380,11 +427,21 @@ export function PartnerFilingRow({
             <button
               type="button"
               onClick={copySignLink}
-              disabled={copying}
+              disabled={copying || emailing}
               className="text-sm font-medium px-3 py-2 rounded-md bg-accent text-white hover:opacity-90 disabled:opacity-50"
             >
               {copying ? "Creating…" : "Copy link"}
             </button>
+            {canEmailClient && (
+              <button
+                type="button"
+                onClick={() => void emailLink("sign")}
+                disabled={emailing || copying}
+                className="text-sm font-medium px-3 py-2 rounded-md border border-accent text-accent hover:bg-white disabled:opacity-50"
+              >
+                {emailing ? "Sending…" : "Email link"}
+              </button>
+            )}
             <button
               type="button"
               onClick={() => {
@@ -418,7 +475,7 @@ export function PartnerFilingRow({
       {showClientCopy && (
         <div className="mt-3 rounded-md border border-slate-200 bg-slate-50 p-3">
           <label className="block text-xs font-medium text-slate-600 mb-1.5">
-            Client email — used to bind the client link before you paste it into your own message
+            {canEmailClient ? "Client email" : "Client email — used to bind the client link before you paste it into your own message"}
           </label>
           <div className="flex flex-wrap gap-2">
             <input
@@ -431,11 +488,21 @@ export function PartnerFilingRow({
             <button
               type="button"
               onClick={copyClientLink}
-              disabled={clientCopying}
+              disabled={clientCopying || emailing}
               className="text-sm font-medium px-3 py-2 rounded-md bg-accent text-white hover:opacity-90 disabled:opacity-50"
             >
               {clientCopying ? "Creating…" : "Copy link"}
             </button>
+            {canEmailClient && (
+              <button
+                type="button"
+                onClick={() => void emailLink("edit")}
+                disabled={emailing || clientCopying}
+                className="text-sm font-medium px-3 py-2 rounded-md border border-accent text-accent hover:bg-white disabled:opacity-50"
+              >
+                {emailing ? "Sending…" : "Email link"}
+              </button>
+            )}
             <button
               type="button"
               onClick={() => {

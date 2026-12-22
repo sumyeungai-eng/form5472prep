@@ -13,6 +13,7 @@ import { partnerDisplayName } from "@/lib/partner/displayName";
 import { partnerPortalOrigin } from "@/lib/partner/portalHost";
 import { PARTNER_PAGE_SIZE, pageCount, parsePartnerQuery, partnerFilingWhere } from "@/lib/partner/filingList";
 import { COURT_STATUSES, responsibilityFor, type Court } from "@/lib/partner/responsibility";
+import { canEmailClients } from "@/lib/partner/clientLinkEmail";
 import { clientFilingStatus } from "@/lib/fax/clientStatus";
 
 export const dynamic = "force-dynamic";
@@ -47,6 +48,7 @@ export default async function PartnerDashboard({
   searchParams: Record<string, string | string[] | undefined>;
 }) {
   const partner = await requirePartner();
+  const emailsOn = canEmailClients(partner);
   const query = parsePartnerQuery(searchParams);
   const where = partnerFilingWhere(partner.id, query);
 
@@ -120,6 +122,7 @@ export default async function PartnerDashboard({
           <PartnerBrandCard
             displayName={partnerDisplayName(partner)}
             clientHost={partnerPortalOrigin(partner)?.replace(/^https?:\/\//, "") ?? null}
+            clientEmails={emailsOn}
           />
         </div>
 
@@ -241,6 +244,7 @@ export default async function PartnerDashboard({
                     hasSignature={!!f.signaturePngKey || !!f.signedPdfKey}
                     signedPdfKey={f.signedPdfKey}
                     archived={f.partnerHidden}
+                    canEmailClient={emailsOn}
                     clientInvitedAgo={f.clientInviteSentAt ? timeAgo(f.clientInviteSentAt) : null}
                   />
                 );

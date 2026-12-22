@@ -40,6 +40,10 @@ export function BrandingForm(props: {
   portalDomain: string | null;
   domainConnected: boolean;
   hostPrefixes: string[];
+  clientMailSender: string | null; // null: not available, section hidden
+  clientEmails: boolean;
+  clientEmailsReady: boolean; // client links open on an address that is not ours
+  replyTo: string;
 }) {
   const router = useRouter();
   const fileInput = useRef<HTMLInputElement>(null);
@@ -52,6 +56,7 @@ export function BrandingForm(props: {
   const [logoMessage, setLogoMessage] = useState<Message>(null);
   const [detailsMessage, setDetailsMessage] = useState<Message>(null);
   const [domainMessage, setDomainMessage] = useState<Message>(null);
+  const [emailMessage, setEmailMessage] = useState<Message>(null);
   const shownName = name.trim() || props.fallbackName;
 
   async function run(setMessage: (m: Message) => void, work: () => Promise<Message>) {
@@ -67,7 +72,7 @@ export function BrandingForm(props: {
     }
   }
 
-  const patch = (body: Record<string, string>) =>
+  const patch = (body: Record<string, string | boolean>) =>
     call("/api/partner/brand", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -254,6 +259,39 @@ export function BrandingForm(props: {
         </div>
         <Status message={domainMessage} />
       </form>
+
+      {props.clientMailSender && (
+        <section className={CARD}>
+          <h2 className="text-lg font-semibold text-slate-900">Emails to your clients</h2>
+          <p className="mt-1 text-sm text-slate-600">
+            When this is on, each filing has an &ldquo;Email link&rdquo; button that sends the intake or sign link to your
+            client in your name, with your logo. We email a client only when you press it. The email comes from{" "}
+            {props.clientMailSender} and replies go to {props.replyTo}.
+          </p>
+          {!props.clientEmailsReady && (
+            <p className="mt-2 text-sm text-amber-800">
+              This works once your own web address above is connected, so the link in the email does not point to our site.
+            </p>
+          )}
+          <label className="mt-4 flex items-center gap-3 text-sm font-medium text-slate-700">
+            <input
+              type="checkbox"
+              checked={props.clientEmails}
+              disabled={busy}
+              className="h-4 w-4 accent-slate-900"
+              onChange={(e) => {
+                const clientEmails = e.target.checked;
+                void run(setEmailMessage, async () => {
+                  await patch({ clientEmails });
+                  return { ok: true, text: clientEmails ? "On. Look for Email link on your filings." : "Off. We will not email your clients." };
+                });
+              }}
+            />
+            Let me email links to my clients from here
+          </label>
+          <Status message={emailMessage} />
+        </section>
+      )}
     </>
   );
 }

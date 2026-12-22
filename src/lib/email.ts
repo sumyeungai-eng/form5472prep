@@ -91,6 +91,7 @@ type SendArgs = {
   attachments?: SendAttachment[];
   headers?: Record<string, string>;
   fromName?: string;
+  fromEmail?: string; // used only with fromName
   log?: EmailLogTag;
   signal?: AbortSignal;
   expectedRecipient?: ExpectedFilingRecipient;
@@ -194,9 +195,9 @@ function fromAddress(from: string): string {
   return from.match(/<([^>]+)>/)?.[1]?.trim() || from.trim();
 }
 
-function brandedFrom(fromName: string | undefined): string {
+function brandedFrom(fromName: string | undefined, address = fromAddress(FROM)): string {
   if (!fromName) return FROM;
-  return `"${fromName.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}" <${fromAddress(FROM)}>`;
+  return `"${fromName.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}" <${address}>`;
 }
 
 // Email subjects must be a single line: Resend rejects CR/LF with a 422
@@ -215,7 +216,7 @@ export async function emailAlreadyHandled(idempotencyKey: string): Promise<boole
   });
 }
 
-export async function sendEmail({ to, subject: rawSubject, html, text, replyTo, bcc, attachments, headers, fromName, log, signal, expectedRecipient, expectedAccountUserId, staffResendUserId }: SendArgs) {
+export async function sendEmail({ to, subject: rawSubject, html, text, replyTo, bcc, attachments, headers, fromName, fromEmail, log, signal, expectedRecipient, expectedAccountUserId, staffResendUserId }: SendArgs) {
   signal?.throwIfAborted();
   const staffResend = staffResendUserId ? { userId: staffResendUserId, email: to } : undefined;
   let subject = singleLineSubject(rawSubject);
@@ -313,7 +314,7 @@ export async function sendEmail({ to, subject: rawSubject, html, text, replyTo, 
           : {}),
       },
       body: JSON.stringify({
-        from: brandedFrom(fromName),
+        from: brandedFrom(fromName, fromEmail),
         to,
         subject,
         html,
@@ -508,6 +509,12 @@ export async function sendMagicLinkEmail(
   locale?: string | null,
   { idempotencyKey, signal, expectedRecipient, staffResendUserId }: FilingMailDelivery = {},
 ) {
+  // An invite link is the partner emailing their client's sign link
+  // (send-sign-link/route.ts): partner-branded, and only if they switched it on.
+  if (filingId && new URL(link).pathname.startsWith("/invite/")) {
+    const { sendClientLinkEmail } = await import("@/lib/partner/clientLinkEmail");
+    return sendClientLinkEmail({ filingId, to: email, link, scope: "sign" });
+  }
   const t = safeEmailTranslator(locale);
   const heading = t("magicLink.heading");
   const brandName = brand?.name ?? "Form5472 Prep";
@@ -2893,57 +2900,13 @@ function slugifySubject(subject: string) {
     .slice(0, 120) || "email";
 }
 
-function escapeHtml(s: string): string {
+export function escapeHtml(s: string): string {
   return s
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
-}
-
-// ---------- 6. Client intake link — partner → client ----------
-
-// Fires when a partner hands off a DRAFT filing to their client so the
-// client can fill in the wizard and upload their own documents. Mirrors
-// sendMagicLinkEmail's structure exactly (same helpers, same shell, same
-// sendEmail call shape) — the only difference is the copy, which names the
-// preparer and is explicit that the filing still needs the client's input.
-export async function sendClientIntakeEmail(
-  email: string,
-  link: string,
-  filingLabel: string,
-  preparerName: string,
-  brand?: EmailBrand,
-  locale?: string | null
-): Promise<unknown> {
-  const t = safeEmailTranslator(locale);
-  const heading = t("clientIntake.heading");
-  const bodyHtml = `
-    <p style="margin:0 0 14px;color:${EMAIL_STYLES.subtle};line-height:1.6;font-size:15px;">${t("clientIntake.bodyHtml", { tag0: "<strong>", tag1: "</strong>", v1: escapeHtml(preparerName), v2: escapeHtml(filingLabel) })}</p>
-    <p style="margin:0 0 24px;color:${EMAIL_STYLES.muted};font-size:13px;">${t("clientIntake.bodyHtml2")}</p>`;
-
-  return sendEmail({
-    log: { kind: "client_intake" },
-    to: email,
-    fromName: brand?.name,
-    replyTo: brand?.replyTo,
-    subject: t("clientIntake.subject", { v0: filingLabel }),
-    text: customerText(
-      t("clientIntake.salutation"),
-      t("clientIntake.text", { v0: preparerName, v1: filingLabel, v2: link }),
-      undefined,
-      brand,
-      locale,
-    ),
-    html: customerShell({ locale,
-      heading,
-      salutation: t("clientIntake.salutation"),
-      bodyHtml,
-      cta: { label: t("clientIntake.label"), url: link },
-      brand,
-    }),
-  });
 }
 
 // ---------- 7. Resume link — anonymous "save for later" draft ----------

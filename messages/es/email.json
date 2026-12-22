@@ -336,15 +336,6 @@
     "quoted": "Su pregunta ({v3}):",
     "salutation": "cliente"
   },
-  "clientIntake": {
-    "label": "Abrir mi declaración",
-    "salutation": "cliente",
-    "text": "{v0} ha iniciado esta declaración de {v1}. Debe responder a las preguntas restantes y cargar sus documentos.\n\nAbra su declaración:\n\n{v2}\n\nEste enlace es válido durante 7 días. Si no esperaba este correo, puede ignorarlo.",
-    "subject": "Añada sus datos para {v0}",
-    "bodyHtml": "\n      {v1} ha iniciado esta declaración de {tag0}{v2}{tag1}. Debe responder a las preguntas restantes y cargar sus documentos.\n    ",
-    "bodyHtml2": "Este enlace es válido durante 7 días.",
-    "heading": "Su declaración de Form 5472 necesita sus datos"
-  },
   "resumeFiling": {
     "label": "Continuar mi declaración",
     "salutation": "cliente",

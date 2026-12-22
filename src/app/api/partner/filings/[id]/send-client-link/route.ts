@@ -1,11 +1,9 @@
-// partner-only mode: not linked from the dashboard UI; Phase 2 branded email will reuse this route.
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentPartner } from "@/lib/partner/auth";
 import { bindFilingToEmail } from "@/lib/session";
-import { sendClientIntakeEmail } from "@/lib/email";
+import { canEmailClients, sendClientLinkEmail } from "@/lib/partner/clientLinkEmail";
 import { checkClientInvite } from "@/lib/partner/clientInvite";
-import { brandForFiling, type EmailBrand } from "@/lib/partnerBrand";
 import { createFilingInvite } from "@/lib/filingInvite";
 
 export const runtime = "nodejs";
@@ -41,30 +39,28 @@ export async function POST(req: Request, { params }: { params: { id: string } })
     return NextResponse.json({ error: guard.error }, { status: guard.status });
   }
 
+  // Before the new link is made: making one cancels the last one.
+  if (!canEmailClients(partner)) {
+    return NextResponse.json({ error: "Emails to your clients are switched off. Copy the link instead." }, { status: 409 });
+  }
+
   // Bind to the client's email for later portal access, but do not derive the
   // emailed link from that user identity.
   const user = await bindFilingToEmail(filing.id, email);
   const { url: clientLink } = await createFilingInvite(filing.id, "edit", email);
 
-  const label = filing.llcName ?? `tax year ${filing.taxYears.join(", ")}`;
-  let brand: EmailBrand | null = null;
   try {
-    brand = await brandForFiling(filing.id);
-  } catch (err) {
-    console.error("[partner send-client-link] brand lookup failed", err);
-  }
-  const preparerName = brand?.name ?? (partner.company?.trim() || partner.name);
-  try {
-    await sendClientIntakeEmail(user.email, clientLink, label, preparerName, brand ?? undefined, user.locale);
+    await sendClientLinkEmail({ filingId: filing.id, to: user.email, link: clientLink, scope: "edit" });
   } catch (err) {
     console.error("[partner send-client-link] email failed", err);
     return NextResponse.json({ error: "Could not send the email. Try again." }, { status: 500 });
   }
 
+  // The email is out: failing here would tell the partner it was not.
   await prisma.filing.update({
     where: { id: filing.id },
     data: { clientInviteSentAt: new Date() },
-  });
+  }).catch((err) => console.error("[partner send-client-link] could not record the send", err));
 
   return NextResponse.json({ ok: true });
 }

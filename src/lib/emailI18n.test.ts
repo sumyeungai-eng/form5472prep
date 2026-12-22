@@ -66,7 +66,6 @@ function cases(locale?: string) {
     extensionFax: () => mail.sendExtensionFaxedEmail({ ...a, taxYear: 2025, deliveredAtIso: proof.deliveredAt, formPdfBytes: new Uint8Array([1]), receiptPdfBytes: new Uint8Array([2]) }),
     signature: () => mail.sendApplicationSignatureRequestEmail({ ...a, type: "ein", signLink: a.portalLink }),
     reply: () => mail.sendWebsiteQuestionReplyEmail({ locale, to: a.email, name: a.fullName, reply: "Our reply\n\nDetails.", originalMessage: "My question\nMore details.", askedAt: new Date(proof.deliveredAt) }),
-    intake: () => mail.sendClientIntakeEmail(a.email, a.portalLink, a.llcName, "Preparer Name", a.brand, locale),
     resume: () => mail.sendResumeFilingEmail(a.email, a.portalLink, a.llcName, a.brand, locale),
   };
 }

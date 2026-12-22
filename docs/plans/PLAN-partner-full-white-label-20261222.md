@@ -13,7 +13,8 @@ Owner request (22 Dec 2026): "can you build all", "like a system the partner can
 
 ## Stage 2: branded emails to clients (opt-in per partner)
 Off by default, so "we never email your clients" stays true unless the partner turns it on.
-**Owner-gated:** a neutral sending domain verified in Resend.
+Built 2026-12-22 (`docs/sessions/2026-12-22-partner-client-emails.md`): partner-pressed intake and sign link emails.
+**Owner-gated:** a neutral sending domain verified in Resend, then `PARTNER_MAIL_FROM` in Vercel.
 
 ## Stage 3: partner API
 Follow `docs/reviews/2026-11-30-partner-api-plan.md` in its revised order: signing safety, keys and core endpoints, shared fulfilment, card on file, webhooks, then export, Form 7004 and docs.

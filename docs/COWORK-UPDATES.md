@@ -67,6 +67,7 @@
 ## Update log (newest first)
 
 ### 22 December 2026
+- **Partner emails to clients (built, not switched on yet):** a partner will be able to turn on an "Email link" button that sends the intake or sign link to their client in the partner's name. It needs a separate sending address first, so no partner can see it today. Until this file says it is on, keep saying we never email a partner's clients.
 - **Partner branding page:** partners can now set their own logo, name, button colour, contact email and phone at https://www.form5472prep.com/partner/branding (partner sign-in needed). Their clients see these on the intake and signing pages instead of our logo.
 - **Partner's own web address:** on the same page a partner can enter an address on their own domain, such as sign.theirfirm.com. They add a DNS record, we add the address to our hosting, then they press "Check connection". Until it says Connected, their client links still open on form5472prep.com, so do not promise otherwise. We still never email a partner's clients about their filings.
 - **Video pages:** there is now a page for each video at `/videos`, with the key points, chapters and full transcript. The website footer links to it. New videos appear there by themselves, usually within an hour or so of going public.

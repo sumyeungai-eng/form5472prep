@@ -336,15 +336,6 @@
     "quoted": "Votre question ({v3}) :",
     "salutation": "Madame, Monsieur"
   },
-  "clientIntake": {
-    "label": "Ouvrir mon dossier",
-    "salutation": "Madame, Monsieur",
-    "text": "{v0} a commencé ce dossier pour {v1}. Veuillez répondre aux questions restantes et téléverser vos documents.\n\nOuvrir votre dossier :\n\n{v2}\n\nCe lien est valable 7 jours. Si vous n’attendiez pas cet e-mail, vous pouvez l’ignorer.",
-    "subject": "Complétez vos renseignements pour {v0}",
-    "bodyHtml": "\n      {v1} a commencé ce dossier pour {tag0}{v2}{tag1}. Veuillez répondre aux questions restantes et téléverser vos documents.\n    ",
-    "bodyHtml2": "Ce lien est valable 7 jours.",
-    "heading": "Votre dossier Form 5472 nécessite vos renseignements"
-  },
   "resumeFiling": {
     "label": "Reprendre mon dossier",
     "salutation": "Madame, Monsieur",

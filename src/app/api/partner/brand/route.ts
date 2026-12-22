@@ -5,6 +5,7 @@ import { sendPartnerDomainAdminEmail } from "@/lib/email";
 import { env } from "@/lib/env";
 import { getCurrentPartner } from "@/lib/partner/auth";
 import { normalizePortalDomain } from "@/lib/partner/branding";
+import { clientMailSender } from "@/lib/partner/clientLinkEmail";
 import { partnerDisplayName } from "@/lib/partner/displayName";
 import { prisma } from "@/lib/prisma";
 
@@ -41,6 +42,10 @@ export async function PATCH(req: Request) {
   if (phone !== undefined) {
     if (phone && !/^[+()\d\s.-]{5,40}$/.test(phone)) return bad("Enter a valid contact phone");
     data.contactPhone = phone || null;
+  }
+  if (typeof body?.clientEmails === "boolean") {
+    if (body.clientEmails && !clientMailSender()) return bad("Client emails are not available yet");
+    data.clientEmailsEnabled = body.clientEmails;
   }
   const rawDomain = field("portalDomain");
   let newDomain: string | null = null;

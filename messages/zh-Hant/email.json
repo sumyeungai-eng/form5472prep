@@ -336,15 +336,6 @@
     "quoted": "您的問題（{v3}）：",
     "salutation": "尊敬的客戶"
   },
-  "clientIntake": {
-    "label": "打開我的申報",
-    "salutation": "尊敬的客戶",
-    "text": "{v0} 已為 {v1} 開始填寫申報，需要您回答剩餘問題並上傳文件。\n\n打開您的申報：\n\n{v2}\n\n此鏈接有效期為 7 天。如您未預期收到本郵件，請忽略。",
-    "subject": "請補充 {v0} 的信息",
-    "bodyHtml": "\n      {v1} 已為 {tag0}{v2}{tag1} 開始填寫申報，需要您回答剩餘問題並上傳文件。\n    ",
-    "bodyHtml2": "此鏈接有效期為 7 天。",
-    "heading": "您的 Form 5472 申報需要補充信息"
-  },
   "resumeFiling": {
     "label": "繼續我的申報",
     "salutation": "尊敬的客戶",

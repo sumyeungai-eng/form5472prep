@@ -54,6 +54,19 @@ describe("partner brand route", () => {
 
   const saved = { brandName: null, company: "Acme LLC", name: "Pat" };
 
+  it("switches client emails on only when there is a neutral sender, and always off", async () => {
+    db.partnerUpdate.mockResolvedValue(saved);
+    vi.stubEnv("PARTNER_MAIL_FROM", "");
+    expect((await PATCH(req({ clientEmails: true }))).status).toBe(400);
+    expect(db.partnerUpdate).not.toHaveBeenCalled();
+    await PATCH(req({ clientEmails: false }));
+    expect(db.partnerUpdate.mock.lastCall![0].data).toEqual({ clientEmailsEnabled: false });
+    vi.stubEnv("PARTNER_MAIL_FROM", "notices@neutral.test");
+    await PATCH(req({ clientEmails: true }));
+    expect(db.partnerUpdate.mock.lastCall![0].data).toEqual({ clientEmailsEnabled: true });
+    vi.unstubAllEnvs();
+  });
+
   it("saves colour and contact details, and only the fields sent", async () => {
     db.partnerUpdate.mockResolvedValue(saved);
     await PATCH(req({ accentColor: "#AA0000", contactEmail: "desk@acme.test", contactPhone: "+44 20 7946 0000" }));

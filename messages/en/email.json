@@ -336,15 +336,6 @@
     "quoted": "Your question ({v3}):",
     "salutation": "there"
   },
-  "clientIntake": {
-    "label": "Open my filing",
-    "salutation": "there",
-    "text": "{v0} started this filing for {v1} and needs you to answer the remaining questions and upload your documents.\n\nOpen your filing:\n\n{v2}\n\nThis link is good for 7 days. If you were not expecting this, you can ignore this email.",
-    "subject": "Add your details for {v0}",
-    "bodyHtml": "\n      {v1} started this filing for {tag0}{v2}{tag1} and\n      needs you to answer the remaining questions and upload your documents.\n    ",
-    "bodyHtml2": "This link is good for 7 days.",
-    "heading": "Your Form 5472 filing needs your details"
-  },
   "resumeFiling": {
     "label": "Continue my filing",
     "salutation": "there",

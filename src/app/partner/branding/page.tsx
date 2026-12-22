@@ -2,6 +2,8 @@ import Link from "next/link";
 import { PARTNER_HOST_PREFIXES } from "@/config/partner-hosts.mjs";
 import { requirePartner } from "@/lib/partner/auth";
 import { clientBrand } from "@/lib/partner/branding";
+import { clientMailSender } from "@/lib/partner/clientLinkEmail";
+import { partnerPortalOrigin } from "@/lib/partner/portalHost";
 import { BrandingForm } from "./BrandingForm";
 
 export const metadata = { title: "Branding" };
@@ -26,6 +28,10 @@ export default async function PartnerBrandingPage() {
         portalDomain={partner.portalDomain}
         domainConnected={partner.portalDomainVerifiedAt !== null}
         hostPrefixes={PARTNER_HOST_PREFIXES}
+        clientMailSender={clientMailSender()}
+        clientEmails={partner.clientEmailsEnabled}
+        clientEmailsReady={!!partnerPortalOrigin(partner)}
+        replyTo={partner.brandReplyTo ?? partner.email}
       />
     </div>
   );

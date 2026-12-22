@@ -3,7 +3,7 @@ import Link from "next/link";
 // "Get ready" card on the partner dashboard: how the white-label flow works.
 // Text must match what the code does. clientHost is where this partner's
 // client links open, or null while that is still our main site.
-export function PartnerBrandCard({ displayName, clientHost }: { displayName: string; clientHost: string | null }) {
+export function PartnerBrandCard({ displayName, clientHost, clientEmails }: { displayName: string; clientHost: string | null; clientEmails: boolean }) {
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -16,14 +16,18 @@ export function PartnerBrandCard({ displayName, clientHost }: { displayName: str
         </Link>
       </div>
       <p className="mt-1 text-sm text-slate-600">
-        Add your logo, name, colour and contact details. We never contact your clients about these filings or show them our
-        prices.
+        Add your logo, name, colour and contact details.{" "}
+        {clientEmails
+          ? "We email a client only when you press Email link, and never show them our prices."
+          : "We never contact your clients about these filings or show them our prices."}
       </p>
 
       <ul className="mt-5 space-y-2 text-sm text-slate-700">
         <li>
-          <strong>Links:</strong> copy each intake or sign link from a filing below and send it from your own email.
-          We never email your clients about these filings.
+          <strong>Links:</strong>{" "}
+          {clientEmails
+            ? "on a filing below, copy each intake or sign link into your own message, or press Email link to have it sent in your name."
+            : "copy each intake or sign link from a filing below and send it from your own email. We never email your clients about these filings."}
         </li>
         <li>
           <strong>Emails about a client&apos;s filing</strong> (fax confirmation, messages from our team) come to you,
