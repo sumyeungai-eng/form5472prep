@@ -36,7 +36,8 @@ Another session owns `landing-pages.ts`, `llms.ts`, `faq.ts`, `provider-prices.t
 - Partner pages must label the opening price as a partner price. The per-year partner price and the retail link live in the price section.
 
 ## Open
-- Hub copy (`SERVICES_HUB` in `services-pages.ts`) still says a dissolved LLC "files a final short-year return" without the reportable-transaction condition, and does not carry the full Express promise. Changing it changes more of the `services.html` snapshot than the released dates.
+- Hub copy: closed. Another session added the reportable-transaction condition in `26c1dac8`.
+- Follow-up push the same day: "generally" added to the five remaining unconditional April 15 sentences (three in `landing-pages.ts`, plus the filing checker and deadline calculator intros). Sentences naming a specific year's date ("April 15, 2027") are exact and stay as they are.
 - Follow-up: recheck Search Console and the Moz AI questions about three weeks after release.
 
 ## Lane notes

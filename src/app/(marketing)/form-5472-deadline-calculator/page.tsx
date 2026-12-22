@@ -156,7 +156,7 @@ function Hero() {
             Form 5472 deadline calculator.
           </h1>
           <p data-speakable className="mt-5 max-w-2xl text-lg leading-relaxed text-slate-300">
-            Form 5472 plus the pro forma Form 1120 for a calendar-year foreign-owned single-member LLC is due April 15 of the following year, and this calculator handles weekend and holiday rolls, dissolution short years and Form 7004 extensions below.
+            Form 5472 plus the pro forma Form 1120 for a calendar-year foreign-owned single-member LLC is generally due April 15 of the following year, and this calculator handles weekend and holiday rolls, dissolution short years and Form 7004 extensions below.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Link

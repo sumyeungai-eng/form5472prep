@@ -93,7 +93,7 @@ function Hero() {
           </h1>
           <p data-speakable className="mt-6 max-w-2xl text-lg leading-relaxed text-slate-300">
             A foreign-owned US single-member LLC with any reportable transaction during the year
-            must file Form 5472 with a pro forma Form 1120, due April 15 for a calendar-year LLC.
+            must file Form 5472 with a pro forma Form 1120, generally due April 15 for a calendar-year LLC.
           </p>
           <ul className="mt-7 grid gap-2 text-sm text-slate-300 sm:grid-cols-3">
             {["No email required", "Honest no-filing paths", "Built for foreign-owned LLCs"].map(
