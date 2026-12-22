@@ -37,7 +37,7 @@ const serviceFaq = [
   },
   {
     q: "Do I need to mail my passport or get documents certified for an EIN?",
-    a: "No. Unlike an ITIN application, an EIN does not require you to submit or certify any identity documents. On Form SS-4, line 7d, a responsible party without a US tax ID simply enters \"Foreign.\" That's the entire identity requirement — there is no passport to mail and nothing to certify.",
+    a: "No. Unlike an ITIN application, an EIN does not require you to submit or certify any identity documents. On Form SS-4, line 7d, a responsible party who has no SSN or ITIN and is not eligible for one enters \"Foreign.\" That's the entire identity requirement — there is no passport to mail and nothing to certify.",
   },
   {
     q: "What information do I need to provide?",
@@ -74,13 +74,13 @@ const steps = [
     icon: FileText,
     title: "Receive the prepared Form SS-4",
     anchor: "#step-2",
-    body: "We complete Form SS-4 from your answers. For a responsible party without a US Social Security Number or ITIN, line 7d is entered as \"Foreign\" — that is the entire identity requirement, so nothing is certified and nothing is mailed. You do not need to read the form line by line; if anything in your answers is unclear, we email you before the form goes to the IRS.",
+    body: "We complete Form SS-4 from your answers. For a responsible party who has no SSN or ITIN and is not eligible for one, line 7d is entered as \"Foreign\" — that is the entire identity requirement, so nothing is certified and nothing is mailed. You do not need to read the form line by line; if anything in your answers is unclear, we email you before the form goes to the IRS.",
   },
   {
     icon: Send,
     title: "Let us contact the IRS",
     anchor: "#step-3",
-    body: "Let us submit the SS-4 to the IRS by fax or mail on your behalf. Foreign nationals without a US tax ID cannot use the online EIN application, so fax or mail is the available path. Once we have everything needed, EIN timing is typically 1-5 business days.",
+    body: "Let us fax the SS-4 to the IRS on your behalf. Foreign nationals without a US tax ID cannot use the online EIN application, and mail takes about four weeks, so fax is the practical path. Once we have everything needed, EIN timing is typically 1-5 business days.",
   },
   {
     icon: CheckCircle2,
@@ -131,12 +131,12 @@ export default function EinPage() {
             <p data-speakable className="mt-6 text-lg leading-relaxed text-slate-300 max-w-xl">
               Foreign founders can&apos;t use the IRS online EIN tool — it requires a US Social Security
               Number or ITIN. We prepare <strong className="text-white">Form SS-4</strong> and obtain your EIN directly from
-              the IRS by fax or mail. No SSN, no ITIN, and no passport mailing — the EIN itself never
+              the IRS by fax. No SSN, no ITIN, and no passport mailing — the EIN itself never
               requires one.
             </p>
             <ul className="mt-6 space-y-2">
               {[
-                "No SSN or ITIN required — just \"Foreign\" on Form SS-4",
+                "No SSN or ITIN required",
                 "Form SS-4 prepared and submitted on your behalf",
                 "EIN delivered by email in 1–5 business days",
                 "Copy of completed Form SS-4 included",
@@ -171,7 +171,7 @@ export default function EinPage() {
               {[
                 "No SSN, ITIN, or passport required",
                 "Form SS-4 prepared for you",
-                "IRS fax or mail application handled by us",
+                "IRS fax application handled by us",
                 "EIN by email in 1–5 business days",
                 "Completed Form SS-4 included",
               ].map((item) => (
@@ -266,8 +266,9 @@ export default function EinPage() {
               easy to get wrong (a single mis-entered line can bounce the application). We handle the form and the IRS contact for you.
             </p>
             <p className="text-slate-600 leading-relaxed">
-              No SSN, no ITIN, and no passport are required for the EIN itself — on Form SS-4 the
-              responsible party simply enters <strong>&quot;Foreign&quot;</strong> on line 7d.
+              No SSN, no ITIN, and no passport are required for the EIN itself — a
+              responsible party who has no SSN or ITIN and is not eligible for one enters{" "}
+              <strong>&quot;Foreign&quot;</strong> on line 7d of Form SS-4.
             </p>
           </div>
           <div className="rounded-xl border border-accent/20 bg-white p-6 space-y-4">
@@ -285,7 +286,7 @@ export default function EinPage() {
                 <p className="font-semibold mb-2 text-emerald-800">With Form5472 Prep</p>
                 <ul className="space-y-1 list-disc pl-3">
                   <li>SS-4 prepared correctly for you</li>
-                  <li>We apply by fax or mail for you</li>
+                  <li>We apply by fax for you</li>
                   <li>No passport or ID to send</li>
                   <li>EIN by email in 1–5 business days</li>
                 </ul>

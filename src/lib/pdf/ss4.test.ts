@@ -103,6 +103,8 @@ describe("line 15", () => {
     expect(line15({})).toBe("N/A");
     expect(line15({ firstWagesDate: "02/01/2027" })).toBe("02/01/2027");
     expect(line15({ employeesOther: "3" })).toBe("");
+    // A withholding agent must enter a date, so N/A would be wrong.
+    expect(line15({ reason: "compliance_withholding" })).toBe("");
   });
 });
 
@@ -239,7 +241,7 @@ describe("template positions (Rev. December 2026)", { timeout: 60_000 }, () => {
         const r = rect(name);
         return `${line(r)} ${right(r)}`;
       });
-    expect(ticks({})).toEqual(["8a Yes", "8c Yes", "9a Other (specify)", "10 Started new business (specify type)", "16 Other (specify)", "18 No"]);
+    expect(ticks({})).toEqual(["8a Yes", "8c Yes", "9a Other (specify)", "10 Other (specify)", "16 Other (specify)", "18 No"]);
     expect(ticks({ isLlc: false })).toContain("8a No");
     expect(ticks({ organizedInUs: false })).toContain("8c No");
     expect(ticks({ priorEin: true })).toContain("18 Yes");
@@ -249,7 +251,7 @@ describe("template positions (Rev. December 2026)", { timeout: 60_000 }, () => {
     expect(ticks({ reason: "banking_purpose" })).toContain("10 Banking purpose (specify purpose)");
     expect(ticks({ reason: "hired_employees" })).toContain("10 Hired employees (Check the box and see line 13.)");
     expect(ticks({ reason: "compliance_withholding" })).toContain("10 Compliance with IRS withholding regulations");
-    expect(ticks({ reason: "other" })).toContain("10 Other (specify)");
+    expect(ticks({ reason: "started_new_business" })).toContain("10 Started new business (specify type)");
     const activities: [Ss4Options["activity"], string][] = [
       ["health_care", "Health care & social assistance"],
       ["wholesale_agent", "Wholesale—agent/broker"],

@@ -15,7 +15,7 @@ export const EIN_APPLICATION_FAQ: FaqItem[] = [
   },
   {
     q: "Do I need a US Social Security Number or ITIN to get an EIN?",
-    a: "No. A non-resident owner without an SSN or ITIN can obtain an EIN. Form SS-4 allows the responsible party's tax ID to be marked \"Foreign\", and the application goes to the IRS international unit. That is the route we use, so you don't need any US tax number first.",
+    a: "No. A non-resident owner without an SSN or ITIN can obtain an EIN. If the responsible party has no SSN or ITIN and is not eligible for one, Form SS-4 is marked \"Foreign\" instead, and the application goes to the IRS international unit. That is the route we use, so you don't need any US tax number first.",
   },
   {
     q: "Which address should I use for the company business mailing address?",

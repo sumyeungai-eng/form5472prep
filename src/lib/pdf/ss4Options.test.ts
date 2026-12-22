@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   SS4_LINE_7D_BLANK_WARNING,
   SS4_LINE_9B_BLANK_WARNING,
+  SS4_APPLICANT_FAX_BLANK_WARNING,
   defaultSs4Options,
   normalizeUsDate,
   parseSs4Options,
@@ -87,6 +88,8 @@ describe("defaultSs4Options", () => {
     expect(options.llcMembers).toBe("1");
     expect(options.entityType).toBe("other");
     expect(options.entityOtherText).toBe("Foreign-owned U.S. disregarded entity-Form 5472");
+    expect(options.reason).toBe("other");
+    expect(options.reasonSpecify).toBe("Foreign-owned U.S. disregarded entity filing Form 5472");
   });
 
   it("defaults a 3-member LLC source to partnership", () => {
@@ -94,6 +97,7 @@ describe("defaultSs4Options", () => {
     expect(options.llcMembers).toBe("3");
     expect(options.entityType).toBe("partnership");
     expect(options.entityOtherText).toBe("");
+    expect(options.reason).toBe("started_new_business");
   });
 
   it("does not infer member count or partnership entity type from business purpose prose", () => {
@@ -236,6 +240,7 @@ describe("ss4Warnings", () => {
       SS4_LINE_7D_BLANK_WARNING,
       SS4_LINE_9B_BLANK_WARNING,
       "Business start date is blank.",
+      SS4_APPLICANT_FAX_BLANK_WARNING,
       "Reason is Other, but the specify field is blank.",
       "Activity is Other, but the specify field is blank.",
     ]);
@@ -246,6 +251,7 @@ describe("ss4Warnings", () => {
       ...defaultSs4Options(source),
       responsiblePartyTin: "000-00-0000",
       activityOtherText: "Retail",
+      applicantFax: "+1 307 555 0101",
     };
     expect(ss4Warnings(options)).toEqual([]);
   });

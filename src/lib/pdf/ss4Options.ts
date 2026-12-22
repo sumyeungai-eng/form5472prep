@@ -71,6 +71,8 @@ const FORM_TEXT_REPLACEMENTS: Record<string, string> = {
 
 // Exact line 9a wording from the Form SS-4 instructions for an EIN needed to file Form 5472.
 export const SS4_ENTITY_OTHER_TEXT = "Foreign-owned U.S. disregarded entity-Form 5472";
+// Exact line 10 "Other" wording from the same instructions.
+export const SS4_REASON_OTHER_TEXT = "Foreign-owned U.S. disregarded entity filing Form 5472";
 const LEGACY_ENTITY_OTHER_TEXT = "Foreign-owned U.S. disregarded entity";
 
 const ENTITY_TYPES: readonly Ss4EntityType[] = ["sole_proprietor", "partnership", "corporation", "other"];
@@ -215,8 +217,8 @@ export function defaultSs4Options(app: Ss4Source): Ss4Options {
     entityOtherText: isSingleMember ? SS4_ENTITY_OTHER_TEXT : "",
     incorporationState: formationState ? US_STATE_NAMES[formationState] : "",
     incorporationCountry: "",
-    reason: "started_new_business",
-    reasonSpecify: businessDescription,
+    reason: isSingleMember ? "other" : "started_new_business",
+    reasonSpecify: isSingleMember ? SS4_REASON_OTHER_TEXT : businessDescription,
     businessStartDate: normalizeUsDate(app.llcFormedDate),
     closingMonth: "December",
     employeesAgricultural: "0",
@@ -297,12 +299,16 @@ export const SS4_LINE_7D_BLANK_WARNING =
 export const SS4_LINE_9B_BLANK_WARNING =
   "Line 9b is blank. The December 2026 form asks all entity types for the state or foreign country where the entity was organized.";
 
+export const SS4_APPLICANT_FAX_BLANK_WARNING =
+  "Applicant fax is blank. The IRS faxes the EIN back to this number, so enter the fax number that should receive it.";
+
 export function ss4Warnings(o: Ss4Options): string[] {
   const warnings: string[] = [];
   if (!o.countyAndState.trim()) warnings.push("County and state is blank.");
   if (!o.responsiblePartyTin.trim()) warnings.push(SS4_LINE_7D_BLANK_WARNING);
   if (!o.incorporationState.trim() && !o.incorporationCountry.trim()) warnings.push(SS4_LINE_9B_BLANK_WARNING);
   if (!o.businessStartDate.trim()) warnings.push("Business start date is blank.");
+  if (!o.applicantFax.trim()) warnings.push(SS4_APPLICANT_FAX_BLANK_WARNING);
   if (o.reason === "other" && !o.reasonSpecify.trim()) warnings.push("Reason is Other, but the specify field is blank.");
   if (o.entityType === "other" && !o.entityOtherText.trim()) warnings.push("Entity type is Other, but the specify field is blank.");
   if (o.activity === "other" && !o.activityOtherText.trim()) warnings.push("Activity is Other, but the specify field is blank.");

@@ -422,7 +422,7 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
     category: "ein-itin",
     question: "Can't I just apply for an EIN myself on the IRS website?",
     answer:
-      "The online EIN application on irs.gov is only available if you have a US Social Security Number or ITIN. Foreign nationals without a US tax ID cannot use the online tool, so the remaining route is Form SS-4 by fax or phone.",
+      "The online EIN application on irs.gov is only available if you have a US Social Security Number or ITIN. Foreign nationals without a US tax ID cannot use the online tool, so the remaining route is Form SS-4 by fax or mail.",
     source: "src/app/(marketing)/ein/page.tsx:36",
   },
   {
@@ -430,7 +430,7 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
     category: "ein-itin",
     question: "Do I need a US Social Security Number or ITIN to get an EIN?",
     answer:
-      "No, a non-resident owner without an SSN or ITIN can obtain an EIN. Form SS-4 allows the responsible party’s tax ID to be marked “Foreign,” and the application goes to the IRS international unit. The online EIN tool is different and is only available if you already have a US SSN or ITIN.",
+      "No, a non-resident owner without an SSN or ITIN can obtain an EIN. If the responsible party has no SSN or ITIN and is not eligible for one, Form SS-4 is marked “Foreign” instead, and the application goes to the IRS international unit. The online EIN tool is different and is only available if you already have a US SSN or ITIN.",
     source: "src/lib/einApplicationFaq.ts:9",
   },
   {
@@ -438,7 +438,7 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
     category: "ein-itin",
     question: "How long does the EIN take?",
     answer:
-      "An EIN typically takes 1-5 business days once we have your documents. We call the IRS Business & Specialty Tax Line on your behalf and can often obtain the EIN on the call, while complex cases may take slightly longer.",
+      "An EIN typically takes 1-5 business days once we have your documents. We fax Form SS-4 to the IRS on your behalf; the IRS says faxed applications generally receive the EIN within 4 business days. Complex cases may take slightly longer.",
     source: "src/app/(marketing)/ein/page.tsx:48",
   },
   {

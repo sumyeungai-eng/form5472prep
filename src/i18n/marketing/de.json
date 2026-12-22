@@ -100,7 +100,7 @@
     "s034": "Für ausländisch gehaltene US-LLCs mit einem Mitglied. Wir erstellen, Sie unterschreiben einmal, wir faxen an den IRS. Ab {value1} oder {value2} für Express, unterschriftsbereit in {value3}.",
     "s035": "EIN — {value1}",
     "s036": "Braucht Ihre LLC eine EIN?",
-    "s037": "Keine SSN oder ITIN? Wir erstellen Form SS-4 und beschaffen Ihre EIN direkt beim IRS per Fax oder Telefon, üblicherweise in {days1} Werktagen.",
+    "s037": "Keine SSN oder ITIN? Wir erstellen Form SS-4 und beschaffen Ihre EIN direkt beim IRS per Fax, üblicherweise in {days1} Werktagen.",
     "s038": "ITIN — {value1}",
     "s039": "Brauchen Sie persönlich eine ITIN?",
     "s040": "Ein IRS Certifying Acceptance Agent prüft Ihre Identitätsdokumente, und wir reichen Form W-7 ein. Ihr Originalreisepass muss nicht per Post versendet werden.",
@@ -585,15 +585,15 @@
       },
       "apply-for-ein-myself": {
         "q": "Kann ich die EIN nicht selbst auf der IRS-Website beantragen?",
-        "a": "Der Online-Antrag auf irs.gov ist nur mit US-SSN oder ITIN verfügbar. Ausländische Personen ohne US-Steuer-ID können ihn nicht nutzen. Es bleibt Form SS-4 per Fax oder Telefon."
+        "a": "Der Online-Antrag auf irs.gov ist nur mit US-SSN oder ITIN verfügbar. Ausländische Personen ohne US-Steuer-ID können ihn nicht nutzen. Es bleibt Form SS-4 per Fax oder Post."
       },
       "ssn-itin-needed-for-ein": {
         "q": "Brauche ich SSN oder ITIN, um eine EIN zu bekommen?",
-        "a": "Nein. Nicht ansässige Inhaber können auch ohne SSN oder ITIN eine EIN erhalten. Form SS-4 erlaubt „Foreign“ im Steuer-ID-Feld der verantwortlichen Person; der Antrag geht an die internationale IRS-Einheit. Das Online-Tool verlangt dagegen eine vorhandene SSN oder ITIN."
+        "a": "Nein. Nicht ansässige Inhaber können auch ohne SSN oder ITIN eine EIN erhalten. Hat die verantwortliche Person keine SSN oder ITIN und keinen Anspruch darauf, wird im Steuer-ID-Feld von Form SS-4 „Foreign“ eingetragen; der Antrag geht an die internationale IRS-Einheit. Das Online-Tool verlangt dagegen eine vorhandene SSN oder ITIN."
       },
       "ein-timing": {
         "q": "Wie lange dauert die EIN?",
-        "a": "Nach Eingang Ihrer Unterlagen dauert die EIN üblicherweise {days1} Werktage. Wir rufen in Ihrem Namen die IRS Business & Specialty Tax Line an und können die EIN häufig direkt im Gespräch erhalten. Komplexere Fälle können länger dauern."
+        "a": "Nach Eingang Ihrer Unterlagen dauert die EIN üblicherweise {days1} Werktage. Wir faxen Form SS-4 in Ihrem Namen an den IRS; laut IRS wird die EIN bei Anträgen per Fax in der Regel innerhalb von {days2} Werktagen erteilt. Komplexere Fälle können länger dauern."
       },
       "already-have-ein": {
         "q": "Was ist, wenn meine LLC schon eine EIN hat?",

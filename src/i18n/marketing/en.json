@@ -100,7 +100,7 @@
     "s034": "For foreign-owned US single-member LLCs. We prepare, you sign once, we fax to the IRS. From {value1}, or {value2} for express, ready to sign in {value3}.",
     "s035": "EIN — {value1}",
     "s036": "Need an EIN for your LLC?",
-    "s037": "No SSN or ITIN? We prepare Form SS-4 and obtain your EIN directly from the IRS by fax or phone — typically in {days1} business days.",
+    "s037": "No SSN or ITIN? We prepare Form SS-4 and obtain your EIN directly from the IRS by fax — typically in {days1} business days.",
     "s038": "ITIN — {value1}",
     "s039": "Need an ITIN for yourself?",
     "s040": "Your identity documents are certified by an IRS Certifying Acceptance Agent and we file Form W-7 — no original passport mailing required.",
@@ -585,15 +585,15 @@
       },
       "apply-for-ein-myself": {
         "q": "Can't I just apply for an EIN myself on the IRS website?",
-        "a": "The online EIN application on irs.gov is only available if you have a US Social Security Number or ITIN. Foreign nationals without a US tax ID cannot use the online tool, so the remaining route is Form SS-4 by fax or phone."
+        "a": "The online EIN application on irs.gov is only available if you have a US Social Security Number or ITIN. Foreign nationals without a US tax ID cannot use the online tool, so the remaining route is Form SS-4 by fax or mail."
       },
       "ssn-itin-needed-for-ein": {
         "q": "Do I need a US Social Security Number or ITIN to get an EIN?",
-        "a": "No, a non-resident owner without an SSN or ITIN can obtain an EIN. Form SS-4 allows the responsible party’s tax ID to be marked “Foreign,” and the application goes to the IRS international unit. The online EIN tool is different and is only available if you already have a US SSN or ITIN."
+        "a": "No, a non-resident owner without an SSN or ITIN can obtain an EIN. If the responsible party has no SSN or ITIN and is not eligible for one, Form SS-4 is marked “Foreign” instead, and the application goes to the IRS international unit. The online EIN tool is different and is only available if you already have a US SSN or ITIN."
       },
       "ein-timing": {
         "q": "How long does the EIN take?",
-        "a": "An EIN typically takes {days1} business days once we have your documents. We call the IRS Business & Specialty Tax Line on your behalf and can often obtain the EIN on the call, while complex cases may take slightly longer."
+        "a": "An EIN typically takes {days1} business days once we have your documents. We fax Form SS-4 to the IRS on your behalf; the IRS says faxed applications generally receive the EIN within {days2} business days. Complex cases may take slightly longer."
       },
       "already-have-ein": {
         "q": "What if my LLC already has an EIN?",

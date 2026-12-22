@@ -30,7 +30,7 @@ const COPY: Record<
     heading: "Need an EIN for your LLC?",
     buttonLabel: `Start your EIN application — ${formatPrice(EIN_PRICE_CENTS)}`,
     sentence:
-      "We prepare Form SS-4 and obtain your EIN directly from the IRS by fax or phone — no SSN, no ITIN, and no passport mailing required.",
+      "We prepare Form SS-4 and obtain your EIN directly from the IRS by fax — no SSN, no ITIN, and no passport mailing required.",
     secondaryLabel: "How the EIN service works",
     secondaryHref: "/ein",
   },

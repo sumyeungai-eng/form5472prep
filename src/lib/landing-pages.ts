@@ -3511,7 +3511,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "How does a foreign owner get an EIN without an SSN?",
-        body: "Apply on Form SS-4 by fax or mail. The IRS online application requires the responsible party to have a valid SSN, ITIN or EIN, and international applicants with no US legal residence, principal place of business or office can apply by telephone at 267-941-1099 (not toll-free).\n\nForm 5472 line 1b asks for the LLC's EIN, so the number is needed before the first filing. Step by step: [EIN for a foreign-owned LLC without an SSN](/blog/ein-for-foreign-owned-llc-without-ssn).",
+        body: "Apply on Form SS-4 by fax, which is quicker, or by mail. The IRS online application requires the responsible party to have a valid SSN, ITIN or EIN, and the IRS takes telephone applications only for entities formed outside the United States.\n\nForm 5472 line 1b asks for the LLC's EIN, so the number is needed before the first filing. Step by step: [EIN for a foreign-owned LLC without an SSN](/blog/ein-for-foreign-owned-llc-without-ssn).",
       },
       {
         heading: "What happens if a foreign-owned LLC skips Form 5472?",

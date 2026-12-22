@@ -34,3 +34,11 @@ the EIN lines of `src/lib/llms.ts`, `docs/reviews/ss4-field-map.md`. Not pushed 
 - Fit warnings use Helvetica glyph widths, so ALL-CAPS names are covered.
 - EIN pages, EIN FAQ and `llms.ts` no longer offer phone applications for US LLCs. Still to fix:
   `src/components/blog/BlogOrderCta.tsx:33`, `src/lib/faq.ts` and `src/i18n/marketing/*`.
+
+## Third pass: independent review (Opus; Codex had no credits)
+- Line 10 now defaults to Other, "Foreign-owned U.S. disregarded entity filing Form 5472", for one-member LLCs. Saved applications keep the reason staff chose.
+- Staff are warned when the applicant fax is blank (the IRS faxes the EIN back). Line 15 stays blank for withholding agents, who must enter a date.
+- All "we call the IRS" / "fax or phone" claims are gone: EIN pages, FAQ, llms, blog call-to-action, landing page, marketing catalogs and the paid-order email in six languages. The IRS takes phone applications only from entities formed outside the US.
+- "Foreign" on line 7d is now described with its condition: no SSN or ITIN, and not eligible for one.
+- Left alone on the owner's instruction: how signatures are collected.
+- Open: our "1-5 business days" promise sits close to the IRS's "generally within 4 business days" by fax.

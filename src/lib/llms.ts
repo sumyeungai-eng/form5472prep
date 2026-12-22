@@ -146,7 +146,7 @@ Form5472 Prep keeps your signed forms, the exact PDF faxed to the IRS and the fa
 function buildAdditionalServices(): string {
   return `## Additional Services
 
-- **EIN Acquisition — ${EIN_PRICE}**: We obtain a US Employer Identification Number for your foreign-owned LLC. No SSN or ITIN required and no passport mailing. Form SS-4 prepared and submitted through the IRS fax or mail application route. EIN delivered in 1–5 business days.
+- **EIN Acquisition — ${EIN_PRICE}**: We obtain a US Employer Identification Number for your foreign-owned LLC. No SSN or ITIN required and no passport mailing. Form SS-4 prepared and submitted to the IRS by fax. EIN delivered in 1–5 business days.
 - **Form 7004 Extension Filing — ${EXT_PRICE} per LLC per tax year**: We prepare Form 7004 (with "Foreign-owned U.S. DE" written across the top and Form 1120 code 12) and fax it to the IRS Ogden PIN Unit, then email you the fax confirmation. Orders are faxed within 2 business days; for a tax year that has not ended yet, we fax it in the first business days after 1 January. It must be filed by the regular due date of the return (15 April for a calendar-year LLC) and gives 6 more months to file, not to pay. The fax confirmation is evidence of transmission, not IRS acceptance. Details: ${SITE_URL}/form-7004-extension
 - **ITIN Acquisition — ${ITIN_PRICE}**: We obtain a US Individual Taxpayer Identification Number for non-residents who have a federal tax reason to need one. For eligible applications, CAA certification means no original passport mailing. Form W-7 prepared and submitted. The IRS says to allow 7 weeks for an ITIN status notice, or 9–11 weeks if you apply during January 15–April 30 or from overseas. Renewals also available.`;
 }
@@ -565,7 +565,7 @@ Source: ${SITE_URL}/ein and ${SITE_URL}/itin
 
 ## EIN — ${EIN_PRICE}
 
-An EIN (Employer Identification Number) is the 9-digit IRS tax ID for the LLC itself; Form 5472 requires it. The IRS online EIN application needs an SSN or ITIN, so a foreign owner without one applies on Form SS-4 by fax or mail (the IRS takes phone applications only from entities formed outside the US). We prepare Form SS-4 (a responsible party without a US tax ID enters "Foreign" on line 7d) and submit it through the IRS fax or mail application route. No identity documents are mailed or certified. Typical delivery: 1–5 business days once we have your documents. You receive the EIN by email plus the completed Form SS-4; the IRS mails its CP 575 confirmation letter separately.
+An EIN (Employer Identification Number) is the 9-digit IRS tax ID for the LLC itself; Form 5472 requires it. The IRS online EIN application needs an SSN or ITIN, so a foreign owner without one applies on Form SS-4 by fax or mail (the IRS takes phone applications only from entities formed outside the US). We prepare Form SS-4 (a responsible party who has no SSN or ITIN and is not eligible for one enters "Foreign" on line 7d) and submit it to the IRS by fax. No identity documents are mailed or certified. Typical delivery: 1–5 business days once we have your documents. You receive the EIN by email plus the completed Form SS-4; the IRS mails its CP 575 confirmation letter separately.
 
 ## ITIN — ${ITIN_PRICE}
 

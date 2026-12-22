@@ -100,7 +100,7 @@
     "s034": "面向外资持有的美国单一成员 LLC。我们准备，您签署一次，我们传真至 IRS。{value1} 起，Express 为 {value2}，{value3}内可供核对并签署。",
     "s035": "EIN — {value1}",
     "s036": "您的 LLC 需要 EIN 吗？",
-    "s037": "没有 SSN 或 ITIN？我们准备 Form SS-4，通过传真或电话直接向 IRS 获取 EIN，通常需要 {days1} 个工作日。",
+    "s037": "没有 SSN 或 ITIN？我们准备 Form SS-4，通过传真直接向 IRS 获取 EIN，通常需要 {days1} 个工作日。",
     "s038": "ITIN — {value1}",
     "s039": "您本人需要 ITIN 吗？",
     "s040": "由 IRS Certifying Acceptance Agent 核验您的身份证明文件，我们提交 Form W-7，无需邮寄护照原件。",
@@ -585,15 +585,15 @@
       },
       "apply-for-ein-myself": {
         "q": "我不能自己在 IRS 网站申请 EIN 吗？",
-        "a": "irs.gov 的在线 EIN 申请仅向持有美国 SSN 或 ITIN 的人士开放。没有美国税号的外国人不能使用该工具，可通过传真或电话办理 Form SS-4。"
+        "a": "irs.gov 的在线 EIN 申请仅向持有美国 SSN 或 ITIN 的人士开放。没有美国税号的外国人不能使用该工具，可通过传真或邮寄办理 Form SS-4。"
       },
       "ssn-itin-needed-for-ein": {
         "q": "获取 EIN 需要美国 SSN 或 ITIN 吗？",
-        "a": "不需要。非居民所有者即使没有 SSN 或 ITIN，也可取得 EIN。Form SS-4 允许将负责人的税号标为“Foreign”，申请交由 IRS 国际部门处理。在线 EIN 工具则不同，必须已有美国 SSN 或 ITIN。"
+        "a": "不需要。非居民所有者即使没有 SSN 或 ITIN，也可取得 EIN。如负责人没有且不符合资格取得 SSN 或 ITIN，可在 Form SS-4 的税号栏填写“Foreign”，申请交由 IRS 国际部门处理。在线 EIN 工具则不同，必须已有美国 SSN 或 ITIN。"
       },
       "ein-timing": {
         "q": "EIN 需要多久？",
-        "a": "收到您的文件后，EIN 通常需要 {days1} 个工作日。我们代您致电 IRS Business & Specialty Tax Line，常可在通话中获得 EIN，复杂情况可能需要更久。"
+        "a": "收到您的文件后，EIN 通常需要 {days1} 个工作日。我们代您将 Form SS-4 传真至 IRS；IRS 表示，传真申请通常可在 {days2} 个工作日内获得 EIN。复杂情况可能需要更久。"
       },
       "already-have-ein": {
         "q": "如果 LLC 已有 EIN 呢？",

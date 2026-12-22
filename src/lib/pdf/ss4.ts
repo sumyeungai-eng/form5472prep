@@ -116,7 +116,7 @@ export function ss4FieldValues(input: Ss4FillInput): { text: Record<string, stri
     [F.employeesAgricultural]: formText(o.employeesAgricultural),
     [F.employeesHousehold]: formText(o.employeesHousehold),
     [F.employeesOther]: formText(o.employeesOther),
-    [F.firstWagesDate]: formText(o.firstWagesDate) || (noEmployees(o) ? "N/A" : ""),
+    [F.firstWagesDate]: formText(o.firstWagesDate) || (noEmployees(o) && o.reason !== "compliance_withholding" ? "N/A" : ""),
     [F.principalProducts]: formText(o.principalProducts),
     [F.applicantNameAndTitle]: formText(o.applicantNameAndTitle),
     [F.applicantPhone]: formText(o.applicantPhone),
