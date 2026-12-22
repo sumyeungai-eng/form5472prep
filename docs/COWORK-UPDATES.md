@@ -20,6 +20,7 @@
 | Tax year 2026 | **Pre-order**: pay now, finish in January |
 | When customers see their forms | Only after our team has checked and released them |
 | PDF generator | 2.6.0 |
+| Video guides | https://www.youtube.com/channel/UCaSAnHKR537MpDSxqrH4HrA. Fine to send to customers. The videos give general information, not tax advice |
 
 ## 2026 pre-orders
 
@@ -63,6 +64,7 @@
 ## Update log (newest first)
 
 ### 22 December 2026
+- **YouTube videos:** two guides are public on our channel (Form5472 Prep): "How to File Form 5472" and "Late Form 5472". They also play on `/file-form-5472` and `/late-form-5472`. Eight more go public by 21 January 2027, on Tuesdays and Thursdays, and each then appears on its guide page by itself.
 - **2026 pre-orders opened** (see above).
 - **Order wording:** the order page and confirmation email now say our team checks the forms before the customer sees them.
 - **Owner loans** now go in Part IV of Form 5472 (generator 2.6.0), no longer in the Part V total.
