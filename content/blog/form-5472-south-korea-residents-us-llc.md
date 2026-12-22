@@ -2,13 +2,13 @@
 title: "Form 5472 for South Korea Residents with a US LLC"
 description: "The US-Korea treaty is in force and changes nothing about Form 5472. See which Korean registration number goes in the FTIN box and how to file from Seoul."
 date: 2026-09-20
-updated: 2026-12-12
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "south-korea", "foreign-owned-llc", "ftin", "workation-visa"]
 draft: false
 ---
 
-**A Korean tax resident who owns a US single-member LLC must file Form 5472 with a pro forma Form 1120 each year the LLC had a reportable transaction with them. The US-Korea tax treaty is in force and changes nothing about that filing. Korea identifies individuals by registration number rather than a separate taxpayer number, which decides the FTIN box.**
+**A Korean tax resident who owns a US single-member LLC must file Form 5472 with a pro forma Form 1120 each year the LLC had a reportable transaction with its owner or another related party. The US-Korea tax treaty is in force and changes nothing about that filing. Korea identifies individuals by registration number rather than a separate taxpayer number, which decides the FTIN box.**
 
 Korea-based owners arrive from two directions. Seoul and Busan founders form Delaware and Wyoming LLCs because a US entity is what Stripe, the app stores and US banks are built around. Separately, non-Korean remote workers now live in Korea on the workation visa while their LLC and customers stay on the other side of the Pacific.
 
@@ -22,11 +22,11 @@ Yes, on the same terms as any other non-US owner. Three conditions:
 
 1. The LLC is a US disregarded entity — a single-member LLC that has not elected to be taxed as a corporation.
 2. Its sole member is a non-US person. A Korean national and a foreign national living in Korea both qualify, provided neither is a US citizen, green card holder or US tax resident.
-3. There was at least one **reportable transaction** during the tax year between the LLC and its owner or another foreign related party.
+3. There was at least one **reportable transaction** during the tax year between the LLC and its owner or another related party.
 
 Under Treasury Regulation § 1.6038A-1, for tax years beginning on or after 1 January 2017 and ending on or after 13 December 2017, a foreign-owned US disregarded entity is treated as a corporation separate from its owner **solely** for the § 6038A reporting rules. That takes no account of where the owner lives or pays tax.
 
-Reportable transactions are money, property or services moving **between you and your own LLC**: contributions in, distributions out, loans either direction, payments for goods or services. **Customer revenue is not reportable.** A Stripe payout from a customer does not go on the form. A transfer from that Stripe balance to your personal KB Kookmin or Toss Bank account does.
+Reportable transactions are money, property or services moving between the LLC and **you or another related party**: contributions in, distributions out, loans either direction, payments for goods or services. **Payments from unrelated customers are not reportable, but sales or services to a related customer can be.** A Stripe payout from an unrelated customer does not go on the form. A transfer from that Stripe balance to your personal KB Kookmin or Toss Bank account does.
 
 For a typical Korea-based owner, that means:
 
@@ -35,7 +35,7 @@ For a typical Korea-based owner, that means:
 - Money you lent the LLC to cover server costs before revenue arrived — **reportable loan**
 - Work the LLC paid your own Korean company for — **reportable, and that company is a second related party with its own Form 5472**
 
-The [IRS Instructions for Form 5472](https://www.irs.gov/instructions/i5472) state that a **$25,000** penalty may apply for failure to file when due and in the prescribed manner, for a substantially incomplete Form 5472, or for failing to maintain required records. A substantially incomplete form counts as a failure to file, which is why the identifier and the Part V detail matter as much as the postmark.
+The [IRS Instructions for Form 5472](https://www.irs.gov/instructions/i5472) state that a **$25,000** penalty will be assessed for failure to file when due and in the prescribed manner, for a substantially incomplete Form 5472, or for failing to maintain required records. A substantially incomplete form counts as a failure to file, which is why the identifier and the Part V detail matter as much as the postmark.
 
 ## Does the US-Korea tax treaty change anything?
 
@@ -55,17 +55,19 @@ Korea identifies individuals for tax by registration number. Korean nationals ho
 
 | Your Korean situation | What goes in the FTIN box (Part II) | What the US filing requires |
 |---|---|---|
-| Short stay, never registered in Korea | "None" or "N/A", plus a self-assigned reference ID | Form 5472 + pro forma 1120, faxed or mailed, every year with a reportable transaction |
+| Short stay, never registered in Korea | The tax number another country issued you; "None" or "N/A" only if you have none | Form 5472 + pro forma 1120, faxed or mailed, every year with a reportable transaction |
 | On the F-1-D workation visa, registered as a resident | Your foreigner registration number, used every year | Form 5472 + pro forma 1120, faxed or mailed, every year with a reportable transaction |
 | Foreign national, Korean tax resident, files Korean returns | Your foreigner registration number, used every year | Form 5472 + pro forma 1120, faxed or mailed, every year with a reportable transaction |
 | Korean national living in Korea | Your resident registration number | Form 5472 + pro forma 1120, faxed or mailed, every year with a reportable transaction |
-| Korean national abroad, no current Korean number | "None" or "N/A", plus a self-assigned reference ID | Form 5472 + pro forma 1120, faxed or mailed, every year with a reportable transaction |
+| Korean national abroad, no current Korean number | The tax number of the country where you live; "None" or "N/A" only if you have none | Form 5472 + pro forma 1120, faxed or mailed, every year with a reportable transaction |
+
+In every row, add a consistent reference ID on line 4b(2) if line 4b(1) is blank.
 
 The right-hand column is identical in every row on purpose: your Korean identification status changes one box, not whether the form is due.
 
-Where the foreign owner has no US identifying number — and most Korea-based owners have no SSN, ITIN or personal EIN — the instructions address the FTIN and a **reference ID number**. Leave line 4b(1) blank, put your Korean registration number in the FTIN field if you have one, and carry the same reference ID forward every year. Our [FTIN and reference ID guide](/blog/form-5472-ftin-reference-id-foreign-address) has the field-by-field mechanics, and [do I need an ITIN for Form 5472](/blog/itin-required-form-5472) explains why not to apply for one to fill this box.
+Where the foreign owner has no US identifying number — and most Korea-based owners have no SSN or ITIN — the instructions require both an FTIN entry and a **reference ID number**. Leave line 4b(1) blank, put your Korean registration number in the FTIN field if you have one, and carry the same reference ID forward every year. Our [FTIN and reference ID guide](/blog/form-5472-ftin-reference-id-foreign-address) has the field-by-field mechanics, and [do I need an ITIN for Form 5472](/blog/itin-required-form-5472) explains why not to apply for one to fill this box.
 
-**Unverified:** we could not retrieve an English National Tax Service page stating which number the NTS expects from a foreign individual holding no Korean registration. Confirm that with the NTS or Hometax. The US side does not change: no number means "None" plus a reference ID.
+**Unverified:** we could not retrieve an English National Tax Service page stating which number the NTS expects from a foreign individual holding no Korean registration. Confirm that with the NTS or Hometax. The US side does not change: no tax number from any country means "None", with a reference ID as well if line 4b(1) is blank.
 
 Use your **actual Korean address** in Part II, not the LLC's registered agent address in Wilmington or Cheyenne.
 
@@ -84,20 +86,20 @@ Whether a year on an F-1-D visa makes you a Korean tax resident, and how Korea t
 You cannot e-file. A foreign-owned US disregarded entity has to send paper.
 
 1. **Prepare the pro forma Form 1120** with **"Foreign-owned U.S. DE"** written across the top of page 1. Only the DE's name and address and items B and E are required.
-2. **Prepare Form 5472** — Part I for the LLC, Part II for you with your Korean address and FTIN entry, Part III for the related party, Part IV for listed monetary transactions, and **Part V with an attached statement** itemising contributions and distributions.
-3. **Convert won to US dollars** at a reasonable rate for each transaction date, applied consistently, and name your rate source.
-4. **Sign and fax to 855-887-7737**, or mail to Internal Revenue Service, 1973 Rulon White Blvd, M/S 6112, Attn: PIN Unit, Ogden, UT 84201.
+2. **Prepare Form 5472** — Part I for the LLC, Part II for you with your Korean address, FTIN entry and a reference ID if line 4b(1) is blank, Part III for the related party (complete it even when that is you again), Part IV for the listed monetary transactions with a foreign related party, including owner loans, Part V with an attached statement only for contributions, distributions and other items not already in Part IV, and the Part VII questions. Use a separate form for each related party the LLC had a reportable transaction with, and leave out Parts IV and VI for a US related party.
+3. **Convert won to US dollars** at a reasonable rate for each transaction date, applied consistently, and attach a schedule of the exchange rates used.
+4. **Sign and date the pro forma Form 1120, then fax the package at 300 DPI or higher to 855-887-7737**, or mail to Internal Revenue Service, 1973 Rulon White Blvd, M/S 6112, Attn: PIN Unit, Ogden, UT 84201.
 5. **Keep the timestamped receipt.** The IRS sends no acknowledgement; that receipt is evidence of transmission, not IRS acceptance of the return.
 
-The regular due date for a calendar-year LLC is generally **April 15**, and Form 7004 extends it using the special instructions for a foreign-owned DE. Dates are in our [deadline guide](/blog/form-5472-deadline-2026).
+The regular due date for a calendar-year LLC is generally **April 15** (April 15, 2027 for the 2026 return), and a Form 7004 faxed or mailed by that date extends it to October 15 using the special instructions for a foreign-owned DE. Dates are in our [deadline guide](/blog/form-5472-deadline-2026).
 
 ## Getting it filed from Korea
 
 Sending an international fax from Korea is a nuisance, and the Korean-specific details — the registration-number question, won conversion, a Korean company as a second related party — are what makes a self-prepared filing come back substantially incomplete.
 
-Form5472 Prep prepares the complete package: Form 5472 with the FTIN and reference ID handled consistently, the pro forma Form 1120, and the Part V statement. Each package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), we fax it to the IRS Ogden PIN Unit, and we return the timestamped receipt. For missed years without an IRS penalty notice, we include a reasonable-cause statement.
+Form5472 Prep prepares the complete package: Form 5472 with the FTIN and reference ID handled consistently, the pro forma Form 1120, and any required Part V statement. Each package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), we fax it to the IRS Ogden PIN Unit, and we return the timestamped receipt. For missed years without an IRS penalty notice, we include a reasonable-cause statement.
 
-**{{price.standard}}** standard, ready in 5-7 business days. **{{price.express}}** express, ready to sign in under 3 days. **+{{price.additionalYear}}** per additional past tax year. IRS fax delivery included.
+**{{price.standard}}** standard, ready in 5-7 business days. **{{price.express}}** express, ready for you to check and sign in under 3 days, 7 days a week. **+{{price.additionalYear}}** per additional past tax year. IRS fax delivery included.
 
 We are not a CPA firm, we do not give tax advice, and we do not advise on Korean tax. We prepare and submit the US information return accurately.
 
@@ -115,7 +117,7 @@ The registration number Korea issued you: a resident registration number for a K
 
 ### What if Korea has never issued me any number?
 
-Enter "None" or "N/A" in the FTIN field rather than leaving it blank, and add a self-assigned reference ID that you reuse every later year. Confirm the Korean side with the National Tax Service if you also file in Korea.
+If another country has issued you a tax number, enter that. If you have none from any country, enter "None" or "N/A" rather than leaving the field blank. If line 4b(1) is blank, also add a self-assigned reference ID that you reuse every later year. Confirm the Korean side with the National Tax Service if you also file in Korea.
 
 ### I am on the F-1-D workation visa — does that change the filing?
 
@@ -123,7 +125,7 @@ No. The visa governs your stay in Korea. The Form 5472 obligation follows the LL
 
 ### Are payments from my Korean customers reportable?
 
-No. Customer revenue is not reportable, whoever the customer is. What is reportable is movement between you and the LLC: contributions, distributions, loans, and payments for goods or services with your own entity.
+Not if the customers are unrelated to you and the LLC, whichever payment platform they use. Sales or services to a related customer can be reportable. So is movement between you and the LLC: contributions, distributions, loans, and payments for goods or services with your own entity.
 
 ### Do I need an ITIN as a Korean owner?
 
@@ -131,7 +133,7 @@ Not for Form 5472. The reference ID mechanism exists so owners without a US iden
 
 ### I have owned the LLC four years and never filed — what now?
 
-File every outstanding year as soon as you can, with a reasonable cause statement, before the IRS contacts you. Each year carries its own exposure. Our [late filing guide](/blog/form-5472-filed-late-never-filed) sets out the sequence.
+File every outstanding year as soon as you can. If the IRS has not contacted you about those returns, and you are not under IRS examination or criminal investigation, the delinquent-return procedures apply. You can attach a reasonable cause statement, but the IRS may assess a penalty before it considers it. Each year carries its own exposure. Our [late filing guide](/blog/form-5472-filed-late-never-filed) sets out the sequence.
 
 ---
 

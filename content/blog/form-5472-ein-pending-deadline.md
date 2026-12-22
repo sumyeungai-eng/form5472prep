@@ -2,7 +2,7 @@
 title: "EIN Pending When Form 5472 Is Due: What Can You Do?"
 description: "Separate a pending EIN, a lost EIN letter, and no application. Understand IRS Applied For guidance and the limits of a Form 5472 extension."
 date: 2026-09-11
-updated: 2026-09-11
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "ein", "form-7004", "foreign-owned-llc", "deadline"]
 draft: false
@@ -58,17 +58,17 @@ That route does not establish that a numberless extension will be valid. If assi
 
 For ordinary extension preparation, see [Form 5472 extensions using Form 7004](/blog/form-5472-extension). An extension of filing time does not extend payment time for any separate tax liability.
 
-## How does the 2025 tax-year timeline work?
+## How does the 2026 tax-year timeline work?
 
-The following is a hypothetical calendar-year example, not an IRS determination about a particular company. Assume a foreign-owned disregarded LLC had a reportable contribution during 2025 and no special deadline relief applies.
+The following is a hypothetical calendar-year example, not an IRS determination about a particular company. Assume a foreign-owned disregarded LLC had a reportable contribution during 2026 and no special deadline relief applies.
 
 | Date or event | Filing consequence |
 |---|---|
-| December 2025: LLC formed and owner contributes funds | Review that year's reportable activity; later EIN assignment does not move the contribution to another year. |
-| March 2026: SS-4 submitted | Keep the signed application and submission evidence. The return deadline remains separate. |
-| April 15, 2026: regular filing deadline | The return or a valid extension is due; an unresolved application alone does not create an extension. |
-| September 11, 2026: records reviewed | Check whether a valid, timely extension actually exists. Do not assume one from the pending application. |
-| October 15, 2026 | Extended filing deadline only if a valid, timely six-month extension applies. |
+| December 2026: LLC formed and owner contributes funds | Review that year's reportable activity; later EIN assignment does not move the contribution to another year. |
+| March 2027: SS-4 submitted | Keep the signed application and submission evidence. The return deadline remains separate. |
+| April 15, 2027: regular filing deadline | The return or a valid extension is due; an unresolved application alone does not create an extension. |
+| May 2027: records reviewed | Check whether a valid, timely extension actually exists. Do not assume one from the pending application. |
+| October 15, 2027 | Extended filing deadline only if a valid, timely six-month extension applies. |
 
 The dates follow the [Form 1120 due-date rule](https://www.irs.gov/instructions/i1120) and the DE attachment rule. Other tax years, weekends, legal holidays or applicable relief can change the date. If April 15 passed without a valid extension, a new Form 7004 does not retroactively extend that deadline. Ask about [late or previously unfiled Form 5472 returns](/blog/form-5472-filed-late-never-filed); do not assume penalty relief is automatic.
 

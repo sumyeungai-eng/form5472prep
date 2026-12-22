@@ -2,7 +2,7 @@
 title: "White-Label vs Standard Form 5472 Partner Delivery"
 description: "Compare standard and white-label Form 5472 partner delivery by branding, client communication, setup, billing, and operational control."
 date: 2026-09-03
-updated: 2026-11-04
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["white-label", "partner-program", "form-5472", "accounting-firms"]
 draft: false
@@ -54,7 +54,7 @@ Before rollout, decide inside your firm who sends the links, who answers client 
 
 ## What does not change under white-label delivery?
 
-The filing's legal substance does not change. The client remains responsible for accurate information and signs the return, the package uses the legally required LLC and owner information, a tax accountant who holds an IRS PTIN reviews it before submission, and the signed package goes through the dedicated IRS filing route with a timestamped fax receipt.
+The filing's legal substance does not change. These points stay the same for every partner filing:
 
 - The client remains responsible for accurate information and signs the return.
 - The package still uses the legally required LLC and owner information.
@@ -70,7 +70,7 @@ Branding should never obscure who is responsible for advice, accuracy, preparati
 
 The partner program uses the same per-filing pricing as direct customers and has no platform subscription. Volume pricing and consolidated invoicing are available for discussion, but a partner should not advertise a discount, margin, referral fee, or wholesale rate until the arrangement is confirmed in writing.
 
-Current public prices are Standard at {{price.standard}} with a 5–7-business-day turnaround and Express at {{price.express}}, ready to sign in under 3 days. An additional past tax year adds {{price.additionalYear}}, and IRS fax delivery is included.
+Current public prices are Standard at {{price.standard}} with a 5–7-business-day turnaround and Express at {{price.express}}, ready for you to check and sign in under 3 days, 7 days a week. An additional past tax year adds {{price.additionalYear}}, and IRS fax delivery is included.
 
 [Verify current pricing](/pricing) before quoting a client.
 

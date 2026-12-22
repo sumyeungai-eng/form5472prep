@@ -22,7 +22,7 @@ The formation state does not change the federal ownership, classification or rep
 
 An owner contribution can require reporting when a business has no customer income. An owner receiving a distribution can require reporting when the state charges no income-based tax. A state filing marked accepted proves completion of that state submission, rather than submission of an IRS return.
 
-The same IRS instructions prescribe a **$25,000 penalty for reporting corporations that fail to file Form 5472 when due and in the prescribed manner for a tax year**. We checked the instructions on 30 November 2026. A low state maintenance bill does not reduce the federal filing requirement or its penalty exposure.
+The same IRS instructions prescribe a **$25,000 penalty for reporting corporations that fail to file Form 5472 when due and in the prescribed manner for a tax year**. A low state maintenance bill does not reduce the federal filing requirement or its penalty exposure.
 
 ## Where should an existing owner route each state task?
 
@@ -106,7 +106,7 @@ Closing requires more than stopping invoices or cancelling an agent subscription
 
 ## What does Form5472 Prep handle across these states?
 
-Put federal preparation on the annual checklist alongside each state's separate tasks: Form5472 Prep prepares Form 5472, the pro forma Form 1120 and the Part V statement. Every package receives review by a tax accountant who holds an IRS PTIN. The federal task ends with your check and signature, our fax to the IRS and a timestamped transmission receipt for your completion file. We are not a CPA firm and give no tax advice.
+Put federal preparation on the annual checklist alongside each state's separate tasks: Form5472 Prep prepares Form 5472, the pro forma Form 1120 and any required Part V statement. Every package receives review by a tax accountant who holds an IRS PTIN. The federal task ends with your check and signature, our fax to the IRS and a timestamped transmission receipt for your completion file. We are not a CPA firm and give no tax advice.
 
 Budget {{price.standard}} for Standard preparation in 5-7 business days; the Express option is {{price.express}} and is ready for you to check and sign in under 3 days, 7 days a week. For a checklist that includes older federal filings, budget {{price.additionalYear}} per additional past tax year. State reports, tax calculations, publication and agent services need their own arrangements.
 

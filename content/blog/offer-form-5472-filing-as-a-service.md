@@ -2,7 +2,7 @@
 title: "How to Offer Form 5472 Filing as a Service to Your Clients"
 description: "Scope, price and describe a Form 5472 filing service for your own clients. Worked per-filing arithmetic on our {{price.standard}} fee, and what to leave out."
 date: 2026-09-18
-updated: 2026-09-18
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["partner-program", "form-5472", "foreign-owned-llc"]
 draft: false
@@ -32,7 +32,7 @@ You are selling coordination and accountability, not preparation. A scope table 
 
 | Step | Your firm | Form5472 Prep | The client |
 |---|---|---|---|
-| Identifying who must file | Flags the LLC as a foreign-owned US disregarded entity | Confirms the standard package fits | Confirms ownership is unchanged |
+| Identifying who must file | Flags the LLC as a foreign-owned US disregarded entity with a reportable transaction | Confirms the standard package fits | Confirms ownership is unchanged |
 | Collecting the facts | Gathers entity, owner and transaction details | Provides the structured intake | Supplies figures only they hold |
 | Preparing the package | Reviews the draft against what you know | Prepares Form 5472 and the pro forma Form 1120 | — |
 | Accountant review | — | Arranges review by a PTIN-holding tax accountant | — |
@@ -45,7 +45,7 @@ Two boundaries there matter commercially. The person authorised to sign for the 
 
 ## How should you price the service to your own client?
 
-Price it as one fixed annual fee, quoted before you start, covering your coordination plus our filing fee. Our published fees are the same for partners as for direct customers: **{{price.standard}} Standard**, ready in 5–7 business days; **{{price.express}} Express**, ready to sign in under 3 days; **+{{price.additionalYear}} per additional past tax year** on either tier. IRS fax delivery is included, there is no platform fee and no subscription, and each filing is paid individually at checkout. Check [current pricing](/pricing) before publishing a number.
+Price it as one fixed annual fee, quoted before you start, covering your coordination plus our filing fee. Our published fees are the same for partners as for direct customers: **{{price.standard}} Standard**, ready in 5–7 business days; **{{price.express}} Express**, ready for you to check and sign in under 3 days, 7 days a week; **+{{price.additionalYear}} per additional past tax year** on either tier. IRS fax delivery is included, there is no platform fee and no subscription, and each filing is paid individually at checkout. Check [current pricing](/pricing) before publishing a number.
 
 The filing work and the accountant review are identical on both tiers; only speed differs. Express is therefore a scheduling product, not a quality one: price it as a rush surcharge.
 
@@ -80,7 +80,7 @@ That is gross margin, not profit. Subtract your own time. If a filing costs your
 
 Write it around the obligation and the evidence, not the form number. A client who does not know what Form 5472 is cannot be sold on filing it faster. A workable structure, in reading order:
 
-1. **The obligation.** The LLC is a foreign-owned US disregarded entity, so Form 5472 attaches to a pro forma Form 1120 and cannot be e-filed.
+1. **The obligation.** The LLC is a foreign-owned US disregarded entity, so in a year with a reportable transaction it files Form 5472 attached to a pro forma Form 1120, by fax or mail, not e-file.
 2. **The exposure.** The Form 5472 instructions state a **$25,000** penalty applies to a reporting corporation that fails to file when due and in the manner prescribed, and that [a substantially incomplete Form 5472](https://www.irs.gov/instructions/i5472) counts as a failure to file. That second point is why review matters.
 3. **What you do.** Collect the facts, manage preparation and review, get the signature, confirm submission, file the evidence.
 4. **What the client does.** Confirm facts, sign once.
@@ -97,7 +97,7 @@ Exclusions are the part firms skip and the part that protects them. Leave out an
 |---|---|
 | Tax advice, planning, treaty positions | A separate professional engagement; see the warning below |
 | Form 1040-NR, 1120-F, 1065, state returns | Different filings on different schedules |
-| BOI reports, formation, registered-agent duties | Separate services, separate providers |
+| BOI reports (US-formed LLCs are exempt), formation, registered-agent duties | Separate services, separate providers |
 | "IRS approval" or "IRS confirmation" language | A fax receipt evidences transmission, not acceptance |
 | Any promise about penalty abatement | Outcome depends on facts the IRS assesses |
 | Signing for the client | The authorised signer for the LLC signs |
@@ -113,7 +113,7 @@ Our own posture, which you may quote: we are not a CPA firm and we do not give t
 3. **Write the scope page** using the table above, exclusions included.
 4. **Pick one intake owner** in your firm who collects facts and chases signatures.
 5. **Run one live filing** end to end before announcing the service, so your first client is not your test case.
-6. **Add it to renewals** alongside registered-agent or bookkeeping invoices, since the obligation recurs annually.
+6. **Add it to renewals** alongside registered-agent or bookkeeping invoices, since the obligation recurs in every year with a reportable transaction.
 
 Every partner filing is white-label: we never email your clients, you send them the intake and signing links from your dashboard, and the [white-label partner delivery guide](/blog/form-5472-white-label-vs-standard-partner) explains what that means.
 

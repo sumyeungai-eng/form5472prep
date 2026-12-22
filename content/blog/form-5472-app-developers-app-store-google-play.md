@@ -4,21 +4,21 @@ seoTitle: "Form 5472 for App Store and Play Developers"
 description: "App Store and Google Play payouts are customer revenue, not Form 5472 items. See a worked two-store example of what your owner transfers report."
 date: 2026-10-10
 publishAt: "2026-10-10T09:00:00+01:00"
-updated: 2026-10-10
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "app-developers", "app-store", "google-play", "foreign-owned-llc"]
 draft: false
 ---
 
-**If your single-member US LLC earns from the App Store and Google Play, it files Form 5472 with a pro forma Form 1120 for each year it had a reportable transaction with its foreign owner. App sales, in-app purchases and the commission each store retains are not reported. Money you move between the LLC and yourself is.**
+**If your single-member US LLC earns from the App Store and Google Play, it files Form 5472 with a pro forma Form 1120 for each year it had a reportable transaction with its foreign owner or another related party. App sales, in-app purchases and the commission each store retains are not reported. Money you move between the LLC and yourself is.**
 
 The setup is common: form a US LLC, enrol it in both developer programmes, point the payout details at a US business bank account, and ship. Two stores then deposit money on two schedules, net of amounts you never see.
 
-Neither store's payments dashboard tells you what belongs on Form 5472, because the form reports dealings between the LLC and its foreign owner, not units sold. The [IRS Instructions for Form 5472](https://www.irs.gov/instructions/i5472) set a **$25,000 penalty** for failure to file when due and in the manner prescribed, and treat a substantially incomplete form as a failure to file. [We prepare and fax the package from {{price.standard}}](/start).
+Neither store's payments dashboard tells you what belongs on Form 5472, because the form reports dealings between the LLC and its related parties, usually its foreign owner, not units sold. The [IRS Instructions for Form 5472](https://www.irs.gov/instructions/i5472) set a **$25,000 penalty** for failure to file when due and in the manner prescribed, and treat a substantially incomplete form as a failure to file. [We prepare and fax the package from {{price.standard}}](/start).
 
 ## Does an app developer's US LLC have to file Form 5472?
 
-Yes, in most years. A foreign-owned US single-member LLC files when three things hold: it is a disregarded entity for US tax purposes, its owner is a foreign person, and it had a reportable transaction during the year with that owner or another foreign related party.
+Yes, in most years. A foreign-owned US single-member LLC files when three things hold: it is a disregarded entity for US tax purposes, its owner is a foreign person, and it had a reportable transaction during the year with that owner or another related party, foreign or US.
 
 Under **Treas. Reg. § 1.6038A-1**, for tax years beginning on or after 1 January 2017 and ending on or after 13 December 2017, a foreign-owned US disregarded entity is treated as a corporation separate from its owner **solely** for the § 6038A reporting rules. An app LLC with no US tax to pay therefore still lodges a corporate-style information return.
 
@@ -48,7 +48,7 @@ No. A store collecting from users and settling the balance into the LLC's own ba
 
 Three practical points:
 
-- **Whose name is on the account.** Keep the developer account, payout details and bank account in the LLC's name. If a store pays you personally and you forward the money, that forwarding transfer is itself an owner movement.
+- **Whose name is on the account.** Keep the developer account, payout details and bank account in the LLC's name. If a store pays you personally and you forward the money, trace both the receipt and the transfer, and check whose earnings they were, before classifying any owner movement.
 - **Three different numbers.** The user's price, the store's cut and the bank deposit are three figures, none a Form 5472 amount.
 - **Merchant of record.** In some territories a store acts as merchant of record and sells in its own name; that changes nothing on Form 5472, because none of it is a related-party transaction.
 
@@ -105,27 +105,27 @@ Assemble the file once a year.
 3. List every transfer between the LLC and your personal accounts, with date, direction and amount.
 4. List every LLC cost you paid personally, with the invoice and the card statement line.
 5. Write down whether each owner movement is a contribution, distribution, loan or reimbursement.
-6. Convert non-USD proceeds to US dollars and record the rate and its source.
-7. Keep the signed package, the Part V statement and the fax receipt together.
+6. Convert non-USD proceeds to US dollars, record each rate and its source, and attach a schedule of the rates used for Part IV amounts.
+7. Keep the signed package, any Part V statement and the fax receipt together.
 
 The penalty also covers failure to maintain the records the rules require, so the schedule matters as much as the form. A fuller list sits at [Form 5472 recordkeeping](/blog/form-5472-recordkeeping-checklist).
 
 ## When and how is an app LLC's filing made?
 
-For a calendar-year LLC, the 2025 package is generally due **15 April 2026**; a timely [Form 7004](https://www.irs.gov/forms-pubs/about-form-7004) filed under the special disregarded-entity instructions extends it.
+For a calendar-year LLC, the tax year 2026 package is generally due **15 April 2027**, or **15 October 2027** with a timely [Form 7004](https://www.irs.gov/forms-pubs/about-form-7004) filed under the special disregarded-entity instructions.
 
 The package is Form 5472 attached to a **pro forma Form 1120** with **"Foreign-owned U.S. DE"** across the top of page 1, where only the LLC's name and address and items B and E are required.
 
-1. Prepare Form 5472 and the Part V statement from the owner-movement schedule.
+1. Prepare Form 5472 from the owner-movement schedule. Complete Parts I to III and Part VII in every case, and attach a Part V statement for contributions, distributions and similar transactions not already in Part IV.
 2. Prepare the pro forma Form 1120 with the "Foreign-owned U.S. DE" header, then sign and date it.
-3. Fax it to **855-887-7737**, or mail it to Internal Revenue Service, 1973 Rulon White Blvd, M/S 6112, Attn: PIN Unit, Ogden, UT 84201. It cannot be e-filed.
+3. Fax it at 300 DPI or higher to **855-887-7737**, or mail it to Internal Revenue Service, 1973 Rulon White Blvd, M/S 6112, Attn: PIN Unit, Ogden, UT 84201. It cannot be e-filed.
 4. Keep the fax receipt: transmission evidence, not IRS acceptance.
 
 The [About Form 5472 page](https://www.irs.gov/forms-pubs/about-form-5472) links the current form and instructions.
 
 ## How can Form5472 Prep handle an app developer's filing?
 
-We build Form 5472, the pro forma Form 1120 and the Part V statement from your store reports and owner-movement schedule, have it reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), fax it to the IRS, and send you the timestamped receipt. Standard is **{{price.standard}}** (5–7 business days), Express **{{price.express}}** (ready to sign in under 3 days), each extra past tax year **+{{price.additionalYear}}**, IRS fax delivery included.
+We build Form 5472, the pro forma Form 1120 and any required Part V statement from your store reports and owner-movement schedule, have it reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), fax it to the IRS, and send you the timestamped receipt. Standard is **{{price.standard}}** (5–7 business days), Express **{{price.express}}** (ready for you to check and sign in under 3 days, 7 days a week), each extra past tax year **+{{price.additionalYear}}**, IRS fax delivery included.
 
 We are not a CPA firm and we do not give tax advice; we prepare and submit the information return. Whether your app income is effectively connected with a US trade or business, and what your home country taxes, are adviser questions.
 
@@ -133,7 +133,7 @@ We are not a CPA firm and we do not give tax advice; we prepare and submit the i
 
 ### Do App Store sales go on Form 5472?
 
-No. Payments from users, collected by Apple and settled into the LLC, are business revenue. Form 5472 reports transactions with the foreign owner or another foreign related party, not units sold.
+No. Payments from users, collected by Apple and settled into the LLC, are business revenue. Form 5472 reports transactions with the foreign owner or another related party, foreign or US, not units sold.
 
 ### Is the commission a store keeps a related-party transaction?
 
@@ -141,7 +141,7 @@ No. Each store is an unrelated counterparty, so what it retains is an ordinary o
 
 ### Do I file two Form 5472s because I sell on two stores?
 
-No. The form is filed per foreign related party, not per store. A sole foreign owner normally files one Form 5472 covering all owner movements for the year, whatever mix of stores earned the revenue.
+No. A separate form is filed for each related party, foreign or US, not per store. If you are the only related party the LLC had reportable transactions with, one Form 5472 generally covers your owner movements for the year, whatever mix of stores earned the revenue.
 
 ### I paid the developer-programme fee on my personal card. Does that count?
 
@@ -149,11 +149,11 @@ Generally yes. Funding an LLC cost from personal money is a movement between own
 
 ### My app earned nothing this year. Do I still file?
 
-Possibly. Paying the LLC's bills personally, funding it, or withdrawing from it is reportable even with no downloads. A year with no owner movements at all may not require the form.
+Possibly. Paying the LLC's bills personally, funding it, or withdrawing from it is reportable even with no downloads. A year with no reportable transactions with you or any other related party may not require the form.
 
 ### Does a store acting as merchant of record change my filing?
 
-No. Whether the store or the LLC is treated as selling to the user, neither is the LLC's foreign owner, so that arrangement creates no reportable transaction.
+No. Whether the store or the LLC is treated as selling to the user, the store and the user are unrelated to the LLC and its owner, so that arrangement creates no reportable transaction.
 
 ---
 

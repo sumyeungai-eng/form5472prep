@@ -147,4 +147,4 @@ Direct mail requires original documents or issuing-agency-certified copies. A CA
 
 ---
 
-A correct W-7 begins with the right tax reason and ends with a package in which every name, address, document, and attachment agrees. [Have our IRS-authorised CAA prepare and submit your ITIN application for {{price.itin}}](/itin), or review [why Form 5472 alone does not require an ITIN](/blog/itin-required-form-5472).
+A correct W-7 begins with the right tax reason and ends with a package in which every name, address, document, and attachment agrees. [Have Form5472 Prep prepare and submit your ITIN application for {{price.itin}}](/itin), or review [why Form 5472 alone does not require an ITIN](/blog/itin-required-form-5472).

@@ -3,13 +3,13 @@ title: "US LLC vs Estonian OÜ vs UAE Free-Zone Company: Annual Filing Burden"
 seoTitle: "US LLC vs Estonian OÜ vs UAE Company: Annual Filing Burden"
 description: "What a US LLC, an Estonian OÜ and a UAE free-zone company each file every year, where and by when, sourced to the IRS, Estonia and the UAE."
 date: 2026-09-18
-updated: 2026-09-18
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "estonia", "uae", "foreign-owned-llc", "digital-nomads"]
 draft: false
 ---
 
-**A foreign-owned US single-member LLC files Form 5472 with a pro forma Form 1120 to the IRS, by fax or mail, for each year it has a reportable transaction with its owner. An Estonian OÜ files an annual report with the Estonian business register within six months of year-end. A UAE free-zone company registers for UAE corporate tax and files a return within nine months of its tax period.**
+**A foreign-owned US single-member LLC files Form 5472 with a pro forma Form 1120 to the IRS, by fax or mail, for each year it has a reportable transaction with its owner or another related party. An Estonian OÜ files an annual report with the Estonian business register within six months of year-end. A UAE free-zone company registers for UAE corporate tax and files a return within nine months of its tax period.**
 
 Digital nomads usually compare these three vehicles on tax rates. This post compares something narrower: the paperwork each one generates every year, who receives it, and when it is due. It does not compare tax outcomes, personal filings or setup costs, and it does not rank the structures — that depends on where you live and what your advisers say.
 
@@ -21,7 +21,7 @@ Each entity reports to a different authority on a different clock. The table ass
 
 | Entity | Where it files | Annual return or report | Accounts / audit | Key deadline | Source |
 |---|---|---|---|---|---|
-| US single-member LLC, foreign owner | IRS, by fax or mail; plus the state of formation | Form 5472 with a pro forma Form 1120; state report or tax — varies, check your state | No federal audit requirement; state items vary — check your state's filing office | April 15 for a calendar-year entity; Form 7004 extends it | [IRS Instructions for Form 5472](https://www.irs.gov/instructions/i5472) |
+| US single-member LLC, foreign owner | IRS, by fax or mail; plus the state of formation | Form 5472 with a pro forma Form 1120; state report or tax — varies, check your state | No federal audit requirement; state items vary — check your state's filing office | Generally April 15 for a calendar-year entity; a timely Form 7004 extends it | [IRS Instructions for Form 5472](https://www.irs.gov/instructions/i5472) |
 | Estonian OÜ (private limited company) | County court registration department, via the e-Business Register | Annual report, required even with no economic activity | Audit or review only above statutory thresholds — varies, check RIK | Within six months of the financial year-end (30 June for a calendar year) | [RIK: Annual report](https://www.rik.ee/en/e-business-register/annual-report) |
 | Estonian OÜ paying a dividend | Estonian Tax and Customs Board | Form TSD with Annex 7, and form INF 1 | Not applicable | By the 10th day of the month after the dividend is paid | [EMTA: Taxation of dividends](https://www.emta.ee/en/business-client/taxes-and-payment/income-and-social-taxes/taxation-dividends) |
 | UAE free-zone company (corporate tax) | Federal Tax Authority (FTA) | Corporate tax registration, then a return per tax period | Audited statements for every Qualifying Free Zone Person, and above AED 50,000,000 revenue (tax periods from 1 January 2025) | Return and payment within nine months of the end of the tax period | [Ministry of Finance: Corporate tax](https://mof.gov.ae/en/public-finance/tax/corporate-tax-in-the-uae/); [Ministerial Decision No. 84 of 2025](https://mof.gov.ae/wp-content/uploads/2025/04/Ministerial-Decision-No.-84-of-2025-on-Audited-Financial-Statements.pdf) |
@@ -29,12 +29,12 @@ Each entity reports to a different authority on a different clock. The table ass
 
 ## What does a foreign-owned US LLC file each year?
 
-A single-member LLC owned by a non-US person files **Form 5472 attached to a pro forma Form 1120** for each tax year in which it had a reportable transaction with its owner or another foreign related party. Under Treas. Reg. § 1.6038A-1, for tax years beginning on or after 1 January 2017 and ending on or after 13 December 2017, a foreign-owned US disregarded entity is treated as a corporation separate from its owner **solely** for these reporting rules.
+A single-member LLC owned by a non-US person files **Form 5472 attached to a pro forma Form 1120** for each tax year in which it had a reportable transaction with its owner or another related party. Under Treas. Reg. § 1.6038A-1, for tax years beginning on or after 1 January 2017 and ending on or after 13 December 2017, a foreign-owned US disregarded entity is treated as a corporation separate from its owner **solely** for these reporting rules.
 
 - **The pro forma Form 1120** carries "Foreign-owned U.S. DE" across the top of page 1; only the LLC's name and address and items B and E are required.
 - **It cannot be e-filed.** It goes by fax or mail; the steps are below.
-- **The due date** is generally April 15 for a calendar-year entity. Form 7004 extends it — see [our Form 5472 extension guide](/blog/form-5472-extension).
-- **Reportable transactions** are contributions, distributions, loans either way and payments for goods or services between you and the LLC. A Stripe or Wise payout from a client is not one; moving that money to your personal account is. See our [reportable transactions examples](/blog/form-5472-reportable-transactions-examples).
+- **The due date** is generally April 15 for a calendar-year entity. Form 7004 extends it if you fax or mail it to the same IRS unit by that date: see [our Form 5472 extension guide](/blog/form-5472-extension).
+- **Reportable transactions** are contributions, distributions, loans either way and payments for goods or services between the LLC and you or another related party. A Stripe or Wise payout from an unrelated client is not one; moving that money to your personal account is. See our [reportable transactions examples](/blog/form-5472-reportable-transactions-examples).
 
 The [IRS instructions](https://www.irs.gov/instructions/i5472) state that a **$25,000** penalty may apply for failure to file when due and in the prescribed manner, failure to maintain required records, or a substantially incomplete Form 5472, which counts as a failure to file. It is not automatic for every mistake.
 
@@ -93,15 +93,15 @@ Nothing merges. An Estonian annual report or a UAE corporate tax return does not
 
 ## How do you file the US side?
 
-1. **Gather the year's records.** List every transfer between you and the LLC, and between the LLC and any other entity you own, in US dollars.
-2. **Prepare the package.** Complete Form 5472 and the pro forma Form 1120 with "Foreign-owned U.S. DE" at the top, including your FTIN or reference ID.
-3. **Sign it.** The package is signed by the responsible person for the LLC.
+1. **Gather the year's records.** List every transfer between you and the LLC, and between the LLC and any other entity you own, in US dollars. If any amounts were in another currency, attach a schedule of the exchange rates used.
+2. **Prepare the package.** Complete Form 5472 and the pro forma Form 1120 with "Foreign-owned U.S. DE" at the top, including your FTIN, plus a reference ID if you have no US tax number.
+3. **Sign it.** The responsible person for the LLC signs and dates the pro forma Form 1120.
 4. **Send it to the IRS.** Fax to 855-887-7737 or mail to Internal Revenue Service, 1973 Rulon White Blvd, M/S 6112, Attn: PIN Unit, Ogden, UT 84201. It cannot be e-filed.
 5. **Keep the evidence.** Keep the fax confirmation or mailing proof. A fax receipt is transmission evidence, not IRS acceptance of the return.
 
 ## Getting the US filing done
 
-We prepare the US half — Form 5472 and the pro forma Form 1120 — and fax it to the IRS. **Standard is {{price.standard}} (5–7 business days), Express is {{price.express}} (ready to sign in under 3 days), each additional past tax year is +{{price.additionalYear}}, and IRS fax delivery is included.** Each package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN) before it goes out.
+We prepare the US half — Form 5472 and the pro forma Form 1120 — and fax it to the IRS. **Standard is {{price.standard}} (5–7 business days), Express is {{price.express}} (ready for you to check and sign in under 3 days, 7 days a week), each additional past tax year is +{{price.additionalYear}}, and IRS fax delivery is included.** Each package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN) before it goes out.
 
 We are not a CPA firm and do not give tax advice. We do not prepare Estonian, UAE or free-zone filings; those belong with a local accountant.
 

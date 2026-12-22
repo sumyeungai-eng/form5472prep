@@ -74,23 +74,23 @@ Keep a copy of the accepted statement and the next filing month in the state fol
 
 ## Does a single-member LLC owe the New York IT-204-LL fee?
 
-A disregarded single-member LLC owes the fee when it has income, gain, loss or deduction from New York State sources. The [Tax Department's IT-204-LL instructions for tax year 2025](https://www.tax.ny.gov/forms/current-forms/it/it204lli.htm), re-fetched 30 November 2026, specify **$25** for a disregarded LLC meeting that condition.
+A disregarded single-member LLC owes the fee when it has income, gain, loss or deduction from New York State sources. The [Tax Department's IT-204-LL instructions for tax year 2026](https://www.tax.ny.gov/forms/current-forms/it/it204lli.htm), checked 22 December 2026, specify **$25** for a disregarded LLC meeting that condition.
 
 The instructions say not to file IT-204-LL when the entity has no New York-source income, gain, loss or deduction, regardless of New York formation or dormancy. Formation alone therefore does not establish the annual fee requirement. No profit also does not establish an exemption: a New York-source loss or deduction can matter.
 
-The same instructions require filing and full payment by the fifteenth day of the third month following the tax-year close, with the next-business-day rule for weekends or legal holidays. The instructions allow no extension to file IT-204-LL or pay the annual fee. A federal extension does not change that state rule.
+The same instructions require filing and full payment by the fifteenth day of the third month following the tax-year close, with the next-business-day rule for weekends or legal holidays. For calendar year 2026, that is 15 March 2027. The instructions allow no extension to file IT-204-LL or pay the annual fee. A federal extension does not change that state rule.
 
-Use the instructions for the year being filed. The version fetched for this article covers tax year 2025; a search on 30 November 2026 did not locate tax-year-2026 instructions, and later-year instructions may change. Partnerships and corporate elections have different paths. State income tax, sales tax and New York City business taxes also need a separate facts-based review.
+Use the instructions for the year being filed. The version checked for this article covers tax year 2026, and later-year instructions may change. Partnerships and corporate elections have different paths. State income tax, sales tax and New York City business taxes also need a separate facts-based review.
 
 ## When does federal Form 5472 apply to a New York LLC?
 
-The IRS Form 5472 instructions, revised December 2024 and checked 30 November 2026, require a foreign-owned U.S. disregarded entity to review reportable transactions with related parties. New York formation does not alter that federal test.
+The IRS Form 5472 instructions, revised December 2026 and checked 22 December 2026, require a foreign-owned U.S. disregarded entity to review reportable transactions with related parties. New York formation does not alter that federal test.
 
 Common owner movements include startup funding, distributions, owner loans, reimbursements, personally paid LLC costs, and formation or dissolution transactions. An owner paying newspaper invoices or the certificate fee personally should preserve the receipts and payment evidence. The payment may create a contribution, loan or reimbursable amount even if no cash entered an LLC bank account.
 
 The federal package contains Form 5472 attached to a pro forma Form 1120. The IRS instructions tie the deadline to that Form 1120, provide a special fax-or-mail procedure for foreign-owned U.S. disregarded entities, and prohibit electronic filing of Form 5472 for that category.
 
-The pro forma Form 1120 with Form 5472 is generally due on the 15th day of the 4th month after the tax year ends (15 April for a calendar-year entity), or 15 October for a calendar-year entity with a timely [Form 7004 extension](/form-7004-extension).
+The pro forma Form 1120 with Form 5472 is generally due on the 15th day of the 4th month after the tax year ends. For a calendar-year LLC's 2026 tax year, that is 15 April 2027, or 15 October 2027 with a timely [Form 7004 extension](/form-7004-extension).
 
 The federal owner schedule should distinguish contributions and distributions from listed monetary categories and noncash arrangements. The [reportable-transactions examples](/blog/form-5472-reportable-transactions-examples) explain those distinctions. Unrelated customer revenue does not become an owner transaction because the LLC was formed in New York.
 
@@ -117,7 +117,7 @@ Build the calendar around the formation receipt, the tax-year close and the owne
 
 ## What does Form5472 Prep handle for New York owners?
 
-Once the New York publication, biennial and state-tax dates have their own calendar entries, Form5472 Prep handles preparation of the federal Form 5472, pro forma Form 1120 and Part V statement. Your package goes to a tax accountant who holds an IRS PTIN for review, then to you for signature before we fax it to the IRS and supply a timestamped transmission receipt.
+Once the New York publication, biennial and state-tax dates have their own calendar entries, Form5472 Prep handles preparation of the federal Form 5472, pro forma Form 1120 and any required Part V statement. Your package goes to a tax accountant who holds an IRS PTIN for review, then to you for signature before we fax it to the IRS and supply a timestamped transmission receipt.
 
 Allow 5-7 business days for Standard federal preparation at {{price.standard}}. If the federal calendar calls for faster preparation, Express at {{price.express}} is ready for you to check and sign in under 3 days, 7 days a week. Preparing each additional past tax year costs {{price.additionalYear}}. Publication, biennial statements, IT-204-LL and state tax advice are separate services to arrange with the appropriate provider.
 

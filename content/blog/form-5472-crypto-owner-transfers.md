@@ -2,7 +2,7 @@
 title: "Form 5472 for Crypto Transfers Between an LLC and Its Owner"
 description: "Trace crypto contributions and withdrawals between a foreign owner and a US LLC, document dollar values, and separate owner transfers from wallet moves."
 date: 2026-09-11
-updated: 2026-11-04
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "crypto", "foreign-owned-llc", "recordkeeping"]
 draft: false
@@ -16,7 +16,7 @@ This guide covers owner-to-LLC transfers and the records needed for disclosure. 
 
 They can. The IRS treats convertible virtual currency as property, and the Form 5472 rules for a foreign-owned U.S. disregarded entity include owner contributions and distributions. A crypto-funded contribution therefore needs review like any other property contribution. That is a synthesis of the rules, not a special crypto exemption or filing regime.
 
-The IRS treats convertible virtual currency as property for federal tax purposes. Separately, the Form 5472 rules for a foreign-owned US disregarded entity include owner contributions, distributions, and other specified transactions. Applying those rules together means a crypto-funded contribution needs review just as another property contribution would. That is a synthesis of the rules, not a special IRS crypto exemption or separate crypto filing regime. See [IRS Notice 2014-21](https://www.irs.gov/pub/irs-drop/n-14-21.pdf) and the [Form 5472 instructions, Parts V and VI](https://www.irs.gov/instructions/i5472).
+The two sources behind that answer are [IRS Notice 2014-21](https://www.irs.gov/pub/irs-drop/n-14-21.pdf) and the [Form 5472 instructions, Parts V and VI](https://www.irs.gov/instructions/i5472).
 
 Part V addresses certain disregarded-entity transactions not already entered in Part IV. Part VI addresses nonmonetary or less-than-full-consideration transactions with a foreign related party. The preparer must decide which descriptions are required without double-counting the same event in summary totals.
 
@@ -40,7 +40,7 @@ A wallet controlled by the owner is not necessarily the owner's personal propert
 
 Keep the token quantity and the U.S. dollar calculation together for each owner transfer: asset, network, hash, timestamp, wallet ownership, price source, observation time, conversion, and network fees. Notice 2014-21 describes a reasonable, consistently applied exchange-rate method for the situations it covers. Do not assume a stablecoin was worth exactly $1.
 
-The [Form 5472 instructions](/form-5472-instructions) require US-dollar reporting and specify valuation information for nonmonetary exchanges. Keep the quantity and the dollar calculation together. Notice 2014-21 also explains using a reasonable, consistently applied exchange-rate method to establish dollar fair market value in the situations it covers. [IRS sources: Form 5472 instructions](https://www.irs.gov/instructions/i5472), [Notice 2014-21, questions 1 and 5](https://www.irs.gov/pub/irs-drop/n-14-21.pdf). The [IRS yearly average exchange rates](/irs-yearly-average-exchange-rates) tool lists the published figures.
+The [Form 5472 instructions](/form-5472-instructions) require US-dollar reporting with an attached schedule of the exchange rates used, and specify valuation information for nonmonetary exchanges. [IRS sources: Form 5472 instructions](https://www.irs.gov/instructions/i5472), [Notice 2014-21, questions 1 and 5](https://www.irs.gov/pub/irs-drop/n-14-21.pdf). The [IRS yearly average exchange rates](/irs-yearly-average-exchange-rates) tool lists the published figures for ordinary currencies, not crypto prices. The latest IRS table covers 2025; there was no 2026 table when we checked on 22 December 2026.
 
 For each owner transfer, retain:
 

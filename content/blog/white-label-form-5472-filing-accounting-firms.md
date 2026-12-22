@@ -2,7 +2,7 @@
 title: "White-Label Form 5472 Filing for Accounting Firms"
 description: "Accounting firms can add specialist Form 5472 preparation under their own brand while keeping the client relationship and review workflow clear."
 date: 2026-09-03
-updated: 2026-11-04
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["white-label-tax-preparation", "accounting-firms", "form-5472", "partner-program"]
 draft: false
@@ -17,8 +17,6 @@ This model is useful when a firm's clients occasionally need Form 5472 and a pro
 ## What does white label mean for an accounting firm's client relationship?
 
 White label is an operating agreement, not a logo on a document. It settles who the client sees, who gathers information, who prepares the work, who reviews it, who answers questions, and who keeps the filing record. Form5472 Prep prepares the package, and a tax accountant who holds an IRS PTIN reviews it before submission.
-
-White label is not simply placing a logo on a document. It is an operating agreement about who the client sees, who gathers the information, who prepares the work, who reviews it, who answers questions, and who preserves the filing record.
 
 For the standard foreign-owned US disregarded LLC profile, Form5472 Prep prepares:
 
@@ -38,7 +36,7 @@ The accounting firm owns the overall engagement and decides whether other return
 | Responsibility | Accounting firm | Form5472 Prep | Client |
 |---|---|---|---|
 | Define the overall engagement | Owns | Supports only the Form 5472 scope | Accepts engagement terms |
-| Determine whether other tax returns are needed | Owns or assigns to a licensed adviser | Flags obvious out-of-scope indicators | Provides complete facts |
+| Determine whether other tax returns are needed | Owns or assigns to an enrolled agent, CPA or attorney | Flags obvious out-of-scope indicators | Provides complete facts |
 | Collect entity and owner information | Coordinates | Provides structured questions | Supplies and confirms information |
 | Classify reportable transactions | Reviews facts and escalates judgment calls | Converts supported facts into the filing workpaper | Explains transfers and provides records |
 | Prepare the Form 5472 package | Monitors | Owns | Reviews final package |
@@ -51,8 +49,6 @@ The client remains responsible for the accuracy of the submitted information. Th
 ## What should a white-label agreement define?
 
 Agree five practical items before the first client: brand touchpoints, client communication, scope escalation, document custody, and billing. For example, your firm sends the intake and signing links, Form5472 Prep sends your clients no email, and your firm pays for each filing at checkout.
-
-Before sending the first client, agree on five practical items.
 
 ### Brand touchpoints
 
@@ -88,7 +84,7 @@ White-label delivery is particularly useful when:
 
 Judge any provider on operational facts rather than full-service language. Ask whether it separates Form 5472 reporting from owner income-tax advice, prepares the pro forma Form 1120, and states who reviews the package and who obtains the signature. Ask which submission route and proof it uses, and which communications are actually white-labeled.
 
-Evaluate any provider against operational facts rather than broad “full-service tax” language:
+Use this checklist:
 
 - Does the service clearly distinguish Form 5472 information reporting from owner income-tax advice?
 - Does it prepare the pro forma Form 1120 as part of the package?

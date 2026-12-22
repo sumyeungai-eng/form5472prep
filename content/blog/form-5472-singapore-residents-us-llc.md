@@ -2,7 +2,7 @@
 title: "Form 5472 for Singapore Owners of a US LLC"
 description: "Singapore owners of a single-member US LLC may need Form 5472 and a pro forma 1120. Learn the TIN, transaction and deadline rules."
 date: 2026-08-19
-updated: 2026-08-19
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "singapore", "foreign-owned-llc", "ftin"]
 draft: false
@@ -25,7 +25,7 @@ Use this trigger test:
 
 The initial deposit used to fund the LLC often satisfies item four. So can owner loans, withdrawals, reimbursements, owner-paid formation costs and closure-year cash transfers. Customer revenue from unrelated buyers is a different category and is not automatically a related-party transaction.
 
-For a calendar-year LLC, the 2025 Form 5472 package was generally due 15 April 2026 under the [IRS Form 5472 instructions](https://www.irs.gov/instructions/i5472). A timely Form 7004 extension generally moved the deadline to 15 October 2026. The IRS instructions say a foreign-owned US disregarded entity requests the extension by filing Form 7004 by the regular due date.
+For a calendar-year LLC, the 2026 Form 5472 package is generally due 15 April 2027 under the [IRS Form 5472 instructions](https://www.irs.gov/instructions/i5472). A timely Form 7004 extension generally moves the deadline to 15 October 2027. The IRS instructions say a foreign-owned US disregarded entity requests the extension by filing Form 7004 by the regular due date.
 
 ## Which Singapore identifier goes on Form 5472?
 
@@ -38,10 +38,10 @@ Use the owner type to select the identifier:
 | Singapore citizen or permanent resident | NRIC |
 | Foreign individual with Singapore immigration status | FIN |
 | Singapore company or local business | UEN |
-| Owner with an existing US number | SSN, ITIN or EIN in the separate US-ID field |
-| Owner with no applicable FTIN | "None" or "N/A" only where the IRS instructions permit it, plus a reference ID where required |
+| Owner with an existing US number | Still the Singapore identifier; the US number (SSN or ITIN for an individual, EIN for a company) goes on line 4b(1) |
+| Owner with no Singapore identifier | Another country's tax number; "None" or "N/A" only if no country has issued one |
 
-The US LLC's EIN never substitutes for the owner's NRIC, FIN or UEN. Each number identifies a different person or entity. The LLC needs an EIN for the US filing package; the owner provides the applicable Singapore identifier or reference ID.
+The US LLC's EIN never substitutes for the owner's NRIC, FIN or UEN. Each number identifies a different person or entity. The LLC needs an EIN for the US filing package; the owner provides the applicable Singapore identifier on line 4b(3) and, whenever line 4b(1) is blank, a consistent reference ID on line 4b(2) as well.
 
 ## What does having no US-Singapore income tax treaty change?
 
@@ -78,7 +78,7 @@ For more examples, use the [Form 5472 reportable transactions guide](/blog/form-
 
 ## How should SGD amounts be translated?
 
-SGD amounts should be translated into a US-dollar workpaper that supports the Form 5472 totals. The IRS instructions ask for US-dollar values for related-party transaction fields, so the workpaper should keep the original SGD amount, date, exchange-rate source, USD result and classification beside the bank record.
+SGD amounts should be translated into a US-dollar workpaper that supports the Form 5472 totals. The IRS instructions ask for US-dollar values for related-party transaction fields, so the workpaper should keep the original SGD amount, date, exchange-rate source, USD result and classification beside the bank record. Attach a schedule of the exchange rates used to the filing itself.
 
 Worked example:
 
@@ -98,12 +98,12 @@ The Singapore owner files through the US LLC by attaching Form 5472 to a pro for
 Follow this procedure:
 
 1. Confirm the LLC's owner, classification and tax year.
-2. Collect the LLC EIN and the owner's NRIC, FIN, UEN or reference ID.
+2. Collect the LLC EIN and the owner's NRIC, FIN or UEN, and assign a reference ID if the owner has no US identifying number.
 3. Reconcile all related-party activity and translate non-USD amounts.
-4. Prepare Form 5472 and the Part V statement.
-5. Attach Form 5472 to a pro forma Form 1120 marked "Foreign-owned U.S. DE."
+4. Prepare a Form 5472 for each related party the LLC had a reportable transaction with, including Part III and Part VII. Use Part IV for the listed monetary transactions with foreign related parties, not US ones. Check Part V and attach a statement only for contributions, distributions and other items not already in Part IV.
+5. Attach Form 5472 to a pro forma Form 1120 marked "Foreign-owned U.S. DE," then sign and date the Form 1120.
 6. Review names, addresses, EIN, FTIN, reference ID and transaction totals.
-7. Fax or mail the signed package to the dedicated IRS Ogden PIN Unit address in the instructions.
+7. Fax the signed package at 300 DPI or higher to 855-887-7737, or mail it to the dedicated IRS Ogden PIN Unit address in the instructions.
 8. Retain the complete package and timestamped proof of transmission.
 
 Foreign-owned US disregarded entities cannot e-file Form 5472 under the IRS instructions. Keeping the timestamped receipt is part of the filing process, not an optional administrative extra.
@@ -120,15 +120,15 @@ That Singapore point is intentionally narrow because local tax depends on facts 
 
 **Singapore ecommerce seller, Delaware LLC, US warehouse inventory.** US inventory can create a serious US income-tax question. The absence of a US-Singapore treaty makes professional US advice more important, not less. Form 5472 remains separate, and owner loans, reimbursements and distributions should be reconciled.
 
-**Singapore SaaS founder, New Mexico LLC, no sales in 2025.** The owner paid formation costs personally and later reimbursed the cost from the LLC account. No customer revenue does not remove the reimbursement. The 2025 package was generally due 15 April 2026, or 15 October 2026 with a timely extension.
+**Singapore SaaS founder, New Mexico LLC, no sales in 2026.** The owner paid formation costs personally and later reimbursed the cost from the LLC account. No customer revenue does not remove the reimbursement. The 2026 package is generally due 15 April 2027, or 15 October 2027 with a timely extension.
 
 **Singapore company owns a US disregarded LLC.** The Singapore company is the foreign owner and uses its entity details, not a director's personal NRIC, unless the director is the legal owner. Transactions between the Singapore company and the US LLC should be reviewed for Form 5472.
 
-## How can Form5472 Prep be the answer?
+## How can Form5472 Prep help a Singapore owner?
 
-Form5472 Prep is useful when the Singapore owner needs the US information-return package prepared and submitted, while tax advice remains with Singapore and US professionals. The service prepares Form 5472, the pro forma Form 1120 and the Part V statement, and the package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN).
+Form5472 Prep is useful when the Singapore owner needs the US information-return package prepared and submitted, while tax advice remains with Singapore and US professionals. The service prepares Form 5472, the pro forma Form 1120 and any required Part V statement, and the package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN).
 
-After signature, Form5472 Prep faxes the package to the IRS Ogden PIN Unit at 855-887-7737 and returns a timestamped receipt. Standard service is **{{price.standard}}** and takes 5-7 business days. Express service is **{{price.express}}** and is ready to check and sign in under 3 days. Each additional past tax year is **+{{price.additionalYear}}**. Fax delivery is included.
+After signature, Form5472 Prep faxes the package to the IRS Ogden PIN Unit at 855-887-7737 and returns a timestamped receipt. Standard service is **{{price.standard}}** and takes 5-7 business days. Express service is **{{price.express}}** and is ready for you to check and sign in under 3 days, 7 days a week. Each additional past tax year is **+{{price.additionalYear}}**. Fax delivery is included.
 
 If the LLC still needs an EIN, the EIN service is **{{price.ein}}** at [/ein](/ein). Form5472 Prep is not a CPA firm and does not give tax advice, but it does prepare and submit the Form 5472 package that a foreign-owned disregarded entity cannot e-file.
 
@@ -136,7 +136,7 @@ If the LLC still needs an EIN, the EIN service is **{{price.ein}}** at [/ein](/e
 
 ### Does a Singapore owner need an ITIN for Form 5472?
 
-Usually no. The LLC needs an EIN. A Singapore individual owner generally uses the applicable NRIC or FIN as the FTIN and a reference ID where required.
+Usually no. The LLC needs an EIN. A Singapore individual owner generally uses the applicable NRIC or FIN as the FTIN, plus a reference ID when line 4b(1) is blank.
 
 ### Which number does a Singapore company owner use?
 

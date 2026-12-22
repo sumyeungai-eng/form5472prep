@@ -2,7 +2,7 @@
 title: "Form 5472 After a Change of LLC Ownership"
 description: "A sale, transfer, new member or owner change can create Form 5472 reporting and change an LLC's federal classification. Use this checklist."
 date: 2026-08-19
-updated: 2026-11-04
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "ownership-change", "llc-sale", "entity-classification"]
 draft: false
@@ -10,7 +10,7 @@ draft: false
 
 **A change in a foreign-owned LLC's ownership can create a reportable acquisition or disposition on Form 5472 and can also change the entity's federal tax classification. A one-owner LLC that gains a second member generally becomes a partnership by default, while a partnership reduced to one owner generally becomes disregarded. Analyse the transaction date, parties, consideration and resulting classification together.**
 
-Ownership changes are not routine annual bookkeeping entries. They can change who is reported, which return is filed, and whether a short-period filing is needed. If the 2025 ownership change affects a calendar-year foreign-owned U.S. disregarded entity, the 2025 Form 5472 package is normally due with the pro forma Form 1120 on 15 April 2026 under the [IRS Form 5472 instructions](https://www.irs.gov/instructions/i5472) and [IRS Form 1120 instructions](https://www.irs.gov/instructions/i1120), and [Form 7004](https://www.irs.gov/forms-pubs/about-form-7004) can request a 6-month extension when filed by the regular due date.
+Ownership changes are not routine annual bookkeeping entries. They can change who is reported, which return is filed, and whether a short-period filing is needed. If a 2026 ownership change affects a calendar-year foreign-owned U.S. disregarded entity that keeps its classification, the 2026 Form 5472 package is normally due with the pro forma Form 1120 on 15 April 2027 under the [IRS Form 5472 instructions](https://www.irs.gov/instructions/i5472) and [IRS Form 1120 instructions](https://www.irs.gov/instructions/i1120), and [Form 7004](https://www.irs.gov/forms-pubs/about-form-7004) can generally extend that to 15 October 2027 when filed by the regular due date. A change that ends a tax year early can bring the due date forward.
 
 The same IRS instructions state that Part V includes transactions connected with formation, dissolution, acquisition and disposition of the entity, including contributions and distributions, and that the penalty for failing to file Form 5472 when due and in the prescribed manner is **$25,000**. [Start the filing review](/start) with the purchase agreement, ownership ledger and bank evidence before deciding which return applies.
 
@@ -20,7 +20,7 @@ An LLC ownership transfer can be reportable when the LLC is a foreign-owned U.S.
 
 The IRS instructions say reportable transactions include any transaction listed in Part IV, Part V or Part VI; for a foreign-owned U.S. DE, Part V covers formation, dissolution, acquisition and disposition of the entity, including contributions and distributions.
 
-Review the transfer as a transaction, not just as a state-law amendment. The return preparer needs the legal date, tax-effective date, parties, percentage moved, consideration, and whether money or property moved between the LLC and a foreign related party.
+Review the transfer as a transaction, not just as a state-law amendment. The return preparer needs the legal date, tax-effective date, parties, percentage moved, consideration, and whether money or property moved between the LLC and a related party, foreign or domestic.
 
 Common ownership events that need a Form 5472 review include:
 
@@ -58,7 +58,7 @@ For a clean owner-replacement file, update five records:
 1. Legal ownership documents, including the signed assignment or purchase agreement.
 2. The ownership ledger showing percentage ownership before and after the transfer.
 3. Responsible-party records when the person controlling the LLC changes.
-4. The new owner's FTIN, U.S. identifying number if any, and Form 5472 reference ID if needed.
+4. The new owner's FTIN (or “None” or “N/A”), U.S. identifying number if any, and a Form 5472 reference ID if there is no U.S. number.
 5. Bank-authority, accounting and state company records.
 
 The IRS instructions require consistent use of reference IDs and contain correlation rules when an entity classification election creates a new EIN. Do not reuse an identifier assigned to one foreign person for a different foreign person. Reuse makes later returns harder to match and can make a genuine ownership change look like a clerical error.
@@ -92,7 +92,7 @@ The filing should be prepared from the transaction backwards: first determine wh
 3. Determine the default classification and whether Form 8832 or another election changed it.
 4. Identify every direct owner, ultimate indirect 25% foreign shareholder, and related party.
 5. Reconcile sale proceeds, contributions, distributions, loans and intercompany balances.
-6. Convert foreign-currency amounts into U.S. dollars with a documented rate schedule.
+6. Convert foreign-currency amounts into U.S. dollars and attach a schedule of the rates used.
 7. Prepare every required Form 5472, pro forma Form 1120, Form 1065 or corporate return.
 8. Update reference IDs without reassigning an old person's identifier.
 9. File final, short-period or annual returns by the applicable deadline and retain delivery proof.
@@ -101,9 +101,9 @@ If the owner change created a missed prior-year Form 5472, address the delinquen
 
 ## How does Form5472 Prep help after an ownership change?
 
-Form5472 Prep handles the mechanical information-return package when a foreign-owned U.S. disregarded entity still needs Form 5472. We prepare Form 5472, the pro forma Form 1120, and the Part V statement that describes the ownership event; the package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN); and we fax it to the IRS Ogden PIN Unit at 855-887-7737 with a timestamped receipt.
+Form5472 Prep handles the mechanical information-return package when a foreign-owned U.S. disregarded entity still needs Form 5472. We prepare Form 5472, the pro forma Form 1120, and any required Part V statement describing the ownership event; the package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN); and we fax it to the IRS Ogden PIN Unit at 855-887-7737 with a timestamped receipt.
 
-Standard service is **{{price.standard}}** in 5-7 business days, Express is **{{price.express}}**, ready to sign in under 3 days, each additional past tax year is **+{{price.additionalYear}}**, and fax delivery is included. EIN service is **{{price.ein}}** at [/ein](/ein). We are not a CPA firm and we do not give tax advice, so classification changes, partner tax consequences and sale structuring should be reviewed by your own adviser. For how that compares with filing yourself, see [Form 5472 filing cost](/blog/form-5472-cost).
+Standard service is **{{price.standard}}** in 5-7 business days, Express is **{{price.express}}**, ready for you to check and sign in under 3 days, 7 days a week, each additional past tax year is **+{{price.additionalYear}}**, and fax delivery is included. EIN service is **{{price.ein}}** at [/ein](/ein). We are not a CPA firm and we do not give tax advice, so classification changes, partner tax consequences and sale structuring should be reviewed by your own adviser. For how that compares with filing yourself, see [Form 5472 filing cost](/blog/form-5472-cost).
 
 For current filing tiers after an ownership event, [see current pricing](/pricing).
 

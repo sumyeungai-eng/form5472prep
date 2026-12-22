@@ -14,7 +14,7 @@ If the change truly creates a new EIN requirement, [start a new EIN application]
 
 ## Do not use “ownership changed” as the only test
 
-The [IRS new-EIN guidance](https://www.irs.gov/businesses/when-to-get-a-new-ein) begins with a general rule: ownership or structure changes can require a new number. The detailed result then depends on whether the taxpayer is an LLC, sole proprietor, partnership, or corporation and whether the original entity continues.
+The [IRS new-EIN guidance](https://www.irs.gov/businesses/small-businesses-self-employed/when-to-get-a-new-ein) begins with a general rule: ownership or structure changes can require a new number. The detailed result then depends on whether the taxpayer is an LLC, sole proprietor, partnership, or corporation and whether the original entity continues.
 
 Two transactions can both be described as an “ownership change” while producing different EIN answers. One may transfer an interest in the same continuing LLC; another may terminate the LLC and create a new legal entity.
 

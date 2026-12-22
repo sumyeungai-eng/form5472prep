@@ -2,15 +2,13 @@
 title: "Form 5472 FTIN, Reference ID, and Foreign Address"
 description: "Use the foreign owner’s FTIN if available, create a consistent reference ID when required, and enter the complete foreign address."
 date: 2026-09-05
-updated: 2026-09-05
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "ftin", "reference-id", "foreign-address"]
 draft: false
 ---
 
-**Last updated: September 2026**
-
-A foreign-owned U.S. disregarded entity should enter the owner’s foreign taxpayer identification number if one exists. If the owner has no U.S. identifying number, a consistent filer-created reference ID may be required. Enter the owner’s complete residential or business address using the country’s normal components; do not substitute the LLC’s registered-agent address for the owner’s address.
+A foreign-owned U.S. disregarded entity should enter the owner’s foreign taxpayer identification number if one exists. If the owner has no U.S. identifying number, a consistent filer-created reference ID is also required; the FTIN does not replace it. Enter the owner’s complete residential or business address using the country’s normal components; do not substitute the LLC’s registered-agent address for the owner’s address.
 
 [Start an accountant-reviewed filing](/start) if identity fields are causing uncertainty.
 
@@ -38,9 +36,9 @@ A durable example format is `OWNER1COUNTRY2026`. The exact characters are less i
 
 The LLC’s address identifies the reporting corporation. The owner’s address identifies the foreign shareholder or related party. Those addresses can differ.
 
-Use the LLC’s actual mailing address in Part I based on the entity’s records. Use the owner’s complete foreign address in Part II and, when the owner is also the related party, Part III. Include street, city, province or state, postal code, and country where applicable.
+Use the LLC’s own business address in Part I, consistent with the [pro forma Form 1120 address](/blog/form-5472-business-address-owner-address). Use the owner’s complete foreign address in Part II and the related party’s details in Part III, which every filer completes even when the owner is also the related party. Include street, city, province or state, postal code, and country where applicable.
 
-The [current Form 5472](https://www.irs.gov/pub/irs-pdf/f5472.pdf) provides separate fields for the reporting corporation and the foreign owner. A registered-agent address should not automatically be copied into the owner field.
+The [current Form 5472](https://www.irs.gov/pub/irs-pdf/f5472.pdf) provides separate fields for the reporting corporation and the foreign owner. Use the December 2026 revision for tax years 2026 onward and the December 2023 revision for tax year 2025; the owner identifier lines, 4b(1) to 4b(3), have the same numbers on both. A registered-agent address should not automatically be copied into the owner field.
 
 Compare the owner and LLC fields in our [Form 5472 example and sample](/form-5472-example).
 
@@ -59,7 +57,7 @@ The country questions are not interchangeable. “Country of citizenship,” “
 
 ## How does Form5472 Prep handle owner identifiers?
 
-The guided intake asks for LLC and owner identifiers separately, checks prior-year consistency, and produces the completed Form 5472 plus pro forma Form 1120. The {{price.standard}} Standard plan includes review by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), fax delivery to the IRS, and a timestamped receipt, ready in 5-7 business days; Express is {{price.express}} and the same package is ready for you to check and sign in under 3 days; we fax it once you sign. To file on your own instead, see [how to file Form 5472](/file-form-5472).
+The guided intake asks for LLC and owner identifiers separately, checks prior-year consistency, and produces the completed Form 5472 plus pro forma Form 1120. The {{price.standard}} Standard plan includes review by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), fax delivery to the IRS, and a timestamped receipt, ready in 5-7 business days; Express is {{price.express}} and the same package is ready for you to check and sign in under 3 days, 7 days a week; we fax it once you sign. To file on your own instead, see [how to file Form 5472](/file-form-5472).
 
 [Start your filing](/start) with the EIN notice and prior-year return nearby.
 

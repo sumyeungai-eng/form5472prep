@@ -2,7 +2,7 @@
 title: "Form 5472 Lines 1f, 1g, and 1h Explained"
 description: "Calculate Form 5472 lines 1f, 1g, and 1h correctly. See gross transaction totals, multiple related parties, and a worked example."
 date: 2026-08-25
-updated: 2026-08-25
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "line-1f", "line-1g", "line-1h", "related-parties"]
 draft: false
@@ -28,7 +28,7 @@ Do not complete line 1f for a form reporting a US related party, as the current 
 
 Line 1g is the total number of Forms 5472 filed for the tax year, including the current form. Line 1h is the total gross value reported on line 1f across all Forms 5472 in the package.
 
-The current [Form 5472 PDF](https://www.irs.gov/pub/irs-pdf/f5472.pdf) places all three reconciliation fields together in Part I, making the per-party, form-count, and package-total relationship visible on the face of the return.
+The current [Form 5472 PDF](https://www.irs.gov/pub/irs-pdf/f5472.pdf) places all three reconciliation fields together in Part I, making the per-party, form-count, and package-total relationship visible on the face of the return. The three line numbers are the same on the December 2026 revision, used for tax years 2026 onward, and the December 2023 revision, used for tax year 2025.
 
 | Field | Level | What to enter |
 |---|---|---|
@@ -68,9 +68,9 @@ The [multiple-related-parties guide](/blog/multiple-related-parties-form-5472) e
 
 ## How do you build a line 1f–1h reconciliation?
 
-1. **Create one ledger tab per related party.** Include all Part IV, V, and VI transactions that apply.
-2. **Convert each item to US dollars.** Preserve original currency, date, rate source, and calculation.
-3. **Sum gross reportable values per party.** Carry each result to that party’s line 1f.
+1. **Create one ledger tab per related party.** For a foreign related party, include all Part IV, V, and VI transactions that apply. A US related party is identified in Part III, with no transaction details in Parts IV to VI.
+2. **Convert each item to US dollars.** Preserve original currency, date, rate source, and calculation, and attach a schedule of the rates used.
+3. **Sum gross reportable values per party.** Carry each foreign related party’s result to line 1f of its form. Leave line 1f blank on a form for a US related party.
 4. **Count the related-party forms.** Carry the total count to line 1g on every form.
 5. **Add all foreign-party line 1f values.** Carry the package total to line 1h on every form.
 6. **Tie the forms back to statements and records.** Resolve every difference before signature and submission.

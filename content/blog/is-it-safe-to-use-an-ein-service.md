@@ -4,7 +4,7 @@ seoTitle: "Is an EIN Service Safe? What You Hand Over"
 description: "Check what an EIN provider collects, why Form SS-4 needs it, how long records stay, and the limits of Form5472 Prep's own practices."
 date: 2026-11-18
 publishAt: "2026-11-18T09:00:00+00:00"
-updated: 2026-11-24
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "ein", "ein-service", "data-privacy", "foreign-owned-llc"]
 draft: false
@@ -26,13 +26,13 @@ A PTIN is a registration, not an endorsement. The IRS [choosing a tax profession
 
 ## What information does an EIN application actually require?
 
-The [IRS Instructions for Form SS-4, revised December 2025](https://www.irs.gov/instructions/iss4), require applicable entity, address, ownership, classification and business information, plus a signature. Form SS-4 has no line for a passport or date of birth.
+The [IRS Instructions for Form SS-4, revised December 2026](https://www.irs.gov/instructions/iss4), require applicable entity, address, ownership, classification and business information, plus a signature. Form SS-4 has no line for a passport or date of birth.
 
 Formation records establish the legal name, state and formation date. Ask providers to distinguish SS-4 information from documents requested for the provider's own purposes.
 
 ## Does an EIN service need my passport?
 
-Neither Form SS-4 nor its instructions call for a passport or any identity-document copy. The instructions are silent on passports and attaching identity documents. Line 7b takes the responsible party's SSN or ITIN, or permits “foreign” when the responsible party has neither and is ineligible to obtain one.
+Neither Form SS-4 nor its instructions call for a passport or any identity-document copy. The instructions are silent on passports and attaching identity documents. Line 7d takes the responsible party's SSN or ITIN, or permits “foreign” when the responsible party has neither and is ineligible to obtain one.
 
 An ITIN is a separate personal tax number, with a different application. Form5472 Prep's EIN intake has no passport upload, no ID-copy requirement and nothing to certify. For any document Form SS-4 does not require, ask the provider for the reason in writing.
 
@@ -43,8 +43,8 @@ The table's “afterwards” column gives generic expectations for any provider.
 | What a provider asks for | Why the IRS requires it | What a legitimate provider does with it afterwards | Red flag |
 |---|---|---|---|
 | LLC legal name, formation state/date; business start date | Line 1 needs the exact charter or legal-document name; line 11 asks when business started. | Uses facts for SS-4; discloses retention. | Refuses completed-form review. |
-| Owner's full legal name as responsible party | Line 7a identifies the natural person with ultimate ownership/control. | Preserves the true owner/controller entry. | Names the provider, employee or nominee. |
-| US tax number, or “foreign” | Line 7b needs SSN/ITIN, or “foreign” if none and ineligible. | Explains transmission and retention of the tax number. | Cannot explain who receives the tax number. |
+| Owner's full legal name as responsible party | Line 7c identifies the natural person with ultimate ownership/control. | Preserves the true owner/controller entry. | Names the provider, employee or nominee. |
+| US tax number, or “foreign” | Line 7d needs SSN/ITIN, or “foreign” if none and ineligible. | Explains transmission and retention of the tax number. | Cannot explain who receives the tax number. |
 | Mailing and street addresses | Lines 4a-4b: foreign city, province/state, postal code, full country name. Lines 5a-5b: street address only if different; no P.O. box. | Uses the correct correspondence address; states retention. | Substitutes an address without explanation. |
 | Member count, entity type and application reason | Lines 8b, 9a and 10 identify structure/purpose. Line 9a for the applicable disregarded entity: “Other”; “Foreign-owned U.S. disregarded entity-Form 5472.” | Returns answers with the final form. | Hides classification choices. |
 | Business activity and principal products/services | Lines 16-17 describe activity; line 17 requires an entry. | Uses the actual business description for the application. | Invents activity to improve acceptance. |
@@ -55,9 +55,9 @@ The table's “afterwards” column gives generic expectations for any provider.
 
 ## Can a provider make the IRS issue an EIN faster?
 
-No provider controls IRS issuance. The IRS Instructions for Form SS-4 (revised December 2025) state that applicants who fax Form SS-4 under the Fax-TIN program can receive their EIN by fax generally within 4 business days, and that applicants who mail the form receive their EIN in approximately 4 weeks.
+No provider controls IRS issuance. The IRS Instructions for Form SS-4 (revised December 2026) state that applicants who fax Form SS-4 under the Fax-TIN program can receive their EIN by fax generally within 4 business days, and that applicants who mail the form receive their EIN in approximately 4 weeks.
 
-The IRS Instructions for Form SS-4 (revised December 2025) estimate the average time across all respondents at 5 hours 58 minutes for recordkeeping, 1 hour 17 minutes learning about the law or the form, and 1 hour 26 minutes preparing, copying, assembling and sending: 8 hours 41 minutes total.
+The IRS Instructions for Form SS-4 (revised December 2026) estimate the average time across all respondents at 5 hours 58 minutes for recordkeeping, 1 hour 17 minutes learning about the law or the form, and 1 hour 26 minutes preparing, copying, assembling and sending: 8 hours 41 minutes total.
 
 The burden estimate describes applicant work, not IRS processing. The instructions give no telephone-processing estimate. Keep provider delivery estimates separate from IRS timing.
 
@@ -73,7 +73,9 @@ Our [data-retention policy](/data-retention) keeps entity and owner identificati
 
 Filing PDFs are not deleted after fax confirmation or download. Deleting a draft filing also attempts to remove its stored files. Email support@form5472prep.com from the account email for early deletion, processed within 30 days. A minimal deletion record may remain. We never see or store bank login credentials and do not store customer passwords.
 
-Our EIN intake collects a drawn signature for the completed form, used only after you review and confirm.
+The SS-4 instructions require the applicant's handwritten signature before a third-party designee can act, and say a stamped or electronic signature will not be accepted. Ask any provider, including us, how that handwritten signature is obtained before the application is submitted.
+
+Our EIN intake also asks you to draw a signature on screen. It is used only after you review and confirm.
 
 ## What are the limits of what we can promise?
 
@@ -85,7 +87,7 @@ Retention depends on the record type. Our retention page has no row specific to 
 
 Our EIN intake asks for the owner's date of birth, citizenship and country of residence. Form SS-4 has no line for any of those answers. Our privacy policy lists those answers under “owner details” used “where the IRS forms ask for owner identity data”. Ask support why an answer is needed before submitting; you may request deletion.
 
-In the Form 5472 filing flow, an owner's US SSN is held in an additionally encrypted form and never sent by email. The EIN intake has an optional “US tax number (SSN or ITIN)” box: most foreign owners have none, so leave it blank. SS-4 then shows “foreign” on line 7b when the owner is ineligible for an SSN or ITIN. Entered numbers appear on line 7b because the IRS requires them there. Ask support about EIN intake handling; the filing-flow assurances do not establish the same handling for that box.
+In the Form 5472 filing flow, an owner's US SSN is held in an additionally encrypted form and never sent by email. The EIN intake has an optional “US tax number (SSN or ITIN)” box: most foreign owners have none, so leave it blank. Before you approve the completed SS-4, check that the responsible party's tax-number line reads “foreign” or “N/A” if you have neither number and are ineligible for one. That is line 7d on the December 2026 form and line 7b on earlier ones. A number you enter goes on the same line because the IRS requires it there. Ask support about EIN intake handling; the filing-flow assurances do not establish the same handling for that box.
 
 ## Can someone else apply for an EIN for me?
 
@@ -93,10 +95,10 @@ Yes. A third-party designee with valid signed authority can answer SS-4 question
 
 A nominee cannot apply for an EIN. The IRS [responsible parties and nominees guidance](https://www.irs.gov/businesses/small-businesses-self-employed/responsible-parties-and-nominees) distinguishes nominees from the true owner or controller. Read the [designee guide](/blog/ein-third-party-designee-apply-on-your-behalf) for the authorisation procedure.
 
-## How do you verify any EIN provider before you send documents in 2026?
+## How do you verify any EIN provider before you send documents?
 
 1. **Confirm the service fee.** Get written deliverables and total price. The IRS fee is $0.
-2. **Check the responsible party.** Ask whose name appears on lines 7a-7b. The responsible party must be the natural person who ultimately owns or controls the LLC, never a substitute provider.
+2. **Check the responsible party.** Ask whose name appears on lines 7c-7d. The responsible party must be the natural person who ultimately owns or controls the LLC, never a substitute provider.
 3. **Request the completed SS-4.** Review before submission, never sign a blank form, and keep the signed final copy.
 4. **Challenge extra requests.** Compare each request with the table. Obtain a written reason for anything Form SS-4 does not require.
 5. **Read the data policies.** Look for named retention periods, service providers, a deletion route and a breach-notice window. Ask about missing specifics before sending documents.

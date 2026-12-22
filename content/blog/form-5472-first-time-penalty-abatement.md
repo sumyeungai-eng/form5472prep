@@ -4,7 +4,7 @@ seoTitle: "Does First Time Abate Cover Form 5472?"
 description: "First Time Abate does not cover the $25,000 Form 5472 penalty, with one conditional IRM exception where the form rode on a late-filed Form 1120."
 date: 2026-11-04
 publishAt: "2026-11-04T09:00:00+00:00"
-updated: 2026-11-04
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "penalty", "first-time-abate", "reasonable-cause", "foreign-owned-llc"]
 draft: false
@@ -18,13 +18,15 @@ Knowing that early matters, because the months spent pursuing FTA are months the
 
 ## Which penalties does First Time Abate actually cover?
 
-Three, and they are all tied to an income tax return or a deposit. The [IRS administrative penalty relief page](https://www.irs.gov/payments/administrative-penalty-relief) (reviewed 22 October 2026) lists FTA as available for:
+Three, and they are all tied to an income tax return or a deposit. The [IRS administrative penalty relief page](https://www.irs.gov/payments/administrative-penalty-relief) (reviewed 16 November 2026) lists FTA as available for:
 
 - **Failure to file** — IRC 6651(a)(1) for tax returns, 6698(a)(1) for partnership returns, 6699(a)(1) for S corporation returns
 - **Failure to pay** — IRC 6651(a)(2) and 6651(a)(3)
 - **Failure to deposit** — IRC 6656
 
 The Form 5472 penalty is not on that list, and neither is any other international information return penalty. The page does not mention Form 5472, Form 5471, IRC 6038 or IRC 6038A at all.
+
+First Time Abate is also being replaced. The same page says the IRS is moving to an Automatic Exemption from Penalty (AEP) from summer 2026, starting with tax year 2025 returns, for the same three penalty types. It excludes event-based filings and information reporting that depends on another filing, so it is not a route to relief from the Form 5472 penalty itself. The IRM exception described below is written around First Time Abate and penalty reason code 018 and does not mention AEP. If AEP was applied to the related Form 1120, ask a representative to confirm with the IRS how the exception applies.
 
 ## Does First Time Abate apply to a Form 5472 penalty?
 
@@ -50,7 +52,7 @@ IRM 20.1.9.5.5(3) carries a passage headed "Systemically Assessed Initial Penalt
 
 The exception has two alternative triggers, and only one of them has to be true. The penalty assessed with PRN 711 may be abated with penalty reason code 018 where the failure-to-file penalty on the related Form 1120 **was** abated under the FTA provisions using PRC 018 — **or** where that Form 1120 "would have been eligible for FTA abatement" but no failure-to-file penalty was assessed at all "because there was **$0 tax due or it was a fully paid return**."
 
-The second trigger is the one a foreign-owned LLC should read twice. A pro forma Form 1120 exists to carry Form 5472 and reports no tax, so there is normally no failure-to-file penalty on it to abate under FTA — which is precisely the situation the IRM writes relief for. For this filer it is not an edge case; it is the ordinary case.
+The second trigger is the one a foreign-owned LLC should read twice. A pro forma Form 1120 exists to carry Form 5472 and reports no tax, so there is normally no failure-to-file penalty on it to abate under FTA. That looks like the situation the IRM describes, but do not assume it fits. [IRM 3.11.16](https://www.irs.gov/irm/part3/irm_03-011-016r) treats a Form 5472 attached to a blank Form 1120 with no tax data as a do-not-process item and routes it separately, so the cover may not count as a processed "related Form 1120". Confirm that the penalty carries PRN 711, and ask the IRS or a representative whether the exception applies.
 
 Two further conditions apply, and both look backwards rather than at the facts of the failure:
 
@@ -86,13 +88,13 @@ That is a real use for a clean record. It belongs in the narrative, next to the 
 
 ## Does reasonable cause reach the Form 5472 continuation penalty?
 
-Generally not past the 90-day mark. The Form 5472 instructions set out that if the failure continues for more than 90 days after IRS notification, an additional $25,000 penalty applies, and then applies per related party for each 30-day period or part of one after the 90-day period ends.
+Generally not past the 90-day mark. The Form 5472 instructions set out that if the failure continues for more than 90 days after IRS notification, an additional $25,000 penalty applies per related party for each 30-day period, or part of one, after the 90-day period ends.
 
 IRM 20.1.9.5.5(2) states that reasonable cause can generally extend only to 90 days after the notice date, citing Treas. Reg. 1.6038A-4(b)(1), and concludes that there is therefore no reasonable cause exception for the continuation penalty. The practical consequence is a deadline inside a deadline: once a notice letter has been issued, the 90 days that follow are the window in which compliance stops the stacking, regardless of how strong the reasonable cause story is.
 
 ## The bottom line
 
-First Time Abate is a genuine remedy for the wrong penalty, with one exception worth checking: if the penalty was systemically assessed with PRN 711 because the Form 5472 rode on a late-filed Form 1120, IRM 20.1.9.5.5(3) allows a PRC 018 abatement even where no failure-to-file penalty was assessed because there was $0 tax due — the normal state of a pro forma Form 1120. Outside that route the remedy is a documented reasonable cause showing under Treas. Reg. 1.6038A-4(b), signed under penalties of perjury, with a clean compliance history serving as one supporting fact rather than the argument. Nobody can promise the IRS will accept it. File delinquent years and keep the statement specific, dated and evidenced — our guides on [what to do with a penalty notice](/blog/form-5472-penalty-notice-what-to-do) and [what goes in the letter](/blog/form-5472-reasonable-cause-letter) cover both halves, and we prepare preventative packages only for tax years not covered by an IRS penalty notice, from {{price.standard}}: [start a filing](/start).
+First Time Abate is a genuine remedy for the wrong penalty, with one exception worth checking: if the penalty was systemically assessed with PRN 711 because the Form 5472 rode on a late-filed Form 1120, IRM 20.1.9.5.5(3) allows a PRC 018 abatement even where no failure-to-file penalty was assessed because there was $0 tax due. Whether a pro forma cover meets that test needs confirming on the facts. Outside that route the remedy is a documented reasonable cause showing under Treas. Reg. 1.6038A-4(b), signed under penalties of perjury, with a clean compliance history serving as one supporting fact rather than the argument. Nobody can promise the IRS will accept it. File delinquent years and keep the statement specific, dated and evidenced — our guides on [what to do with a penalty notice](/blog/form-5472-penalty-notice-what-to-do) and [what goes in the letter](/blog/form-5472-reasonable-cause-letter) cover both halves, and we prepare preventative packages only for tax years not covered by an IRS penalty notice, from {{price.standard}}: [start a filing](/start).
 
 ## Frequently asked questions
 
@@ -106,7 +108,7 @@ Failure to file under IRC 6651(a)(1), 6698(a)(1) and 6699(a)(1); failure to pay 
 
 ### Does a pro forma Form 1120 with no tax due block FTA-linked relief?
 
-No — IRM 20.1.9.5.5(3) writes for it. Relief with PRC 018 is available where the related Form 1120 would have been eligible for FTA abatement but no failure-to-file penalty was assessed because there was $0 tax due.
+Not by itself. Under IRM 20.1.9.5.5(3), relief with PRC 018 may be available where the related Form 1120 would have been eligible for FTA abatement but no failure-to-file penalty was assessed because there was $0 tax due. The IRM does not say that a pro forma cover qualifies, so confirm the PRN 711 assessment and every other condition first.
 
 ### Does a clean three-year filing record remove a Form 5472 penalty?
 

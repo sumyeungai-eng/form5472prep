@@ -1,8 +1,8 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // PROVIDER PRICES — data behind /compare/form-5472-filing-services.
 //
-// Evidence: docs/seo/form5472-price-survey-2026-10-15.md (re-check of the
-// 2026-10-05 survey, plus Simple5472). Every competitor
+// Evidence: docs/reviews/2027-refresh/price-check-2026-12-22.md (re-check of
+// docs/seo/form5472-price-survey-2026-10-15.md). Every competitor
 // figure and quote below was copied from that survey, which records the exact
 // wording on each provider's OWN page on PRICES_CHECKED_ON. Rules:
 //   - Only numbers from the survey's main table / evidence quotes. No review
@@ -25,13 +25,13 @@ import {
 } from "@/lib/pricing";
 import { SITE_NAME, SITE_URL } from "@/lib/seo";
 
-export const PRICES_CHECKED_ON = "2026-10-15";
-export const PRICES_CHECKED_ON_LABEL = "15 October 2026";
+export const PRICES_CHECKED_ON = "2026-12-22";
+export const PRICES_CHECKED_ON_LABEL = "22 December 2026";
 // An editorial addition does not change the date of the provider checks.
-export const COMPARISON_HUB_REVIEWED = "2026-10-15";
-export const COMPARISON_UPDATED = "2026-12-13";
-export const COMPARISON_UPDATED_LABEL = "13 December 2026";
-export const PRICE_SURVEY_FILE = "docs/seo/form5472-price-survey-2026-10-15.md";
+export const COMPARISON_HUB_REVIEWED = "2026-12-22";
+export const COMPARISON_UPDATED = "2026-12-22";
+export const COMPARISON_UPDATED_LABEL = "22 December 2026";
+export const PRICE_SURVEY_FILE = "docs/reviews/2027-refresh/price-check-2026-12-22.md";
 
 /** How each provider describes itself (per the survey), not our judgement. */
 export type ProviderKind =
@@ -134,22 +134,15 @@ const COMPETITORS: ProviderPrice[] = [
     isOurs: false,
     kind: "software you complete yourself",
     reviewNote: 'Describes itself as "filing software, not a CPA firm or tax advisory"',
-    // The pricing page announced a rise from $49.99 to $79.99 on 16 October
-    // 2026, the day after the check; the row shows the announced price.
-    // Re-checked 2026-10-16 02:22 HKT (2026-10-15 18:22 UTC): the page still
-    // showed $49.99 with the same banner, so the post-rise price is not yet
-    // verifiable. Kept $79.99 with its dated note. See survey section 7. Re-fetch
-    // once 16 October has begun in the US and update this row.
     oneYearPriceUsd: 79.99,
-    priceFromLabel: "16 October 2026",
-    priceNote: "$79.99 per filing from 16 October 2026, as announced on its pricing page ($49.99 until then)",
+    priceNote: "$79.99 per filing",
     billing: "One-off, per filing",
-    extraYearNote:
-      "Past years back to 2017 were $49.99 each before the announced rise; the late-year price from 16 October is not published",
+    extraYearNote: "$79.99 per past year, back to 2017, reasonable-cause statement included",
     filingMethodNote: "Direct fax to the IRS with confirmation (included)",
     turnaroundNote: "Not published (about 10 minutes of your time)",
+    lateYears: { firstYearUsd: 79.99, eachAdditionalUsd: 79.99, note: "Reasonable-cause statement included" },
     sourceUrl: "https://edetax.com/pricing",
-    sourceQuote: "Price goes up to $79.99 on October 16. File before then for $49.99.",
+    sourceQuote: "Late filing costs $79.99 per tax year, for any year back to 2017.",
     checkedOn: PRICES_CHECKED_ON,
   },
   {
@@ -160,14 +153,14 @@ const COMPETITORS: ProviderPrice[] = [
     kind: "software you complete yourself",
     reviewNote: 'Describes itself as a "Document preparation tool, not a CPA or tax advisory service"',
     oneYearPriceUsd: 147,
-    priceNote: "$147 Starter plan (1 company)",
+    priceNote: "$147 Starter plan (1 LLC); optional IRS fax +$7.99",
     billing: "One-off",
     extraYearNote: "Not published (late filing listed as supported)",
     filingMethodNote:
-      'Starter lists "IRS-ready PDFs to download"; "We fax it straight to the IRS" is listed under the $197 Business plan',
-    turnaroundNote: "Not published (about 15 minutes of your time)",
+      "You download and mail the PDFs, or a $7.99 fax add-on under which its team reviews the filing and faxes it; fax is included in the $197 Business plan (2 LLCs)",
+    turnaroundNote: "Not published",
     sourceUrl: "https://form5472.io/pricing",
-    sourceQuote: "Starter For solo founders running one US LLC $147 one-time payment",
+    sourceQuote: "Starter For one US LLC $147USD · one-time",
     checkedOn: PRICES_CHECKED_ON,
   },
   {
@@ -193,16 +186,22 @@ const COMPETITORS: ProviderPrice[] = [
     name: "5472Direct",
     siteUrl: "https://www.5472direct.com",
     isOurs: false,
-    kind: "software you complete yourself",
-    reviewNote: 'Describes itself as "a document preparation tool, not a CPA or tax advisory service"',
+    kind: "done-for-you filing service",
+    reviewNote: 'Reviewed by hand and signed by its founder, "US Tax Professional and IRS PTIN holder"',
     oneYearPriceUsd: 199,
-    priceNote: "$199 flat (tax year 2025); IRS fax delivery is an optional +$49",
+    priceNote:
+      "$199 with IRS fax; $149 if you send the reviewed filing yourself. Accepts tax years 2023 to 2025 for now; tax year 2026 opens after the IRS publishes its final forms",
     billing: "One-off",
-    extraYearNote: "Not published; prior-year filings are not in its self-serve tool yet (planned for the 2027 season)",
-    filingMethodNote: "PDFs; optional +$49 IRS Direct Delivery (fax) with delivery receipt",
-    turnaroundNote: "PDFs in the same session; with Direct Delivery, a manual review (usually 1-12 hours), then you sign and it faxes",
+    extraYearNote: "Each further filing paid for before 1 January 2028: $149 faxed or $99 self-sent",
+    filingMethodNote: "Fax with a dated receipt in the $199 price; at $149 you fax or mail it yourself",
+    turnaroundNote: "No fixed promise; states that in the 2026 season half of filings were reviewed within 3 hours and 72% within 12",
+    lateYears: {
+      firstYearUsd: 199,
+      eachAdditionalUsd: 149,
+      note: "Faxed, reasonable-cause statement included; $347 for three if you send them yourself",
+    },
     sourceUrl: "https://www.5472direct.com/pricing",
-    sourceQuote: "$199 covers the preparation of one filing. $49 covers the optional IRS fax delivery.",
+    sourceQuote: "$199 reviewed by hand and faxed to the IRS, with the receipt, or $149 if you send it yourself.",
     checkedOn: PRICES_CHECKED_ON,
   },
   {
@@ -234,7 +233,7 @@ const COMPETITORS: ProviderPrice[] = [
     isOurs: false,
     kind: "done-for-you filing service",
     reviewNote: "States that a named licensed CPA reviews the filing",
-    operatorNote: 'Site states it is "operated by Tax USA Inc."',
+    operatorNote: 'Site states it is "part of TAXUSA GROUP"',
     oneYearPriceUsd: 299,
     priceNote:
       '$299 for an "eligible straightforward" single-member LLC; "$399+" for reportable transactions, multi-member LLCs, C corporations and late filings',
@@ -272,7 +271,7 @@ const COMPETITORS: ProviderPrice[] = [
     isOurs: false,
     kind: "done-for-you filing service",
     reviewNote: 'Includes "licensed CPA preparation and signature"',
-    operatorNote: 'Site states it is "operated by Tax USA Inc."',
+    operatorNote: 'Site states it is operated by "TAX USA (WEB 3.0) LTD, a subsidiary of TAX USA, Inc."',
     oneYearPriceUsd: 399,
     priceNote:
       "$399 + $49 IRS fax add-on = $448 (no income or expenses); $547 if the LLC had income or expenses",
@@ -280,7 +279,8 @@ const COMPETITORS: ProviderPrice[] = [
     extraYearNote:
       "Late year: $947 (no activity) or $1,046 (active) per year, including a $499 penalty-removal letter and the $49 fax",
     filingMethodNote: "IRS fax is a +$49 add-on; without it you submit the return yourself",
-    turnaroundNote: "10 business days (pricing page; the product page says 15); 3-day +$199; 24-hour +$299",
+    turnaroundNote:
+      "10 business days (pricing page; the product page says 15). Expedited +$199, required within 15 days of the deadline: 3 business days on the pricing page, 3-5 on the product page. Rush +$299, listed as both 24 and 24-48 hours; same day +$399",
     lateYears: {
       firstYearUsd: 947,
       eachAdditionalUsd: 947,
@@ -316,7 +316,8 @@ const COMPETITORS: ProviderPrice[] = [
     kind: "done-for-you filing service",
     reviewNote: 'States "A licensed CPA signs"',
     oneYearPriceUsd: 599,
-    priceNote: "$599 per year (company with no income or expenses)",
+    priceNote:
+      "$599 per year (company with no income or expenses); an active company also needs its $599-a-year bookkeeping service, $1,198 in total",
     billing: "Per year",
     extraYearNote: "Not published as a filing price; penalty removal +$499 per year",
     filingMethodNote: '"We file with the IRS"; method not stated',
@@ -334,14 +335,14 @@ const COMPETITORS: ProviderPrice[] = [
     reviewNote: 'Includes "CPA review of the filing package"',
     oneYearPriceUsd: 599,
     priceNote: "$599 current-year filing",
-    billing: "One-off per filing year (fee fixed after a 30-minute call)",
-    extraYearNote: "$700 per delinquent year",
-    filingMethodNote: "Not published",
+    billing: "One-off per filing year (scope and fee confirmed by email; a call is optional)",
+    extraYearNote: "$700 per delinquent year, reasonable-cause statement included",
+    filingMethodNote: "You receive proof of transmission; method not stated",
     turnaroundNote: "Not published",
-    lateYears: { firstYearUsd: 700, eachAdditionalUsd: 700, note: "Whether a reasonable-cause statement is included: not stated" },
+    lateYears: { firstYearUsd: 700, eachAdditionalUsd: 700, note: "Reasonable-cause statement included" },
     sourceUrl: "https://hiltzikcpa.com/form-5472-filing-service/",
     sourceQuote:
-      "Current-year filing $599. Preparation of one Form 5472 and the pro forma Form 1120, filed on time or on a timely extension.",
+      "Current-year filing: $599. One Form 5472 and the pro forma Form 1120, filed on time or on a timely extension.",
     checkedOn: PRICES_CHECKED_ON,
   },
   {
@@ -372,15 +373,13 @@ const COMPETITORS: ProviderPrice[] = [
     reviewNote: 'Pricing page: "our in-house tax and CPA teams"',
     oneYearPriceUsd: 1500,
     priceNote:
-      "$1,500 a year for the standalone Tax Filing-only service (help center); the Tax and Compliance plan is $1,999 a year plus state fees (pricing page)",
+      "$1,500 a year for Annual IRS Tax Filing (help center price list); the Tax and Compliance plan, which its help center says includes Form 5472, is $1,999 a year plus state fees",
     billing: "Annual",
     extraYearNote: "Not published",
     filingMethodNote: "Help center: these forms are submitted by mail or fax",
     turnaroundNote: "Not published",
-    sourceUrl:
-      "https://ask.doola.com/article/8a192242-doola-standalone-tax-filing-only-service-pricing-and-service-details.md",
-    sourceQuote:
-      "doola's standalone Tax Filing-only service costs $1,500 per year and covers your federal tax filings, including Form 5472 and the accompanying pro forma Form 1120",
+    sourceUrl: "https://help.doola.com/subscription-and-add-on-service-pricing",
+    sourceQuote: "Annual IRS Tax Filing $1500 Annually",
     checkedOn: PRICES_CHECKED_ON,
   },
   // ── No published Form 5472 price (shown in the "not published" list) ──
@@ -408,10 +407,10 @@ const COMPETITORS: ProviderPrice[] = [
     siteUrl: "https://startglobal.co",
     isOurs: false,
     kind: "formation-provider annual bundle",
-    reviewNote: "Not published",
+    reviewNote: '"A tax preparer builds your return from your books"',
     oneYearPriceUsd: null,
     priceNote:
-      'No Form 5472 price published. Federal tax filing is "priced by your revenue" and included in the $149/month Managed LLC plan; its federal tax filing page names Form 1065 and K-1s, not Form 5472.',
+      'No standalone price published: federal tax filing is "priced by your revenue". The $149-a-month Managed LLC plan ($1,788 over 12 months) includes it, with Form 5472 and the pro forma Form 1120 for an owner outside the US.',
     billing: "Per service or monthly plan",
     extraYearNote: "Not published",
     filingMethodNote: "Not published",
@@ -436,7 +435,7 @@ const COMPETITORS: ProviderPrice[] = [
     turnaroundNote: "Not applicable",
     sourceUrl: "https://stripe.com/atlas",
     sourceQuote:
-      "Company tax ID Founder equity issuance and share purchase 83(b) election filing Document templates to help you sell, hire and run your business",
+      "Atlas costs US$500, including Delaware filing fees and your first year of registered agent service.",
     checkedOn: PRICES_CHECKED_ON,
   },
 ];
@@ -451,7 +450,7 @@ function surveyedPrice(id: "doola" | "firstbase"): string {
 
 export const FILING_SCOPE = {
   question: "How do doola and Firstbase compare if I only need Form 5472?",
-  answer: `In our ${PRICES_CHECKED_ON_LABEL} survey, doola listed a standalone Tax Filing-only service at ${surveyedPrice("doola")} a year. Firstbase listed a Tax Filing package at ${surveyedPrice("firstbase")} a year that also covers Forms 1099 and an extension. For Form 5472 and the pro forma Form 1120 alone, Form5472 Prep offers one-time preparation, review by a tax accountant who holds an IRS PTIN and IRS fax delivery.`,
+  answer: `In our ${PRICES_CHECKED_ON_LABEL} survey, doola listed Annual IRS Tax Filing at ${surveyedPrice("doola")} a year. Firstbase listed a Tax Filing package at ${surveyedPrice("firstbase")} a year that also covers Forms 1099 and an extension. For Form 5472 and the pro forma Form 1120 alone, Form5472 Prep offers one-time preparation, review by a tax accountant who holds an IRS PTIN and IRS fax delivery.`,
 };
 
 /**

@@ -2,7 +2,7 @@
 title: "Airbnb US LLC Non-Resident Taxes and Form 5472"
 description: "Airbnb payouts stay off Form 5472, but owner funding, personally paid costs and draws may not. See the filing map and worked example."
 date: 2026-08-28
-updated: 2026-08-28
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "airbnb", "short-term-rental", "foreign-owned-llc", "non-resident-tax"]
 draft: false
@@ -91,9 +91,9 @@ Build the annual file from platform reports, LLC statements and the owner's pers
 3. **Review owner funding.** List purchase wires, deposits, furnishing money, repair top-ups and loans by date and source currency.
 4. **Search personal accounts.** Identify furniture, cleaning, utilities, repairs or supplies paid for the LLC by the owner.
 5. **List every draw.** Capture transfers to personal bank accounts, owner cards or expenses paid for the owner's benefit.
-6. **Identify other related parties.** Separate the owner from any foreign management, cleaning or holding company under common control.
-7. **Classify without netting.** Record direction, description and US-dollar amount for each contribution, loan, reimbursement, service payment and distribution.
-8. **Tie the totals to the form.** Map listed related-party categories to Part IV, other disregarded-entity movements to the Part V statement and the total to line 1f.
+6. **Identify other related parties.** Separate the owner from any management, cleaning or holding company under common control, foreign or US. For a US related party, the transactions are not itemised in Parts IV, V or VI.
+7. **Classify without netting.** Record direction, description and US-dollar amount for each contribution, loan, reimbursement, service payment and distribution. Attach a schedule of the exchange rates used.
+8. **Tie the totals to the form.** Map listed foreign related-party categories to Part IV, other disregarded-entity movements to the Part V statement and the total to line 1f.
 
 The [Part V statement example](/blog/form-5472-part-v-statement-example) shows the attachment format and why gross inflows and outflows should remain visible.
 
@@ -119,19 +119,19 @@ Winter inactivity does not erase transactions from the rest of the tax year. Sum
 
 ## When and how does the LLC file the Form 5472 package?
 
-A calendar-year foreign-owned US disregarded entity files Form 5472 with a pro forma Form 1120. For the **2025 tax year**, the due date was **15 April 2026**, or **15 October 2026** when Form 7004 was filed by the regular due date. For the filing steps, see [how to file Form 5472](/file-form-5472).
+A calendar-year foreign-owned US disregarded entity files Form 5472 with a pro forma Form 1120. For **tax year 2026**, a calendar-year package is generally due **15 April 2027**, or **15 October 2027** when Form 7004 is filed by the regular due date. For the filing steps, see [how to file Form 5472](/file-form-5472).
 
-Part II identifies the foreign owner. Enter the owner's FTIN on line 4b(3). If no FTIN exists, enter “None” or “N/A”; do not leave the field blank. When line 4b(1) has no US identifying number, line 4b(2) requires a reference ID, and the same reference ID should be used each year.
+Part II identifies the foreign owner. Enter the owner's FTIN on line 4b(3). If no country has issued one, enter “None” or “N/A”; do not leave the field blank. When line 4b(1) has no US identifying number, line 4b(2) requires a reference ID, and the same reference ID should be used each year.
 
 Write **“Foreign-owned U.S. DE”** across the top of the pro forma Form 1120. The package cannot be e-filed. Fax it at **300 DPI or higher** to **855-887-7737**, or mail it to Internal Revenue Service, 1973 Rulon White Blvd, M/S 6112, Attn: PIN Unit, Ogden, UT 84201.
 
-After **90 days** from an IRS notice, continued failure can add **$25,000 for each 30-day period or fraction** under IRC §6038A(d)(2). Keep the signed filing, Part V support and delivery proof.
+After **90 days** from an IRS notice, continued failure adds **$25,000 for each 30-day period or fraction**, per affected related party, under IRC §6038A(d)(2). Keep the signed filing, Part V support and delivery proof.
 
 ## How can Form5472 Prep help an Airbnb host?
 
-Form5472 Prep prepares Form 5472, the pro forma Form 1120 and the Part V statement from the related-party ledger. The package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), and we fax it to the IRS Ogden PIN Unit at 855-887-7737 with a timestamped receipt.
+Form5472 Prep prepares Form 5472, the pro forma Form 1120 and any required Part V statement from the related-party ledger. The package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), and we fax it to the IRS Ogden PIN Unit at 855-887-7737 with a timestamped receipt.
 
-Standard service is **{{price.standard}}** and ready in **5-7 business days**. Express service is **{{price.express}}** and ready for you to check and sign in **under 3 days**. Each additional past tax year is **+{{price.additionalYear}}**, and fax delivery is included. EIN service is **{{price.ein}}** at [/ein](/ein).
+Standard service is **{{price.standard}}** and ready in **5-7 business days**. Express service is **{{price.express}}** and ready for you to check and sign in under 3 days, 7 days a week. Each additional past tax year is **+{{price.additionalYear}}**, and fax delivery is included. EIN service is **{{price.ein}}** at [/ein](/ein).
 
 We are not a CPA firm and do not give tax advice. We prepare and submit the information return; section 871(d), Form 1040-NR, service-income, withholding, lodging-tax and home-country decisions belong with the appropriate adviser.
 

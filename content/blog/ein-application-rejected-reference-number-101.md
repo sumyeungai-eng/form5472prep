@@ -2,7 +2,7 @@
 title: "EIN Application Rejected: Reference Number 101"
 description: "Reference 101 stops an online EIN application for IRS review. Diagnose the name or responsible-party issue and submit Form SS-4 correctly."
 date: 2026-08-30
-updated: 2026-08-30
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["ein", "reference-number-101", "form-ss-4", "foreign-owned-llc", "ein-rejection"]
 draft: false
@@ -35,7 +35,7 @@ Start with what the IRS showed or sent, then match the next action to that evide
 |---|---|---|
 | The online assistant showed reference 101 after accepting the LLC details | Existing or similar business-name record | Complete Form SS-4, attach the state-stamped formation record, and submit it by the correct fax or mail route |
 | The online assistant showed reference 101 while using the owner's SSN or ITIN | Responsible-party name and tax-number validation | Compare the name with the owner's IRS record; if correct, call the number on the message or send signed Form SS-4 for review |
-| A foreign owner with no SSN or ITIN reached a stop in the online assistant | The applicant used a channel that requires the responsible party's SSN or ITIN | Stop using the online tool; put “foreign” or “N/A” on line 7b and use the international phone, fax or mail route |
+| A foreign owner with no SSN or ITIN reached a stop in the online assistant | The applicant used a channel that requires the responsible party's SSN or ITIN | Stop using the online tool. If the owner is also ineligible for both numbers, put “foreign” or “N/A” on line 7d. Then fax or mail the form, choosing the destination by the LLC's location |
 | A faxed SS-4 produced a request for formation evidence, or a repeat request failed on the same day | Possible duplicate-name research or the daily responsible-party limit | Send the requested state document once; if the daily limit was reached, wait until another day rather than sending duplicates |
 
 A faxed application does not display online reference 101. A fax case may instead be held for correspondence or supporting documents. Keeping those workflows separate tells you whether to preserve an online screenshot or respond to a written IRS request.
@@ -62,23 +62,23 @@ For the broader preparation set, use the [EIN application checklist for a foreig
 
 The responsible-party branch arises when the identity entered cannot pass the online system's checks. The online assistant requires the responsible party's SSN or ITIN. It also performs a name-and-number match before issuing an EIN.
 
-First, confirm that line 7a identifies the real individual who ultimately owns or controls the LLC and its funds. A registered agent, formation company or mailbox provider is not substituted merely because that person has a US tax number. Read [who is the EIN responsible party](/blog/ein-responsible-party-foreign-owned-llc) before changing the name.
+First, confirm that line 7c identifies the real individual who ultimately owns or controls the LLC and its funds. A registered agent, formation company or mailbox provider is not substituted merely because that person has a US tax number. Read [who is the EIN responsible party](/blog/ein-responsible-party-foreign-owned-llc) before changing the name.
 
 Second, compare the responsible party's name with the IRS record attached to the SSN or ITIN. A nickname, reversed surname, omitted part of a compound surname or number typed incorrectly can prevent validation. Correct the application rather than changing the underlying owner.
 
-Third, identify whether the responsible party has no SSN or ITIN and is ineligible to obtain one. The SS-4 instructions require an entry on line 7b and permit **“foreign” or “N/A”** in that case. That permission belongs to Form SS-4; it does not make the online assistant available without a personal US tax number.
+Third, identify whether the responsible party has no SSN or ITIN and is ineligible to obtain one. The SS-4 instructions require an entry on line 7d and permit **“foreign” or “N/A”** in that case. That permission belongs to Form SS-4; it does not make the online assistant available without a personal US tax number.
 
 ## Why should a foreign applicant usually leave the online assistant?
 
-A foreign applicant whose principal place of business is outside the United States should normally use the international routes from the beginning. The [IRS online EIN page](https://www.irs.gov/businesses/small-businesses-self-employed/apply-for-an-employer-identification-number-ein-online) says the online tool requires a US principal place of business and the responsible party's SSN or ITIN.
+A foreign applicant whose principal place of business is outside the United States should skip the online tool from the beginning. The [IRS online EIN page](https://www.irs.gov/businesses/small-businesses-self-employed/apply-for-an-employer-identification-number-ein-online) says the online tool requires a US principal place of business and the responsible party's SSN or ITIN.
 
-A US state formation does not by itself move the real principal place of business into the United States. If the owner runs the company from abroad, using a registered-agent address to force the online route can create inconsistent facts. The correct international choices are:
+A US state formation does not by itself move the real principal place of business into the United States. If the owner runs the company from abroad, using a registered-agent address to force the online route can create inconsistent facts. The other choices are:
 
-- call **+1-267-941-1099**, Monday to Friday, 6 a.m. to 11 p.m. Eastern time;
-- fax Form SS-4 to **855-215-1627** from within the United States or **304-707-9471** from outside; or
-- mail it to Internal Revenue Service, Attn: EIN International Operation, Cincinnati, OH 45999.
+- call **+1-267-941-1099**, Monday to Friday, 6 a.m. to 11 p.m. Eastern time, only if the entity was created outside the United States and its territories;
+- fax Form SS-4 to **855-641-6935** if the LLC has a legal residence, principal place of business, or principal office or agency in a US state or DC, or otherwise to **855-215-1627** from within the United States or **304-707-9471** from outside; or
+- mail it to Internal Revenue Service, Cincinnati, OH 45999, marked Attn: EIN Operation if the LLC meets that location test, or Attn: EIN International Operation if it does not.
 
-Those details come from the current SS-4 instructions. This article deliberately gives no fax-processing estimate: a reference-code case may require manual research, so a standard timing figure would not describe the actual review.
+Those details come from the current SS-4 instructions. The [IRS EIN page](https://www.irs.gov/businesses/employer-identification-number) lists the phone line for anyone whose principal place of business is abroad, but the December 2026 SS-4 instructions limit it to entities created outside the United States, and the [IRS manual](https://www.irs.gov/irm/part21/irm_21-007-013r) tells phone staff to point callers for U.S.-formed entities to the other routes. Fax is the dependable route for a US-formed LLC. This article deliberately gives no fax-processing estimate: a reference-code case may require manual research, so a standard timing figure would not describe the actual review.
 
 ## How do you fix reference number 101 with Form SS-4?
 
@@ -86,11 +86,11 @@ Use a controlled resubmission that gives the IRS enough information to distingui
 
 1. **Save the evidence.** Keep a screenshot of the stop message, the reference number and the date. The IRS manual says information entered online is not saved for an employee to retrieve later.
 2. **Confirm that no EIN was assigned.** Search the LLC's records and ask the responsible party before applying again. A business entity should not collect duplicate EINs.
-3. **Prepare a fresh Form SS-4.** Match line 1 to the state record, identify the true responsible party on line 7a, and use the correct line 7b entry.
+3. **Prepare a fresh Form SS-4.** Match line 1 to the state record, identify the true responsible party on line 7c, and use the correct line 7d entry.
 4. **Describe the disregarded entity correctly.** For a foreign-owned US single-member LLC seeking an EIN for Form 5472, line 9a uses “Other” with “Foreign-owned U.S. disregarded entity-Form 5472.”
 5. **Attach formation evidence.** Include a legible state-stamped certificate or filing receipt when a possible same-name record is involved.
 6. **Sign the application.** An unsigned SS-4 cannot give a designee valid authority and may delay the request.
-7. **Use one international route.** Fax or mail once, or call the international line with the completed form available. Do not send simultaneous duplicate applications.
+7. **Use one route.** Fax or mail the form once. Do not send simultaneous duplicate applications.
 8. **Retain the exact package.** Keep the signed form, attachment and transmission evidence so any follow-up starts from the same facts.
 
 For a field-by-field review, see [how to fill out Form SS-4 for a foreign-owned LLC](/blog/how-to-fill-out-form-ss-4-foreign-owned-llc). That guide explains the high-risk lines without repeating the no-SSN basics here.
@@ -131,7 +131,7 @@ Do not repeat it on the same day. The IRS limits issuance to one EIN per respons
 
 ### Can a foreign owner with no SSN use the online assistant?
 
-No. The online route requires the responsible party's SSN or ITIN and a US principal place of business. Use Form SS-4 by international phone, fax or mail.
+Only if the responsible party has an ITIN and the LLC also has a US principal place of business. Without an SSN or ITIN, the online route is closed. Send Form SS-4 by fax or mail instead.
 
 ### What should I attach to Form SS-4 after reference 101?
 

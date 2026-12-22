@@ -2,7 +2,7 @@
 title: "Form 5472 for Mexico Residents With a US LLC"
 description: "Mexico residents with US LLCs usually file Form 5472 using an RFC as the FTIN. See treaty, transaction, conversion and deadline rules."
 date: 2026-08-19
-updated: 2026-09-29
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "mexico", "foreign-owned-llc", "rfc", "ftin"]
 draft: false
@@ -26,11 +26,11 @@ Apply the test in order:
 
 The return consists of Form 5472 attached to a pro forma Form 1120. It is an information package, not a calculation of Mexican or US income tax.
 
-The [IRS Instructions for Form 5472](https://www.irs.gov/instructions/i5472) put the failure-to-file penalty at **$25,000 per form, per year** under IRC §6038A(d). A substantially incomplete form is treated as unfiled. After an IRS notice, an additional $25,000 applies for every 30-day period, or fraction, continuing after the 90-day response period (IRC §6038A(d)(2)).
+The [IRS Instructions for Form 5472](https://www.irs.gov/instructions/i5472) put the failure-to-file penalty at **$25,000 per form, per year** under IRC §6038A(d). A substantially incomplete form is treated as unfiled. If the failure continues more than 90 days after IRS notification, an additional $25,000 applies per affected related party for each further 30-day period, or part of one (IRC §6038A(d)(2)).
 
 ## Which transactions belong on the form?
 
-Report value moving between the LLC and a foreign related party; do not turn the form into a copy of the LLC's profit-and-loss statement.
+Report value moving between the LLC and a related party; do not turn the form into a copy of the LLC's profit-and-loss statement.
 
 | LLC event | Form 5472 result | Usual reporting path |
 |---|---|---|
@@ -100,13 +100,13 @@ The foreign-owned US disregarded entity must fax or mail the package to the dedi
 
 1. **Collect the complete ledger.** Gather US and Mexican bank records, card statements, processor exports, contracts, and owner-paid receipts.
 2. **Identify every related party.** Separate the owner and controlled businesses from unrelated customers, suppliers, banks, and platforms.
-3. **Prepare the pro forma Form 1120.** Complete the limited identifying items, sign the return, and write **"Foreign-owned U.S. DE"** across the top.
+3. **Prepare the pro forma Form 1120.** Complete the limited identifying items, sign and date the return, and write **"Foreign-owned U.S. DE"** across the top.
 4. **Prepare one Form 5472 for each transacting related party.** Enter the correct RFC and the line 4b(2) reference ID whenever line 4b(1) has no US TIN.
-5. **Attach Part V and currency schedules.** State dates, descriptions, directions, MXN amounts, exchange-rate bases, and USD results without netting opposite flows.
+5. **Attach the currency schedule, and a Part V statement where required.** State dates, descriptions, directions, MXN amounts, exchange-rate bases, and USD results without netting opposite flows.
 6. **Fax at 300 DPI or higher to 855-887-7737, or mail the package.** The address is Internal Revenue Service, 1973 Rulon White Blvd, M/S 6112, Attn: PIN Unit, Ogden, UT 84201.
 7. **Preserve proof.** Keep the exact signed package, supporting records, and timestamped fax receipt or mailing evidence.
 
-The 2025 package for a calendar-year LLC was due **15 April 2026**. A Form 7004 faxed or mailed to the same PIN Unit by the regular due date extended Form 5472 to **15 October 2026**. See our [deadline guide](/blog/form-5472-deadline-2026) for the extension sequence.
+The 2026 package for a calendar-year LLC is generally due **15 April 2027**. A Form 7004 faxed or mailed to the same PIN Unit by the regular due date extends Form 5472 to **15 October 2027**. See our [deadline guide](/blog/form-5472-deadline-2026) for the extension sequence.
 
 US-formed LLCs have been exempt from FinCEN BOI reporting since the interim final rule effective 26 March 2025, and FinCEN's final rule, effective 14 August 2026, made that exemption permanent. The BOI exemption does not cancel Form 5472 or replace state, federal income-tax, real-estate, sales-tax, or Mexican obligations.
 
@@ -114,13 +114,15 @@ US-formed LLCs have been exempt from FinCEN BOI reporting since the interim fina
 
 Prepare the missing return promptly and consider whether the facts support a reasonable-cause statement under Treasury Regulation §1.6038A-4(b). Relief is decided on the evidence and is not automatic. A useful statement gives a truthful timeline, identifies the cause, documents corrective steps, and explains safeguards against recurrence.
 
-Each missing form and year has its own $25,000 exposure. If the IRS has issued a notice, the continuation-penalty timetable makes delay more dangerous. Our [late Form 5472 guide](/blog/form-5472-filed-late-never-filed) sets out the catch-up workflow, but penalty and income-tax questions should go to a qualified adviser.
+Each missing form and year has its own $25,000 exposure. If the IRS has issued a notice, the continuation-penalty timetable makes delay more dangerous. Our [late Form 5472 guide](/blog/form-5472-filed-late-never-filed) sets out the catch-up workflow, but income-tax questions should go to a qualified adviser. The IRS delinquent-return procedures are for owners who are not under a civil examination or criminal investigation and have not been contacted about the missing returns. Penalties can still be assessed before the IRS considers your statement.
+
+We prepare preventative filings for tax years that are not themselves covered by an IRS penalty notice. For notice responses, appeals or penalty negotiations, consult an enrolled agent, CPA or attorney. If an error in our own preparation causes a penalty, we handle the IRS response at no charge.
 
 ## How can Form5472 Prep handle the Mexico filing?
 
 Form5472 Prep prepares Form 5472, the pro forma Form 1120, and the Part V supporting statement. The package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), and we fax it to the IRS Ogden PIN Unit with a timestamped confirmation receipt returned to you.
 
-Standard filing is **{{price.standard}}** and is ready in **5-7 business days**. Express filing is **{{price.express}}** and is ready for you to check and sign in **under 3 days**. Each additional past tax year is **+{{price.additionalYear}}**. IRS fax delivery is included.
+Standard filing is **{{price.standard}}** and is ready in **5-7 business days**. Express filing is **{{price.express}}** and is ready for you to check and sign in **under 3 days**, 7 days a week. Each additional past tax year is **+{{price.additionalYear}}**. IRS fax delivery is included.
 
 We are not a CPA firm and do not give tax advice. We prepare and submit the US information return; US-Mexico treaty positions, federal or state tax, real-estate filings, and Mexican classification require the appropriate adviser.
 

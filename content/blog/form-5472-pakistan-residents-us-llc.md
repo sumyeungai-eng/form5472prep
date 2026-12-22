@@ -2,7 +2,7 @@
 title: "Form 5472 for Pakistan Residents With a US LLC"
 description: "Pakistan owners of US LLCs usually file Form 5472 using a CNIC or NTN. Learn how platform payouts, treaty status and PKR conversion work."
 date: 2026-08-19
-updated: 2026-09-29
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "pakistan", "foreign-owned-llc", "freelancers", "ftin"]
 draft: false
@@ -22,11 +22,11 @@ Use this quick test:
 
 1. **Check the entity.** A US single-member LLC is normally disregarded unless it made a tax election. A multi-member LLC usually follows partnership filing rules instead.
 2. **Check the owner.** A Pakistan resident who is not a US citizen, green-card holder, or US tax resident is generally a foreign person for Form 5472.
-3. **Check the ledger.** Look for owner funding, withdrawals, loans, owner-paid bills, service payments, property transfers, and dealings with another related foreign person.
+3. **Check the ledger.** Look for owner funding, withdrawals, loans, owner-paid bills, service payments, property transfers, and dealings with any other related party, foreign or US.
 
 An LLC can have a reportable transaction before earning its first fee. Cash deposited to activate a bank account or pay a formation expense is normally an owner contribution, so "no sales" does not resolve the filing question.
 
-The [IRS Instructions for Form 5472](https://www.irs.gov/instructions/i5472) state that missing Form 5472 carries a **$25,000 penalty per form, per year** under IRC §6038A(d). A substantially incomplete form counts as a failure to file. If a failure continues after an IRS notice, another $25,000 applies for every 30-day period, or fraction, after the 90-day response period (IRC §6038A(d)(2)).
+The [IRS Instructions for Form 5472](https://www.irs.gov/instructions/i5472) state that missing Form 5472 carries a **$25,000 penalty per form, per year** under IRC §6038A(d). A substantially incomplete form counts as a failure to file. If a failure continues more than 90 days after IRS notification, another $25,000 applies per affected related party for each 30-day period, or part of one, after that (IRC §6038A(d)(2)).
 
 ## Which freelancer and agency transactions are reportable?
 
@@ -34,7 +34,7 @@ The account owners and transaction counterparties determine the answer, not the 
 
 | Ledger event | Form 5472 treatment | Reason |
 |---|---|---|
-| [Upwork client](/blog/form-5472-freelancers-upwork-fiverr-us-llc) pays the LLC for genuine work | Not an owner transaction | The client is an unrelated customer |
+| [Upwork client](/blog/form-5472-freelancers-upwork-fiverr-us-llc) pays the LLC for genuine work | Not a related-party transaction | The client is an unrelated customer |
 | Fiverr sends LLC earnings to an LLC-owned account | Not an owner transaction | Funds remain the LLC's business receipts |
 | LLC-owned Wise account sends money to the owner's Pakistan account | Reportable distribution | Value moved from LLC to owner |
 | LLC sends money to the owner's personal Payoneer account | Reportable distribution | The receiving account belongs to the owner |
@@ -54,7 +54,7 @@ Pakistan's [Federal Board of Revenue registration guidance](https://www.fbr.gov.
 |---|---|---|
 | 4b(1) | Existing SSN or ITIN for an individual, if any | Leave blank when the owner has no US identifying number |
 | 4b(2) | LLC-assigned reference ID | Required whenever 4b(1) is blank; use the same ID each year |
-| 4b(3) | Individual's CNIC/NTN or entity's NTN | If no FTIN exists, enter "None" or "N/A"; never leave it blank |
+| 4b(3) | Individual's CNIC/NTN or entity's NTN | If the owner has neither, use another country's tax number; enter "None" or "N/A" only if no country has issued one |
 | 4a | Owner's name and actual Pakistan address | Do not replace it with the US registered-agent address |
 
 The reference ID is required even when line 4b(3) contains a valid CNIC. It is a separate alphanumeric identifier created by the reporting LLC to track the same foreign owner from year to year. An ITIN is not required solely to file Form 5472.
@@ -100,27 +100,27 @@ Prepare a paper or fax package for the dedicated IRS Ogden PIN Unit because a fo
 
 1. **Export all account activity.** Include US bank, Wise, Payoneer, and marketplace records, plus expenses paid from personal Pakistan accounts.
 2. **Classify the counterparties.** Separate unrelated clients and suppliers from the owner, the owner's company, and other related persons.
-3. **Complete the pro forma Form 1120.** Use the limited entity information required by the instructions, sign it, and write **"Foreign-owned U.S. DE"** across the top.
-4. **Complete Form 5472 for each related party.** Enter the correct CNIC/NTN and the mandatory line 4b(2) reference ID when the owner lacks a US TIN on line 4b(1).
-5. **Attach Part V and currency schedules.** Show each contribution, distribution, or other transaction with its direction, date, PKR amount, rate basis, and USD result.
+3. **Complete the pro forma Form 1120.** Use the limited entity information required by the instructions, sign and date it, and write **"Foreign-owned U.S. DE"** across the top.
+4. **Complete a Form 5472 for each related party the LLC had a reportable transaction with.** Enter the correct CNIC/NTN and the mandatory line 4b(2) reference ID when the owner lacks a US TIN on line 4b(1). Complete Part III even when the related party is the owner, use Part IV for the listed monetary transactions with foreign related parties, and answer the Part VII questions. Leave out Parts IV and VI for a US related party.
+5. **Attach the statements that apply.** Check Part V and attach a statement for contributions, distributions, and other items not already in Part IV. Attach a schedule of the exchange rates used, and keep each transaction's direction, date, PKR amount, and USD result.
 6. **Fax at 300 DPI or higher to 855-887-7737, or mail it.** The address is Internal Revenue Service, 1973 Rulon White Blvd, M/S 6112, Attn: PIN Unit, Ogden, UT 84201.
 7. **Retain evidence.** Keep the signed filing, supporting records, and timestamped fax receipt or mailing proof together.
 
-For a calendar-year LLC, the 2025 filing was due **15 April 2026**. Form 7004, faxed or mailed to the same PIN Unit by the regular due date, extended it to **15 October 2026**. See the [deadline guide](/blog/form-5472-deadline-2026) for the full timing rules.
+For a calendar-year LLC, the 2026 filing is generally due **15 April 2027**. Form 7004, faxed or mailed to the same PIN Unit by the regular due date, extends it to **15 October 2027**. See the [deadline guide](/blog/form-5472-deadline-2026) for the full timing rules.
 
 US-formed LLCs have been exempt from FinCEN BOI reporting since the interim final rule effective 26 March 2025, and FinCEN's final rule, effective 14 August 2026, made that exemption permanent. The BOI change does not affect Form 5472, state compliance, or any US or Pakistan income-tax return.
 
 ## What should a Pakistan owner do if a year was missed?
 
-Prepare every missing year's package promptly, reconcile the underlying records, and consider whether the facts support a reasonable-cause statement under Treasury Regulation §1.6038A-4(b). Relief is not automatic, and a generic claim that the owner did not know the rule is not a substitute for a factual explanation and evidence.
+Prepare every missing year's package promptly. The IRS delinquent-return procedures are open only if the IRS has not contacted you about those returns and you are not under examination or criminal investigation. Reconcile the underlying records, and consider whether the facts support a reasonable-cause statement under Treasury Regulation §1.6038A-4(b). Relief is not automatic, the IRS may assess a penalty before it considers the statement, and a generic claim that the owner did not know the rule is not a substitute for a factual explanation and evidence.
 
 The $25,000 exposure applies per missing form and year. An IRS notice also starts the path toward continuation penalties after the 90-day period, so a notice should not sit unanswered. Follow the sequence in our [late-filing guide](/blog/form-5472-filed-late-never-filed) and seek professional advice where penalties or tax exposure are involved.
 
 ## How can Form5472 Prep handle the Pakistan filing?
 
-Form5472 Prep prepares Form 5472, the pro forma Form 1120, and the Part V statement. The package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), and we fax it to the IRS Ogden PIN Unit with a timestamped confirmation receipt returned to you.
+Form5472 Prep prepares Form 5472, the pro forma Form 1120, and any required Part V statement. The package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), and we fax it to the IRS Ogden PIN Unit with a timestamped confirmation receipt returned to you.
 
-Standard filing is **{{price.standard}}** and is ready in **5-7 business days**. Express filing is **{{price.express}}** and is ready for you to check and sign in **under 3 days**. Each additional past tax year is **+{{price.additionalYear}}**. IRS fax delivery is included.
+Standard filing is **{{price.standard}}** and is ready in **5-7 business days**. Express filing is **{{price.express}}** and is ready for you to check and sign in **under 3 days**, 7 days a week. Each additional past tax year is **+{{price.additionalYear}}**. IRS fax delivery is included.
 
 We are not a CPA firm and do not give tax advice. We prepare and submit the US information return; treaty eligibility, US income tax, state obligations, and Pakistan tax treatment require the appropriate adviser.
 
@@ -132,7 +132,7 @@ Usually, if the LLC is foreign-owned and money moved between it and the owner. F
 
 ### What FTIN should a Pakistan individual enter?
 
-Enter the CNIC used as the individual's NTN or FBR registration number on Part II line 4b(3). If no FTIN exists, write "None" or "N/A" instead of leaving the field blank.
+Enter the CNIC used as the individual's NTN or FBR registration number on Part II line 4b(3). If you have no Pakistani number, enter the tax number another country has issued you. Write "None" or "N/A" only if you have no tax number from any country.
 
 ### Is line 4b(2) required when I enter my CNIC?
 

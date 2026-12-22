@@ -4,7 +4,7 @@ seoTitle: "Single-Member LLC Taking On a Partner"
 description: "A second member generally ends the disregarded-entity treatment behind Form 5472 and moves the LLC toward a partnership return. What to check first."
 date: 2026-10-07
 publishAt: "2026-10-07T09:00:00+01:00"
-updated: 2026-11-04
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "multi-member-llc", "entity-classification", "taking-on-a-partner", "foreign-owned-llc"]
 draft: false
@@ -45,7 +45,7 @@ Classification, the return, the signature, the reportable-transaction list and t
 | Federal classification | Disregarded entity, separate from its owner only for § 6038A reporting | Partnership by default; corporation instead if a valid Form 8832 election is in force |
 | What gets filed | Pro forma Form 1120 with "Foreign-owned U.S. DE" across the top, Form 5472 attached, faxed or mailed — the instructions state a foreign-owned US DE "cannot file Form 5472 electronically" | A partnership information return. On [Form 1065](https://www.irs.gov/forms-pubs/about-form-1065), "partnerships file an information return to report their income, gains, losses, deductions, credits, etc." and pass profits or losses through to the partners |
 | Who signs | The owner, or a person authorised to sign for the LLC, signs the pro forma Form 1120 package. The Form 5472 instructions set out no separate signature rule for a DE — treat anything beyond that as unverified | The Form 1065 instructions head the signature block "Any Partner or LLC Member" |
-| Which transactions are reportable | Owner contributions, distributions, loans either way, owner-paid company costs and owner-LLC service payments. Customer and platform revenue is **not** reportable | Partner-level items go on partner schedules. Form 5472 reporting generally stops with the DE status, subject to the corporate-election exception |
+| Which transactions are reportable | Owner contributions, distributions, loans either way, owner-paid company costs and owner-LLC service payments. Revenue from unrelated customers and platforms is generally **not** reportable | Partner-level items go on partner schedules. Form 5472 reporting generally stops with the DE status, subject to the corporate-election exception |
 | What the EIN does | Stays the LLC's filing account for the DE package | Needs review, not an assumption. The [IRS Instructions for Form SS-4](https://www.irs.gov/instructions/iss4) state that "if the disregarded entity is requesting an EIN because it has acquired one or more additional owners and its classification has changed to partnership under the default rules of Regulations section 301.7701-3(f), check the Partnership box for line 9a." Whether that describes your facts is an adviser question |
 
 Use that table as a handover sheet: one column is the regime you are leaving, the other is what your new adviser picks up.
@@ -54,7 +54,7 @@ Use that table as a handover sheet: one column is the regime you are leaving, th
 
 Potentially yes, and it is the most expensive thing to get wrong here. A classification change going forward does not unwind a reporting obligation that already attached.
 
-Every earlier tax year in which the LLC was a foreign-owned US DE with reportable transactions sits on its own. The Form 5472 instructions state that "a penalty of $25,000 will be assessed on any reporting corporation that fails to file Form 5472 when due and in the manner prescribed," and a substantially incomplete form counts as a failure to file — per form, per year. A partner joining in 2026 does nothing about 2024 or 2025.
+Every earlier tax year in which the LLC was a foreign-owned US DE with reportable transactions sits on its own. The Form 5472 instructions state that "a penalty of $25,000 will be assessed on any reporting corporation that fails to file Form 5472 when due and in the manner prescribed," and a substantially incomplete form counts as a failure to file — per form, per year. A partner joining in 2027 does nothing about 2025 or 2026.
 
 The change year itself is the harder question, and the one we will not answer. Whether a reporting period exists before the conversion, where its boundaries fall, and what must be filed for it depend on the admission's legal and tax-effective dates and on facts in your documents. Put that to a qualified tax adviser, in writing, before anyone files anything.
 
@@ -84,7 +84,7 @@ Gather the evidence while it is still a live transaction rather than a memory. W
 1. **Pin the dates.** The signed admission document, the state amendment date, and the tax-effective date the parties intend, in one place.
 2. **Print ownership before and after.** Members, percentages, and the capital the incoming member contributed.
 3. **Close out the DE year's owner movements.** Every contribution, distribution, loan either way, owner-paid company cost and owner-LLC service payment, with the bank line evidencing each.
-4. **Separate revenue from owner movement.** Customer and platform receipts are not reportable; the owner's withdrawal of that money is.
+4. **Separate revenue from owner movement.** Receipts from unrelated customers and platforms are generally not reportable; the owner's withdrawal of that money is.
 5. **Pull the election history.** Confirm in writing whether Form 8832 or Form 2553 was ever filed — formation packages sometimes include one.
 6. **Check the SS-4 record.** What entity type was declared when the EIN was issued, and does it still match?
 7. **Fix an owner for each track.** Name who holds the pre-change filings and who holds the partnership return.
@@ -95,7 +95,7 @@ Steps 3 and 4 decay fastest: bank portals age out, dashboards close, and a co-fo
 
 We prepare the one piece belonging to the period you are leaving: the Form 5472 package for a foreign-owned US single-member disregarded entity.
 
-That means Form 5472, the pro forma Form 1120 marked "Foreign-owned U.S. DE", and the Part V supporting statement, reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN) and faxed to the IRS Ogden PIN Unit with a timestamped receipt — which is evidence of transmission, not IRS acceptance. Standard is **{{price.standard}}** in 5–7 business days, Express **{{price.express}}** ready to sign in under 3 days, each additional past tax year **+{{price.additionalYear}}** — [see current pricing](/pricing).
+That means Form 5472, the pro forma Form 1120 marked "Foreign-owned U.S. DE", and the Part V supporting statement where required, reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN) and faxed to the IRS Ogden PIN Unit with a timestamped receipt — which is evidence of transmission, not IRS acceptance. Standard is **{{price.standard}}** in 5–7 business days, Express **{{price.express}}** ready for you to check and sign in under 3 days, 7 days a week, each additional past tax year **+{{price.additionalYear}}** — [see current pricing](/pricing).
 
 What we do not do: we are not a CPA firm and we do not give tax advice, we do not prepare partnership returns, and we will not tell you how your change year splits or when your classification change took effect. Those belong to your adviser. If the pre-change years need filing, [start the filing](/start).
 

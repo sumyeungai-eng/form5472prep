@@ -2,7 +2,7 @@
 title: "Form 5472 for Italy Residents With a US LLC"
 description: "Italian owners of US LLCs may need Form 5472 after owner transactions. See the codice fiscale, treaty, deadline, and filing rules."
 date: 2026-08-25
-updated: 2026-12-07
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "italy", "foreign-owned-llc", "codice-fiscale"]
 draft: false
@@ -39,7 +39,7 @@ An Italian individual generally enters the codice fiscale on Part II line 4b(3).
 | 4a | Legal name and actual Italian residential address |
 | 4b(1) | Existing SSN or ITIN, only if the owner has one |
 | 4b(2) | Consistent LLC-assigned reference ID when 4b(1) is blank |
-| 4b(3) | Codice fiscale |
+| 4b(3) | Codice fiscale or other applicable FTIN; "None" or "N/A" only if the owner has no FTIN |
 | 4d | Italy as country of citizenship when factually correct |
 | 4e | Italy when the owner files income tax there as a resident |
 
@@ -67,7 +67,7 @@ Use a transaction-level workpaper rather than an annual net number.
 | USD amount | Calculated and reported gross |
 | Evidence | Bank transfer and capital memo |
 
-The contribution and any later distribution should appear as distinct lines. See the [currency-conversion guide](/blog/form-5472-currency-conversion-exchange-rates) for a consistent exchange-rate method and the [owner-transactions guide](/blog/form-5472-owner-loans-contributions-reimbursements) for classification examples. The [IRS exchange rates for 2025](/irs-yearly-average-exchange-rates) include a euro average you can reference if an annual rate fits your records.
+The contribution and any later distribution should appear as distinct lines. See the [currency-conversion guide](/blog/form-5472-currency-conversion-exchange-rates) for a consistent exchange-rate method and the [owner-transactions guide](/blog/form-5472-owner-loans-contributions-reimbursements) for classification examples. Attach a schedule of the rates used for foreign-currency Part IV transactions. As of 22 December 2026, the latest table of [IRS yearly average rates](/irs-yearly-average-exchange-rates) covers 2025. Do not apply its 2025 euro average to 2026 transactions such as the one above.
 
 ## How is an Italy-owned LLC filing completed?
 
@@ -75,10 +75,10 @@ The contribution and any later distribution should appear as distinct lines. See
 2. **Identify every related party.** List the individual owner and any related Italian entity that transacted with the LLC.
 3. **Reconcile gross movements.** Trace contributions, distributions, loans, repayments, reimbursements, and related-party payments to source records.
 4. **Prepare the US package.** Complete the pro forma Form 1120, one Form 5472 per related party, and the Part V or other required statements.
-5. **File by fax or mail.** A foreign-owned US disregarded entity cannot e-file the package.
+5. **Sign, date and send it.** A foreign-owned US disregarded entity cannot e-file the package. Fax it at 300 DPI or higher to 855-887-7737, or mail it to Internal Revenue Service, 1973 Rulon White Blvd, M/S 6112, Attn: PIN Unit, Ogden, UT 84201.
 6. **Retain the signed copy and transmission evidence.** Keep the final pages, source ledger, exchange-rate support, and delivery record together.
 
-For a calendar-year entity, the package is generally due April 15 following the tax year, or October 15 after a timely Form 7004 extension. [Our deadline guide](/blog/form-5472-deadline-2026) explains the year-to-filing-year calendar.
+For a calendar-year entity, the package is generally due April 15 following the tax year, or October 15 after a timely Form 7004 extension. For tax year 2026 that means April 15, 2027 or October 15, 2027. [Our deadline guide](/blog/form-5472-deadline-2026) explains the year-to-filing-year calendar.
 
 ## Frequently asked questions
 

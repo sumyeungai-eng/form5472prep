@@ -2,7 +2,7 @@
 title: "Form 5472 for France Residents With a US LLC"
 description: "French owners of a single-member US LLC may need Form 5472 with a pro forma 1120. Learn which tax ID and owner transactions to report."
 date: 2026-08-19
-updated: 2026-08-19
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "france", "foreign-owned-llc", "ftin"]
 draft: false
@@ -26,7 +26,7 @@ The practical test is:
 
 The owner is a related party. A first-year formation payment, the owner's initial bank deposit, a loan from the owner, a withdrawal to the owner, or a reimbursement for a personal-card expense can create a filing obligation even when the LLC had no customer revenue.
 
-For a calendar-year LLC, the 2025 Form 5472 package was generally due 15 April 2026, or 15 October 2026 if a timely Form 7004 extension was filed, under the [IRS Form 5472 instructions](https://www.irs.gov/instructions/i5472). The extension request is also faxed or mailed to the dedicated Ogden address for foreign-owned US disregarded entities under the IRS instructions.
+For a calendar-year LLC, the 2026 Form 5472 package is generally due 15 April 2027, or 15 October 2027 if a timely Form 7004 extension is filed, under the [IRS Form 5472 instructions](https://www.irs.gov/instructions/i5472). The extension request is also faxed or mailed to the dedicated Ogden address for foreign-owned US disregarded entities under the IRS instructions.
 
 ## Which French number is the FTIN?
 
@@ -39,7 +39,7 @@ French sources and advisers may also refer to the numéro fiscal as the SPI (sim
 | LLC EIN | The US reporting entity's EIN |
 | Individual owner FTIN | Numéro fiscal, when issued |
 | Entity owner FTIN | The entity's relevant French tax identifier |
-| Owner US identifying number | SSN, ITIN or EIN only if the owner already has one |
+| Owner US identifying number | SSN or ITIN for an individual, EIN for an entity, only if the owner already has one |
 | Reference ID number | A consistent filer-created ID where the IRS instructions require one |
 
 Do not enter the US LLC's EIN as the owner's foreign number. The return distinguishes the US reporting entity from the foreign owner. If the owner has no FTIN, use "None" or "N/A" only where the IRS instructions permit it and keep the reference ID consistent from year to year.
@@ -62,11 +62,11 @@ Form5472 Prep is not a CPA firm and does not give tax advice. Use a French profe
 
 ## Which French-owner transactions are reportable?
 
-French owners should build a two-way owner ledger. Form 5472 does not ask only for profit. Form 5472 asks for related-party transaction information involving the reporting corporation, and a foreign-owned US disregarded entity must include Part V transactions.
+French owners should build a two-way owner ledger. Form 5472 does not ask only for profit. Form 5472 asks for related-party transaction information involving the reporting corporation, and a foreign-owned US disregarded entity must also report Part V transactions that are not already in Part IV.
 
 | Direction | Examples to review | Common classification issue |
 |---|---|---|
-| Owner to LLC | Formation funding, capital, owner loans, costs paid personally | Contribution, loan or other Part V transaction |
+| Owner to LLC | Formation funding, capital, owner loans, costs paid personally | Contribution (Part V statement) or loan (Part IV balance) |
 | LLC to owner | Draws, distributions, reimbursements, personal bills paid by the LLC | Distribution, repayment or other related-party payment |
 | Related services | Owner management work, development work, IP licensing | Services or nonmonetary transaction review |
 | Related property | Equipment, software rights, receivables, debt forgiveness | Fair-value and description support |
@@ -78,7 +78,7 @@ For more classifications, see the [reportable transactions examples](/blog/form-
 
 ## How are euro amounts converted for the US return?
 
-Euro amounts should be converted into a US-dollar workpaper that ties each reported amount to the original bank or card record. The IRS instructions ask for total related-party transaction values in US dollars, so a French owner should keep the EUR amount, transaction date, rate source, USD amount and transaction label together.
+Euro amounts should be converted into a US-dollar workpaper that ties each reported amount to the original bank or card record. The IRS instructions ask for total related-party transaction values in US dollars, with a schedule of the rates used for foreign-currency Part IV transactions, so a French owner should keep the EUR amount, transaction date, rate source, USD amount and transaction label together.
 
 Worked example:
 
@@ -100,9 +100,9 @@ Use this procedure:
 1. Confirm the LLC's owner, federal classification and tax year.
 2. Collect the LLC EIN and the French owner's numéro fiscal or other applicable identifier.
 3. Reconcile all owner and related-party transactions.
-4. Convert non-USD amounts and save the calculation schedule.
+4. Convert EUR and other non-USD amounts to US dollars. For foreign-currency Part IV transactions, attach a schedule showing the exchange rates used and keep the supporting records.
 5. Prepare the pro forma Form 1120 with the limited required entity information.
-6. Prepare Form 5472 and a Part V statement describing contributions, distributions and other transactions.
+6. Prepare Form 5472. If contributions, distributions or other transactions with a foreign related party are not already in Part IV, check Part V and attach a statement describing them.
 7. Fax the signed package at 300 DPI or higher to 855-887-7737, or mail it to the dedicated IRS Ogden PIN Unit address in [the instructions](https://www.irs.gov/instructions/i5472).
 8. Keep the signed package, underlying ledger and timestamped proof of transmission.
 
@@ -120,7 +120,7 @@ That does not mean this US guide can tell you the French tax rate, social-charge
 
 **French ecommerce seller, Delaware LLC, stock in a US warehouse.** US inventory creates a US income-tax question that requires advice. Form 5472 is still a separate annual package. Owner loans, repayments, reimbursements and distributions should be reconciled even while the tax position is being reviewed.
 
-**French SaaS founder, New Mexico LLC, no sales in 2025.** The owner paid formation costs and registered-agent fees personally. The LLC had no customer revenue, but the owner-paid costs can still be related-party transactions. The 2025 package was generally due 15 April 2026, or 15 October 2026 with a timely extension.
+**French SaaS founder, New Mexico LLC, no sales in 2026.** The owner paid formation costs and registered-agent fees personally. The LLC had no customer revenue, but the owner-paid costs can still be related-party transactions. The 2026 package is generally due 15 April 2027, or 15 October 2027 with a timely extension.
 
 **French owner shutting down an inactive LLC.** The owner pays final invoices, receives remaining bank cash and dissolves the entity. The closing-year movements should be reviewed before the owner assumes the US filing history is finished.
 
@@ -128,9 +128,9 @@ That does not mean this US guide can tell you the French tax rate, social-charge
 
 Form5472 Prep is the answer when the French owner needs the US information-return package prepared and submitted, while separate French tax advice remains with a French professional. The service prepares Form 5472, the pro forma Form 1120 and the Part V statement, and the package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN).
 
-After signature, Form5472 Prep faxes the package to the IRS Ogden PIN Unit at 855-887-7737 and returns a timestamped receipt. Standard service is **{{price.standard}}** and takes 5-7 business days. Express service is **{{price.express}}** and is ready to check and sign in under 3 days. Each additional past tax year is **+{{price.additionalYear}}**. Fax delivery is included.
+After signature, Form5472 Prep faxes the package to the IRS Ogden PIN Unit at 855-887-7737 and returns a timestamped receipt. Standard service is **{{price.standard}}** and takes 5-7 business days. Express service is **{{price.express}}** and is ready for you to check and sign in under 3 days, 7 days a week. Each additional past tax year is **+{{price.additionalYear}}**. Fax delivery is included.
 
-If the LLC still needs an EIN, the EIN service is **{{price.ein}}** at [/ein](/ein). Form5472 Prep is not a CPA firm and does not give tax advice, but it does handle the filing mechanics that cannot be completed through ordinary consumer tax software.
+If the LLC still needs an EIN, the EIN service is **{{price.ein}}** at [/ein](/ein). Form5472 Prep is not a CPA firm and does not give tax advice, but it does handle the preparation and fax submission of a package that cannot be e-filed.
 
 ## Frequently asked questions
 

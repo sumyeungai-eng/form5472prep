@@ -2,7 +2,7 @@
 title: "California LLC Filing Checklist for Foreign Owners"
 description: "A foreign-owned California LLC may owe the $800 annual tax, file Form 568, and file federal Form 5472 with a pro forma 1120."
 date: 2026-08-19
-updated: 2026-09-05
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "california-llc", "foreign-owned-llc", "form-568"]
 draft: false
@@ -22,7 +22,7 @@ A foreign-owned California LLC must screen for California entity filings, Califo
 |---|---|---|---|
 | California annual LLC tax | California FTB | LLC is organised, registered or doing business in California | The charge is not based on profit |
 | California Form 568 | California FTB | LLC meets California filing requirements | It is a state LLC return, not the IRS Form 5472 package |
-| California LLC fee | California FTB | California-source total income exceeds the published fee bands | The fee is separate from the annual tax |
+| California LLC fee | California FTB | California total income reaches $250,000, the start of the first fee band | The fee is separate from the annual tax |
 | Form 5472 + pro forma 1120 | IRS | Wholly foreign-owned U.S. disregarded entity has a reportable related-party transaction | It can apply even when no U.S. income tax is due |
 
 The FTB says an LLC that is doing business in California or registered with the Secretary of State must pay the $800 annual tax, estimate and pay any LLC fee, and file Form 568 by the applicable original return due date ([California FTB LLC page](https://www.ftb.ca.gov/file/business/types/limited-liability-company/index.html)). The IRS rule is different: the Form 5472 instructions say a reporting corporation, including a foreign-owned U.S. disregarded entity, generally files when it had a reportable transaction with a related party ([IRS Form 5472 instructions](https://www.irs.gov/instructions/i5472)).
@@ -31,7 +31,7 @@ The practical result is simple: build one California checklist and one federal c
 
 ## How much are the California annual tax and LLC fee?
 
-The California annual LLC tax is $800, and the California LLC fee starts only when California total income passes the FTB's fee threshold. The annual tax and the LLC fee are two different charges.
+The California annual LLC tax is $800, and the California LLC fee starts only when California total income reaches $250,000. The annual tax and the LLC fee are two different charges.
 
 For current LLC fee bands, the FTB lists the following California income ranges and fee amounts on its LLC page ([California FTB LLC page](https://www.ftb.ca.gov/file/business/types/limited-liability-company/index.html)):
 
@@ -44,7 +44,7 @@ For current LLC fee bands, the FTB lists the following California income ranges 
 
 The $800 annual tax is generally due by the 15th day of the fourth month after the beginning of the taxable year, and the estimated LLC fee is generally due by the 15th day of the sixth month of the current taxable year ([California FTB LLC page](https://www.ftb.ca.gov/file/business/types/limited-liability-company/index.html)). For a calendar-year LLC, those dates usually fall around April 15 and June 15, subject to weekends, holidays and short-year facts.
 
-The first-year $800 exemption is not a general 2026 rule. The FTB page says the temporary first-year annual-tax exception applied to tax years beginning on or after 1 January 2021 and before 1 January 2024 ([California FTB LLC page](https://www.ftb.ca.gov/file/business/types/limited-liability-company/index.html)). A foreign owner forming a California LLC in 2026 should not rely on that old exemption.
+The general first-year $800 exemption has expired. The FTB page says that temporary exception applied to tax years beginning on or after 1 January 2021 and before 1 January 2024 ([California FTB LLC page](https://www.ftb.ca.gov/file/business/types/limited-liability-company/index.html)). A foreign owner forming a California LLC in 2027 should not rely on it. The FTB still lists separate exceptions, including one for an LLC that qualifies for short-form cancellation within its first year.
 
 ## When does California Form 568 apply?
 
@@ -71,7 +71,7 @@ California owners should review these transactions carefully:
 5. LLC paid owner compensation, rent, services or personal expenses.
 6. LLC was formed, acquired, disposed of or dissolved during the year.
 
-The 2025 tax year federal package for a calendar-year foreign-owned U.S. DE was generally due 15 April 2026, or 15 October 2026 with a timely Form 7004. Both dates have passed. For tax year 2026, the calendar-year package is generally due 15 April 2027, or 15 October 2027 with a timely Form 7004. The IRS Form 5472 instructions tie the due date to the attached Form 1120 due date and explain that Form 7004 must be filed by the regular due date for the extension ([IRS Form 5472 instructions](https://www.irs.gov/instructions/i5472)).
+For tax year 2026, the federal package for a calendar-year foreign-owned U.S. DE is generally due 15 April 2027, or 15 October 2027 with a timely Form 7004. The tax year 2025 package was generally due 15 April 2026, or 15 October 2026 with a timely Form 7004, and both dates have passed. The IRS Form 5472 instructions tie the due date to the attached Form 1120 due date and explain that Form 7004 must be filed by the regular due date for the extension ([IRS Form 5472 instructions](https://www.irs.gov/instructions/i5472)).
 
 ## How should a California foreign owner build the filing calendar?
 
@@ -82,7 +82,7 @@ A California foreign owner should build a calendar with separate state and feder
 3. **March:** classify California total income and decide whether an LLC fee estimate is possible.
 4. **By the federal due date:** file Form 5472 with the pro forma Form 1120, or timely file Form 7004.
 5. **By the California annual-tax due date:** pay the $800 annual tax when the FTB rule applies.
-6. **By the California estimated-fee due date:** pay any estimated LLC fee when California total income is above the threshold.
+6. **By the California estimated-fee due date:** pay any estimated LLC fee when California total income reaches $250,000.
 7. **By the Form 568 due date:** file California Form 568 and reconcile payments.
 8. **Before closing:** file final federal and California returns and complete Secretary of State cancellation steps.
 
@@ -92,7 +92,7 @@ The order matters. If the owner ledger is wrong in January, the Form 5472 packag
 
 A California foreign owner should keep a state folder, a federal folder and one transaction ledger that explains every owner movement in U.S. dollars. The ledger is the bridge between the two compliance systems.
 
-The state folder should include formation or registration documents, FTB notices, annual-tax confirmations, fee workpapers, Form 568 copies, and cancellation records. The federal folder should include the EIN confirmation, ownership evidence, signed Form 5472 package, pro forma Form 1120, Part V statement and timestamped fax receipt.
+The state folder should include formation or registration documents, FTB notices, annual-tax confirmations, fee workpapers, Form 568 copies, and cancellation records. The federal folder should include the EIN confirmation, ownership evidence, signed Form 5472 package, pro forma Form 1120, any Part V statement and timestamped fax receipt.
 
 The transaction ledger should separate:
 
@@ -120,9 +120,9 @@ California scenarios are easiest to analyse by separating the California tax res
 
 ## How does Form5472 Prep fit as the answer?
 
-Form5472 Prep handles the federal information-return package, not the California Form 568 or California tax-advice work. For a foreign-owned California LLC, that means we prepare Form 5472, the pro forma Form 1120 and the Part V statement, then have the package reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN).
+Form5472 Prep handles the federal information-return package, not the California Form 568 or California tax-advice work. For a foreign-owned California LLC, that means we prepare Form 5472, the pro forma Form 1120 and any required Part V statement, then have the package reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN).
 
-After signature, we fax the package to the IRS Ogden PIN Unit at 855-887-7737 and return the timestamped receipt. Standard service is {{price.standard}} and takes 5-7 business days. Express service is {{price.express}} and is ready to check and sign in under 3 days. Each additional past tax year is +{{price.additionalYear}}. Fax delivery is included.
+After signature, we fax the package to the IRS Ogden PIN Unit at 855-887-7737 and return the timestamped receipt. Standard service is {{price.standard}} and takes 5-7 business days. Express service is {{price.express}} and is ready for you to check and sign in under 3 days, 7 days a week. Each additional past tax year is +{{price.additionalYear}}. Fax delivery is included.
 
 For current federal filing tiers, [see current pricing](/pricing).
 

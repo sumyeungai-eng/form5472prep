@@ -2,7 +2,7 @@
 title: "Form 5472 for Hong Kong Residents With a US LLC"
 description: "Hong Kong owners of US LLCs usually file Form 5472 using an HKID as the FTIN. See the treaty, transaction, deadline and filing rules."
 date: 2026-08-19
-updated: 2026-09-29
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "hong-kong", "foreign-owned-llc", "ftin"]
 draft: false
@@ -24,11 +24,11 @@ A Hong Kong owner must generally file when all three conditions are present:
 
 The filing package is Form 5472 attached to a pro forma Form 1120. An LLC can meet the third condition before it opens for business: money transferred from a Hong Kong account to fund formation costs or the US bank account is normally a capital contribution.
 
-The [IRS Instructions for Form 5472](https://www.irs.gov/instructions/i5472) state that the failure-to-file penalty is **$25,000 per form, per year** under IRC §6038A(d). A substantially incomplete form is treated as a failure to file. After an IRS notice, another $25,000 applies for each 30-day period, or fraction, continuing beyond the 90-day response period (IRC §6038A(d)(2)).
+The [IRS Instructions for Form 5472](https://www.irs.gov/instructions/i5472) state that the failure-to-file penalty is **$25,000 per form, per year** under IRC §6038A(d). A substantially incomplete form is treated as a failure to file. If the failure continues more than 90 days after IRS notification, another $25,000 applies per affected related party for each further 30-day period, or part of one (IRC §6038A(d)(2)).
 
 ## Which Hong Kong transactions are reportable?
 
-Money, property, or services moving between the LLC and a foreign related party are the focus. Third-party business activity is not automatically reportable merely because it passed through the LLC's account.
+Money, property, or services moving between the LLC and a related party are the focus. Third-party business activity is not automatically reportable merely because it passed through the LLC's account.
 
 | Event in the LLC ledger | Form 5472 treatment | Where the analysis normally starts |
 |---|---|---|
@@ -36,7 +36,7 @@ Money, property, or services moving between the LLC and a foreign related party 
 | LLC transfers funds to the owner in Hong Kong | Reportable distribution | Part V statement |
 | Owner lends cash to the LLC | Reportable borrowing | Part IV loan category |
 | Owner pays an LLC software bill personally | Reportable owner-funded amount | Part V statement |
-| Customer pays a genuine sales invoice | Not an owner transaction | Business books only |
+| Unrelated customer pays a genuine sales invoice | Not an owner transaction | Business books only |
 | LLC pays an unrelated supplier or Amazon fee | Not related-party activity | Business books only |
 | LLC pays the owner's Hong Kong company | Reportable with that company | Separate Form 5472 for that related party |
 
@@ -84,11 +84,11 @@ The Part V attachment would describe the contribution, distribution, and owner-p
 
 Four scenarios, worked through, show why revenue and owner transactions must be separated.
 
-**1. A Hong Kong trader keeps Amazon inventory in the United States.** Customer receipts and ordinary Amazon charges are third-party activity, not owner transactions. Capital sent by the owner and cash drawn back are reportable. US inventory may create a separate income-tax or state-tax issue, so the trader needs advice beyond Form 5472.
+**1. A Hong Kong trader keeps Amazon inventory in the United States.** Receipts from unrelated customers and ordinary Amazon charges are third-party activity, not owner transactions. Capital sent by the owner and cash drawn back are reportable. US inventory may create a separate income-tax or state-tax issue, so the trader needs advice beyond Form 5472.
 
-**2. A consultant performs every service from Hong Kong.** Client payments into the LLC are revenue. A transfer from the LLC to the consultant's personal Hong Kong account is a reportable distribution. Where services were performed can matter for income-tax sourcing, but it does not reclassify the owner transfer as customer revenue.
+**2. A consultant performs every service from Hong Kong.** Payments from unrelated clients into the LLC are revenue. A transfer from the LLC to the consultant's personal Hong Kong account is a reportable distribution. Where services were performed can matter for income-tax sourcing, but it does not reclassify the owner transfer as customer revenue.
 
-**3. A Hong Kong holding company owns the LLC.** The company is the direct foreign owner, so its Business Registration number belongs in the company FTIN field. If the LLC also pays the individual controller, both the company and individual are foreign related parties: prepare a separate Form 5472 for each party with reportable transactions.
+**3. A Hong Kong holding company owns the LLC.** The company is the direct foreign owner, so its Business Registration number belongs in the company FTIN field. The individual who controls it is generally reported as the ultimate indirect foreign owner, with their own HKID. If the LLC also pays the individual controller, both the company and individual are foreign related parties: prepare a separate Form 5472 for each party with reportable transactions.
 
 **4. A dormant LLC had no sales.** No revenue does not mean no transaction. A formation payment, bank-account deposit, registered-agent bill paid personally, or closing distribution can require the filing. A genuinely inactive LLC with no reportable transaction may fall outside the annual requirement, but verify the full ledger before concluding that nothing happened.
 
@@ -99,11 +99,11 @@ The package must be complete, signed, and sent to the dedicated IRS Ogden PIN Un
 1. **Reconcile the related-party ledger.** Separate customer and supplier activity from contributions, distributions, loans, owner-paid costs, and payments involving other related parties.
 2. **Prepare the pro forma Form 1120.** Complete the limited identifying fields required for the disregarded entity and write **"Foreign-owned U.S. DE"** across the top.
 3. **Prepare one Form 5472 per transacting related party.** Complete Part II with the correct HKID or entity identifier, plus the required reference ID when no US TIN appears on line 4b(1).
-4. **Attach the Part V and exchange-rate schedules.** State the transaction type, direction, date, original currency, rate basis, and US-dollar amount.
+4. **Attach the exchange-rate schedule, and a Part V statement where required.** State the transaction type, direction, date, original currency, rate basis, and US-dollar amount.
 5. **Fax at 300 DPI or higher to 855-887-7737, or mail it.** The mailing address is Internal Revenue Service, 1973 Rulon White Blvd, M/S 6112, Attn: PIN Unit, Ogden, UT 84201.
 6. **Keep proof and the final package.** Retain the timestamped fax confirmation or mailing evidence with the exact signed copy and supporting records.
 
-For a calendar-year LLC, the 2025 package was due **15 April 2026**. A Form 7004 sent to the same PIN Unit by that regular due date extended the filing to **15 October 2026**. The [Form 5472 deadline guide](/blog/form-5472-deadline-2026) explains the calendar.
+For a calendar-year LLC, the 2026 package is generally due **15 April 2027**. A Form 7004 faxed or mailed to the same PIN Unit by that regular due date extends the filing to **15 October 2027**. The [Form 5472 deadline guide](/blog/form-5472-deadline-2026) explains the calendar.
 
 US-formed LLCs are exempt from BOI reporting under FinCEN's interim final rule effective 26 March 2025, an exemption FinCEN's final rule made permanent effective 14 August 2026. That exemption does not change the IRS filing. State annual reports, income-tax returns, sales tax, and Hong Kong filings also remain separate questions.
 
@@ -111,13 +111,15 @@ US-formed LLCs are exempt from BOI reporting under FinCEN's interim final rule e
 
 File the missing package promptly and assess whether a [reasonable-cause statement](/form-5472-reasonable-cause-statement) is supportable under Treasury Regulation §1.6038A-4(b). Reasonable cause is fact-specific and relief is not automatic; a statement should describe the actual events, compliance steps, and supporting evidence rather than rely on a template excuse.
 
-The $25,000 exposure applies separately to each missing form and year. If the IRS has already sent a notice, the 90-day continuation timetable makes a quick, accurate response especially important. Our [late Form 5472 guide](/blog/form-5472-filed-late-never-filed) explains the catch-up sequence.
+The $25,000 exposure applies separately to each missing form and year. If the IRS has already sent a notice, the 90-day continuation timetable makes a quick, accurate response especially important. Our [late Form 5472 guide](/blog/form-5472-filed-late-never-filed) explains the catch-up sequence. The IRS delinquent-return procedures are for owners who are not under a civil examination or criminal investigation and have not been contacted about the missing returns. Penalties can still be assessed before the IRS considers your statement.
+
+We prepare preventative filings for tax years that are not themselves covered by an IRS penalty notice. For notice responses, appeals or penalty negotiations, consult an enrolled agent, CPA or attorney. If an error in our own preparation causes a penalty, we handle the IRS response at no charge.
 
 ## How can Form5472 Prep handle the Hong Kong filing?
 
 Form5472 Prep prepares Form 5472, the pro forma Form 1120, and the Part V supporting statement; the package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN). We fax it to the IRS Ogden PIN Unit and return the timestamped confirmation receipt.
 
-Standard filing is **{{price.standard}}** and is ready in **5-7 business days**. Express filing is **{{price.express}}** and is ready for you to check and sign in **under 3 days**. Each additional past tax year is **+{{price.additionalYear}}**. IRS fax delivery is included.
+Standard filing is **{{price.standard}}** and is ready in **5-7 business days**. Express filing is **{{price.express}}** and is ready for you to check and sign in **under 3 days**, 7 days a week. Each additional past tax year is **+{{price.additionalYear}}**. IRS fax delivery is included.
 
 We are not a CPA firm and do not give tax advice. Hong Kong profits-tax treatment, US income-tax exposure, treaty questions, and state obligations require the appropriate adviser; our service prepares and submits the US information-return package.
 

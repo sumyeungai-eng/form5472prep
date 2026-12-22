@@ -2,7 +2,7 @@
 title: "How the Form5472 Prep Partner Program Works"
 description: "A practical guide for agencies, accountants, registered agents, and consultants that want to manage Form 5472 filings for multiple clients."
 date: 2026-09-03
-updated: 2026-11-04
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["partner-program", "form-5472", "white-label", "foreign-owned-llc"]
 draft: false
@@ -16,7 +16,7 @@ The program is designed for firms that already help non-US founders form or main
 
 ## Who is the Form 5472 partner program for?
 
-It is built for organizations that repeatedly encounter foreign-owned US single-member LLCs: company-formation agencies, registered-agent and annual-compliance providers, accounting and bookkeeping firms, business consultants and cross-border advisers, and firms coordinating filings for several related client entities. The partner coordinates the client relationship and provides accurate information, while Form5472 Prep prepares the supported filing package.
+It is built for organizations that repeatedly encounter foreign-owned US single-member LLCs. The partner coordinates the client relationship and provides accurate information, while Form5472 Prep prepares the supported filing package.
 
 Typical users of the [partner program](/partners) include:
 
@@ -36,7 +36,7 @@ The partner starts one filing per client LLC and coordinates records, and the cl
 |---|---|---|---|
 | Account setup | Applies and supplies company details | No action | Reviews and approves the partner account |
 | Filing intake | Starts one filing for the client LLC and coordinates records | Confirms entity, owner, and transaction information | Provides the structured intake workflow |
-| Preparation | Answers follow-up questions and monitors status | Supplies missing facts where needed | Prepares Form 5472, pro forma Form 1120, and supporting statement |
+| Preparation | Answers follow-up questions and monitors status | Supplies missing facts where needed | Prepares Form 5472, pro forma Form 1120, and any supporting statement |
 | Review | Tracks the file | Reviews the completed package | Arranges review by a PTIN-holding tax accountant |
 | Signature | Sends or coordinates the secure sign link | Signs in the browser | Stores the signature with the filing |
 | Submission | Watches the final status | Keeps the completed copy | Sends the package to the IRS and stores a timestamped receipt |
@@ -62,7 +62,7 @@ White label should not be treated as a promise that every screen, domain, paymen
 
 There is no platform subscription, and each filing is paid individually at the current public service tiers. Pricing and turnaround can change, so [check current pricing](/pricing) before quoting a client. Your client price and commercial relationship remain your decision; do not promise a margin, commission, or wholesale rate until it is confirmed in writing.
 
-The current plans are Standard at {{price.standard}} with a 5–7-business-day turnaround and Express at {{price.express}}, ready to sign in under 3 days. Each additional past tax year adds {{price.additionalYear}}, and IRS fax delivery is included. Firms needing volume pricing or consolidated invoicing can request a discussion during onboarding.
+The current plans are Standard at {{price.standard}} with a 5–7-business-day turnaround and Express at {{price.express}}, ready for you to check and sign in under 3 days, 7 days a week. Each additional past tax year adds {{price.additionalYear}}, and IRS fax delivery is included. Firms needing volume pricing or consolidated invoicing can request a discussion during onboarding.
 
 ## Information to prepare before applying
 

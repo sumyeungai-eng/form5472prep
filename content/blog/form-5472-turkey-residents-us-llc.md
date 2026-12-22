@@ -2,13 +2,13 @@
 title: "Form 5472 for Turkey Residents with a US LLC"
 description: "A US-Türkiye tax treaty is listed by the IRS, but it changes nothing about Form 5472. See what Turkey residents put in the FTIN box and how filing works."
 date: 2026-09-20
-updated: 2026-12-12
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "turkey", "foreign-owned-llc", "ftin", "digital-nomads"]
 draft: false
 ---
 
-**A Turkey-resident owner of a US single-member LLC must file Form 5472 with a pro forma Form 1120 each year the LLC had a reportable transaction with them. A US-Türkiye tax treaty is in force, and it changes nothing about that filing. If the Revenue Administration has issued you a vergi kimlik numarası, that number goes in the FTIN box.**
+**A Turkey-resident owner of a US single-member LLC must file Form 5472 with a pro forma Form 1120 each year the LLC had a reportable transaction with its owner or another related party. A US-Türkiye tax treaty is in force, and it changes nothing about that filing. If the Revenue Administration has issued you a vergi kimlik numarası, that number goes in the FTIN box.**
 
 Türkiye has become a common place to run a US LLC from. Developers and agency owners in Istanbul, ecommerce sellers shipping to US customers, and remote workers who came to Antalya and stayed form Wyoming or Delaware LLCs for Stripe, US business banking, and clients who prefer paying a US entity.
 
@@ -22,15 +22,15 @@ Yes, on the same terms as any other non-US owner. Three conditions:
 
 1. The LLC is a US disregarded entity — a single-member LLC that has not elected corporate treatment.
 2. Its sole member is a non-US person. A Turkish citizen or Türkiye-resident foreigner who is not a US citizen, green card holder or US tax resident qualifies.
-3. There was at least one **reportable transaction** during the tax year between the LLC and its owner or another foreign related party.
+3. There was at least one **reportable transaction** during the tax year between the LLC and its owner or another related party.
 
 Under Treasury Regulation § 1.6038A-1, for tax years beginning on or after 1 January 2017 and ending on or after 13 December 2017, a foreign-owned US disregarded entity is treated as a corporation separate from its owner **solely** for the § 6038A reporting rules. That is what pulls a one-person Wyoming LLC into a filing designed for multinationals, and where the owner lives does not switch it off.
 
-Reportable transactions are money, property or services moving **between you and your own LLC**: contributions in, distributions out, loans either direction, payments for goods or services. **Customer revenue is not a reportable transaction.** A Stripe payout from a US customer does not go on the form; the transfer you then make from that balance to your personal İş Bankası or Ziraat Bankası account does.
+Reportable transactions are money, property or services moving between the LLC and **you or another related party**: contributions in, distributions out, loans either direction, payments for goods or services. **Payments from unrelated customers are not reportable, but sales or services to a related customer can be.** A Stripe payout from an unrelated US customer does not go on the form; the transfer you then make from that balance to your personal İş Bankası or Ziraat Bankası account does.
 
 So money wired in to open the LLC's Mercury account is a reportable contribution, everything drawn out since is reportable distributions, and cash lent to cover ad spend is a reportable loan.
 
-The [IRS Instructions for Form 5472](https://www.irs.gov/instructions/i5472) state that a penalty of **$25,000** may be assessed for failure to file when due and in the manner prescribed, and that a substantially incomplete Form 5472 constitutes a failure to file.
+The [IRS Instructions for Form 5472](https://www.irs.gov/instructions/i5472) state that a penalty of **$25,000** will be assessed for failure to file when due and in the manner prescribed, and that a substantially incomplete Form 5472 constitutes a failure to file.
 
 ## Does the US-Türkiye tax treaty change anything?
 
@@ -52,10 +52,12 @@ Read the third column first. It is identical in every row, and that is the point
 
 | Your situation in Türkiye | FTIN box (Part II, line 4b(3)) | What the US filing requires |
 |---|---|---|
-| Short stay, no Turkish tax number | The tax number of whichever country does treat you as resident; otherwise "None" or "N/A" plus a reference ID | Form 5472 + pro forma 1120, faxed or mailed |
+| Short stay, no Turkish tax number | The tax number another country has issued you; "None" or "N/A" only if you have none | Form 5472 + pro forma 1120, faxed or mailed |
 | You hold a potential vergi kimlik numarası from the Digital Tax Office | That number | Form 5472 + pro forma 1120, faxed or mailed |
 | Türkiye tax resident under Income Tax Law article 4, number on record | The tax number the Revenue Administration holds for you | Form 5472 + pro forma 1120, faxed or mailed |
-| Residence permit holder, no Turkish tax number yet | "None" or "N/A" plus a reference ID, or apply for the number first | Form 5472 + pro forma 1120, faxed or mailed |
+| Residence permit holder, no Turkish tax number yet | Another country's tax number if you have one; "None" or "N/A" only if you have none | Form 5472 + pro forma 1120, faxed or mailed |
+
+In every row, a reference ID on line 4b(2) is also required if line 4b(1) is blank. Getting a Turkish tax number does not replace it.
 
 If you are a Turkish citizen, use the number the Revenue Administration holds for you as an individual. We could not source the identity-number-to-tax-number mapping from a primary Revenue Administration page, so treat that mechanic as **unverified** and confirm your number through the Digital Tax Office.
 
@@ -65,7 +67,7 @@ Use your actual Turkish address in Part II, not your US registered agent's. Part
 
 No. Turkish residency and the US information return run on different rulebooks.
 
-Turkish residency for individuals sits in article 4 of the Income Tax Law (Gelir Vergisi Kanunu No. 193) on the government legislation portal, [mevzuat.gov.tr](https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=193&MevzuatTur=1&MevzuatTertip=3). Two alternative tests make a person settled in Türkiye: a domicile (ikametgah) in Türkiye, or residing there continuously for **more than six months in one calendar year**, with temporary departures not breaking the period. Article 3 taxes those settled in Türkiye on income earned inside and outside the country. Article 5 excepts certain people — among them those on a specific, temporary assignment and those who come to study, for treatment or to travel — even beyond six months.
+Turkish residency for individuals sits in article 4 of the Income Tax Law (Gelir Vergisi Kanunu No. 193) on the government legislation portal, [mevzuat.gov.tr](https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=193&MevzuatTur=1&MevzuatTertip=3). Two alternative tests make a person settled in Türkiye: a domicile (ikametgah) in Türkiye, or residing there continuously for **more than six months in one calendar year**, with temporary departures not breaking the period. Article 3 taxes those settled in Türkiye on income earned inside and outside the country. A new exception applies to people treated as settled from 1 January 2026: [Law No. 7582](https://www.resmigazete.gov.tr/eskiler/2026/06/20260604-1.htm), published on 4 June 2026, can exempt income earned outside Türkiye for twenty years if they had no domicile and no tax liability there in the previous three calendar years. It is not automatic. The [Revenue Administration's guide](https://cdn.gib.gov.tr/api/gibportal-file/file/getFile?objectKey=PAGE%2FUNIVERSAL%2F2026%2F2026_Yurt_Disindan_Elde_Edilen_Kazanclarda_Vergi_Istisnasi_Rehberi.pdf) says you must apply to the tax office for an exemption certificate by the end of the calendar year in which you become resident, or by the end of the following February if you become resident in November or December. We have not confirmed how the exemption treats US LLC profit, so ask a Turkish adviser. Article 5 excepts certain people — among them those on a specific, temporary assignment and those who come to study, for treatment or to travel — even beyond six months.
 
 That is outline, not advice: what you owe in Türkiye and which Turkish return you file are questions for the Revenue Administration or a Turkish accountant.
 
@@ -85,23 +87,23 @@ Residence permits themselves are issued by the Presidency of Migration Managemen
 
 ## How does a Türkiye-based owner actually file?
 
-You cannot e-file: the package goes on paper, and no consumer tax software supports it.
+You cannot e-file: the package goes by fax or mail. Software can help you prepare it.
 
 1. **Prepare the pro forma Form 1120** with the LLC's name and address and items B and E, and write **"Foreign-owned U.S. DE"** across the top of page 1.
-2. **Prepare Form 5472** — Part I for the LLC, Part II for you with your Turkish address and FTIN or reference ID, Part III for the related party, Part IV for the listed transaction categories, and Part V with a statement itemising contributions and distributions.
-3. **Convert lira figures to US dollars** at a reasonable rate for each transaction date, applied consistently, keeping the rate source in your workpapers.
-4. **Sign and date it**, then **fax to 855-887-7737** or mail to Internal Revenue Service, 1973 Rulon White Blvd, M/S 6112, Attn: PIN Unit, Ogden, UT 84201.
+2. **Prepare Form 5472** — Part I for the LLC, Part II for you with your Turkish address and FTIN entry, plus a reference ID if you have no US identifying number, Part III for the related party (complete it even when that is you again), Part IV for the listed monetary transactions with a foreign related party, including owner loans, Part V with an attached statement only for contributions, distributions and other items not already in Part IV, and the Part VII questions. Use a separate form for each related party the LLC had a reportable transaction with, and leave out Parts IV and VI for a US related party.
+3. **Convert lira figures to US dollars** at a reasonable rate for each transaction date, applied consistently, and attach a schedule of the exchange rates used.
+4. **Sign and date the pro forma Form 1120, then fax the package at 300 DPI or higher to 855-887-7737** or mail to Internal Revenue Service, 1973 Rulon White Blvd, M/S 6112, Attn: PIN Unit, Ogden, UT 84201.
 5. **Keep the timestamped transmission receipt.** The IRS sends no acknowledgement, and a transmission receipt is evidence of transmission, not IRS acceptance of the return.
 
-For a 2025 calendar-year LLC the return is generally due **15 April 2026**, with Form 7004 available under the special DE instructions. Dates are in our [deadline guide](/blog/form-5472-deadline-2026).
+For a 2026 calendar-year LLC the return is generally due **15 April 2027**, or **15 October 2027** with a Form 7004 faxed or mailed by 15 April under the special DE instructions. Dates are in our [deadline guide](/blog/form-5472-deadline-2026).
 
 ## Getting it filed from Istanbul or Antalya
 
 The Turkish specifics — a treaty that is real but irrelevant here, a vergi kimlik numarası in the FTIN box, lira conversion, a Turkish company as a possible second related party — are routine once seen.
 
-Form5472 Prep prepares the complete package: Form 5472 with the FTIN and reference ID handled correctly, the pro forma Form 1120, and the Part V statement. Each one is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), we fax it to the IRS Ogden PIN Unit, and you get the timestamped confirmation receipt back. For missed years without an IRS penalty notice, we include a reasonable-cause statement.
+Form5472 Prep prepares the complete package: Form 5472 with the FTIN and reference ID handled correctly, the pro forma Form 1120, and any required Part V statement. Each one is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), we fax it to the IRS Ogden PIN Unit, and you get the timestamped confirmation receipt back. For missed years without an IRS penalty notice, we include a reasonable-cause statement.
 
-**{{price.standard}}** standard, ready in 5-7 business days. **{{price.express}}** express, ready to sign in under 3 days. **+{{price.additionalYear}}** per additional past tax year. IRS fax delivery included, so you never send an international fax from Türkiye.
+**{{price.standard}}** standard, ready in 5-7 business days. **{{price.express}}** express, ready for you to check and sign in under 3 days, 7 days a week. **+{{price.additionalYear}}** per additional past tax year. IRS fax delivery included, so you never send an international fax from Türkiye.
 
 We are not a CPA firm and do not give tax advice, and we do not advise on Turkish tax. We prepare and submit the US information return accurately.
 
@@ -121,7 +123,7 @@ Enter the tax number the Revenue Administration holds for you as an individual. 
 
 ### I have no Turkish tax number — what do I write?
 
-Enter "None" or "N/A" in the FTIN block, never a blank, and a self-assigned reference ID on line 4b(2). Or apply to the Digital Tax Office for a potential tax identification number first.
+If another country has issued you a tax number, enter that. Otherwise enter "None" or "N/A", never a blank. If line 4b(1) is blank, add a self-assigned reference ID on line 4b(2). You can apply to the Digital Tax Office for a potential tax identification number, but that number goes in the FTIN box and does not replace the reference ID.
 
 ### Does a digital nomad visa or residence permit change my filing?
 
@@ -129,11 +131,11 @@ No. Immigration status is not tax status. A Digital Nomad Identification Certifi
 
 ### My Stripe payouts go straight into the LLC — reportable?
 
-No. Customer revenue is not a reportable transaction. Reportable is the transfer from the LLC's balance to your Turkish account, plus anything you put in or lend the LLC.
+Not when the customers are unrelated to you and the LLC. Sales or services to a related customer can be reportable. So is the transfer from the LLC's balance to your Turkish account, and anything you put in or lend the LLC.
 
 ### I have never filed and the LLC is two years old — what now?
 
-File every outstanding year as soon as you can, with a reasonable cause statement, before the IRS writes to you. Our [late filing guide](/blog/form-5472-filed-late-never-filed) sets out the sequence.
+File every outstanding year as soon as you can. If the IRS has not contacted you about those returns, and you are not under IRS examination or criminal investigation, the delinquent-return procedures apply. You can attach a reasonable cause statement, but the IRS may assess a penalty before it considers it. Our [late filing guide](/blog/form-5472-filed-late-never-filed) sets out the sequence.
 
 ---
 

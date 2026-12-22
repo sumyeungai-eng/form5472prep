@@ -2,7 +2,7 @@
 title: "Form 5472: Formation Costs and Registered Agent Fees"
 description: "Owner-paid formation costs and registered-agent fees can trigger Form 5472. See what is reportable, where it goes, and what records to keep."
 date: 2026-08-25
-updated: 2026-12-12
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "formation-costs", "registered-agent", "part-v"]
 draft: false
@@ -10,7 +10,7 @@ draft: false
 
 **Formation costs and registered-agent fees can trigger Form 5472 when a foreign owner pays them for a US single-member LLC. The owner-funded amount is generally a reportable formation transaction, contribution, or payment on behalf of the LLC. Report the gross owner transaction in Part V and preserve the underlying invoices and payment evidence.**
 
-The key question is not whether the state or registered-agent company is related to the owner. The key question is whether the foreign owner supplied value to the LLC or paid an LLC obligation personally.
+The key question is not whether the state or registered-agent company is related to the owner. The key question is whether the foreign owner, or another related party, supplied value to the LLC or paid an LLC obligation.
 
 If a foreign owner paid setup costs, [start a reviewed Form 5472 filing](/start) with the receipts and payment trail.
 
@@ -72,9 +72,9 @@ Do not store only a screenshot showing a total. The [Form 5472 recordkeeping che
 1. **List every formation and first-year cost.** Include costs paid before the LLC opened a bank account.
 2. **Identify the actual payer.** Separate owner-paid, related-company-paid, and LLC-paid items.
 3. **Trace reimbursements and contributions.** A later reimbursement does not erase the original owner-funded movement.
-4. **Convert each foreign-currency amount.** Use a documented, consistent exchange-rate method.
+4. **Convert each foreign-currency amount.** Use a documented, consistent exchange-rate method and show the rate on the statement. Any Part IV amounts need an attached schedule of the rates used.
 5. **Prepare Part V and line 1f totals.** Reconcile the attached statement to the form’s gross related-party value.
-6. **File Form 5472 with the pro forma Form 1120.** A foreign-owned US disregarded entity must fax or mail the package; it cannot e-file.
+6. **File Form 5472 with the pro forma Form 1120.** Sign and date the Form 1120 first. A foreign-owned US disregarded entity must fax or mail the package; it cannot e-file.
 
 See the [completed Form 5472 example](/form-5472-example) for how owner-funded transactions appear in a filing package.
 

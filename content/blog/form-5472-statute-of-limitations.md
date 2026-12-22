@@ -2,7 +2,7 @@
 title: "Form 5472 Statute of Limitations: How Far Back?"
 description: "Missing Form 5472 can keep the IRS assessment period open. See how the three-year clock starts and how to catch up old years."
 date: 2026-08-19
-updated: 2026-12-12
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "statute-of-limitations", "late-filing", "penalty", "reasonable-cause"]
 draft: false
@@ -12,7 +12,7 @@ draft: false
 
 Owners usually ask this after discovering several missed filings at once. The instinct is understandable: if the LLC was formed years ago, maybe the oldest year has aged out. For Form 5472, that is not a reliable assumption.
 
-The [IRS Instructions for Form 5472](https://www.irs.gov/instructions/i5472) state that the penalty for failure to file is **$25,000** per form, per year, and a substantially incomplete Form 5472 counts as a failure to file. If you need to catch up on years without an IRS penalty notice, [we prepare delinquent Form 5472 packages from {{price.standard}}](/start) with a Part V statement and fax receipt.
+The [IRS Instructions for Form 5472](https://www.irs.gov/instructions/i5472) state that the penalty for failure to file is **$25,000** per form, per year, and a substantially incomplete Form 5472 counts as a failure to file. If you need to catch up on years without an IRS penalty notice, [we prepare delinquent Form 5472 packages from {{price.standard}}](/start) with any required Part V statement and a fax receipt.
 
 ## What is the Form 5472 statute of limitations rule?
 
@@ -26,7 +26,7 @@ Translated: filing the missing Form 5472 is what starts the three-year post-fili
 
 Yes. The [Form 5472 penalty](/form-5472-penalty) is tied to the failure to file the required information return for that year. There is no practical "just skip the old years" option for a foreign-owned US disregarded LLC that had reportable transactions.
 
-The penalty under section 6038A(d) applies per form, per year. If the IRS sends a notice and the failure continues more than 90 days after the notice, the instructions state that an additional **$25,000** applies for each 30-day period, or fraction of one, that the failure continues. Those are legal penalty amounts, not estimates of what the IRS will do in a specific case.
+The penalty under section 6038A(d) applies per form, per year. If the IRS sends a notice and the failure continues more than 90 days after the notice, the instructions state that an additional **$25,000** applies, with respect to each related party, for each 30-day period, or part of one, that the failure continues. Those are legal penalty amounts, not estimates of what the IRS will do in a specific case.
 
 The IRS does not publish a clean, reliable public statistic showing how often it assesses Form 5472 penalties for every delinquent foreign-owned LLC fact pattern. Do not build a filing strategy around internet anecdotes about enforcement frequency. Build the strategy around the statute, the instructions, and the records you can prove.
 
@@ -42,9 +42,11 @@ Illustrative five-year status table:
 | 2022 | No | Still exposed for the same reason |
 | 2023 | No | Still exposed for the same reason |
 | 2024 | No | Still exposed for the same reason |
-| 2025 | No | Due 15 April 2026 for a calendar-year LLC, or 15 October 2026 if extended under the Form 5472 instructions |
+| 2025 | No | Now overdue for a calendar-year LLC: generally due 15 April 2026, or 15 October 2026 with a timely Form 7004. Still exposed for the same reason |
 
-If the owner files all five packages in 2026, the practical position changes. The missing information has been furnished, the owner has created proof of submission, and the three-year period described in section 6501(c)(8) begins to run from the furnishing date for the information. That filing does not guarantee penalty relief. It changes the posture from unfiled to filed.
+For a calendar-year LLC, tax year 2026 is generally due 15 April 2027, or 15 October 2027 with a timely Form 7004.
+
+If the owner files all five packages in 2027, the practical position changes. The missing information has been furnished, the owner has evidence of submission, and the three-year period described in section 6501(c)(8) begins to run from the furnishing date for the information. That filing does not guarantee penalty relief. It changes the posture from unfiled to filed.
 
 Before deciding how far back to file, the [Form 5472 penalty calculator](/form-5472-penalty-calculator) can help model the per-year exposure that remains open.
 
@@ -52,9 +54,9 @@ Before deciding how far back to file, the [Form 5472 penalty calculator](/form-5
 
 Filing starts the clock by furnishing the missing information. For a foreign-owned US disregarded entity, that means a signed pro forma Form 1120 with Form 5472 attached, sent under the method required by the instructions.
 
-The IRS instructions say the foreign-owned US disregarded entity has no income tax return filing requirement of its own, but must file a pro forma Form 1120 with Form 5472 attached. The instructions also say "Foreign-owned U.S. DE" should be written across the top, and that the package is filed by fax at 855-887-7737 or by mail to the Ogden PIN Unit.
+The IRS instructions say the foreign-owned US disregarded entity has no income tax return filing requirement of its own, but must file a pro forma Form 1120 with Form 5472 attached. The instructions also say "Foreign-owned U.S. DE" should be written across the top, and that the package is filed by fax at 855-887-7737 (300 DPI or higher) or by mail to the Ogden PIN Unit.
 
-Proof matters because the IRS may not send a conventional acceptance notice. A timestamped fax receipt, mailing receipt, and a copy of the exact package are the records that show when the information was furnished.
+Proof matters because the IRS may not send a conventional acceptance notice. A timestamped fax receipt, mailing receipt, and a copy of the exact package are your evidence of what you sent and when. They do not prove that the IRS accepted the package or found it complete.
 
 ## What records should a foreign-owned LLC keep?
 
@@ -79,9 +81,9 @@ Identify each unfiled year before assembling the catch-up package.
 
 1. **List every year the LLC existed.** Start with the formation year, even if the LLC had no revenue.
 2. **Identify reportable transactions by year.** Owner capital, owner draws, loans, owner-paid expenses and related-party service payments are the usual items.
-3. **Prepare each year's forms.** Use a pro forma Form 1120, Form 5472 and Part V supporting statement for each year.
-4. **Use consistent owner identifiers.** If the foreign owner has no US identifying number, use a reference ID consistently from year to year as described in the instructions.
-5. **Attach a reasonable-cause statement when appropriate.** The IRS [delinquent international information return procedures](https://www.irs.gov/individuals/international-taxpayers/delinquent-international-information-return-submission-procedures) say penalties may still be assessed without considering the statement during processing, so keep a copy for later correspondence.
+3. **Prepare each year's forms.** Use a pro forma Form 1120 and Form 5472 for each year, with a Part V supporting statement where that year had Part V transactions. Use the December 2026 revision of Form 5472 for tax year 2026 and the December 2023 revision for tax year 2025. For earlier years, check the [IRS prior-year forms list](https://www.irs.gov/prior-year-forms-and-instructions?find=5472) for the revision that applies.
+4. **Use consistent owner identifiers.** If the foreign owner has no US identifying number, enter a reference ID on line 4b(2) and keep it the same from year to year. The owner's foreign tax number still goes on line 4b(3).
+5. **Attach a reasonable-cause statement when appropriate.** The IRS [delinquent international information return procedures](https://www.irs.gov/individuals/international-taxpayers/delinquent-international-information-return-submission-procedures) are for taxpayers who are not under a civil examination or criminal investigation and have not already been contacted by the IRS about the returns. They also say penalties may still be assessed without considering the statement during processing, so keep a copy for later correspondence.
 6. **Fax or mail and keep proof.** Retain the confirmation for the whole package.
 7. **Respond separately to any IRS notice.** A late filing package and a penalty notice response are related, but they are not the same document.
 
@@ -89,7 +91,7 @@ The point of the catch-up is not pretending the late years were timely. The poin
 
 ## Should you skip old Form 5472 years because no tax was due?
 
-No. "No US income tax" and "no Form 5472" are different conclusions. A foreign-owned US disregarded LLC can owe no US federal income tax and still have a Form 5472 obligation because money moved between the LLC and the foreign owner.
+No. "No US income tax" and "no Form 5472" are different conclusions. A foreign-owned US disregarded LLC can owe no US federal income tax and still have a Form 5472 obligation because it had a reportable transaction with the foreign owner or another related party.
 
 The oldest year is often the formation year. That year commonly has an owner capital contribution, EIN setup, bank funding, or owner-paid startup cost. Those transactions can be enough to require a Form 5472 even if the LLC had no customers and no profit.
 
@@ -97,9 +99,9 @@ Skipping old years also weakens the reasonable-cause story. A filing history tha
 
 ## How can Form5472 Prep help with old years?
 
-Form5472 Prep prepares one package for foreign-owned US disregarded LLCs covering all missed tax years without an IRS penalty notice. It includes one cover letter and each year's pro forma Form 1120, Form 5472, Part V supporting statement and reasonable-cause statement. A tax accountant who holds an IRS PTIN reviews the package. After you check and sign it, we fax the years together to the IRS Ogden PIN Unit at +1-855-887-7737 and send one timestamped receipt.
+Form5472 Prep prepares one package for foreign-owned US disregarded LLCs covering all missed tax years without an IRS penalty notice. It includes one cover letter and each year's pro forma Form 1120, Form 5472, any required Part V supporting statement and reasonable-cause statement. A tax accountant who holds an IRS PTIN reviews the package. After you check and sign it, we fax the years together to the IRS Ogden PIN Unit at +1-855-887-7737 and send one timestamped receipt.
 
-Standard service is **{{price.standard}}** and ready in 5-7 business days. Express service is **{{price.express}}** and ready for you to check and sign in under 3 days. Each additional past tax year is **+{{price.additionalYear}}**. Fax delivery is included. EIN service is **{{price.ein}}** at [/ein](/ein), and ITIN service is **{{price.itin}}** at [/itin](/itin).
+Standard service is **{{price.standard}}** and ready in 5-7 business days. Express service is **{{price.express}}** and ready for you to check and sign in under 3 days, 7 days a week. Each additional past tax year is **+{{price.additionalYear}}**. Fax delivery is included. EIN service is **{{price.ein}}** at [/ein](/ein), and ITIN service is **{{price.itin}}** at [/itin](/itin).
 
 We are not a CPA firm and do not give tax advice. We do not decide whether reasonable cause will be accepted or whether an income tax return should be amended. We prepare and submit the missing information return package accurately.
 

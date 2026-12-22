@@ -2,7 +2,7 @@
 title: "Form 5472 for Related-Party Services and Management Fees"
 description: "Payments for management, technical, consulting, and other services between a US LLC and a foreign related party can require Form 5472 reporting."
 date: 2026-08-28
-updated: 2026-09-05
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "management-fees", "related-party-services", "transfer-pricing"]
 draft: false
@@ -26,7 +26,7 @@ Treasury Regulation [section 1.6038A-2](https://www.law.cornell.edu/cfr/text/26/
 | US LLC pays an unrelated freelancer abroad | Usually outside Form 5472 | Vendor contract and ownership check |
 | Services are exchanged without full cash payment | Part VI review may be needed | Description of services and reasonable value support |
 
-For the current revision, service consideration is reported in Part IV when monetary consideration is the sole consideration. Nonmonetary or less-than-full-consideration transactions with a foreign related party require a separate Part VI analysis.
+For the current revision, service consideration paid to or received from a foreign related party is reported in Part IV when money is the only consideration. Transactions with a US related party still count towards the filing test, but they are not itemised in Parts IV, V or VI. Nonmonetary or less-than-full-consideration transactions with a foreign related party require a separate Part VI analysis.
 
 ## First prove that the provider is related
 
@@ -86,18 +86,18 @@ For every invoice, retain:
 | Service period | January–March 2026 |
 | Service description | Product development and management |
 | Invoice currency and amount | EUR 8,000 |
-| Payment date and method | April 5 wire |
+| Payment date and method | April 6 wire |
 | USD conversion method | Documented transaction-date rate |
 | Form 5472 category | Service consideration paid |
 | Other filing review | Withholding, ECI, treaty, transfer pricing |
 
-Use the [currency-conversion guide](/blog/form-5472-currency-conversion-exchange-rates) to keep the original currency, rate source, and US-dollar result together.
+Use the [currency-conversion guide](/blog/form-5472-currency-conversion-exchange-rates) to keep the original currency, rate source, and US-dollar result together. Report the fee in US dollars and attach a schedule showing the exchange rate used; keeping the rate in your workpapers is not enough for a Part IV amount.
 
 ## Frequently asked questions
 
 ### Are payments to foreign freelancers always reportable?
 
-No. Form 5472 is not a report of every international payment. The post distinguishes related foreign parties from unrelated vendors, so the relationship memo should prove whether the provider is related before the payment is classified.
+No. Form 5472 is not a report of every international payment. Payments to related parties can be reportable; payments to unrelated vendors generally are not. Use the relationship memo to settle whether the provider is related before you classify the payment.
 
 ### Can a service fee be reported as a distribution?
 
@@ -109,13 +109,13 @@ Unpaid owner activity needs review. Routine owner actions are not automatically 
 
 ### Does Form5472 Prep decide withholding or transfer pricing?
 
-No. The post's service boundary says Form5472 Prep can report the supported transaction but does not produce transfer-pricing studies or decide withholding and treaty positions. Significant recurring fees should receive specialist review.
+No. We can report the supported transaction, but we do not produce transfer-pricing studies or decide withholding and treaty positions. Significant recurring fees should receive specialist review.
 
 ---
 
 ## Filing support
 
-Form5472 Prep prepares the Form 5472, pro forma Form 1120, and supporting statement for the standard foreign-owned US disregarded LLC profile. The package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN) before IRS submission.
+Form5472 Prep prepares the Form 5472, pro forma Form 1120, and any required supporting statement for the standard foreign-owned US disregarded LLC profile. The package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN) before IRS submission.
 
 [Start the related-party filing](/start) when the parties, service contract, gross payments, and currency records are ready. Obtain separate international tax advice if the fees raise transfer-pricing, withholding, or income-tax questions.
 

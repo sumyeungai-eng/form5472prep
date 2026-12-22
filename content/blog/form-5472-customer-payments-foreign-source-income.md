@@ -72,7 +72,7 @@ One Form 5472 is generally prepared for each related party that had reportable t
 5. **Prepare Form 5472 from the related-party ledger.** Do not copy total revenue into Part V.
 6. **Retain both reconciliations.** The Form 5472 workpaper and income-tax workpaper answer different questions.
 
-Form5472 Prep prepares the pro forma Form 1120, Form 5472, and supporting statement from the related-party records, then submits the signed package by IRS fax.
+Form5472 Prep prepares the pro forma Form 1120, Form 5472, and any supporting statement from the related-party records, then submits the signed package by IRS fax.
 
 ## Frequently asked questions
 

@@ -2,7 +2,7 @@
 title: "Form 5472 When a Foreign Company Owns the US LLC"
 description: "A foreign company can wholly own a US disregarded LLC. Form 5472 must identify the direct and ultimate owners and related-party transactions."
 date: 2026-08-19
-updated: 2026-11-30
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "foreign-company", "corporate-owner", "related-parties"]
 draft: false
@@ -33,7 +33,7 @@ The direct owner is the legal person that owns the U.S. LLC directly. The ultima
 | U.S. reporting entity | Which U.S. LLC is filing? | Part I name, address and EIN |
 | Direct foreign owner | Which legal person directly owns the LLC? | Part II direct 25% foreign shareholder |
 | Ultimate indirect owner | Which 25% foreign shareholder sits above the chain? | Part II ultimate indirect shareholder and attribution explanation |
-| Transacting related party | Which related party had money, property or services move with the LLC? | Separate Form 5472 analysis |
+| Transacting related party | Which related party had money, property or services move with the LLC? | Part III, on a separate Form 5472 for each related party |
 
 If a foreign disregarded entity directly owns the U.S. LLC, the IRS instructions say to report the foreign disregarded entity as the direct owner. The ownership chain may still require ultimate-owner information and an attached explanation of attribution. Do not skip the intermediate company merely because the ultimate parent is more recognisable.
 
@@ -46,13 +46,13 @@ Collect these records before preparation:
 1. Legal name in the country of organisation.
 2. Registered address and principal business address.
 3. Country of organisation and country of tax residence.
-4. Foreign taxpayer identification number, if any.
+4. Foreign taxpayer identification number, or a note that there is none, so the form can say “None” or “N/A”.
 5. U.S. EIN, if the parent already has one.
 6. Consistent Form 5472 reference ID when required.
 7. Ownership percentages through each entity in the chain.
 8. Name and identifier data for every related party with reportable transactions.
 
-The IRS instructions require a reference ID when certain foreign persons do not have a U.S. identifying number, and they require consistent use of that ID across Forms 5472 and future filings. A company-registration number can be used only if it is the correct identifier for the field or if it is deliberately incorporated into a reference ID format.
+The IRS instructions require a reference ID when a listed foreign owner or foreign related party has no U.S. identifying number, even if you also enter an FTIN, and they require consistent use of that ID across Forms 5472 and future filings. A company-registration number can be used only if it is the correct identifier for the field or if it is deliberately incorporated into a reference ID format.
 
 ## Which corporate-group transactions are reportable?
 
@@ -69,7 +69,7 @@ Reportable categories commonly include:
 7. Formation, acquisition, disposition and dissolution transactions.
 8. Nonmonetary or less-than-full-consideration transfers.
 
-Part IV contains monetary transaction categories for foreign related parties. Part V captures other transactions of a foreign-owned U.S. disregarded entity, including formation and ownership events. Part VI can require a schedule for nonmonetary or below-market transactions with a foreign related party. Preserve intercompany agreements, invoices, loan schedules and exchange-rate support before finalising the form.
+Part III and Part VII are completed on every form. Part IV contains monetary transaction categories for foreign related parties. Part V captures other transactions of a foreign-owned U.S. disregarded entity, including formation and ownership events. Part VI can require a schedule for nonmonetary or below-market transactions with a foreign related party. A US related party is identified in Part III, with no transaction details in Parts IV to VI. Preserve intercompany agreements, invoices, loan schedules and exchange-rate support before finalising the form.
 
 ## How many Forms 5472 are required for a corporate group?
 
@@ -81,6 +81,7 @@ Original element: use a "party-by-party" matrix before drafting:
 |---|---|---|---|
 | Foreign parent | Direct 100% owner | Contribution, distribution, loan | Yes, if transactions occurred |
 | Foreign sister company | Common control | Services, cost sharing, royalties | Yes, if transactions occurred |
+| U.S. sister company | Common control | Services, shared costs | Yes, if transactions occurred, with no amounts in Parts IV to VI |
 | Ultimate holding company | Indirect owner | No direct transaction | Owner disclosure may apply; transaction form depends on activity |
 | U.S. vendor | Third-party supplier | Ordinary vendor payments | Not a related-party Form 5472 transaction |
 
@@ -94,7 +95,7 @@ A corporate election can move the LLC from a foreign-owned U.S. DE pro forma pac
 
 The effective date matters. A midyear election can create one period as a disregarded entity and another period as a corporation. Do not treat Form 8832 as a clean-up tool for a year that was already subject to the foreign-owned U.S. DE rules.
 
-For a calendar-year 2025 package, the ordinary due date is 15 April 2026 under the [IRS Form 1120 instructions](https://www.irs.gov/instructions/i1120). Corporate elections and ownership charts should be resolved before the filing package is prepared.
+For a calendar-year 2026 package, the ordinary due date is 15 April 2027 under the [IRS Form 1120 instructions](https://www.irs.gov/instructions/i1120), or 15 October 2027 with a timely Form 7004. Corporate elections and ownership charts should be resolved before the filing package is prepared.
 
 ## How is the corporate-owner package prepared?
 
@@ -107,15 +108,15 @@ The corporate-owner package is built from the entity chart and the intercompany 
 5. Prepare one Form 5472 per related party with reportable transactions.
 6. Attach the forms to the U.S. LLC's pro forma Form 1120 when the LLC is a foreign-owned U.S. DE.
 7. Include ownership-attribution, Part V and exchange-rate statements where needed.
-8. Fax or mail the package to the dedicated IRS Ogden PIN Unit and retain evidence.
+8. Sign and date the pro forma Form 1120, then fax it at 300 DPI or higher, or mail it, to the dedicated IRS Ogden PIN Unit and retain evidence.
 
 The [multiple-related-parties guide](/blog/multiple-related-parties-form-5472) explains the one-form-per-party problem in more depth.
 
 ## How does Form5472 Prep help with a foreign corporate owner?
 
-Form5472 Prep prepares Form 5472, the pro forma Form 1120 and the Part V statement for foreign-owned U.S. disregarded entities, including cases where the owner is a foreign company. The package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), and we fax it to the IRS Ogden PIN Unit at 855-887-7737 with a timestamped receipt.
+Form5472 Prep prepares Form 5472, the pro forma Form 1120 and any required Part V statement for foreign-owned U.S. disregarded entities, including cases where the owner is a foreign company. The package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), and we fax it to the IRS Ogden PIN Unit at 855-887-7737 with a timestamped receipt.
 
-Standard service is **{{price.standard}}** in 5-7 business days, Express is **{{price.express}}**, ready to sign in under 3 days, each additional past tax year is **+{{price.additionalYear}}**, and fax delivery is included. EIN service is **{{price.ein}}** at [/ein](/ein). We are not a CPA firm and do not give tax advice, so transfer pricing, treaty, corporate-election and foreign-parent tax questions should go to your adviser.
+Standard service is **{{price.standard}}** in 5-7 business days, Express is **{{price.express}}**, ready for you to check and sign in under 3 days, 7 days a week, each additional past tax year is **+{{price.additionalYear}}**, and fax delivery is included. EIN service is **{{price.ein}}** at [/ein](/ein). We are not a CPA firm and do not give tax advice, so transfer pricing, treaty, corporate-election and foreign-parent tax questions should go to your adviser.
 
 ## Frequently asked questions
 

@@ -2,13 +2,13 @@
 title: "Form 5472 for Thailand Residents with a US LLC"
 description: "A US-Thailand tax treaty is in effect and Thailand issues a personal TIN. Neither removes Form 5472. See what goes in the FTIN box from Thailand."
 date: 2026-09-18
-updated: 2026-12-12
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "thailand", "digital-nomad", "foreign-owned-llc", "ftin"]
 draft: false
 ---
 
-**A Thailand-based owner of a US single-member LLC must file Form 5472 with a pro forma Form 1120 each year the LLC had a reportable transaction with them. Unlike the UAE, Thailand has an income tax treaty in effect with the United States and does issue individuals a personal tax number — but neither changes the filing.**
+**A Thailand-based owner of a US single-member LLC must file Form 5472 with a pro forma Form 1120 each year the LLC had a reportable transaction with its owner or another related party. Unlike the UAE, Thailand has an income tax treaty in effect with the United States and does issue individuals a personal tax number — but neither changes the filing.**
 
 Agency owners in Bangkok and Chiang Mai, ecommerce sellers in Phuket and consultants on long stays often form a Wyoming, Delaware or New Mexico LLC because Stripe, US banking and US clients are easier to reach through a US entity. The LLC was a payments decision. Form 5472 comes with it anyway.
 
@@ -22,22 +22,22 @@ Yes, on the same terms as any other non-US owner, when three conditions are met:
 
 1. The LLC is a US disregarded entity — a single-member LLC that has not elected to be taxed as a corporation.
 2. Its sole member is a non-US person. A Thai national or foreigner in Thailand who is not a US citizen, green card holder or US tax resident qualifies.
-3. There was at least one **reportable transaction** during the tax year between the LLC and its owner or another foreign related party.
+3. There was at least one **reportable transaction** during the tax year between the LLC and its owner or another related party.
 
 Treasury Regulation § 1.6038A-1 treats a foreign-owned US disregarded entity as a corporation separate from its owner, solely for the § 6038A reporting rules, for tax years beginning on or after 1 January 2017 and ending on or after 13 December 2017. Whether you pay Thai tax is irrelevant.
 
-Reportable transactions move **between you and your own LLC**, not between the LLC and its customers.
+Reportable transactions move between the LLC and **you or another related party**. Payments from unrelated customers are outside the form, but sales or services to a related customer can be reportable.
 
 | Movement | Reportable on Form 5472? | Why |
 |---|---|---|
-| A client pays the LLC through Stripe or Wise | No | Customer revenue is not a related-party transaction |
+| An unrelated client pays the LLC through Stripe or Wise | No | Not a related-party transaction |
 | You send THB from your Kasikornbank account to fund the LLC | Yes | Capital contribution |
 | You move money from the LLC's US account to your personal Thai account | Yes | Distribution to the owner |
 | The LLC pays a Thai company you own for services | Yes | A second foreign related party, so a second Form 5472 |
 
 More examples are in our [guide to customer payments and Form 5472](/blog/form-5472-customer-payments-foreign-source-income).
 
-The [IRS Instructions for Form 5472](https://www.irs.gov/instructions/i5472) state that a $25,000 penalty may apply for failure to file when due and in the prescribed manner, for a substantially incomplete form, or for failure to keep the required records. A substantially incomplete Form 5472 counts as a failure to file. The penalty is not automatic for every mistake.
+The [IRS Instructions for Form 5472](https://www.irs.gov/instructions/i5472) state that a $25,000 penalty will be assessed for failure to file when due and in the prescribed manner, for a substantially incomplete form, or for failure to keep the required records. A substantially incomplete Form 5472 counts as a failure to file. Reasonable-cause relief exists, but the IRS decides it case by case.
 
 ## Does the US-Thailand tax treaty change anything?
 
@@ -51,7 +51,7 @@ No treaty excuses an information return. Form 5472 is filed under IRC § 6038A, 
 
 ## What goes in the FTIN box if you live in Thailand?
 
-Enter your Thai tax number if you have one. If you do not, write "None" in the FTIN block and enter a self-assigned reference ID number on line 4b(2).
+Enter your Thai tax number if you have one. If not, enter the tax number another country has issued you. Write "None" or "N/A" only if you have no tax number from any country. When you have no US identifying number, also enter a self-assigned reference ID number on line 4b(2).
 
 The Revenue Department's [tax identification page](https://www.rd.go.th/english/21987.html) states that a taxpayer shall obtain and use a taxpayer identification number (TIN), but an individual need not apply if he has and uses a personal identification number (PIN) under the civil registration law. A person without a PIN — the page names a foreigner first — applies on Form L.P. 10.1 within 60 days from the date he derives assessable income.
 
@@ -59,10 +59,10 @@ In practice, a Thai citizen uses the PIN, a foreigner who has become a Thai taxp
 
 | Your Thai situation | FTIN block (line 4b(3)) | Line 4b(2) | What the US filing requires |
 |---|---|---|---|
-| Short stay, below the Revenue Department's 180-day threshold, no Thai tax number | "None" | Reference ID, same every year | Form 5472 + pro forma 1120, filed on paper |
-| Over the 180-day threshold, but never issued a TIN or PIN | "None" | Reference ID, same every year | Form 5472 + pro forma 1120, filed on paper |
-| Destination Thailand Visa (DTV) holder with no Thai tax number | "None" | Reference ID, same every year | Form 5472 + pro forma 1120, filed on paper |
-| Thai tax resident holding a TIN, or a Thai citizen using a PIN | The Thai number | Reference ID, if you have no US identifying number | Form 5472 + pro forma 1120, filed on paper |
+| Short stay, below the Revenue Department's 180-day threshold, no Thai tax number | Another country's tax number, or "None" if you have none | Reference ID if line 4b(1) is blank, same every year | Form 5472 + pro forma 1120, faxed or mailed |
+| Over the 180-day threshold, but never issued a TIN or PIN | Another country's tax number, or "None" if you have none | Reference ID if line 4b(1) is blank, same every year | Form 5472 + pro forma 1120, faxed or mailed |
+| Destination Thailand Visa (DTV) holder with no Thai tax number | Another country's tax number, or "None" if you have none | Reference ID if line 4b(1) is blank, same every year | Form 5472 + pro forma 1120, faxed or mailed |
+| Thai tax resident holding a TIN, or a Thai citizen using a PIN | The Thai number | Reference ID if line 4b(1) is blank, same every year | Form 5472 + pro forma 1120, faxed or mailed |
 
 The last column never changes. Your Thai status changes one box, not whether the form is due.
 
@@ -89,20 +89,20 @@ A visa does not decide tax residence. A Ministry of Foreign Affairs [DTV informa
 You cannot e-file. A foreign-owned US disregarded entity files Form 5472 on paper, by fax or by mail.
 
 1. **Prepare the pro forma Form 1120.** Write **"Foreign-owned U.S. DE"** across the top of page 1. Only the LLC's name and address and items B and E are required.
-2. **Prepare Form 5472.** Part I for the LLC; Part II for you, with your Thai address and either your Thai tax number or "None" plus a reference ID; Part IV for monetary transactions; a Part V statement itemizing contributions and distributions.
-3. **Convert baht to US dollars** at a reasonable rate for each transaction date, applied consistently, and record the rate's source.
-4. **Sign and send.** Fax to **855-887-7737**, or mail to Internal Revenue Service, 1973 Rulon White Blvd, M/S 6112, Attn: PIN Unit, Ogden, UT 84201.
+2. **Prepare Form 5472.** Part I for the LLC; Part II for you, with your Thai address, your FTIN entry and a reference ID if you have no US identifying number; Part III for the related party (complete it even when that is you again), Part IV for the listed monetary transactions with a foreign related party, including owner loans, Part V with an attached statement only for contributions, distributions and other items not already in Part IV, and the Part VII questions. Use a separate form for each related party the LLC had a reportable transaction with, and leave out Parts IV and VI for a US related party.
+3. **Convert baht to US dollars** at a reasonable rate for each transaction date, applied consistently, and attach a schedule of the exchange rates used.
+4. **Sign and date the pro forma Form 1120, then send the package.** Fax at 300 DPI or higher to **855-887-7737**, or mail to Internal Revenue Service, 1973 Rulon White Blvd, M/S 6112, Attn: PIN Unit, Ogden, UT 84201.
 5. **Keep the timestamped fax receipt.** The IRS sends no acknowledgement. The receipt is evidence of transmission, not IRS acceptance of the return.
 
-The regular due date for a calendar-year LLC is generally 15 April; Form 7004, filed by that date, extends it.
+The regular due date for a calendar-year LLC is generally 15 April, so 15 April 2027 for the 2026 return; a Form 7004 faxed or mailed by that date extends it to 15 October 2027.
 
 ## Getting it filed from Thailand
 
 The Thai details — a treaty that changes nothing, a tax number you may not have, baht conversion, sometimes a Thai company as a second related party — are routine once you have seen them, and are exactly what makes a do-it-yourself form substantially incomplete.
 
-We prepare Form 5472, the pro forma Form 1120 and the Part V statement; each package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN); we fax it to the IRS Ogden PIN Unit and send you the timestamped receipt. For missed years without an IRS penalty notice, we include a reasonable-cause statement.
+We prepare Form 5472, the pro forma Form 1120 and any required Part V statement; each package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN); we fax it to the IRS Ogden PIN Unit and send you the timestamped receipt. For missed years without an IRS penalty notice, we include a reasonable-cause statement.
 
-**{{price.standard}}** Standard, ready in 5–7 business days. **{{price.express}}** Express, ready to sign in under 3 days. **+{{price.additionalYear}}** per additional past tax year. IRS fax delivery included.
+**{{price.standard}}** Standard, ready in 5–7 business days. **{{price.express}}** Express, ready for you to check and sign in under 3 days, 7 days a week. **+{{price.additionalYear}}** per additional past tax year. IRS fax delivery included.
 
 We are not a CPA firm and do not give tax advice, including on Thai tax. We prepare and submit the US information return.
 
@@ -120,7 +120,7 @@ Yes. The IRS lists Thailand among the countries with a tax treaty in effect with
 
 ### What FTIN do I use if I have no Thai tax number?
 
-Write "None" in the FTIN block rather than leaving it blank, and enter a self-assigned reference ID number on line 4b(2). Use the identical reference ID every year you file.
+Use the tax number another country has issued you, if there is one. If you have none, write "None" or "N/A" rather than leaving the block blank. If line 4b(1) is blank, also enter a self-assigned reference ID number on line 4b(2). Use the identical reference ID every year you file.
 
 ### Does holding a DTV make me a Thai tax resident?
 
@@ -136,7 +136,7 @@ Yes, if it transacted with your US LLC and you own or control it. It is a foreig
 
 ### I have never filed and my LLC is three years old. What now?
 
-File every outstanding year soon, with a reasonable cause statement, ideally before the IRS contacts you. Each year carries its own exposure. Our [late filing guide](/blog/form-5472-filed-late-never-filed) sets out the order.
+File every outstanding year soon. If the IRS has not contacted you about those returns, and you are not under IRS examination or criminal investigation, the delinquent-return procedures apply. You can attach a reasonable cause statement, but the IRS may assess a penalty before it considers it. Each year carries its own exposure. Our [late filing guide](/blog/form-5472-filed-late-never-filed) sets out the order.
 
 ---
 

@@ -23,7 +23,7 @@ No. A registered agent's core service concerns state entity records and receipt 
 | Registered-agent renewal | Private provider and state record | A registered agent remains appointed | That federal tax filings are complete |
 | State annual report | Secretary of State or equivalent | Entity information is updated | That Form 5472 was filed |
 | State franchise or annual tax | State tax agency | State payment or return was addressed | That federal related-party reporting was addressed |
-| Form 5472 + pro forma Form 1120 | IRS | Supported foreign-owner transactions were reported | That owner income tax or every state return was addressed |
+| Form 5472 + pro forma Form 1120 | IRS | Supported related-party transactions were reported | That owner income tax or every state return was addressed |
 
 The [IRS instructions](https://www.irs.gov/instructions/i5472) currently state that failing to file a timely and substantially complete Form 5472 can trigger a $25,000 penalty. Verify the current instructions before filing because penalty rules and procedures can change.
 

@@ -2,7 +2,7 @@
 title: "Form 5472 Recordkeeping Checklist"
 description: "Keep records that trace every Form 5472 related-party total to a source document. Download a clearly hypothetical owner-transfer ledger example."
 date: 2026-09-05
-updated: 2026-12-12
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "recordkeeping", "foreign-owned-llc", "checklist"]
 draft: false
@@ -30,7 +30,7 @@ Use a ledger with the date, sender, recipient, source amount and currency, USD c
 
 ### Reconcile the example without netting away transactions
 
-The sample is a hypothetical full-calendar-year planning example, including an October transaction. All amounts are already in USD, so the exchange-rate multiplier is 1. It shows three separate evidence groups:
+The sample is a hypothetical full-calendar-year planning example, including an October transaction. All amounts are already in USD, so the exchange-rate multiplier is 1. If you convert a Part IV amount from another currency, attach a schedule of the exchange rates to the filing as well as keeping it here. The sample shows three separate evidence groups:
 
 | Evidence group | Sample entries | USD total |
 |---|---|---:|

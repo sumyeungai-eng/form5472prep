@@ -2,7 +2,7 @@
 title: "Form 5472 Reasonable Cause: The Small-Corporation Rule"
 description: "A Treasury rule tells the IRS to read reasonable cause liberally for small corporations. See its three conditions and how to use them for a late Form 5472."
 date: 2026-09-30
-updated: 2026-12-12
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "reasonable-cause", "late-filing", "penalty", "foreign-owned-llc"]
 draft: false
@@ -82,7 +82,7 @@ Build the statement around the three conditions, one documented fact at a time. 
 4. **Attach a statement to each late return, organised by the three conditions.** The DIIRSP page allows a statement "to each delinquent information return"; the facts can be the same across years. Say when and how the LLC was formed, when and how you learned about Form 5472, and exactly what the US footprint consists of. Use dates, not adjectives.
 5. **Sign the declaration.** State that the statement is made under penalties of perjury, as § 1.6038A-4(b)(2)(i) requires.
 6. **Attach the evidence.** Formation invoice, proof of the owner's foreign address, bank-account opening documents, and whatever shows when you found out about the filing.
-7. **File and keep proof.** Fax the package to 855-887-7737 or mail it to the IRS PIN Unit in Ogden, as the Form 5472 instructions direct, and keep the transmission record. A [Form 5472 fax filing service](/services/form-5472-fax-filing-service) can send it for you and keep that record.
+7. **File and keep proof.** Sign and date each pro forma Form 1120. Fax the package to 855-887-7737 at 300 DPI or higher, or mail it to the IRS PIN Unit in Ogden, as the Form 5472 instructions direct, and keep the transmission record. A [Form 5472 fax filing service](/services/form-5472-fax-filing-service) can send it for you and keep that record.
 8. **Answer every IRS letter on time.** The third condition keeps running after you file.
 
 ## Four scenarios, worked through
@@ -99,10 +99,10 @@ These are illustrations of how the regulation's words map onto facts. They are n
 
 ## How does Form5472 Prep handle late filings?
 
-We prepare one package for all missed years without an IRS penalty notice. It includes each year's pro forma Form 1120, Form 5472 and Part V supporting statement, plus a reasonable-cause statement based on your answers for that year. A tax accountant who holds an IRS PTIN reviews the package. After you check and sign it, we fax the years together to the IRS Ogden PIN Unit and send one timestamped receipt. The [late Form 5472 filing service](/services/late-form-5472-filing-service) page lists what the package contains.
+We prepare one package for all missed years without an IRS penalty notice. It includes each year's pro forma Form 1120, Form 5472 and any required Part V supporting statement, plus a reasonable-cause statement based on your answers for that year. A tax accountant who holds an IRS PTIN reviews the package. After you check and sign it, we fax the years together to the IRS Ogden PIN Unit and send one timestamped receipt. The [late Form 5472 filing service](/services/late-form-5472-filing-service) page lists what the package contains.
 
 - **Standard:** {{price.standard}}, ready in 5–7 business days
-- **Express:** {{price.express}}, ready to sign in under 3 days
+- **Express:** {{price.express}}, ready for you to check and sign in under 3 days, 7 days a week
 - **Each additional past tax year:** +{{price.additionalYear}}
 - **IRS fax delivery:** included
 

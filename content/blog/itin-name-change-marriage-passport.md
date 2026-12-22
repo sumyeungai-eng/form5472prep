@@ -2,7 +2,7 @@
 title: "ITIN Name Changes: Marriage, Passport Updates, and Renewal"
 description: "Separate an ITIN name correction from renewal after marriage or a passport update. Check legal-name evidence, prior ITIN details, and Form W-7 consistency."
 date: 2026-09-11
-updated: 2026-09-11
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["itin", "form-w-7", "name-change", "itin-renewal"]
 draft: false
@@ -18,11 +18,13 @@ A newly issued passport, by itself, does not tell you which IRS process you need
 |---|---|---|
 | Existing ITIN, same legal name, new passport | Check whether renewal is actually needed and use current documents if applying | Applying for another ITIN just because the passport number changed |
 | Existing ITIN, legal name changed, renewal needed | Prepare the renewal with the name-change evidence and previous ITIN details | Omitting the prior number or prior assigned name |
-| Existing ITIN, legal name changed, no renewal needed | Contact the IRS using your notice or current IRS contact guidance to confirm the name-update procedure | Assuming a renewal application is required for every name update |
+| Existing ITIN, legal name changed, no renewal needed | Write to the IRS ITIN Operation in Austin with a letter explaining the change and the supporting document | Assuming a renewal application is required for every name update |
 | IRS notice contains a spelling or birthdate error | Compare the notice with the application and contact the IRS about the correction | Inventing a marriage or legal-name-change explanation for a clerical error |
 | Different Latin-alphabet spellings across documents | Establish whether this is a legal change or a document-consistency issue before filing | Picking a preferred spelling without reconciling the evidence |
 
 The table combines the W-7 renewal instructions with the IRS guidance to check the name and birthdate on an ITIN assignment notice. It is a routing framework, not a substitute for instructions in your own correspondence. [IRS CP565 notice guidance](https://www.irs.gov/individuals/understanding-your-cp565-notice).
+
+For a name change without a renewal, the [IRS ITIN page](https://www.irs.gov/tin/itin/individual-taxpayer-identification-number-itin) says to send a letter explaining the change, with documentation such as a marriage certificate, divorce decree, or court record, to: Internal Revenue Service, Austin Service Center, ITIN Operation, P.O. Box 149342, Austin, TX 78714-9342.
 
 ## Build a chain from the old name to the current name
 

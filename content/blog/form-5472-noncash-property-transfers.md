@@ -2,7 +2,7 @@
 title: "Form 5472 for Noncash Property Transfers"
 description: "Foreign-owned LLCs may need to disclose equipment, intellectual property, services, and other noncash transfers with related parties on Form 5472."
 date: 2026-08-28
-updated: 2026-11-04
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "noncash-transactions", "property-transfers", "foreign-owned-llc"]
 draft: false
@@ -16,9 +16,9 @@ If the owner transferred noncash value to or from the LLC, [start a reviewed For
 
 ## Which noncash transfers need Form 5472 review?
 
-Review transfers of property, rights, obligations, or services between the LLC and a related party, such as a contributed computer, distributed equipment, free software use, or an assumed obligation. Part VI applies when a reportable transaction involves nonmonetary or less than full consideration. A market-price purchase from an unrelated supplier is usually outside Form 5472.
+Review transfers of property, rights, obligations, or services between the LLC and a related party, such as a contributed computer, distributed equipment, free software use, or an assumed obligation. Part VI applies when a transaction with a foreign related party involves nonmonetary or less than full consideration. A market-price purchase from an unrelated supplier is usually outside Form 5472.
 
-The [Form 5472 instructions](https://www.irs.gov/instructions/i5472) require a Part VI description when a reportable transaction involves nonmonetary consideration or less than full consideration. The implementing rule, [Treasury Regulation section 1.6038A-2](https://www.law.cornell.edu/cfr/text/26/1.6038A-2), covers exchanges of property, rights, obligations, and services.
+The [Form 5472 instructions](https://www.irs.gov/instructions/i5472) require a Part VI description when a transaction with a foreign related party involves nonmonetary consideration or less than full consideration. The implementing rule, [Treasury Regulation section 1.6038A-2](https://www.law.cornell.edu/cfr/text/26/1.6038A-2), covers exchanges of property, rights, obligations, and services.
 
 | Event | Likely Form 5472 review | Records to retain |
 |---|---|---|
@@ -86,11 +86,11 @@ Reporting a noncash transfer does not determine:
 
 ### Can Form 5472 apply when no cash changes hands?
 
-Yes. Property, rights, obligations, and services transferred between the LLC and a foreign related party can require review even without a wire or card payment. Bank-only reviews can miss those transactions.
+Yes. Property, rights, obligations, and services transferred between the LLC and a related party can require review even without a wire or card payment. Bank-only reviews can miss those transactions.
 
 ### What value should I use for noncash property?
 
-The post separates fair market value from tax basis. Part VI asks for a reasonable fair-market-value estimate when possible, supported by evidence such as comparable listings, appraisals, arm's-length quotes, or a documented valuation method.
+Use a reasonable estimate of fair market value where possible, or another reasonable indicator of value where it is not. Do not substitute tax basis. Support the figure with evidence such as comparable listings, appraisals, arm's-length quotes, or a documented valuation method.
 
 ### Does reporting a noncash transfer decide tax basis?
 

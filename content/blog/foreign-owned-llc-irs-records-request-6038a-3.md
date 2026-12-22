@@ -3,7 +3,7 @@ title: "What the IRS Can Ask For: Form 5472 Records and § 1.6038A-3"
 description: "The $25,000 Form 5472 penalty also hits failure to keep records. See what § 1.6038A-3 requires and which document evidences each reportable transaction."
 date: 2026-10-06
 publishAt: "2026-10-06T09:00:00+01:00"
-updated: 2026-10-06
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "recordkeeping", "6038a-3", "penalty", "foreign-owned-llc"]
 draft: false
@@ -21,7 +21,7 @@ Yes. The [IRS Instructions for Form 5472](https://www.irs.gov/instructions/i5472
 
 Two sentences, two failures, one amount. The second is the one almost nobody reads: the $25,000 is not a late-filing fee but the penalty for missing the § 6038A regime, and that regime has a records half.
 
-The instructions add that where a failure continues more than 90 days after IRS notification, "an additional penalty of $25,000 will apply," per related party for each 30-day period it continues, and that criminal penalties under sections 7203, 7206 and 7207 may also apply.
+The instructions add that where a failure continues more than 90 days after IRS notification, "an additional penalty of $25,000 will apply," per related party for each 30-day period, or part of one, that it continues, and that criminal penalties under sections 7203, 7206 and 7207 may also apply.
 
 A penalty already assessed is a separate problem with its own response window: see [the Form 5472 penalty notice guide](/blog/form-5472-penalty-notice-what-to-do).
 
@@ -98,7 +98,7 @@ Build the file in the year the transactions happen. One routine at year end:
 1. List every movement between the LLC and the owner, or the LLC and any company the owner controls, for the year.
 2. Classify each — contribution, distribution, loan advance, loan repayment, owner-paid cost, payment for services — and write that classification where the entry lives.
 3. Attach the evidencing document to each classified entry, naming the file so entry and document find each other.
-4. Record the exchange rate, its source and the date for anything not in USD.
+4. Record the exchange rate, its source and the date for anything not in USD, and attach a schedule of the rates used to the return.
 5. Save the filed package and its delivery evidence in that year's folder.
 
 The folder-by-folder build is set out in the [Form 5472 recordkeeping checklist](/blog/form-5472-recordkeeping-checklist), which includes a downloadable example ledger.

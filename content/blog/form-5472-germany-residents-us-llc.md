@@ -2,7 +2,7 @@
 title: "Form 5472 for Germany Residents With a US LLC"
 description: "German owners of a single-member US LLC may need Form 5472 and a pro forma 1120. Learn the owner-ID, transaction and filing rules."
 date: 2026-08-19
-updated: 2026-10-07
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "germany", "foreign-owned-llc", "ftin"]
 draft: false
@@ -26,7 +26,7 @@ Use this test before preparing the return:
 
 German owners often focus on sales, invoices and profit. Form 5472 focuses on related-party movement. Formation funding, owner loans, owner withdrawals, reimbursements and personally paid LLC costs can all matter even when the LLC had no taxable profit.
 
-For a calendar-year LLC, the 2025 Form 5472 package was generally due on 15 April 2026 under the [IRS Form 5472 instructions](https://www.irs.gov/instructions/i5472). A timely Form 7004 extension generally moved that deadline to 15 October 2026. The IRS instructions say a foreign-owned US disregarded entity requests the extension by filing Form 7004 by the regular due date and writing "Foreign-owned U.S. DE" across the top.
+For a calendar-year LLC, the 2026 Form 5472 package is generally due on 15 April 2027 under the [IRS Form 5472 instructions](https://www.irs.gov/instructions/i5472). A timely Form 7004 extension generally moves that deadline to 15 October 2027. The IRS instructions say a foreign-owned US disregarded entity requests the extension by faxing or mailing Form 7004 to the Ogden PIN Unit by the regular due date and writing "Foreign-owned U.S. DE" across the top.
 
 ## Which German tax number belongs on Form 5472?
 
@@ -39,7 +39,7 @@ Do not confuse the owner identifier with the LLC identifier:
 | LLC EIN | The US entity's Employer Identification Number |
 | Individual owner FTIN | German IdNr, when applicable |
 | German entity owner FTIN | The entity's relevant German tax identifier |
-| Owner US identifying number | SSN, ITIN or EIN only if one already exists for the owner |
+| Owner US identifying number | SSN or ITIN for an individual, EIN for an entity, only if one already exists for the owner |
 | Reference ID number | A consistent filer-created ID where required by the IRS instructions |
 
 An individual owner does not need to obtain an ITIN solely to file Form 5472. The LLC needs an EIN. The owner uses the German FTIN and reference-ID process unless the owner already has a US identifying number for another reason.
@@ -53,8 +53,8 @@ Treaty analysis belongs in the income-tax lane. Form 5472 belongs in the informa
 | Issue | German owner should ask | Form 5472 result |
 |---|---|---|
 | US business profits | Does a US trade or business or permanent establishment exist? | Separate from the filing requirement |
-| Related-party funding | Did the owner fund the LLC or pay LLC costs personally? | Usually relevant |
-| Owner withdrawals | Did the LLC send money or property to the owner? | Usually relevant |
+| Related-party funding | Did the owner or another related party fund the LLC or pay its costs? | Usually relevant |
+| Owner withdrawals | Did the LLC send money or property to the owner or another related party? | Usually relevant |
 | Treaty protection | Does the treaty reduce or eliminate US income tax? | Does not eliminate Form 5472 |
 | German taxation | How does Germany classify and tax the LLC result? | Separate local advice |
 
@@ -101,13 +101,13 @@ Follow this procedure:
 1. Confirm the owner, tax classification and tax year.
 2. Collect the LLC EIN and the German owner's IdNr or entity FTIN.
 3. Reconcile every related-party transfer in both directions.
-4. Convert EUR and other non-USD amounts into a saved USD schedule.
+4. Convert EUR and other non-USD amounts to US dollars. For foreign-currency Part IV transactions, attach a schedule showing the exchange rates used and keep the supporting records.
 5. Prepare the pro forma Form 1120 using the limited required entity information.
-6. Prepare Form 5472 and a Part V attachment describing formation, contributions, distributions and other relevant transactions.
-7. Fax or mail the signed package to the dedicated Ogden PIN Unit address from the IRS instructions.
+6. Prepare Form 5472. If contributions, distributions or other transactions with a foreign related party are not already in Part IV, check Part V and attach a statement describing them.
+7. Fax the signed package at 300 DPI or higher to 855-887-7737, or mail it to the dedicated Ogden PIN Unit address in the IRS instructions.
 8. Keep the complete package, transaction ledger and timestamped delivery evidence.
 
-The signed package is not complete just because the PDF exists. German owners should keep proof that the IRS received the fax or mailing, because late or missing Form 5472 filings can be assessed by year and by form.
+The signed package is not complete just because the PDF exists. German owners should keep the fax transmission receipt or proof of mailing, which shows the package was sent but not that the IRS accepted it, because late or missing Form 5472 filings can be assessed by year and by form.
 
 ## How should a German owner think about German tax?
 
@@ -121,7 +121,7 @@ That local question can involve more than income tax. German trade tax, VAT, boo
 
 **German ecommerce seller, Delaware LLC, goods held in a US warehouse.** US inventory creates a serious US income-tax question. The Form 5472 filing does not wait for that question to be solved. Owner loans, repayments, reimbursements and distributions should still be reconciled for the US information return.
 
-**German SaaS founder, New Mexico LLC, no revenue in 2025.** The owner paid formation and registered-agent invoices personally and had no customer sales. The personally paid LLC expenses can still be related-party transactions. The 2025 package was generally due 15 April 2026, or 15 October 2026 with a timely extension.
+**German SaaS founder, New Mexico LLC, no revenue in 2026.** The owner paid formation and registered-agent invoices personally and had no customer sales. The personally paid LLC expenses can still be related-party transactions. The 2026 package is generally due 15 April 2027, or 15 October 2027 with a timely extension.
 
 **German owner dissolving a dormant LLC.** The LLC had no current business, but final expenses were paid personally and remaining funds were moved back to Germany. Dissolution-year transfers should be reviewed before the owner treats the US compliance history as finished.
 
@@ -129,7 +129,7 @@ That local question can involve more than income tax. German trade tax, VAT, boo
 
 Form5472 Prep handles the US filing mechanics when the German owner has already identified the related-party activity and needs the annual package prepared correctly. The service prepares Form 5472, the pro forma Form 1120 and the Part V statement, and the package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN).
 
-After signature, Form5472 Prep faxes the package to the IRS Ogden PIN Unit at 855-887-7737 and returns a timestamped receipt. Standard service is **{{price.standard}}** and takes 5-7 business days. Express service is **{{price.express}}** and is ready to check and sign in under 3 days. Each additional past tax year is **+{{price.additionalYear}}**. Fax delivery is included.
+After signature, Form5472 Prep faxes the package to the IRS Ogden PIN Unit at 855-887-7737 and returns a timestamped receipt. Standard service is **{{price.standard}}** and takes 5-7 business days. Express service is **{{price.express}}** and is ready for you to check and sign in under 3 days, 7 days a week. Each additional past tax year is **+{{price.additionalYear}}**. Fax delivery is included.
 
 If the LLC still needs an EIN, the EIN service is **{{price.ein}}** at [/ein](/ein). Form5472 Prep is not a CPA firm and does not give German or US tax advice, but it does prepare and submit the information-return package German owners often cannot e-file themselves.
 

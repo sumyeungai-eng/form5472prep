@@ -2,7 +2,7 @@
 title: "Form 5472 for Switzerland Residents With a US LLC"
 description: "Swiss owners of US LLCs may need Form 5472 after owner transactions. See the AHV number, UID, treaty, and filing rules."
 date: 2026-08-25
-updated: 2026-11-04
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "switzerland", "foreign-owned-llc", "ftin"]
 draft: false
@@ -41,9 +41,9 @@ The Swiss Federal Tax Administration identifies the [AHV insurance number as the
 | Owner type | FTIN entry | Other identifier handling |
 |---|---|---|
 | Swiss-resident individual | AHV insurance number | Add a consistent reference ID if no US identifying number exists |
-| Swiss corporation or other entity | UID | Use the entity’s name, address, and identifier—not the controller’s AHV number |
-| Owner with an existing ITIN or SSN | Enter it on 4b(1) | Continue to enter the FTIN consistently |
-| Owner with no FTIN | Enter “None” or “N/A” when factually correct | Never invent an identifier |
+| Swiss corporation or other entity | UID | Use the entity’s name, address, and identifier—not the controller’s AHV number. Add a reference ID if it has no EIN |
+| Individual with an existing SSN or ITIN | AHV insurance number as usual | Enter the SSN or ITIN on line 4b(1) |
+| Owner with no Swiss number | Another country’s tax number; “None” or “N/A” only if no country has issued one | Never invent an identifier; add a reference ID if line 4b(1) is blank |
 
 An individual does not need to obtain an ITIN solely for Form 5472. The [ITIN guide](/blog/itin-required-form-5472) explains when a separate US return can create an ITIN need.
 
@@ -106,8 +106,8 @@ The rates are illustrative. Replace them with documented rates for the relevant 
 1. **Confirm the LLC is a one-owner disregarded entity.** Different entity classifications require different returns.
 2. **Map the owner and every related party.** Use the AHV number for the individual or UID for the Swiss entity as applicable.
 3. **Reconcile gross related-party movements.** Do not mix client revenue with contributions, distributions, loans, or related-company charges.
-4. **Prepare the pro forma Form 1120 and Form 5472.** Add the required supporting statement for Part V transactions.
-5. **Sign and file by fax or mail.** The foreign-owned disregarded-entity package cannot be e-filed.
+4. **Prepare the pro forma Form 1120 and a Form 5472 for each related party the LLC transacted with.** Complete Part III and Part VII on each Form 5472, and use Part IV only for the listed monetary transactions with foreign related parties. Add a supporting statement if you have Part V transactions, meaning contributions, distributions and other items not already in Part IV.
+5. **Sign, date and file by fax or mail.** Fax at 300 DPI or higher. The foreign-owned disregarded-entity package cannot be e-filed.
 6. **Retain the package and delivery evidence.** Keep the exact signed pages, conversion workpaper, statements, and transmission record.
 
 A calendar-year 2026 package is generally due April 15, 2027, or October 15, 2027 after a timely extension. Our guide on [how to file Form 5472](/file-form-5472) walks through each step, including the 300 DPI fax requirement and the mailing alternative.
@@ -135,9 +135,9 @@ The common mistakes are mixing up identifiers, netting the ledger, and assuming 
 
 ## How can Form5472 Prep help a Swiss owner?
 
-We handle the US package; your Swiss adviser handles Swiss tax. You complete our guided intake form, our team prepares the pro forma Form 1120, Form 5472 and Part V statement, a tax accountant who holds an IRS PTIN reviews the package, you check and sign it, and we fax it to the IRS Ogden PIN Unit and return a timestamped receipt.
+We handle the US package; your Swiss adviser handles Swiss tax. You complete our guided intake form, our team prepares the pro forma Form 1120, Form 5472 and any required Part V statement, a tax accountant who holds an IRS PTIN reviews the package, you check and sign it, and we fax it to the IRS Ogden PIN Unit and return a timestamped receipt.
 
-Standard service is **{{price.standard}}** and takes 5–7 business days. Express is **{{price.express}}** and is ready to sign in under 3 days. Each additional past tax year is **+{{price.additionalYear}}**. Form5472 Prep does not give Swiss or US tax advice.
+Standard service is **{{price.standard}}** and takes 5–7 business days. Express is **{{price.express}}** and is ready for you to check and sign in under 3 days, 7 days a week. Each additional past tax year is **+{{price.additionalYear}}**. Form5472 Prep does not give Swiss or US tax advice.
 
 ## Frequently asked questions
 
@@ -163,7 +163,7 @@ No. Your Swiss tax return, filed with the cantonal tax authority, reports what y
 
 ### Can Form 5472 amounts be reported in Swiss francs?
 
-No. The form reports US-dollar values. Preserve the original CHF amount and rate support in the workpaper, then report the consistently converted USD amount.
+No. The form reports US-dollar values. Preserve the original CHF amount and rate support in the workpaper, report the consistently converted USD amount, and attach a schedule of the exchange rates used.
 
 ---
 

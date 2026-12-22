@@ -2,13 +2,13 @@
 title: "Form 5472 for YouTube Creators and Influencers"
 description: "YouTube and brand revenue usually stays off Form 5472, but creator draws and owner-paid costs do not. See the records and worked examples."
 date: 2026-08-28
-updated: 2026-08-28
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "youtube-creators", "influencers", "foreign-owned-llc", "creator-economy"]
 draft: false
 ---
 
-**A non-US creator’s LLC generally does not report AdSense, brand-deal, or unrelated affiliate revenue on Form 5472. It reports qualifying transactions with the foreign owner and other foreign related parties: cash draws, capital top-ups, loans, reimbursements, personally paid gear or software, and payments to an owner-controlled editing company.**
+**A non-US creator’s LLC generally does not report AdSense, brand-deal, or unrelated affiliate revenue on Form 5472. It reports qualifying transactions with the foreign owner and other related parties: cash draws, capital top-ups, loans, reimbursements, personally paid gear or software, and payments to an owner-controlled editing company.**
 
 A creator business produces several records for the same economic activity. YouTube shows earnings; AdSense shows payment and withholding details; the bank shows a net deposit; a manager may deduct commission; and the creator may transfer the remainder home. Form 5472 is not a copy of any single statement.
 
@@ -35,7 +35,7 @@ The same bank transfer can have a different answer if the relationship changes. 
 
 Form 5472 is a related-party information return, not a revenue return. Ordinary receipts from unrelated platforms, viewers, brands, sponsors, or affiliate networks do not become reportable simply because the money lands in a US LLC account.
 
-The distinction follows the scope of reportable transactions in the [Form 5472 instructions](https://www.irs.gov/instructions/i5472) and Treasury Regulation §1.6038A-2: the filing focuses on monetary and specified nonmonetary dealings between the reporting entity and foreign related parties. The underlying revenue still belongs in the LLC’s books and may matter for income-tax analysis.
+The distinction follows the scope of reportable transactions in the [Form 5472 instructions](https://www.irs.gov/instructions/i5472) and Treasury Regulation §1.6038A-2: the filing focuses on monetary and specified nonmonetary dealings between the reporting entity and its related parties. The underlying revenue still belongs in the LLC’s books and may matter for income-tax analysis.
 
 Keep gross earnings separate from net cash. A net AdSense deposit may reflect withholding or adjustments. A brand’s agency may remit a sponsorship fee after commission. An affiliate network may reverse returns. Those differences explain revenue reconciliation; they do not, by themselves, create an owner transaction.
 
@@ -66,9 +66,9 @@ Use a revenue-to-owner reconciliation rather than searching the bank for transfe
 3. Reconcile gross platform and sponsorship revenue to net deposits without treating the difference as an owner payment.
 4. Mark unrelated platforms, brands, affiliates, agencies, editors, and software vendors as operating counterparties.
 5. Identify every transfer between the LLC and the creator’s personal accounts or cards.
-6. Identify every foreign company owned, controlled, or used by the creator and test it as a separate related party.
-7. Build a schedule showing date, direction, description, original currency, conversion method, and US-dollar amount.
-8. Map related-party categories to Form 5472 Part IV or the Part V attached statement and retain delivery proof.
+6. Identify every company the creator owns or controls, US or foreign, and test it as a separate related party.
+7. Build a schedule showing date, direction, description, original currency, conversion method, and US-dollar amount. Attach a schedule of the exchange rates used.
+8. Complete Part III for each related party on its own form. Map transactions with foreign related parties to Part IV, the Part V statement or Part VI, whichever applies. A US related party is identified in Part III, with no transaction details in Parts IV to VI. Keep proof of delivery.
 
 This procedure produces three distinct totals: gross creator revenue, net platform deposits, and related-party movements. They should reconcile, but they should not be equal by default.
 
@@ -111,19 +111,19 @@ The creator also owns a foreign company that supplies editing, thumbnails, or ch
 
 ## When and how does the creator LLC file?
 
-A calendar-year foreign-owned US disregarded LLC generally files the 2025 Form 5472 package by **15 April 2026**. A timely Form 7004 extends the deadline to **15 October 2026**.
+A calendar-year foreign-owned US disregarded LLC generally files the 2026 Form 5472 package by **15 April 2027**. A timely Form 7004 generally extends the deadline to **15 October 2027**. Both dates for the 2025 package have passed, so a missing one is now a late filing.
 
-Part II identifies the foreign owner. Enter the FTIN on line 4b(3); if none exists, enter “None” or “N/A.” When no US identifying number appears on line 4b(1), line 4b(2) requires a reference ID, used consistently every year.
+Part II identifies the foreign owner. Every filer also completes Part III for the related party, even when it is the same owner, and answers Part VII. Enter the FTIN on line 4b(3); if none exists, enter “None” or “N/A.” When no US identifying number appears on line 4b(1), line 4b(2) requires a reference ID, used consistently every year.
 
-Prepare the pro forma Form 1120 and write **“Foreign-owned U.S. DE”** across the top. The package cannot be e-filed. Fax it at **300 DPI or higher** to **855-887-7737**, or mail it to the IRS Ogden PIN Unit address in the instructions. Keep the signed copy, supporting schedule, and timestamped receipt.
+Prepare the pro forma Form 1120 and write **“Foreign-owned U.S. DE”** across the top, then sign and date it. The package cannot be e-filed. Fax it at **300 DPI or higher** to **855-887-7737**, or mail it to the IRS Ogden PIN Unit address in the instructions. Keep the signed copy, supporting schedule, and timestamped receipt.
 
-If a failure continues beyond 90 days after an IRS notice, §6038A(d)(2) adds **$25,000 for each 30-day period or fraction**. Platform tax forms and withholding do not protect the LLC from that separate penalty.
+If a failure continues beyond 90 days after an IRS notice, §6038A(d)(2) adds **$25,000 per affected related party for each 30-day period, or part of one**. Platform tax forms and withholding do not protect the LLC from that separate penalty.
 
 ## How can Form5472 Prep handle creator records?
 
-Form5472 Prep prepares Form 5472, the pro forma Form 1120, and the Part V statement from the creator’s related-party schedule. The package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), and we fax it to the IRS Ogden PIN Unit with a timestamped receipt.
+Form5472 Prep prepares Form 5472, the pro forma Form 1120, and any required Part V statement from the creator’s related-party schedule. The package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), and we fax it to the IRS Ogden PIN Unit with a timestamped receipt.
 
-Standard is **{{price.standard}}** and ready in **5-7 business days**. Express is **{{price.express}}** and ready for you to check and sign in **under 3 days**. Each additional past tax year is **+{{price.additionalYear}}**, and fax delivery is included. EIN service is **{{price.ein}}** at [/ein](/ein).
+Standard is **{{price.standard}}** and ready in **5-7 business days**. Express is **{{price.express}}** and ready for you to check and sign in **under 3 days, 7 days a week**. Each additional past tax year is **+{{price.additionalYear}}**, and fax delivery is included. EIN service is **{{price.ein}}** at [/ein](/ein).
 
 We are not a CPA firm and do not give tax advice. We prepare and submit the federal information return; withholding, treaty claims, effectively connected income, deductions, and home-country creator taxation require the appropriate adviser.
 
@@ -135,7 +135,7 @@ Ordinary AdSense revenue from an unrelated platform generally does not. Reconcil
 
 ### Do brand sponsorships go on Form 5472?
 
-Not when an unrelated brand pays the LLC for a campaign. A payment can become reportable if the brand or agency is a foreign related party.
+Not when an unrelated brand pays the LLC for a campaign. A payment can become reportable if the brand or agency is a related party.
 
 ### Is a transfer from the LLC to the creator reportable?
 
@@ -147,7 +147,7 @@ Generally yes when the owner funds an LLC asset or expense. Record whether it is
 
 ### Does Google withholding replace Form 5472?
 
-No. Google’s Chapter 3 process concerns platform payments and withholding. Form 5472 separately reports qualifying transactions between the LLC and foreign related parties.
+No. Google’s Chapter 3 process concerns platform payments and withholding. Form 5472 separately reports qualifying transactions between the LLC and its related parties.
 
 ### Does a creator with no revenue need Form 5472?
 

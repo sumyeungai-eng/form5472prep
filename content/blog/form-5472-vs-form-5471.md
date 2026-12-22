@@ -2,15 +2,15 @@
 title: "Form 5472 vs Form 5471 Difference"
 description: "Form 5472 and Form 5471 report opposite ownership directions. See who files each form, penalties, due dates and a decision tree."
 date: 2026-08-19
-updated: 2026-12-07
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "form-5471", "foreign-owned-llc", "cfc", "comparison"]
 draft: false
 ---
 
-**Form 5472 is usually for a US entity with a foreign owner or foreign related party. Form 5471 is for certain US persons connected to foreign corporations. The ownership direction is opposite, the attachment return is different, and the penalties are separate, so one form rarely substitutes for the other.**
+**Form 5472 is usually for a foreign-owned US entity that has transactions with related parties. Form 5471 is for certain US persons connected to foreign corporations. The ownership direction is opposite, the attachment return is different, and the penalties are separate, so one form rarely substitutes for the other.**
 
-The names are similar enough to cause expensive mistakes. Form 5472 looks inward at a US reporting corporation, including a foreign-owned US disregarded LLC, and asks what it did with foreign related parties. Form 5471 looks outward from a US person and asks what that US person owns, controls or reports in a foreign corporation.
+The names are similar enough to cause expensive mistakes. Form 5472 looks inward at a US reporting corporation, including a foreign-owned US disregarded LLC, and asks what it did with its related parties, foreign or domestic. Form 5471 looks outward from a US person and asks what that US person owns, controls or reports in a foreign corporation.
 
 The penalty difference is real: the [IRS Instructions for Form 5472](https://www.irs.gov/instructions/i5472) state a **$25,000** penalty for a missing Form 5472, while the [IRS Instructions for Form 5471](https://www.irs.gov/instructions/i5471) state a **$10,000** penalty under section 6038(b) for failure to furnish required information for each annual accounting period of each foreign corporation. If your US LLC is foreign-owned and needs the simpler filing, [we prepare Form 5472 packages from {{price.standard}}](/start).
 
@@ -22,7 +22,7 @@ Form 5472 reports transactions involving a US reporting corporation and related 
 
 That direction matters more than the form number. A non-US individual who owns a Wyoming single-member LLC usually thinks, "foreign owner, foreign form." That points to Form 5472, not Form 5471, because the company being reported is the US LLC. A US citizen who owns shares of a foreign corporation usually thinks, "foreign company." That points to Form 5471, not Form 5472, because the filer is a US person reporting a foreign corporation.
 
-The forms can overlap only when the structure has both a US reporting corporation with foreign related-party transactions and a US person with a foreign corporation reporting requirement. They do not overlap merely because an LLC has foreign customers, foreign vendors, or a foreign owner.
+The forms can overlap only when the structure has both a US reporting corporation with related-party transactions and a US person with a foreign corporation reporting requirement. They do not overlap merely because an LLC has foreign customers, foreign vendors, or a foreign owner.
 
 ## Who files each form?
 
@@ -31,12 +31,12 @@ The person or entity required to file is different. Form 5472 is filed by the re
 | Issue | Form 5472 | Form 5471 |
 |---|---|---|
 | Core filer | Reporting corporation, including a foreign-owned US disregarded entity | Certain US persons connected to foreign corporations |
-| Ownership direction | US entity has foreign owner or foreign related-party transactions | US person owns, controls, acquires, disposes of, or has reportable status in a foreign corporation |
+| Ownership direction | US entity has a foreign owner and related-party transactions | US person owns, controls, acquires, disposes of, or has reportable status in a foreign corporation |
 | Common small-business example | Nonresident owns a Delaware single-member LLC | US citizen owns a foreign corporation |
 | Penalty stated in IRS instructions | $25,000 per form, per year for failure to file when due or in prescribed manner | $10,000 under section 6038(b), with continuation penalties after IRS notice |
 | Attachment | Pro forma Form 1120 for a foreign-owned US disregarded entity | Filer's income tax, partnership or exempt organization return |
 | E-file treatment | Foreign-owned US disregarded entity cannot e-file Form 5472 | Attached to the filer's return under Form 5471 filing rules |
-| Due date | Due with the reporting corporation's income tax return; foreign-owned DE uses pro forma 1120 timing | Due with the US person's own return, including extensions |
+| Due date | Due with the reporting corporation's income tax return; foreign-owned DE uses pro forma 1120 timing, generally 15 April 2027 for calendar year 2026, or 15 October 2027 with a timely Form 7004 | Due with the US person's own return, including extensions |
 | First Time Abate | Not listed as an FTA penalty category for Form 5472 | Do not assume FTA; international information return penalty relief is fact-specific |
 
 The table is intentionally practical. Most nonresident LLC owners need the Form 5472 column and never touch the Form 5471 column unless a US person enters the ownership chain or a foreign corporation becomes relevant to a US filer.
@@ -45,7 +45,7 @@ The table is intentionally practical. Most nonresident LLC owners need the Form 
 
 Use the ownership-direction decision tree first, then check for transactions.
 
-1. **Is the entity being reported created or organized in the United States?** If yes, Form 5472 is the first form to test when it has foreign ownership or foreign related-party transactions.
+1. **Is the entity being reported created or organized in the United States?** If yes, Form 5472 is the first form to test when it has foreign ownership and related-party transactions.
 2. **Is the entity being reported a foreign corporation?** If yes, Form 5471 is the first form to test.
 3. **Is the person who might file a US person?** If no, Form 5471 usually falls away because Form 5471 is a US-person reporting regime.
 4. **Is the US entity a single-member LLC owned by a non-US person?** If yes and it had a reportable transaction, it generally files Form 5472 with a pro forma Form 1120.
@@ -56,7 +56,7 @@ Original decision tree:
 | Ownership scenario | Likely result |
 |---|---|
 | Non-US individual owns a US single-member LLC | Form 5472 if the LLC had a reportable transaction |
-| Non-US corporation owns a US single-member LLC | Form 5472 for the LLC; owner information belongs in Part II/III |
+| Non-US corporation owns a US single-member LLC | Form 5472 for the LLC if it had a reportable transaction; identify the owner in Part II and the related party it dealt with in Part III |
 | US citizen owns a foreign corporation | Form 5471 may be required; Form 5472 is not triggered by that fact alone |
 | US LLC owns a foreign subsidiary, and the LLC is owned by a non-US person | The LLC tests Form 5472; Form 5471 depends on whether there is a US person filer |
 | US corporation has transactions with a 25% foreign shareholder | Form 5472 may apply even though the US corporation is not disregarded |
@@ -106,9 +106,9 @@ The key is not memorizing both forms. The key is identifying the direction of ow
 
 ## How can Form5472 Prep help with the Form 5472 side?
 
-Form5472 Prep handles the Form 5472 package for foreign-owned US disregarded LLCs: Form 5472, pro forma Form 1120 and Part V statement, reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN) and faxed to the IRS Ogden PIN Unit at 855-887-7737 with a timestamped receipt.
+Form5472 Prep handles the Form 5472 package for foreign-owned US disregarded LLCs: Form 5472, pro forma Form 1120 and, where needed, the Part V statement, reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN) and faxed to the IRS Ogden PIN Unit at 855-887-7737 with a timestamped receipt.
 
-Standard service is **{{price.standard}}** and ready in 5-7 business days. Express service is **{{price.express}}** and ready for you to check and sign in under 3 days. Each additional past tax year is **+{{price.additionalYear}}**. Fax delivery is included. EIN service is **{{price.ein}}** at [/ein](/ein), and ITIN service is **{{price.itin}}** at [/itin](/itin).
+Standard service is **{{price.standard}}** and ready in 5-7 business days. Express service is **{{price.express}}** and ready for you to check and sign in under 3 days, 7 days a week. Each additional past tax year is **+{{price.additionalYear}}**. Fax delivery is included. EIN service is **{{price.ein}}** at [/ein](/ein), and ITIN service is **{{price.itin}}** at [/itin](/itin).
 
 We are not a CPA firm and do not give tax advice. We do not prepare Form 5471. If your structure has a foreign corporation and a US person filer, use a CPA or tax attorney who works with controlled foreign corporation reporting.
 

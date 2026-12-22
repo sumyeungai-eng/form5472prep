@@ -2,13 +2,13 @@
 title: "Form 5472 for Nigeria Residents With a US LLC"
 description: "Nigeria owners may need Form 5472 even without US tax. Learn the Nigerian Tax ID, no-treaty position, payout tracing, and NGN conversion."
 date: 2026-08-28
-updated: 2026-08-28
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "nigeria", "foreign-owned-llc", "tax-id", "freelancers"]
 draft: false
 ---
 
-**A Nigeria resident who wholly owns a US single-member LLC generally files Form 5472 with a pro forma Form 1120 when the LLC transacts with the owner or another foreign related party. Use the owner’s Nigerian Tax ID as the FTIN, trace Payoneer, Grey, Wise, and bank payouts by counterparty, and convert reportable NGN movements to US dollars.**
+**A Nigeria resident who wholly owns a US single-member LLC generally files Form 5472 with a pro forma Form 1120 when the LLC transacts with the owner or another related party. Use the owner’s Nigerian Tax ID as the FTIN, trace Payoneer, Grey, Wise, and bank payouts by counterparty, and convert reportable NGN movements to US dollars.**
 
 The payment platform is not the reporting category. A client payment routed through Payoneer can remain ordinary revenue, while a transfer from the LLC to the owner through the same platform can be a reportable distribution. The classification follows who paid whom and why.
 
@@ -16,13 +16,13 @@ The [IRS Instructions for Form 5472](https://www.irs.gov/instructions/i5472) sta
 
 ## When does a Nigeria resident’s US LLC file Form 5472?
 
-A Nigeria owner generally has this filing when a US single-member LLC is wholly owned by a foreign person, treated as a disregarded entity for federal tax purposes, and had a transaction with the owner or another foreign related party.
+A Nigeria owner generally has this filing when a US single-member LLC is wholly owned by a foreign person, treated as a disregarded entity for federal tax purposes, and had a transaction with the owner or another related party.
 
 Reportable movements commonly include formation funding, later contributions, owner draws, loans, owner-paid expenses, reimbursements, and payments to a Nigerian company under common ownership. The LLC’s unrelated customer receipts and vendor costs are not automatically included.
 
 | Payout-chain event | Typical Form 5472 treatment | Record to keep |
 |---|---|---|
-| US client pays the LLC for agency work | Customer revenue; not an owner transaction | Contract, invoice, platform receipt |
+| Unrelated US client pays the LLC for agency work | Customer revenue; not an owner transaction | Contract, invoice, platform receipt |
 | Platform settles that client payment to LLC bank | Settlement of revenue; not a new owner transaction | Payout reconciliation |
 | Owner adds money to cover an LLC bill | Contribution or loan; reportable | Both account statements |
 | LLC sends money to owner’s Nigerian account | Distribution, repayment, or other owner payment; reportable | Transfer and owner ledger |
@@ -56,7 +56,7 @@ No treaty does not mean that every Nigerian-owned LLC owes US federal income tax
 Separate the questions:
 
 1. **US income tax:** Determine where work happens, where inventory sits, and whether there are US employees, premises, or an attributable agent.
-2. **Form 5472:** Identify value moving between the LLC and the owner or another foreign related party, even if the income-tax answer is zero.
+2. **Form 5472:** Identify value moving between the LLC and the owner or another related party, even if the income-tax answer is zero.
 
 Nigeria’s own taxation and business-registration rules are a home-country matter. A Nigerian adviser should decide how the US LLC and its profit are treated locally; the lack of a US treaty does not answer that question.
 
@@ -73,7 +73,7 @@ Apply this payout-chain procedure:
 3. Identify the legal account holder at each stage: LLC, owner, or Nigerian company.
 4. Mark every transfer where value crosses between the LLC and a related party.
 5. Record the original currency, date, purpose, direction, and destination.
-6. Convert reportable non-USD amounts under a documented, consistent method.
+6. Convert reportable non-USD amounts under a documented, consistent method, and attach a schedule of the rates used for Part IV transactions.
 7. Group each related party separately and tie the totals to Form 5472.
 
 Separating the two ledgers prevents a common double count: reporting both the client receipt and the later processor settlement, then reporting the owner draw a third time. Usually only the final transfer from LLC value to the owner is the related-party movement in that chain.
@@ -98,7 +98,7 @@ Four scenarios, worked through, show why a payout export is only the beginning o
 
 ### Scenario 1: Freelancer or agency working from Nigeria
 
-The owner and team perform all design, development, or marketing work from Nigeria. Clients pay the US LLC through a platform or bank. Customer receipts generally stay off Form 5472; owner funding, draws, loans, and reimbursements remain reportable. With no treaty, any US income-tax conclusion rests on domestic sourcing and business-presence rules.
+The owner and team perform all design, development, or marketing work from Nigeria. Clients pay the US LLC through a platform or bank. Receipts from unrelated customers stay off Form 5472; owner funding, draws, loans, and reimbursements remain reportable. With no treaty, any US income-tax conclusion rests on domestic sourcing and business-presence rules.
 
 ### Scenario 2: Ecommerce with US inventory
 
@@ -112,19 +112,19 @@ The LLC earned nothing, yet the owner funded the account and paid a renewal cost
 
 The individual also owns a Nigerian agency, and the US LLC pays it for staff or subcontracting. That company is a separate foreign related party. Do not combine its invoices with the individual’s draws; build a separate schedule and test a second Form 5472.
 
-## How is the 2025 package filed in 2026?
+## How is the 2026 package filed in 2027?
 
-The 2025 calendar-year package was due **15 April 2026**, or **15 October 2026** after a timely Form 7004 extension. It includes the pro forma Form 1120, one Form 5472 for each reportable foreign related party, and a Part V statement where required.
+The 2026 calendar-year package is generally due **15 April 2027**, or **15 October 2027** after a timely Form 7004 extension. It includes the pro forma Form 1120, one Form 5472 for each foreign or US related party the LLC had reportable transactions with, and a Part V statement where required.
 
 Write “Foreign-owned U.S. DE” across the top of the pro forma Form 1120. The IRS says a foreign-owned US disregarded entity cannot e-file this package. Fax it at **300 DPI or higher** to **855-887-7737**, or mail it to the dedicated Ogden PIN Unit address in the current instructions. Retain the signed package, payout reconciliation, conversion workpapers, and timestamped delivery receipt.
 
-A substantially incomplete return counts as a failure to file. After 90 days from IRS notice, a continuing failure can add **$25,000 for each 30-day period or fraction** under IRC §6038A(d)(2).
+A substantially incomplete return counts as a failure to file. After 90 days from IRS notice, a continuing failure can add **$25,000 per affected related party for each 30-day period or fraction** under IRC §6038A(d)(2).
 
 ## How can Form5472 Prep handle a Nigeria-owner filing?
 
 Form5472 Prep prepares Form 5472, the pro forma Form 1120, and the Part V statement from the related-party ledger. The package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), and we fax it to the IRS Ogden PIN Unit with a timestamped receipt.
 
-Standard is **{{price.standard}}** and ready in **5-7 business days**. Express is **{{price.express}}** and ready for you to check and sign in **under 3 days**. Each additional past tax year is **+{{price.additionalYear}}**, and fax delivery is included. EIN service is **{{price.ein}}** at [/ein](/ein).
+Standard is **{{price.standard}}** and ready in **5-7 business days**. Express is **{{price.express}}** and ready for you to check and sign in **under 3 days**, 7 days a week. Each additional past tax year is **+{{price.additionalYear}}**, and fax delivery is included. EIN service is **{{price.ein}}** at [/ein](/ein).
 
 We are not a CPA firm and do not give tax advice. We prepare and submit the US information return; US income tax and Nigerian tax treatment require the appropriate advisers.
 
@@ -132,7 +132,7 @@ We are not a CPA firm and do not give tax advice. We prepare and submit the US i
 
 ### Do Nigeria residents file Form 5472 for a US LLC?
 
-They generally do when a foreign-owned US disregarded LLC transacts with its owner or another foreign related party. Funding, withdrawals, loans, reimbursements, and related-company payments are common triggers.
+They generally do when a foreign-owned US disregarded LLC transacts with its owner or another related party. Funding, withdrawals, loans, reimbursements, and related-company payments are common triggers.
 
 ### What Nigerian number is the FTIN?
 
@@ -144,7 +144,7 @@ No. Nigeria is not on the IRS list of US income-tax treaties in force. US income
 
 ### Are Payoneer or Grey receipts reportable?
 
-Not merely because of the platform. A client receipt is generally customer revenue; a later transfer of LLC value to the owner can be a reportable distribution. Trace the counterparty and purpose.
+Not merely because of the platform. A receipt from an unrelated client is customer revenue; a later transfer of LLC value to the owner can be a reportable distribution. Trace the counterparty and purpose.
 
 ### Can Wise send NGN to Nigeria?
 

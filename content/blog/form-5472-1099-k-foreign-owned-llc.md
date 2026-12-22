@@ -3,13 +3,13 @@ title: "My Foreign-Owned LLC Received a 1099-K: Does It Go on Form 5472?"
 seoTitle: "Form 5472 and Form 1099-K for a Foreign-Owned LLC"
 description: "Reconcile Form 1099-K gross payments to payouts, separate owner withdrawals for Form 5472, and check errors without assuming U.S. income tax is due."
 date: 2026-09-11
-updated: 2026-09-11
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "1099-k", "foreign-owned-llc", "payment-processors"]
 draft: false
 ---
 
-No—not merely because the LLC received a Form 1099-K. That form reports payment activity; Form 5472 reports qualifying transactions with related parties. Gross customer payments do not become owner transactions when a platform reports them. But the 1099-K still needs to be checked against the business records and considered in a separate income-tax review. [IRS overview of Form 1099-K](https://www.irs.gov/businesses/understanding-your-form-1099-k), [IRS Form 5472 instructions](https://www.irs.gov/instructions/i5472).
+No—not merely because the LLC received a Form 1099-K. That form reports payment activity; Form 5472 reports qualifying transactions with related parties. Payments from unrelated customers do not become related-party transactions when a platform reports them. But the 1099-K still needs to be checked against the business records and considered in a separate income-tax review. [IRS overview of Form 1099-K](https://www.irs.gov/businesses/understanding-your-form-1099-k), [IRS Form 5472 instructions](https://www.irs.gov/instructions/i5472).
 
 For a U.S. single-member LLC wholly owned by a foreign person and treated as disregarded, separate three jobs: verify the platform's report, reconcile the money, and decide which filings the facts require. Neither “ignore it because I live abroad” nor “put the entire amount on Form 5472” does those jobs.
 
@@ -82,7 +82,7 @@ For an individual nonresident owner, [Form 1040-NR is a separate question from F
 
 ## What should you bring to the preparer?
 
-Bring every original/corrected 1099-K, annual and monthly processor exports, settlement reports, bank statements, refunds and fee records, and the platform's tax certifications. Separately list owner contributions, distributions, loans, and personally paid LLC expenses, including movements outside the platform.
+Bring every original/corrected 1099-K, annual and monthly processor exports, settlement reports, bank statements, refunds and fee records, and the platform's tax certifications. Separately list owner contributions, distributions, loans, and personally paid LLC expenses, including movements outside the platform, and any dealings with other related parties.
 
 Also describe where services were performed or inventory was held and sold. A neat payment reconciliation cannot answer missing operational facts.
 

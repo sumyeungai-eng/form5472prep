@@ -2,7 +2,7 @@
 title: "Missed Your LLC Annual Report? Late Fees in 10 States"
 description: "Late state fees for foreign-owned LLCs, sourced: Delaware's $200 penalty, Florida's $400 charge, Wyoming's 60-day dissolution rule and seven more states."
 date: 2026-09-30
-updated: 2026-09-30
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["foreign-owned-llc", "annual-report", "late-filing", "state-fees", "form-5472"]
 draft: false
@@ -76,7 +76,7 @@ The route back is the same shape in every state, even though the forms differ. W
 4. **Reinstate if the LLC was dissolved.** Each state sets its own process. Wyoming's FAQ says an entity dissolved for failing to file annual reports within the past two years, with no other delinquencies, may file a reinstatement online, and that Wyoming statutes do not allow reinstatement after two years.
 5. **Confirm the registered agent is current.** A lapsed agent can cause its own status problem, separate from the report.
 6. **Order a certificate of good standing if a bank or platform needs one.** Only do this after the state record shows the fix.
-7. **Check the federal side separately.** Review each tax year for owner transactions and file any missing Form 5472 packages.
+7. **Check the federal side separately.** Review each tax year for transactions with the owner or another related party and file any missing Form 5472 packages.
 8. **Put next year's dates in a calendar.** Our [compliance calendar](/foreign-owned-llc-compliance-calendar) exports federal and state dates for your LLC.
 
 ## Four scenarios, worked through
@@ -87,16 +87,16 @@ The route back is the same shape in every state, even though the forms differ. W
 
 **3. The Delaware tax that slipped.** A Delaware LLC does not pay its 2026 tax by 1 June 2027. The bill becomes $600 plus 1.5% interest per month on tax and penalty. If the tax stays unpaid for three years from the due date, 6 Del. C. § 18-1108(a) cancels the certificate of formation, effective on the third anniversary of the due date.
 
-**4. The Texas LLC with no revenue.** A Texas LLC below the $2,650,000 no-tax-due threshold assumes nothing is owed and files nothing. It owes no tax and no franchise tax report, but it must still file a Public Information Report each year. The Comptroller's franchise tax page tells an entity at or below the threshold that receives a notice of intent to forfeit its right to transact business to "simply file" that report. The owner's Form 5472 question is separate and turns on owner transactions, not Texas revenue.
+**4. The Texas LLC with no revenue.** A Texas LLC below the $2,650,000 no-tax-due threshold assumes nothing is owed and files nothing. It owes no tax and no franchise tax report, but it must still file a Public Information Report each year. The Comptroller's franchise tax page tells an entity at or below the threshold that receives a notice of intent to forfeit its right to transact business to "simply file" that report. The owner's Form 5472 question is separate and turns on related-party transactions, not Texas revenue.
 
 These figures come straight from the sources cited above. They are not estimates of what any state will do in a particular case.
 
 ## How does Form5472 Prep help when state and federal filings are both behind?
 
-We handle the federal side. We prepare each year's pro forma Form 1120 and Form 5472 with the Part V statement, including missing past years, and fax the package to the IRS Ogden PIN Unit with a timestamped transmission receipt. State reports, taxes and reinstatements stay with you or your registered agent. Every filing is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN) before it is submitted.
+We handle the federal side. We prepare each year's pro forma Form 1120 and Form 5472, with a Part V statement where one is required, including missing past years, and fax the package to the IRS Ogden PIN Unit with a timestamped transmission receipt. State reports, taxes and reinstatements stay with you or your registered agent. We prepare preventative filings for tax years that are not themselves covered by an IRS penalty notice. If a year already has a notice, speak to an enrolled agent, CPA or attorney; we do not offer notice-response, appeal or penalty-negotiation services. If an error in our own preparation causes a penalty, we handle the IRS response at no charge. Every filing is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN) before it is submitted.
 
 - **Standard:** {{price.standard}}, ready in 5–7 business days
-- **Express:** {{price.express}}, ready to sign in under 3 days
+- **Express:** {{price.express}}, ready for you to check and sign in under 3 days, 7 days a week
 - **Each additional past tax year:** +{{price.additionalYear}}
 - **IRS fax delivery:** included
 
@@ -122,7 +122,7 @@ Yes. Under 6 Del. C. § 18-1108(a), the certificate of formation is cancelled if
 
 ### Does a New Mexico LLC have annual report late fees?
 
-No annual report fee applies, because the New Mexico LLC Act sets no annual report. There is no recurring state filing to miss, although the LLC still has federal filings in any year with owner transactions.
+No annual report fee applies, because the New Mexico LLC Act sets no annual report. There is no recurring state filing to miss, although the LLC still has federal filings in any year with reportable related-party transactions.
 
 ### Does paying the state's late fee fix my IRS filing?
 
@@ -134,6 +134,6 @@ Yes. Comptroller publication 98-806 says that, from reports due in 2024, entitie
 
 ---
 
-A missed state filing is usually cheap to fix if you act before the status stage, and expensive to ignore. Check your LLC's state record, pay what is owed, and then confirm the federal side: [start your Form 5472 filing](/start) for any open year. To compare states on cost rather than penalties, see our [Wyoming vs New Mexico vs Delaware comparison](/blog/wyoming-vs-new-mexico-vs-delaware-llc-digital-nomads).
+A missed state filing is usually cheap to fix if you act before the status stage, and expensive to ignore. Check your LLC's state record, pay what is owed, and then confirm the federal side: [start your Form 5472 filing](/start) for any open year without an IRS penalty notice. To compare states on cost rather than penalties, see our [Wyoming vs New Mexico vs Delaware comparison](/blog/wyoming-vs-new-mexico-vs-delaware-llc-digital-nomads).
 
 *Educational content only; not tax or legal advice.*

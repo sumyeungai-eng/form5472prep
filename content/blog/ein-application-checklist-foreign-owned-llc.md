@@ -2,13 +2,13 @@
 title: "EIN Application Checklist for a Foreign-Owned US LLC"
 description: "Use this EIN checklist after forming a US LLC: legal name, responsible party, Form SS-4 answers, international submission route, and records."
 date: 2026-09-03
-updated: 2026-09-03
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["ein", "form-ss-4", "foreign-owned-llc", "non-resident", "business-tax-id"]
 draft: false
 ---
 
-**Form the LLC before applying for its EIN, then prepare the exact legal name, formation date, mailing and physical addresses, responsible-party details, entity classification, reason for applying, business activity, and signed Form SS-4. A foreign responsible party who has no SSN or ITIN and is ineligible for one can enter “Foreign” or “N/A” on line 7b.**
+**Form the LLC before applying for its EIN, then prepare the exact legal name, formation date, mailing and physical addresses, responsible-party details, entity classification, reason for applying, business activity, and signed Form SS-4. A foreign responsible party who has no SSN or ITIN and is ineligible for one can enter “Foreign” or “N/A” on line 7d.**
 
 If you want the SS-4 prepared and the international IRS contact handled, [start the {{price.ein}} EIN application](/ein/apply).
 
@@ -45,17 +45,17 @@ The current [Instructions for Form SS-4](https://www.irs.gov/instructions/iss4) 
 
 ## Does a foreign owner need an SSN or ITIN?
 
-Not necessarily. The Form SS-4 instructions permit **“Foreign” or “N/A”** on line 7b when the responsible party lacks and is ineligible for an SSN or ITIN. That rule allows a nonresident owner to obtain the LLC’s EIN without first obtaining a personal ITIN.
+Not necessarily. The Form SS-4 instructions permit **“Foreign” or “N/A”** on line 7d when the responsible party lacks and is ineligible for an SSN or ITIN. That rule allows a nonresident owner to obtain the LLC’s EIN without first obtaining a personal ITIN.
 
 The responsible party must still be named and must be the real individual with ultimate ownership or control. The number belongs to the LLC; it is not a personal ITIN and does not change immigration or tax-residency status.
 
-## Choose the correct international submission route
+## Choose the correct submission route
 
-An applicant whose principal place of business is outside the United States generally cannot use the IRS online tool. The IRS provides three international routes:
+An applicant whose principal place of business is outside the United States generally cannot use the IRS online tool. The other routes are:
 
-- **Phone:** 267-941-1099, Monday through Friday, 6 a.m. to 11 p.m. Eastern time, for eligible international applicants.
-- **Fax:** 855-215-1627 when faxing from within the United States or 304-707-9471 from outside.
-- **Mail:** Internal Revenue Service, Attn: EIN International Operation, Cincinnati, OH 45999.
+- **Phone:** 267-941-1099, Monday through Friday, 6 a.m. to 11 p.m. Eastern time, for entities created outside the United States. The [IRS EIN page](https://www.irs.gov/businesses/employer-identification-number) lists this line for anyone whose principal place of business is abroad, but the December 2026 SS-4 instructions limit it to entities created outside the United States, and the [IRS manual](https://www.irs.gov/irm/part21/irm_21-007-013r) tells phone staff to point callers for U.S.-formed entities to the other routes. A U.S.-formed LLC should plan on fax or mail.
+- **Fax:** 855-641-6935 if the LLC has a legal residence, principal place of business, or principal office or agency in a US state or DC. Otherwise 855-215-1627 when faxing from within the United States or 304-707-9471 from outside.
+- **Mail:** Internal Revenue Service, Cincinnati, OH 45999, marked Attn: EIN Operation if the LLC meets the same location test, or Attn: EIN International Operation if it does not.
 
 Fax numbers and operating hours can change. Verify them in the current instructions on the submission date.
 
@@ -65,7 +65,7 @@ Before signing, compare the SS-4 with the formation record and owner details:
 
 1. Legal name and formation date match.
 2. The responsible party is a natural person, not a nominee.
-3. Line 7b uses the correct U.S. number or the permitted foreign entry.
+3. Line 7d uses the correct U.S. number or the permitted foreign entry.
 4. Member count and entity classification are internally consistent.
 5. Business activity is accurate and specific.
 6. The return fax number or mailing address works.
@@ -74,7 +74,7 @@ Before signing, compare the SS-4 with the formation record and owner details:
 
 ## What the {{price.ein}} service includes
 
-Form5472 Prep prepares Form SS-4 for a foreign-owned U.S. LLC and handles the IRS application by the appropriate phone or fax process. The current service page advertises delivery by email in one to five business days and includes a copy of the completed SS-4. IRS workload and case-specific questions can extend timing.
+Form5472 Prep prepares Form SS-4 for a foreign-owned U.S. LLC and handles the IRS application by the appropriate route. The current service page advertises delivery by email in one to five business days and includes a copy of the completed SS-4. IRS workload and case-specific questions can extend timing.
 
 The IRS itself charges no EIN issuance fee. The {{price.ein}} is the professional preparation and handling fee.
 

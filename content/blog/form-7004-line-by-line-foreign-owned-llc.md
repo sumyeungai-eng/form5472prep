@@ -4,7 +4,7 @@ seoTitle: "Form 7004 Line by Line: Foreign-Owned LLC"
 description: "Form 7004 box by box for a foreign-owned disregarded LLC: form code 12, which Part II lines apply, what to enter when no tax is due, and the signature."
 date: 2026-11-07
 publishAt: "2026-11-07T09:00:00+00:00"
-updated: 2026-11-07
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "form-7004", "extension", "foreign-owned-llc", "deadline"]
 draft: false
@@ -22,7 +22,7 @@ The top block of Form 7004 (Rev. December 2025) asks for the filer name, identif
 
 The **Name** is the LLC's legal name as registered with the IRS, not the owner's name and not a trading name. The **Identifying number** is the LLC's own EIN. The [Form 7004 instructions](https://www.irs.gov/instructions/i7004) are blunt about the consequence of getting either wrong: if the name entered on Form 7004 does not match the IRS database, or the identifying number is incorrect, you will not have a valid extension.
 
-The **State or province** and **Country** fields exist because filers like this one have a foreign address: use whichever address — the LLC's U.S. registered agent or the owner's own — should receive IRS correspondence.
+The **State or province** and **Country** fields exist because filers like this one have a foreign address: enter the LLC's current mailing address. If the address has changed, tell the IRS separately on [Form 8822-B](https://www.irs.gov/forms-pubs/about-form-8822-b), because entering a new address on Form 7004 does not update the IRS record.
 
 ## Which form code goes on Form 7004, Part I, line 1?
 
@@ -74,7 +74,7 @@ Filers hunt for a signature line anyway, then sign somewhere random or hold the 
 
 ## Where does a foreign-owned U.S. DE send Form 7004?
 
-To the special Ogden address in the Form 5472 instructions, by the regular due date. The Form 5472 instructions tell the DE to "fax or mail the Form 7004 to the fax number or mailing address identified earlier, by the due date (excluding extensions) of the return," and add: "For these entities, do not use the regular filing address listed in the Instructions for Form 7004."
+To the special Ogden address in the Form 5472 instructions, by the regular due date. The Form 5472 instructions tell the DE to "fax or mail the Form 7004 to the fax number or mailing address identified earlier by the due date (excluding extensions) of the return," and add: "For these entities, do not use the regular filing address listed in the Instructions for Form 7004."
 
 That fax number and address are:
 
@@ -87,7 +87,7 @@ Expect no confirmation. The Form 7004 instructions state that the IRS will no lo
 
 ## When is Form 7004 due for a foreign-owned LLC?
 
-By the regular due date of the pro forma Form 1120, with no extensions. The [Instructions for Form 1120](https://www.irs.gov/instructions/i1120) set the general rule: "Generally, a corporation must file its income tax return by the 15th day of the 4th month after the end of its tax year," and allow filing on the next business day when the due date falls on a Saturday, Sunday or legal holiday. For a calendar-year LLC, that is 15 April of the following year, absent special relief. The Form 7004 automatic extension period "is generally 6 months," which moves a calendar-year filer to 15 October.
+By the regular due date of the pro forma Form 1120, with no extensions. The [Instructions for Form 1120](https://www.irs.gov/instructions/i1120) set the general rule: "Generally, a corporation must file its income tax return by the 15th day of the 4th month after the end of its tax year," and allow filing on the next business day when the due date falls on a Saturday, Sunday or legal holiday. For a calendar-year LLC, that is 15 April of the following year, absent special relief. The Form 7004 automatic extension period "is generally 6 months," which moves a calendar-year filer to 15 October. For tax year 2026, those dates are 15 April 2027 and 15 October 2027.
 
 A late Form 7004 is not a short extension. It is nothing. Once the regular due date passes without a valid extension, the question changes to [filing late and arguing reasonable cause](/blog/form-5472-filed-late-never-filed), with the $25,000 penalty in the Form 5472 instructions in play. If the LLC still has no EIN, read [EIN pending at the Form 5472 deadline](/blog/form-5472-ein-pending-deadline) before assuming a placeholder will hold.
 

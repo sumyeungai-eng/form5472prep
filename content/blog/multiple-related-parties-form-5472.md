@@ -3,7 +3,7 @@ title: "Form 5472: How Many Forms for Related Parties?"
 description: "File a separate Form 5472 for each related party with reportable transactions, all attached to the reporting entity’s return."
 date: 2026-09-21
 publishAt: "2026-09-21T09:00:00-04:00"
-updated: 2026-12-12
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "related-parties", "foreign-owned-llc", "multiple-forms"]
 draft: false
@@ -45,9 +45,9 @@ Build one schedule per related party:
 2. List every monetary and nonmonetary transaction with that party.
 3. Classify and total the transactions in U.S. dollars.
 4. Prepare one Form 5472 for that party.
-5. Reconcile the party totals to the aggregate values reported in Part I.
+5. Reconcile the foreign-party totals to the aggregate values reported in Part I.
 
-The [current Form 5472](https://www.irs.gov/pub/irs-pdf/f5472.pdf) includes lines for the total number of forms and total foreign-related-party transaction values. The aggregate should equal the sum of the individual related-party schedules.
+The [current Form 5472](https://www.irs.gov/pub/irs-pdf/f5472.pdf) includes lines for the total number of forms and total foreign-related-party transaction values. Line 1g counts every Form 5472 you file, including one for a US related party. The dollar lines work differently: leave line 1f blank on a US related party’s form, and add only the foreign related parties’ amounts for line 1h.
 
 ### Worked example with two foreign related parties
 
@@ -68,9 +68,9 @@ A separate legal entity controlled by the owner is a different counterparty. The
 
 ## How does Form5472 Prep handle multiple parties?
 
-The guided intake identifies each related party and builds separate supporting totals. Complex ownership, transfer pricing, or entity-classification issues may need specialist advice, but the filing service can prepare the information-return package for supported cases.
+A filing with more than one related party needs a manual review; our standard workflow is built for one. Tell us about every related party and ask for that review before you rely on a turnaround time. Complex ownership, transfer pricing, or entity-classification issues may also need specialist advice.
 
-If you want help preparing the separate forms and reconciling their totals, see the [filing service for your LLC](/services/form-5472-filing-service).
+For what a standard package includes, see the [filing service for your LLC](/services/form-5472-filing-service).
 
 [Start your filing](/start) and disclose every potentially related counterparty before submission.
 
@@ -90,12 +90,12 @@ Not solely because they are foreign. Ownership, control, family, and specified t
 
 ### Does each Form 5472 carry a separate penalty risk?
 
-The IRS instructions apply the continuing penalty with respect to each related party for which a failure occurs. Complete party-by-party reporting is important.
+Yes. The penalty for a missing form is $25,000. If the failure continues more than 90 days after the IRS notifies you, the instructions add $25,000 for each affected related party for every 30-day period, or part of one. Complete party-by-party reporting is important.
 
 When several related parties are involved, the [Form 5472 penalty calculator](/form-5472-penalty-calculator) can help separate per-form exposure from the underlying transaction totals.
 
 ## The bottom line
 
-Count related parties, not bank transfers. Prepare one Form 5472 per related party, reconcile every party schedule to the aggregate filing, and keep unrelated vendors outside the related-party bucket. [Get the complete package prepared and faxed](/start).
+Count related parties, not bank transfers. Prepare one Form 5472 per related party, reconcile the foreign-party schedules to the line 1h total, and keep unrelated vendors outside the related-party bucket. [Start your filing](/start) and list every related party.
 
 *Educational content only; not tax or legal advice.*

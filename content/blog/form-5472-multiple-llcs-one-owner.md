@@ -2,7 +2,7 @@
 title: "Form 5472 for Multiple LLCs Owned by One Foreign Person"
 description: "One foreign owner with multiple US LLCs usually needs a separate entity review and filing package for each LLC. Use this entity-by-party matrix."
 date: 2026-08-28
-updated: 2026-09-05
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "multiple-llcs", "foreign-owner", "related-parties"]
 draft: false
@@ -89,7 +89,7 @@ No. Common ownership does not normally combine separate US disregarded entities 
 
 ### Does each LLC need a separate EIN?
 
-Yes. The filing package identifies the reporting LLC, so each separate LLC should use its own EIN. Reusing one entity's EIN on another package is one of the common failure points this post warns against.
+Yes. The filing package identifies the reporting LLC, so each separate LLC should use its own EIN. Do not reuse one entity's EIN on another package.
 
 ### Do transfers between sister LLCs matter?
 
@@ -103,7 +103,7 @@ Keep a master control sheet, but do not merge the books. Each LLC should retain 
 
 ## Filing support for multiple entities
 
-Form5472 Prep can prepare a separate standard information-return package for each qualifying foreign-owned US disregarded LLC. The package includes the pro forma Form 1120, applicable Form 5472, supporting statement, IRS submission, and delivery receipt, and it is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN) before it is submitted.
+Form5472 Prep can prepare a separate standard information-return package for each qualifying foreign-owned US disregarded LLC. The package includes the pro forma Form 1120, applicable Form 5472, any supporting statement, IRS fax submission, and timestamped fax receipt, and it is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN) before it is submitted.
 
 [Start the first LLC's filing](/start), then keep the other entity records separated by exact legal name and EIN. Tiered or series structures should receive an international tax classification review before preparation.
 

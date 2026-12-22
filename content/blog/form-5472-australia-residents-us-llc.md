@@ -2,7 +2,7 @@
 title: "Form 5472 for Australian Owners of a US LLC"
 description: "Australian owners of a single-member US LLC may need Form 5472 with a pro forma Form 1120. Learn which ID and transactions to report."
 date: 2026-08-19
-updated: 2026-08-19
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "australia", "foreign-owned-llc", "ftin"]
 draft: false
@@ -28,7 +28,7 @@ Use this filing test:
 
 The last step is where most Australian owners get caught. Customer revenue is not automatically a related-party transaction, but a transfer between the owner and the LLC is. Initial bank funding, an owner draw, a personally paid registered-agent invoice, or an owner loan can all make the year reportable.
 
-For a calendar-year LLC, the 2025 tax year package was due on 15 April 2026 unless a timely Form 7004 extension moved the filing deadline to 15 October 2026. The IRS instructions say foreign-owned US disregarded entities request the extension by filing Form 7004 by the regular due date.
+For a calendar-year LLC, the 2026 tax year package is generally due on 15 April 2027 unless a timely Form 7004 extension moves the filing deadline to 15 October 2027. The IRS instructions say foreign-owned US disregarded entities request the extension by faxing or mailing Form 7004 to the Ogden PIN Unit by the regular due date.
 
 ## Which Australian number goes in the FTIN field?
 
@@ -40,7 +40,7 @@ Do not put the LLC's EIN in the owner's FTIN field. The EIN identifies the US re
 |---|---|
 | Reporting entity EIN | The US LLC's EIN |
 | Foreign owner FTIN | Individual TFN, or the Australian entity's own tax identifier |
-| Owner US identifying number | SSN, ITIN or EIN only if the owner already has one |
+| Owner US identifying number | SSN or ITIN for an individual, EIN for an entity, only if the owner already has one |
 | Reference ID number | A consistent filer-created alphanumeric ID where the IRS instructions require one |
 | No owner FTIN | Use "None" or "N/A" only where the IRS instructions permit it |
 
@@ -66,13 +66,13 @@ Form5472 Prep is not a CPA firm and does not give tax advice. Use Australian and
 
 ## Which transactions should an Australian owner collect?
 
-An Australian owner should collect every transfer of value between the owner and the LLC before deciding whether the amount belongs on Form 5472. The return is built from the related-party ledger, not the profit-and-loss statement alone.
+An Australian owner should collect every transfer of value between the LLC and the owner or another related party before deciding whether the amount belongs on Form 5472. The return is built from the related-party ledger, not the profit-and-loss statement alone.
 
 Use these buckets:
 
 | Bucket | Australian-owner examples | Why it matters |
 |---|---|---|
-| Owner to LLC cash | Initial bank deposit, later capital contributions, owner loans | Contributions and loans are common Part V facts |
+| Owner to LLC cash | Initial bank deposit, later capital contributions, owner loans | Contributions go in the Part V statement; loan balances go in Part IV |
 | LLC to owner cash | Draws, distributions, loan repayments | Withdrawals are separate from customer revenue |
 | Owner-paid LLC costs | Formation invoice, registered agent, software, bank fees paid personally | Personally paid business costs move value into the LLC |
 | Reimbursements | LLC repays the owner for a personal-card expense | Reimbursement completes a related-party movement |
@@ -103,15 +103,15 @@ The filing package is Form 5472 attached to a pro forma Form 1120, not a standar
 Follow this sequence:
 
 1. Confirm the LLC was a single-member disregarded entity for the year.
-2. Confirm the Australian owner and collect the owner's FTIN or reference ID.
+2. Confirm the Australian owner and collect the owner's FTIN, if any. Assign a reference ID if the owner has no US identifying number.
 3. Reconcile all related-party transactions, including owner-paid costs.
-4. Convert non-USD items and save the rate schedule.
+4. Convert non-USD items to US dollars. For foreign-currency Part IV transactions, attach a schedule showing the exchange rates used and keep the supporting records.
 5. Prepare the pro forma Form 1120 with the LLC name, address, EIN and required items.
-6. Prepare Form 5472 and the Part V statement for the owner and any other related party.
+6. Prepare one Form 5472 for each related party with which the LLC had a reportable transaction, including the owner where applicable. If contributions, distributions or other transactions with a foreign related party are not already in Part IV, check Part V and attach a statement describing them.
 7. Fax the signed package at 300 DPI or higher to the IRS Ogden PIN Unit at 855-887-7737, or mail it to the dedicated Ogden address in the IRS instructions.
 8. Keep the signed return, workpapers and timestamped fax receipt.
 
-The fax receipt matters because foreign-owned disregarded entity Form 5472 packages cannot be e-filed. A saved PDF without proof of transmission is not proof that the IRS received the filing.
+The fax receipt matters because foreign-owned disregarded entity Form 5472 packages cannot be e-filed. A saved PDF does not show the package was sent. The receipt does, but it does not prove the IRS accepted the filing or found it complete.
 
 ## How should an Australian owner think about home-country tax?
 
@@ -127,7 +127,7 @@ The US filing question is narrower: if the foreign-owned US disregarded entity h
 
 **Australian ecommerce seller, Delaware LLC, US fulfilment centre.** US inventory and US fulfilment create a tax question that deserves US advice. Form 5472 remains a separate information return. Owner loans, repayments, reimbursements and distributions between the Australian owner and the LLC should be captured even if the income-tax result is unresolved.
 
-**Australian SaaS founder, New Mexico LLC, no revenue in 2025.** The founder paid formation and registered-agent costs personally and later reimbursed them from the LLC bank account. Zero customer revenue does not remove the related-party reimbursement. The 2025 Form 5472 package was generally due 15 April 2026, or 15 October 2026 with a timely extension.
+**Australian SaaS founder, New Mexico LLC, no revenue in 2026.** The founder paid formation and registered-agent costs personally and later reimbursed them from the LLC bank account. Zero customer revenue does not remove the related-party reimbursement. The 2026 Form 5472 package is generally due 15 April 2027, or 15 October 2027 with a timely extension.
 
 **Australian owner closing a dormant US LLC.** The LLC earned nothing, but the owner paid final state or agent costs and moved the remaining cash back to Australia. Dissolution-year transfers can still be related-party transactions. File the final-year package before treating the US compliance history as closed.
 
@@ -135,7 +135,7 @@ The US filing question is narrower: if the foreign-owned US disregarded entity h
 
 Form5472 Prep is useful when the Australian owner's main problem is preparing and submitting the US information-return package, not getting legal or tax advice on Australian classification. The service prepares Form 5472, the pro forma Form 1120 and the Part V statement, then has the package reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN).
 
-After signature, Form5472 Prep faxes the package to the IRS Ogden PIN Unit at 855-887-7737 and returns a timestamped receipt. Standard service is **{{price.standard}}** and takes 5-7 business days. Express service is **{{price.express}}** and is ready to check and sign in under 3 days. Each additional past tax year is **+{{price.additionalYear}}**. Fax delivery is included.
+After signature, Form5472 Prep faxes the package to the IRS Ogden PIN Unit at 855-887-7737 and returns a timestamped receipt. Standard service is **{{price.standard}}** and takes 5-7 business days. Express service is **{{price.express}}** and is ready for you to check and sign in under 3 days, 7 days a week. Each additional past tax year is **+{{price.additionalYear}}**. Fax delivery is included.
 
 If the LLC still needs an EIN, the EIN service is **{{price.ein}}** at [/ein](/ein). Form5472 Prep is not a CPA firm and does not give tax advice, but it does handle the preparation and fax submission mechanics that most Australian owners struggle to complete correctly.
 

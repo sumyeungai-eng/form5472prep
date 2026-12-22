@@ -2,13 +2,13 @@
 title: "W-8BEN or W-9 for a Foreign-Owned LLC?"
 description: "A disregarded LLC uses its foreign owner's tax form, not automatically W-9. Choose W-8BEN or W-8BEN-E correctly and keep Form 5472 separate."
 date: 2026-08-28
-updated: 2026-08-28
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "w-8ben", "w-9", "foreign-owned-llc", "withholding"]
 draft: false
 ---
 
-**A nonresident individual who owns a disregarded US single-member LLC generally gives Form W-8BEN, not Form W-9. If a foreign company owns the disregarded LLC, that owner generally gives Form W-8BEN-E. The owner’s classification governs, while Form 5472 remains a separate annual filing for qualifying related-party transactions.**
+**A nonresident individual who owns a disregarded US single-member LLC generally gives Form W-8BEN, not Form W-9. If a foreign corporation owns the disregarded LLC, that owner generally gives Form W-8BEN-E. The owner’s classification governs, while Form 5472 remains a separate annual filing for qualifying related-party transactions.**
 
 The confusion is understandable. The LLC was formed in a US state, has an EIN, and may have a US bank account. A platform then asks for “your US tax form” and presents W-9 as the obvious choice. None of those facts makes a nonresident alien a US person or turns a disregarded LLC into a separate beneficial owner for withholding documentation.
 
@@ -21,7 +21,8 @@ The correct form usually follows the tax status of the disregarded LLC’s owner
 | Situation presented to the payer | Form generally supplied | Name that governs |
 |---|---|---|
 | Nonresident alien individually owns a disregarded single-member LLC | W-8BEN | Foreign individual owner |
-| Foreign corporation or other foreign entity owns a disregarded single-member LLC | W-8BEN-E | Foreign entity owner |
+| Foreign corporation owns a disregarded single-member LLC | W-8BEN-E | Foreign corporate owner |
+| Foreign partnership or flow-through trust owns a disregarded single-member LLC | Generally W-8IMY with documentation for its owners, subject to exceptions | Foreign partnership or trust |
 | US citizen, resident alien, or other US person is the payee | W-9 | US person |
 | LLC elected to be taxed as a corporation | Reassess; do not use the disregarded-entity shortcut | Entity classification after election |
 | Income is effectively connected with a US trade or business | W-8ECI may be relevant | Beneficial owner and income type |
@@ -33,13 +34,13 @@ The table is a routing tool, not permission to ignore the payer’s onboarding q
 
 A disregarded entity is ignored as separate from its owner for the relevant federal tax classification. The [W-8BEN instructions](https://www.irs.gov/instructions/iw8ben) expressly say the owner of a disregarded entity, rather than the entity itself, submits the appropriate documentation for Chapters 3 and 4. They also say a nonresident alien who is the single owner is considered the beneficial owner of income received by the entity.
 
-That produces a simple two-layer test:
+That produces a simple five-layer test:
 
 1. **Classification layer:** Is the LLC still disregarded for federal tax purposes? Confirm that no corporate election changed the default treatment.
 2. **Owner layer:** Is the beneficial owner a foreign individual, a foreign entity, or a US person?
 3. **Payment layer:** Is the payment ordinary foreign-owned business income, specified US-source income subject to withholding, or effectively connected income?
 4. **Documentation layer:** Give the payer the form matching the owner and payment, then retain the accepted version and any treaty support.
-5. **Information-return layer:** Separately review money and property moving between the LLC and its foreign owner for Form 5472.
+5. **Information-return layer:** Separately review money and property moving between the LLC and its foreign owner or another related party for Form 5472.
 
 An EIN does not resolve any of those layers. It identifies the LLC for federal administration. It is not a certificate that the beneficial owner is a US person.
 
@@ -49,11 +50,11 @@ A nonresident alien individual generally uses W-8BEN to establish foreign status
 
 Use the individual’s legal name, country of citizenship, permanent residence address, mailing address if different, and foreign tax identifying number where the instructions require it. A treaty claim depends on the owner’s country of tax residence and the relevant income article; the LLC’s formation state does not create treaty eligibility.
 
-Do not select W-8BEN merely because the form is shorter. It is the individual form. A foreign company, partnership, trust, or other entity generally belongs on the W-8BEN-E path, with classification questions that do not appear on W-8BEN.
+Do not select W-8BEN merely because the form is shorter. It is the individual form. A foreign corporation generally uses W-8BEN-E, which asks classification questions that do not appear on W-8BEN. A foreign partnership or a flow-through trust generally uses Form W-8IMY with documentation for its owners, subject to exceptions.
 
-## When does a foreign entity owner use Form W-8BEN-E?
+## When does a foreign corporate owner use Form W-8BEN-E?
 
-A foreign entity that owns the disregarded LLC generally provides W-8BEN-E. The [IRS Instructions for Form W-8BEN-E](https://www.irs.gov/instructions/iw8bene) state that a disregarded entity generally does not submit the form itself; its owner supplies the appropriate documentation, such as W-8BEN-E when the owner is a foreign entity.
+A foreign corporation that owns the disregarded LLC generally provides W-8BEN-E. The [IRS Instructions for Form W-8BEN-E](https://www.irs.gov/instructions/iw8bene) state that a disregarded entity generally does not submit the form itself; its owner supplies the appropriate documentation, such as W-8BEN-E when the owner is a foreign corporation.
 
 W-8BEN-E is more involved because it documents both Chapter 3 status and Chapter 4, or FATCA, status. The answer can depend on whether the owner is an operating company, financial institution, passive entity, government, charity, or another category. Do not copy an “active NFFE” selection from another business without testing the actual facts.
 
@@ -79,9 +80,9 @@ W-8BEN, W-8BEN-E, and W-9 document a payee for the person making or reporting a 
 | Do owner contributions and draws appear? | Not transaction schedules on the W-form | Generally reviewed and reported for a foreign-owned DE |
 | Is it annual? | Updated when requested, expired, or facts change | Filed for each tax year with a reportable transaction |
 
-Under the [IRS Instructions for Form 5472](https://www.irs.gov/instructions/i5472), failure to file when required carries a **$25,000 penalty per form per year**, and a substantially incomplete form counts as failure to file. After the IRS gives notice and the failure continues beyond 90 days, another $25,000 applies for each 30-day period or fraction under §6038A(d)(2).
+Under the [IRS Instructions for Form 5472](https://www.irs.gov/instructions/i5472), failure to file when required carries a **$25,000 penalty per form per year**, and a substantially incomplete form counts as failure to file. After the IRS gives notice and the failure continues beyond 90 days, another $25,000 per related party applies for each 30-day period or fraction under §6038A(d)(2).
 
-For Part II, use the owner’s FTIN on line 4b(3). If none exists, enter “None” or “N/A”; do not leave it blank. A reference ID on line 4b(2) is required whenever line 4b(1) has no US identifying number, and the same reference ID must be used each year.
+For Part II, use the owner’s FTIN on line 4b(3). Enter “None” or “N/A” only if the owner has no FTIN from any country; do not leave it blank. A reference ID on line 4b(2) is required whenever line 4b(1) has no US identifying number, and the same reference ID must be used each year.
 
 ## What do four common W-form scenarios look like?
 
@@ -93,7 +94,7 @@ A consultant lives and performs work outside the United States through a disrega
 
 ### Scenario 2: Foreign company owns the LLC
 
-A non-US corporation is the single owner of a disregarded Delaware LLC. A bank asks for the payee’s form. The foreign company generally supplies W-8BEN-E and can identify the disregarded LLC for account matching as the instructions permit. Transactions between the US LLC and the foreign parent are separately tested for Form 5472.
+A non-US corporation is the single owner of a disregarded Delaware LLC. A bank asks for the payee’s form. The foreign company generally supplies W-8BEN-E and can identify the disregarded LLC for account matching as the instructions permit. Transactions between the US LLC and the foreign parent, or another related party, are separately tested for Form 5472.
 
 ### Scenario 3: Platform insists that an EIN requires W-9
 
@@ -103,17 +104,17 @@ An ecommerce platform sees a US EIN and displays only W-9. The foreign individua
 
 A founder previously filed an entity-classification election. The disregarded-entity shortcut may no longer apply, so the owner checks the election’s effective date and the payer’s requirements before submitting any form. The Form 5472 obligation may also continue under the rules for a 25%-foreign-owned domestic corporation.
 
-## How is the 2025 Form 5472 package filed in 2026?
+## How is the 2026 Form 5472 package filed in 2027?
 
-A calendar-year foreign-owned disregarded LLC files Form 5472 with a pro forma Form 1120 by **15 April 2026** for the 2025 tax year, or by **15 October 2026** after a timely Form 7004 extension.
+A calendar-year foreign-owned disregarded LLC files Form 5472 with a pro forma Form 1120 by **15 April 2027** for the 2026 tax year, or by **15 October 2027** after a timely Form 7004 extension. The calendar-year 2025 dates (15 April 2026, or 15 October 2026 extended) have passed, so an unfiled 2025 package is now late.
 
 Write “Foreign-owned U.S. DE” across the top of the pro forma Form 1120. The package cannot be e-filed. Fax it at **300 DPI or higher** to **855-887-7737**, or mail it to the dedicated Ogden PIN Unit address in the Form 5472 instructions. Keep the complete signed package and timestamped delivery proof. The [Form 5472 fax number](/form-5472-fax-number) page lists where to send it.
 
 ## How can Form5472 Prep handle the separate filing?
 
-Form5472 Prep prepares Form 5472, the pro forma Form 1120, and the Part V statement. The package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), and we fax it to the IRS Ogden PIN Unit with a timestamped receipt.
+Form5472 Prep prepares Form 5472, the pro forma Form 1120, and, where needed, the Part V statement. The package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), and we fax it to the IRS Ogden PIN Unit with a timestamped receipt.
 
-Standard is **{{price.standard}}** and ready in **5-7 business days**. Express is **{{price.express}}** and ready for you to check and sign in **under 3 days**. Each additional past tax year is **+{{price.additionalYear}}**, and fax delivery is included. EIN service is **{{price.ein}}** at [/ein](/ein).
+Standard is **{{price.standard}}** and ready in **5-7 business days**. Express is **{{price.express}}** and ready for you to check and sign in **under 3 days, 7 days a week**. Each additional past tax year is **+{{price.additionalYear}}**, and fax delivery is included. EIN service is **{{price.ein}}** at [/ein](/ein).
 
 We are not a CPA firm and do not give tax advice. We prepare the Form 5472 information return; the payer, withholding, treaty, effectively connected income, and entity-election analysis may require an appropriate tax adviser.
 
@@ -121,7 +122,7 @@ We are not a CPA firm and do not give tax advice. We prepare the Form 5472 infor
 
 ### Does a US LLC always give Form W-9?
 
-No. A disregarded single-member LLC generally follows its owner. A nonresident individual owner generally gives W-8BEN, while a foreign entity owner generally gives W-8BEN-E.
+No. A disregarded single-member LLC generally follows its owner. A nonresident individual owner generally gives W-8BEN, while a foreign corporate owner generally gives W-8BEN-E. A foreign partnership or flow-through trust generally gives W-8IMY with documentation for its owners, subject to exceptions.
 
 ### Can a nonresident alien sign Form W-9 for an LLC?
 
@@ -129,7 +130,7 @@ Not merely because the LLC has a US EIN. W-9 certifies US-person status under pe
 
 ### Does an individual owner use W-8BEN-E?
 
-Generally no. W-8BEN is the individual form. W-8BEN-E is generally for foreign entities and includes additional Chapter 4 classification questions.
+Generally no. W-8BEN is the individual form. W-8BEN-E is generally for foreign corporations and certain other foreign entities, and includes additional Chapter 4 classification questions.
 
 ### Where does the disregarded LLC name go?
 

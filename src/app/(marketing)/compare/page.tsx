@@ -25,7 +25,7 @@ import { formatPrice } from "@/lib/utils";
 const PATH = "/compare";
 // Visible "Last reviewed" line and JSON-LD dateModified share this constant.
 const LAST_REVIEWED = COMPARISON_HUB_REVIEWED;
-const LAST_REVIEWED_LABEL = "October 15, 2026";
+const LAST_REVIEWED_LABEL = "December 22, 2026";
 const H1 = "Compare Form 5472 filing services";
 const DESCRIPTION =
   "Compare Form 5472 filing services: how doola, Firstbase, Clemta, StartGlobal, Zenind, Northwest and Stripe Atlas handle Form 5472, and what to check first.";
@@ -75,7 +75,7 @@ function surveyedPrice(id: string): string {
 // come from the dated survey behind /compare/form-5472-filing-services.
 const DOOLA_VS_FIRSTBASE = {
   q: "doola vs Firstbase for Form 5472 filing: what does each charge?",
-  a: `Both sell yearly packages that name Form 5472 for a non-US-owned single-member LLC. On their pages checked ${PRICES_CHECKED_ON_LABEL}, Firstbase lists ${surveyedPrice("firstbase")} a year for Tax Filing, and doola lists ${surveyedPrice("doola")} a year for its Tax Filing-only service. ${SITE_NAME} files Form 5472 alone for ${STD} Standard for one tax year, plus ${ADD} per extra past year.`,
+  a: `Both sell yearly packages that name Form 5472 for a non-US-owned single-member LLC. On their pages checked ${PRICES_CHECKED_ON_LABEL}, Firstbase lists ${surveyedPrice("firstbase")} a year for Tax Filing, and doola lists ${surveyedPrice("doola")} a year for its Annual IRS Tax Filing. ${SITE_NAME} files Form 5472 alone for ${STD} Standard for one tax year, plus ${ADD} per extra past year.`,
 };
 
 // Visible FAQs, mirrored 1:1 in the FAQPage JSON-LD. Statements about a
@@ -95,7 +95,7 @@ const FAQS: Array<{ q: string; a: string }> = [
   },
   {
     q: "Can I file Form 5472 myself instead of using a service?",
-    a: "Yes. The IRS forms are free. You complete Form 5472 and the pro forma Form 1120, sign them and send them to the IRS by fax or mail yourself; a service prepares, reviews and sends them for you.",
+    a: "Yes. The IRS forms are free. You complete both forms, sign and date the pro forma Form 1120, then fax or mail the package to the IRS. A service prepares the forms and may also review and send them for you.",
   },
   {
     q: "What does Form5472 Prep cost?",

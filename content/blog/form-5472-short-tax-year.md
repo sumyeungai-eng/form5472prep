@@ -3,7 +3,7 @@ title: "Form 5472 for a Short Tax Year or LLC Formed Late in the Year"
 seoTitle: "Form 5472 for a Short Tax Year or Late-Formed LLC"
 description: "An LLC formed late in the year may have a short first Form 5472 period. See the reporting dates, deadline, and transactions that belong in it."
 date: 2026-08-28
-updated: 2026-09-05
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "short-tax-year", "first-year-filing", "foreign-owned-llc"]
 draft: false
@@ -43,7 +43,7 @@ The first reporting period is November 10 through December 31, 2026. The workpap
 
 Do not net the contribution and payment to $1,200. Do not annualize the six-week activity. The form reports what occurred during the actual short period.
 
-For a calendar-year pro forma Form 1120, the package is generally due April 15, 2027, subject to weekends and holidays. A timely Form 7004 can extend the filing deadline, and the [IRS instructions](https://www.irs.gov/instructions/i5472) specify using the Form 1120 code for the extension.
+For a calendar-year pro forma Form 1120, the package is generally due April 15, 2027, subject to weekends and holidays. A Form 7004 faxed or mailed to the Ogden PIN Unit by that date can extend the deadline, generally to October 15, 2027, and the [IRS instructions](https://www.irs.gov/instructions/i5472) specify using the Form 1120 code for the extension.
 
 The [Form 5472 deadline calculator](/form-5472-deadline-calculator) can turn that short-period year-end and any Form 7004 extension into a concrete due date.
 
@@ -89,7 +89,7 @@ Do not rely only on the “closing month” entered on Form SS-4. Entity classif
 
 ### Does an LLC formed in December still have a Form 5472 year?
 
-It can. The post explains that even two days can be a tax year, and the filing question is whether a reportable transaction occurred while the LLC existed during that period.
+It can. Even two days can be a tax year, and the filing question is whether a reportable transaction occurred while the LLC existed during that period.
 
 ### Does the EIN date start the short year?
 
@@ -97,7 +97,7 @@ No. The practical start point is the legal formation date, not the date the EIN 
 
 ### Should I annualize short-year transactions?
 
-No. The form reports what occurred during the actual short period. The post's example keeps the owner-paid formation cost, contribution, and LLC-to-owner payment as separate gross movements.
+No. The form reports what occurred during the actual short period. The worked example above keeps the owner-paid formation cost, contribution, and LLC-to-owner payment as separate gross movements.
 
 ### What records matter for a short-year filing?
 
@@ -107,7 +107,7 @@ Keep the legal effective date, tax-year end, EIN confirmation, post-formation ow
 
 ## Filing support
 
-Form5472 Prep prepares short-year Form 5472 packages for the standard foreign-owned US single-member disregarded LLC profile. We use the legal period, reconcile owner transactions, prepare the pro forma Form 1120 and supporting statement, obtain review by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), and provide a timestamped IRS delivery receipt.
+Form5472 Prep prepares short-year Form 5472 packages for the standard foreign-owned US single-member disregarded LLC profile. We use the legal period, reconcile owner transactions, prepare the pro forma Form 1120 and any supporting statement needed, obtain review by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), and provide a timestamped fax receipt as evidence of transmission.
 
 [Start the short-year package](/start) with the formation document, EIN confirmation, and every owner-funded cost through year-end.
 

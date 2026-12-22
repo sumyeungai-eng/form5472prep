@@ -3,7 +3,7 @@ title: "First-Year Form 5472 for New Foreign-Owned LLCs"
 description: "A new foreign-owned U.S. LLC may need Form 5472 for its formation year because startup funding and formation payments are reportable."
 date: 2026-08-17
 publishAt: "2026-08-17T09:00:00-04:00"
-updated: 2026-12-07
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "first-year-filing", "new-llc", "foreign-owned-llc"]
 draft: false
@@ -11,7 +11,7 @@ draft: false
 
 **A newly formed foreign-owned U.S. single-member LLC often files Form 5472 for its formation year, even with no customers or revenue. The owner's initial capital, personally paid formation costs, reimbursements, and other formation-related transfers can be reportable Part V transactions. For a calendar-year LLC, the first filing is generally due April 15 of the following year.**
 
-The first-year mistake is simple: owners look for sales, profit, or a tax bill. Form 5472 looks for transactions between the U.S. LLC and its foreign related party, usually the owner. A new company can have no website, no customers, and no revenue, but still have a filing requirement because the owner funded it or paid its setup bills.
+The first-year mistake is simple: owners look for sales, profit, or a tax bill. Form 5472 looks for transactions between the U.S. LLC and a related party, usually the foreign owner. A new company can have no website, no customers, and no revenue, but still have a filing requirement because the owner funded it or paid its setup bills.
 
 The IRS instructions state that a foreign-owned U.S. disregarded entity must file Form 5472 with a [pro forma Form 1120](/pro-forma-1120) when it has reportable transactions, and they state a **$25,000** penalty for failing to file when due or in the required manner ([IRS Instructions for Form 5472](https://www.irs.gov/instructions/i5472)). If you already know the first tax year has closed, [start the first-year filing](/start) with the formation records and owner-transfer totals ready.
 
@@ -57,7 +57,7 @@ Run the review in this order:
 4. Pull every owner-to-LLC and LLC-to-owner bank transfer.
 5. Separate unrelated customer and vendor activity from owner and related-party activity.
 6. Convert foreign-currency items into U.S. dollars using a documented method. The IRS instructions require amounts in U.S. dollars and an exchange-rate schedule for Part IV or Part VI reporting ([IRS Instructions for Form 5472](https://www.irs.gov/instructions/i5472)).
-7. Prepare the Part V statement with dates, parties, transaction labels, and amounts.
+7. Prepare any required Part V statement, for foreign related-party items not already entered in Part IV, with dates, parties, transaction labels, and amounts.
 
 Keep both the original-currency amount and the U.S.-dollar amount. If an owner paid a formation invoice personally and later received a reimbursement from the LLC, the records should show the payment, the reimbursement, and the conversion method rather than collapsing both events into "startup costs."
 
@@ -97,7 +97,7 @@ The **$0** revenue does not reduce the Part V statement. Form 5472 is reporting 
 
 ## What if the LLC was formed in November?
 
-A late-year LLC still has a first tax year. If a calendar-year LLC is formed in November, the first tax year may be only the weeks from formation through December 31. That short period is still the period you review.
+A late-year LLC still has a first tax year. If a calendar-year LLC is formed in November, the first tax year may be only the weeks from formation through December 31. That short period is still the period you review. A calendar-year LLC formed in 2026 generally files its first package by April 15, 2027, or by October 15, 2027 with a timely Form 7004.
 
 Do not annualize the activity. Do not wait until the company has existed for a full twelve months. If the LLC was formed in November and the owner paid formation costs or deposited startup cash before December 31, those transactions belong in that short first-year review.
 
@@ -109,17 +109,17 @@ The clean record set is small: formation certificate, organizer or state receipt
 
 ## What identifiers does a new LLC need?
 
-The LLC needs an EIN to file. A foreign responsible party who lacks an SSN or ITIN can follow the [Form SS-4 instructions](https://www.irs.gov/instructions/iss4), which permit "foreign" or "N/A" on line 7b when the person is ineligible for an SSN or ITIN.
+The LLC must apply for its own EIN. A foreign responsible party who lacks an SSN or ITIN can follow the [Form SS-4 instructions](https://www.irs.gov/instructions/iss4), which say to enter "foreign" or "N/A" on line 7d when the person does not have and is ineligible to obtain an SSN or ITIN. That line number is for the December 2026 Form SS-4; on the December 2025 form the same entry is line 7b.
 
-If the EIN process is still open, keep proof of the SS-4 submission and the facts needed for the return. The filing package still needs the entity identity to be complete, so do not treat a missing EIN as a reason to ignore the filing year. For the formation process, see [getting an EIN for a foreign-owned LLC without an SSN](/blog/ein-for-foreign-owned-llc-without-ssn).
+If the EIN has not arrived by the filing deadline, the [Form 1120 instructions](https://www.irs.gov/instructions/i1120) say to enter “Applied For” and the application date in the EIN space (item B). Keep proof of the SS-4 submission, and do not treat a missing EIN as a reason to miss the deadline. For the formation process, see [getting an EIN for a foreign-owned LLC without an SSN](/blog/ein-for-foreign-owned-llc-without-ssn).
 
-The foreign owner's Form 5472 section can include an FTIN and, where required, an owner-assigned reference ID. An ITIN is not automatically required for the Form 5472 filing itself.
+A sole direct foreign owner goes on lines 4a to 4e. Enter the FTIN on line 4b(3), or “None” or “N/A” if there is none. If line 4b(1) has no US identifying number, line 4b(2) also needs a reference ID, which the LLC or its preparer creates and reuses every year. An ultimate indirect owner gets the same three identifier boxes on line 6b, or line 7b for a second one. An ITIN is not automatically required for the Form 5472 filing itself.
 
 ## How does Form5472 Prep prepare a first-year return?
 
-Form5472 Prep is the answer when the first-year issue is mechanical filing, not tax planning. We prepare Form 5472, the pro forma Form 1120, and the Part V statement; the package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN); and we fax it to the IRS Ogden PIN Unit at **855-887-7737** with a timestamped receipt. The IRS instructions list that fax number for foreign-owned U.S. disregarded entities ([IRS Instructions for Form 5472](https://www.irs.gov/instructions/i5472)). Our [how to file Form 5472](/file-form-5472) guide walks through the filing steps.
+Form5472 Prep is the answer when the first-year issue is mechanical filing, not tax planning. We prepare Form 5472, the pro forma Form 1120, and any required Part V statement; the package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN); and we fax it to the IRS Ogden PIN Unit at **855-887-7737** with a timestamped receipt. The IRS instructions list that fax number for foreign-owned U.S. disregarded entities ([IRS Instructions for Form 5472](https://www.irs.gov/instructions/i5472)). Our [how to file Form 5472](/file-form-5472) guide walks through the filing steps.
 
-The Standard package is **{{price.standard}}** and ready in 5-7 business days. Express is **{{price.express}}** and ready for you to check and sign in under 3 days. Each additional past tax year is **+{{price.additionalYear}}**. IRS fax delivery is included. EIN service is **{{price.ein}}** at [/ein](/ein).
+The Standard package is **{{price.standard}}** and ready in 5-7 business days. Express is **{{price.express}}** and ready for you to check and sign in under 3 days, 7 days a week. Each additional past tax year is **+{{price.additionalYear}}**. IRS fax delivery is included. EIN service is **{{price.ein}}** at [/ein](/ein).
 
 We are not a CPA firm and we do not give tax advice. We prepare and submit the information-return package for the common foreign-owned single-member LLC profile.
 
@@ -143,7 +143,7 @@ No. A year-end balance of zero does not erase transfers that occurred earlier in
 
 ### Can a new foreign-owned LLC e-file Form 5472?
 
-No. The IRS instructions state that a foreign-owned U.S. disregarded entity cannot electronically file Form 5472. The package is sent by fax or mail to the dedicated Ogden PIN Unit.
+No. The IRS instructions state that a foreign-owned U.S. disregarded entity cannot electronically file Form 5472. The package is sent by fax, at 300 DPI or higher, or by mail to the dedicated Ogden PIN Unit.
 
 ### What is the penalty for missing the first filing?
 

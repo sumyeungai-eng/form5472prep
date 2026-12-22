@@ -2,7 +2,7 @@
 title: "Form 5472: DIY vs. Hiring a Preparer"
 description: "Compare preparing a Form 5472 package yourself with using a preparer: the records, form steps, delivery choices, and questions that matter."
 date: 2026-06-15
-updated: 2026-09-11
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "diy", "tax-preparer", "foreign-owned-llc", "filing-guide"]
 readingMinutes: 8
@@ -44,11 +44,12 @@ For a foreign-owned U.S. disregarded entity, the IRS instructions call for a pro
 On Form 5472, the practical map is:
 
 - **Part I:** the reporting corporation (the LLC) and filing information.
-- **Part II:** the 25% foreign shareholder information; for a foreign-owned U.S. DE, this is where the foreign owner is reported. An FTIN is required *if any*; where there is none, the instructions direct DE filers to enter “None” or “N/A.”
-- **Part III:** the related party with which the LLC had reportable transactions. It is not the transaction-category section.
-- **Part IV:** specified monetary transactions, where applicable.
+- **Part II:** the 25% foreign shareholder information; for a foreign-owned U.S. DE, this is where the foreign owner is reported. An FTIN is required *if any*; where there is none, the instructions direct DE filers to enter “None” or “N/A.” Separately, a reference ID number is required when no U.S. identifying number is entered for the owner.
+- **Part III:** the related party with which the LLC had reportable transactions. Complete it even when that party is the owner already named in Part II. It is not the transaction-category section.
+- **Part IV:** specified monetary transactions with a foreign related party, where applicable.
 - **Part V:** a foreign-owned U.S. DE checks this box when it had an “other transaction” not already entered in Part IV—such as contributions to or distributions from the entity—and attaches the required description.
 - **Part VI:** nonmonetary or less-than-full-consideration transactions with a foreign related party, where applicable.
+- **Part VII:** additional information, which every filer completes.
 
 The exact facts determine the parts, lines, and attached descriptions. A contribution or distribution should not be squeezed into an unrelated Part IV line just to fill a field.
 
@@ -66,7 +67,7 @@ Keep a copy of the exact package and objective delivery evidence. A fax provider
 1. **Using the wrong filing route.** A foreign-owned U.S. DE has a pro forma Form 1120 attachment workflow. A domestic corporation or foreign corporation can have a different return and filing context.
 2. **Mixing up the parties and sections.** The LLC is the reporting corporation in Part I. Parts II and III collect distinct owner and related-party information; the transaction categories are not in Part III.
 3. **Treating every money movement alike.** Owner contributions, distributions, loans, reimbursements, services, and noncash transfers can require different analysis. Maintain a ledger and source documents before choosing a description.
-4. **Using an old form or instructions.** Download the current materials from [IRS.gov](https://www.irs.gov/forms-pubs/about-form-5472) and check the revision date.
+4. **Using an old form or instructions.** Download the current materials from [IRS.gov](https://www.irs.gov/forms-pubs/about-form-5472) and check the revision date. Use the December 2026 revision of Form 5472 for tax year 2026 and the December 2023 revision for tax year 2025. For earlier years, check the IRS [prior-year forms and instructions](https://www.irs.gov/prior-year-forms-and-instructions?find=5472).
 5. **Equating delivery evidence with an IRS decision.** Preserve it, but do not treat it as proof that the filing was complete or accepted.
 
 ## What should you ask a preparer?

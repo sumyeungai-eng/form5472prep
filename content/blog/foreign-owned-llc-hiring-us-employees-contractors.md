@@ -4,13 +4,13 @@ seoTitle: "Foreign-Owned LLC Hiring in the US"
 description: "Hiring in the US makes your disregarded LLC a separate entity for employment-tax purposes — and changes nothing about its Form 5472 obligation."
 date: 2026-10-09
 publishAt: "2026-10-09T09:00:00+01:00"
-updated: 2026-10-09
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "hiring", "us-employees", "independent-contractors", "foreign-owned-llc"]
 draft: false
 ---
 
-**Hiring in the United States gives your LLC obligations in its own name: a single-member LLC that is disregarded for income tax is a separate entity for employment-tax purposes. Classification and payroll belong to a qualified US provider. None of it changes Form 5472, which still reports only what moves between you and the LLC.**
+**Hiring in the United States gives your LLC obligations in its own name: a single-member LLC that is disregarded for income tax is a separate entity for employment-tax purposes. Classification and payroll belong to a qualified US provider. None of it changes Form 5472, which still reports only what moves between the LLC and you or another related party.**
 
 Before the first hire, a foreign-owned single-member LLC is a quiet thing: it invoices customers, pays vendors, and files Form 5472 with a pro forma Form 1120 once a year. The moment someone in the United States starts working for it, a second body of rules switches on — one with its own professionals, not one we work in. This guide draws that line and stops there. [We prepare and fax the Form 5472 package from {{price.standard}}](/start); payroll is not what we do.
 
@@ -30,7 +30,7 @@ Two things change, and the thing most owners worry about does not.
 |---|---|---|
 | Income-tax classification | Disregarded entity | Unchanged by hiring alone |
 | Employment-tax status | No employer obligations | Separate entity, obligations in the LLC's own name |
-| Form 5472 obligation | Filed for any year with a reportable owner transaction | Identical rule and scope |
+| Form 5472 obligation | Filed for any year with a reportable related-party transaction | Identical rule and scope |
 | Who advises you | Us, for the package | Us, plus a qualified US payroll provider |
 
 Treat the hiring paperwork and the Form 5472 paperwork as two files that never merge: the worker file, and the owner-movement file.
@@ -57,7 +57,7 @@ The matching information return is Form 1099-NEC, and the IRS's [About Form 1099
 
 Different documentation, different analysis, and sometimes a Form 5472 consequence the US cases do not have. A contractor outside the United States generally sits in the W-8 series, not the W-9 series, and what follows — where the work was performed, whether US withholding arises, what a treaty does — is a separate track.
 
-That track has its own guide: [paying foreign contractors from a US LLC](/blog/us-llc-paying-foreign-contractors-tax-forms) covers which W-form belongs in the file, why work location matters, and when a foreign vendor payment becomes a related-party item. One overlap matters here: a contractor abroad that is a company you own or control is a related party, and the payment does reach Form 5472. An unrelated foreign freelancer, generally, does not.
+That track has its own guide: [paying foreign contractors from a US LLC](/blog/us-llc-paying-foreign-contractors-tax-forms) covers which W-form belongs in the file, why work location matters, and when a foreign vendor payment becomes a related-party item. One overlap matters here: a contractor abroad can be a related party, such as a company you own or control or a close family member, and that payment does reach Form 5472. An unrelated foreign freelancer, generally, does not.
 
 ## Who gets which paperwork, and does it touch Form 5472?
 
@@ -65,18 +65,18 @@ Sort everyone the LLC pays into four buckets. The paperwork column is a starting
 
 | Who the LLC pays | Paperwork that typically starts | Whose lane | Touches Form 5472? |
 |---|---|---|---|
-| US employee | Employer obligations in the LLC's own name and EIN | A qualified US payroll provider | No; an unrelated employee is not a related party |
-| US contractor | Form W-9, kept by the LLC; a Form 1099-NEC may be required | You collect the W-9; your adviser decides the return | No; an unrelated contractor is not a related party |
-| Non-US contractor | W-8 series, plus work-location and contract evidence | A US withholding specialist | Generally no — unless it is a company you own or control |
+| US employee | Employer obligations in the LLC's own name and EIN | A qualified US payroll provider | Generally no, unless the employee is a related party |
+| US contractor | Form W-9, kept by the LLC; a Form 1099-NEC may be required | You collect the W-9; your adviser decides the return | Generally no, unless the contractor is a related party |
+| Non-US contractor | W-8 series, plus work-location and contract evidence | A US withholding specialist | Generally no, unless the contractor is related to you or the LLC |
 | The owner (you) | No worker paperwork; an owner-movement schedule instead | Us | **Yes** — contributions, distributions, loans either way, owner-paid costs |
 
-The first three rows share a pattern: paying an unrelated worker is business spending. Only the fourth row is a Form 5472 row.
+The first three rows share a pattern: paying an unrelated worker is business spending. The fourth row is always a Form 5472 row; the others become one only when the person or company is related to you or the LLC.
 
 ## Does hiring change your Form 5472 obligation?
 
 No. The two regimes answer different questions and neither switches the other off. Employment-tax treatment is about the LLC as an employer. Form 5472 exists because, under **Treas. Reg. § 1.6038A-1**, a foreign-owned US disregarded entity is treated as a corporation separate from its owner **solely** for the § 6038A reporting rules — for tax years beginning on or after 1 January 2017 and ending on or after 13 December 2017.
 
-So the test after hiring is the test before it: in this tax year, did the LLC have a reportable transaction with its foreign owner or another foreign related party? Payroll costs, contractor invoices and customer revenue are not reportable transactions. Your own transfers in and out are. The categories are in [reportable transactions examples](/blog/form-5472-reportable-transactions-examples).
+So the test after hiring is the test before it: in this tax year, did the LLC have a reportable transaction with its foreign owner or another related party? Payments to unrelated workers and receipts from unrelated customers generally are not reportable. Your own transfers in and out are, and dealings with a related worker, contractor or customer need their own review. The categories are in [reportable transactions examples](/blog/form-5472-reportable-transactions-examples).
 
 The Instructions for Form 5472 set a **$25,000** penalty for failure to file when due and in the manner prescribed, treat a substantially incomplete form as a failure to file, and apply the same penalty to a failure to keep required records.
 
@@ -95,15 +95,15 @@ Separate them at the point of entry, once, rather than untangling them in April.
 3. Collect each US contractor's Form W-9 before paying them, and file contracts, invoices and payment proof with it.
 4. Keep foreign-contractor documentation in its own sub-file.
 5. Keep a separate schedule of every movement between you and the LLC — date, direction, amount, and whether it is a contribution, distribution, loan or reimbursement.
-6. Flag any payment to a company you own or control for related-party review.
+6. Flag any payment to a relative or to a company you own or control for related-party review.
 
 Only item 5, and anything flagged by item 6, reaches the filing we prepare; our [recordkeeping checklist](/blog/form-5472-recordkeeping-checklist) covers what that file should hold. If you would rather hire someone to file Form 5472 for the LLC, see [hire someone to file Form 5472](/services/hire-someone-to-file-form-5472).
 
 ## Where does our work stop?
 
-At the Form 5472 package. We prepare Form 5472, the pro forma Form 1120 with "Foreign-owned U.S. DE" across page 1, and the Part V statement; each one is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN); we fax it to the IRS at **855-887-7737** or mail it to Ogden, because it cannot be e-filed; and we send you the timestamped receipt — transmission evidence, not IRS acceptance.
+At the Form 5472 package. We prepare Form 5472, the pro forma Form 1120 with "Foreign-owned U.S. DE" across page 1, and any required Part V statement; each one is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN); we fax it to the IRS at **855-887-7737** or mail it to Ogden, because it cannot be e-filed; and we send you the timestamped receipt — transmission evidence, not IRS acceptance.
 
-Standard is **{{price.standard}}** (5–7 business days), Express **{{price.express}}** (ready to sign in under 3 days), and each additional past tax year is **+{{price.additionalYear}}**, IRS fax delivery included. For a calendar-year LLC the regular due date is generally **15 April**; a timely Form 7004 extends it.
+Standard is **{{price.standard}}** (5–7 business days), Express **{{price.express}}** (ready for you to check and sign in under 3 days, 7 days a week), and each additional past tax year is **+{{price.additionalYear}}**, IRS fax delivery included. For a calendar-year LLC the regular due date is generally **15 April**; a timely Form 7004 extends it.
 
 We are not a CPA firm and we do not give tax advice. Worker classification, payroll operation, employment-tax filings and any state obligation that comes with hiring are outside our scope and belong to a qualified US payroll provider or adviser. [Start your Form 5472 package](/start) and leave the hiring questions with them.
 
@@ -119,11 +119,11 @@ No. That turns on the entire relationship, and we are not a CPA firm and do not 
 
 ### Do wages paid to a US employee go on Form 5472?
 
-No. An unrelated employee is not a related party, so payroll is an operating cost, not a reportable transaction. What belongs on the form is value moving between the LLC and its foreign owner.
+Generally no. An unrelated employee is not a related party, so payroll is an operating cost, not a reportable transaction. If the employee is related to you or the LLC, have the payments reviewed. What belongs on the form is value moving between the LLC and its foreign owner or another related party.
 
 ### Does hiring remove the Form 5472 obligation?
 
-No. Employment-tax treatment and the § 6038A reporting rules are separate. The LLC stays in the Form 5472 regime for every year it has a reportable transaction with its foreign owner or another foreign related party.
+No. Employment-tax treatment and the § 6038A reporting rules are separate. The LLC stays in the Form 5472 regime for every year it has a reportable transaction with its foreign owner or another related party.
 
 ### If I pay myself through payroll, is the draw still reportable?
 
@@ -139,6 +139,6 @@ No. Nothing in the Form 5472 rules requires US workers, and many foreign-owned L
 
 ---
 
-Hiring in the United States adds a second professional to your year; it adds nothing to Form 5472. Keep the worker file with your payroll provider and the owner-movement schedule for us.
+Hiring in the United States adds a second professional to your year; on its own it adds nothing to Form 5472. Keep the worker file with your payroll provider and the owner-movement schedule for us.
 
 *Educational content only; not tax or legal advice.*

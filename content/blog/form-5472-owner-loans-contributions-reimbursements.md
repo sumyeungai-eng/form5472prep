@@ -3,13 +3,11 @@ title: "Form 5472 Owner Loans and Contributions"
 description: "Owner loans, capital contributions, withdrawals and reimbursements can all be Form 5472 transactions. Use this classification guide."
 date: 2026-08-24
 publishAt: "2026-08-24T09:00:00-04:00"
-updated: 2026-10-07
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "owner-loans", "capital-contributions", "reimbursements"]
 draft: false
 ---
-
-**Last updated: October 2026**
 
 Money between a foreign owner and a U.S. single-member LLC must be classified before Form 5472 is prepared. Permanent funding is usually a contribution; repayable funding is a loan; money taken out may be a distribution or loan repayment; and payment of the other party’s bill may be a reimbursement. Each category needs separate supporting records.
 
@@ -60,7 +58,7 @@ A loan repayment is not a distribution, and the form treats loans differently. T
 | Loan from the owner to the LLC | Part IV line 17, *Amounts borrowed*, as a balance |
 | Loan from the LLC to the owner | Part IV line 31, *Amounts loaned*, as a balance |
 
-That split is why the classification has to happen before the form is completed: the same $2,000 transfer lands in a different part of the form depending on whether it was a distribution or a loan.
+That split is why the classification has to happen before the form is completed: the same $2,000 transfer lands in a different part of the form depending on whether it was a distribution or a loan. Lines 17 and 31 have the same numbers on the December 2026 form, used for tax years 2026 onward, and the December 2023 form, used for tax year 2025.
 
 ## How should common transfers be classified?
 
@@ -86,13 +84,13 @@ Retain the underlying invoice, proof showing who paid it, the business purpose, 
 
 ## How do foreign-currency transfers work?
 
-Form 5472 reports U.S.-dollar amounts. Preserve the source-currency amount and conversion rate, then apply a reasonable, consistent method. The IRS publishes [yearly average currency exchange rates](https://www.irs.gov/individuals/international-taxpayers/yearly-average-currency-exchange-rates), but a transaction-date rate can better match a specific transfer.
+Form 5472 reports U.S.-dollar amounts. Preserve the source-currency amount and conversion rate, apply a reasonable, consistent method, and attach a schedule of the rates used. The IRS publishes [yearly average currency exchange rates](https://www.irs.gov/individuals/international-taxpayers/yearly-average-currency-exchange-rates), but a transaction-date rate can better match a specific transfer.
 
 Worked example: the owner pays a €1,000 invoice and the LLC reimburses $1,090 later. Record the owner-paid obligation and reimbursement as separate events with their own dates and conversion evidence.
 
 ## How does Form5472 Prep turn the ledger into a filing?
 
-The intake separates contributions, distributions, owner-paid expenses, reimbursements, loans, principal repayments, interest, and other related-party amounts. Form5472 Prep then prepares Form 5472, the pro forma Form 1120, and a Part V supporting statement, followed by review by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN) and IRS fax delivery.
+The intake separates contributions, distributions, owner-paid expenses, reimbursements, loans, principal repayments, interest, and other related-party amounts. Form5472 Prep then prepares Form 5472, the pro forma Form 1120, and any required Part V supporting statement, followed by review by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN) and IRS fax delivery.
 
 [Start the {{price.standard}} Standard filing](/start) once each owner transfer has a purpose.
 

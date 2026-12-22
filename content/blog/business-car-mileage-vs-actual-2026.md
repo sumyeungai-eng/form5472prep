@@ -3,6 +3,7 @@ title: "Business Car Expenses in 2026: Mileage vs Actual Costs"
 seoTitle: "Business Car Expenses: Mileage vs Actual Costs"
 description: "Compare US mileage and actual car expenses using the two 2026 mileage rates, a worked example, eligibility checks and records for foreign LLC owners."
 date: 2026-10-17
+updated: 2026-12-22
 publishAt: "2026-10-17T09:00:00+01:00"
 author: "Form5472 Prep"
 tags: ["business-expenses", "company-car", "mileage", "foreign-owned-llc"]
@@ -20,7 +21,7 @@ These are US federal rules. For a nonresident owner of a single-member disregard
 | January 1–June 30, 2026 | $0.725 | [IRS Notice 2026-10](https://www.irs.gov/irb/2026-04_IRB) |
 | July 1–December 31, 2026 | $0.76 | [IRS Announcement 2026-11](https://www.irs.gov/irb/2026-29_irb) |
 
-The July announcement modifies the earlier notice. Keep travel dates in the log, not just an annual mileage total. The IRS also maintains a [current and historical mileage-rate table](https://www.irs.gov/tax-professionals/standard-mileage-rates).
+Both rates matter for 2026 returns filed in 2027. The July announcement modifies the earlier notice. Keep travel dates in the log, not just an annual mileage total. The IRS also maintains a [current and historical mileage-rate table](https://www.irs.gov/tax-professionals/standard-mileage-rates); when we checked it on December 22, 2026 it listed no 2027 rate, so do not carry 76 cents into 2027 driving without looking.
 
 For the standard method, start with qualifying business miles for each period. For the actual method, start with eligible vehicle costs and allocate business use. Business parking and tolls can be separately deductible under either method. See [IRS Topic 510](https://www.irs.gov/taxtopics/tc510).
 

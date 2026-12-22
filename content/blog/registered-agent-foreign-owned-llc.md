@@ -2,7 +2,7 @@
 title: "Registered Agent for a Foreign-Owned LLC: What's Required"
 description: "Every US LLC needs a registered agent with a state address. Here's why a non-resident owner usually can't act as their own, and what the role doesn't do."
 date: 2026-09-17
-updated: 2026-09-17
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["foreign-owned-llc", "registered-agent", "form-5472"]
 draft: false
@@ -44,7 +44,7 @@ This is the assumption that causes real compliance gaps for foreign-owned LLCs: 
 - File your state annual report or franchise tax on its own, unless you separately pay it for that service;
 - Give you tax or legal advice.
 
-Owners who pay a registered-agent renewal often assume the LLC's annual compliance is handled. It is not — the registered-agent fee covers exactly the narrow role above. See the [foreign-owned LLC filing checklist](/blog/foreign-owned-llc-filing-requirements-checklist) for the full annual picture, including Form 5472, BOI, and state filings.
+Owners who pay a registered-agent renewal often assume the LLC's annual compliance is handled. It is not — the registered-agent fee covers exactly the narrow role above. See the [foreign-owned LLC filing checklist](/blog/foreign-owned-llc-filing-requirements-checklist) for the full annual picture, including Form 5472, state filings, and why US-formed LLCs no longer file BOI reports.
 
 ## What happens if your registered agent resigns or the address lapses?
 
@@ -67,7 +67,7 @@ If a registered agent resigns without a successor being appointed, or the agent'
 
 ## Where Form5472 Prep fits
 
-[Form5472 Prep](/) prepares and faxes the annual federal Form 5472 and pro forma Form 1120 for foreign-owned US disregarded entities — {{price.standard}} standard (5–7 business days), {{price.express}} express (ready to sign in under 3 days), plus {{price.additionalYear}} per additional past year. EIN service is {{price.ein}} at [/ein](/ein); ITIN service is {{price.itin}} at [/itin](/itin). **We do not act as a registered agent, form LLCs, or file BOI reports, and we are not a law or CPA firm** — nothing here is legal or tax advice; for your registered-agent appointment itself, use a licensed registered-agent provider or your formation state's own process.
+[Form5472 Prep](/) prepares and faxes the annual federal Form 5472 and pro forma Form 1120 for foreign-owned US disregarded entities — {{price.standard}} standard (5–7 business days), {{price.express}} express (ready for you to check and sign in under 3 days, 7 days a week), plus {{price.additionalYear}} per additional past year. EIN service is {{price.ein}} at [/ein](/ein); ITIN service is {{price.itin}} at [/itin](/itin). **We do not act as a registered agent, form LLCs, or file BOI reports, and we are not a law or CPA firm** — nothing here is legal or tax advice; for your registered-agent appointment itself, use a licensed registered-agent provider or your formation state's own process.
 
 ## Frequently asked questions
 

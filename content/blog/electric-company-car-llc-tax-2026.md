@@ -1,15 +1,16 @@
 ---
-title: "Buying an Electric Company Car in 2026: Deductions vs Credits"
-seoTitle: "Electric Company Car Tax Rules in 2026"
-description: "Buying an EV through a US LLC in 2026? Check the expired federal vehicle credits, business-use deductions, charging records and owner funding separately."
+title: "Buying an Electric Company Car in 2027: Deductions vs Credits"
+seoTitle: "Electric Company Car Tax Rules for 2026 and 2027"
+description: "Buying an EV through a US LLC in 2026 or 2027? Check the expired federal credits, business-use deductions, charging records and owner funding separately."
 date: 2026-10-18
+updated: 2026-12-22
 publishAt: "2026-10-18T09:00:00+01:00"
 author: "Form5472 Prep"
 tags: ["company-car", "electric-vehicle", "business-expenses", "foreign-owned-llc", "form-5472"]
 draft: false
 ---
 
-If you acquire an electric company car in 2026, do not budget for the former federal clean-vehicle purchase credits. The IRS says the new, previously owned and qualified commercial clean-vehicle credits under sections **30D, 25E and 45W are unavailable for vehicles acquired after September 30, 2025**. A possible business expense deduction is a separate question.
+If you acquire an electric company car in 2026 or 2027, do not budget for the former federal clean-vehicle purchase credits. The IRS says the new, previously owned and qualified commercial clean-vehicle credits under sections **30D, 25E and 45W are unavailable for vehicles acquired after September 30, 2025**. A possible business expense deduction is a separate question.
 
 The dates matter more than an old “up to $7,500” headline. This guide addresses US federal rules for a non-US individual with a single-member disregarded US LLC. It does not determine local EV subsidies or VAT recovery.
 
@@ -17,7 +18,7 @@ The dates matter more than an old “up to $7,500” headline. This guide addres
 
 The IRS's [clean-energy credit change FAQs](https://www.irs.gov/newsroom/faqs-for-modification-of-sections-25c-25d-25e-30c-30d-45l-45w-and-179d-under-public-law-119-21-139-stat-72-july-4-2025-commonly-known-as-the-one-big-beautiful-bill-obbb) distinguish acquisition from placing the vehicle in service. For these credits, acquisition requires a binding written contract and a payment by the cutoff. A nominal down payment or trade-in can count as payment.
 
-A qualifying pre-cutoff acquisition delivered later therefore needs different review from a new 2026 purchase. Preserve the actual contract and payment evidence. Earlier eligibility is not established by a dealer's advertisement, an informal reservation or a model appearing on an old eligible-vehicle list.
+A qualifying pre-cutoff acquisition delivered later therefore needs different review from a new 2026 or 2027 purchase. Preserve the actual contract and payment evidence. Earlier eligibility is not established by a dealer's advertisement, an informal reservation or a model appearing on an old eligible-vehicle list.
 
 The [commercial clean-vehicle page](https://www.irs.gov/credits-deductions/commercial-clean-vehicle-credit) also requires the vehicle to be primarily used in the United States. An old qualifying acquisition does not automatically support a credit for an LLC owner's car kept and used abroad.
 
@@ -72,7 +73,7 @@ Use the [company-car records guide](/blog/foreign-owned-llc-company-car-deductio
 
 ## Frequently asked questions
 
-### Can my LLC claim the old commercial EV credit on a car acquired in 2026?
+### Can my LLC claim the old commercial EV credit on a car acquired in 2026 or 2027?
 
 No. Section 45W is unavailable for vehicles acquired after September 30, 2025. A documented acquisition by the cutoff with later delivery is a different fact pattern that needs eligibility review.
 

@@ -2,7 +2,7 @@
 title: "Sales Tax Nexus for a Foreign-Owned LLC Selling in the US"
 description: "US sales tax is a state-by-state nexus question, not a federal one. How economic nexus, warehouses, and marketplace laws affect a foreign-owned LLC."
 date: 2026-09-17
-updated: 2026-09-17
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["foreign-owned-llc", "form-5472", "sales-tax"]
 draft: false
@@ -10,7 +10,7 @@ draft: false
 
 **US sales tax is imposed by individual states, not the federal government, so there is no single national rule. Since South Dakota v. Wayfair (2018), a state can require an out-of-state seller to collect its sales tax once the seller crosses that state's own economic-nexus threshold, and marketplace facilitator laws usually shift collection to platforms like Amazon or Etsy instead of the seller.**
 
-A foreign-owned LLC selling into the United States runs into sales tax the moment it asks "do I need to register somewhere?" — and finds fifty-plus different answers, because each state sets its own rules. That is unlike Form 5472, which is one federal form with one nationwide threshold and no state equivalent to compare it to.
+A foreign-owned LLC selling into the United States runs into sales tax the moment it asks "do I need to register somewhere?" — and finds fifty-plus different answers, because each state sets its own rules. That is unlike Form 5472, which is one federal form with one nationwide rule: a reportable transaction with a related party, with no minimum dollar amount.
 
 This guide separates the sales tax question from the federal question, explains where economic nexus and physical nexus come from, and shows how marketplace sales differ from a seller's own website. On 21 June 2018, the Supreme Court decided **South Dakota v. Wayfair, Inc.**, holding that the physical-presence rule from *Quill Corp. v. North Dakota* was "unsound and incorrect" and overruling it — the decision that made economic nexus possible nationwide (source: the [Wayfair opinion on supremecourt.gov](https://www.supremecourt.gov/opinions/17pdf/17-494_j4el.pdf)). If your LLC also has an outstanding federal Form 5472 to prepare, [start that filing](/start) while you work through sales tax separately.
 
@@ -56,16 +56,16 @@ Most states with a sales tax also have a marketplace facilitator law, shifting t
 | Own Shopify store | The LLC itself | Economic-nexus thresholds in every state with meaningful direct sales |
 | Wholesale / resale buyers | Usually neither, if a valid resale certificate is on file | Whether the certificate is current and covers that state |
 
-The table is a starting point for sorting activity by channel, not a final determination — a state can still expect the seller to register even when a marketplace collects on some of its sales, particularly once the seller's own direct sales cross that state's threshold.
+The table is a starting point for sorting activity by channel, not a final determination — a state can still expect the seller to register even when a marketplace collects on some of its sales, particularly once its sales cross that state's threshold. [Texas](https://comptroller.texas.gov/taxes/sales/remote-sellers-marketplace-faq.php) and [California](https://cdtfa.ca.gov/industry/MPFAct.htm) both count marketplace sales toward theirs.
 
 ## Does sales tax nexus affect the LLC's Form 5472 filing?
 
-No. Sales tax and Form 5472 are unrelated obligations that happen to apply to the same LLC. Form 5472 is a federal information return under [IRC §6038A(d)](https://www.irs.gov/instructions/i5472) reporting transactions between the LLC and its foreign owner — contributions, distributions, loans — regardless of state sales activity, and it carries a $25,000 penalty per form per year if missing or substantially incomplete. Sales tax registration, collection, and remittance are state matters that never touch that federal form.
+No. Sales tax and Form 5472 are unrelated obligations that happen to apply to the same LLC. Form 5472 is a federal information return under [IRC §6038A(d)](https://www.irs.gov/instructions/i5472) reporting transactions between the LLC and its foreign owner or other related parties (contributions, distributions, loans and so on), regardless of state sales activity, and it carries a $25,000 penalty per form per year if missing or substantially incomplete. Sales tax registration, collection, and remittance are state matters that never touch that federal form.
 
 | | Sales tax | Form 5472 |
 |---|---|---|
 | Who imposes it | Each state, individually | The federal government (IRS) |
-| What triggers it | Economic or physical nexus in a state | Any reportable transaction with the foreign owner |
+| What triggers it | Economic or physical nexus in a state | Any reportable transaction with the foreign owner or another related party |
 | Who collects/files | The seller or the marketplace | The LLC, once per year |
 | Penalty for missing it | Varies by state | $25,000 per form, per year |
 
@@ -77,9 +77,9 @@ Whether a digital product or SaaS subscription is taxable at all varies by state
 
 ## What should a foreign-owned LLC actually do about sales tax?
 
-1. List every state where the LLC has direct sales through its own website or store, separate from marketplace sales.
+1. List every state where the LLC has sales, keeping direct sales and marketplace sales in separate columns.
 2. List every state where the LLC's inventory is physically stored, including every Amazon fulfillment center location shown in seller reports.
-3. For each state on either list, check that state's Department of Revenue page for its current economic-nexus threshold and its physical-presence rules.
+3. For each state on either list, check that state's Department of Revenue page for its current economic-nexus threshold, which sales count toward it, and its physical-presence rules. [Washington](https://dor.wa.gov/taxes-rates/retail-sales-tax/marketplace-fairness-leveling-playing-field/marketplace-sellers), for example, counts marketplace sales, so a marketplace-only seller can still have to register.
 4. Confirm which of the LLC's sales channels are marketplace facilitator sales already being collected on the seller's behalf.
 5. Register only in states where a threshold has actually been exceeded or a physical-presence test is met — registering everywhere "to be safe" creates filing obligations the LLC did not need.
 6. Repeat the review at least annually, since thresholds, transaction volume, and warehouse locations all change.
@@ -96,7 +96,7 @@ Whether a digital product or SaaS subscription is taxable at all varies by state
 
 ## Does Form5472 Prep handle sales tax registration?
 
-No. Form5472 Prep prepares and faxes the annual federal Form 5472 and pro forma Form 1120 for a foreign-owned US disregarded entity — standard filing is {{price.standard}} (5–7 business days), express is {{price.express}} (ready to sign in under 3 days), and each additional past tax year is +{{price.additionalYear}}. We also offer an EIN service at [/ein](/ein) for {{price.ein}} and an ITIN service at [/itin](/itin) for {{price.itin}}. We do not register LLCs for sales tax, collect or remit sales tax on a client's behalf, act as a registered agent, draft operating agreements, or file state annual reports. We are not a law firm or a CPA firm and do not give legal or tax advice — a state-by-state sales tax nexus determination should go to a state tax professional or a sales tax compliance service.
+No. Form5472 Prep prepares and faxes the annual federal Form 5472 and pro forma Form 1120 for a foreign-owned US disregarded entity — standard filing is {{price.standard}} (5–7 business days), express is {{price.express}} (ready for you to check and sign in under 3 days, 7 days a week), and each additional past tax year is +{{price.additionalYear}}. We also offer an EIN service at [/ein](/ein) for {{price.ein}} and an ITIN service at [/itin](/itin) for {{price.itin}}. We do not register LLCs for sales tax, collect or remit sales tax on a client's behalf, act as a registered agent, draft operating agreements, or file state annual reports. We are not a law firm or a CPA firm and do not give legal or tax advice — a state-by-state sales tax nexus determination should go to a state tax professional or a sales tax compliance service.
 
 ## Frequently asked questions
 
@@ -104,7 +104,7 @@ No. Form5472 Prep prepares and faxes the annual federal Form 5472 and pro forma 
 
 No. A state can only require collection once the LLC has nexus there — either physical presence, such as stored inventory, or economic nexus once sales into that state cross its own threshold. Selling into a state alone does not automatically create an obligation.
 
-### Is there one federal sales tax threshold like there is for Form 5472?
+### Is there one federal sales tax threshold?
 
 No. Sales tax has no federal component at all; it is imposed separately by each state, each with its own threshold, rate, and rules. Form 5472's $25,000 federal penalty and its trigger are entirely unrelated to any state's sales tax rules.
 

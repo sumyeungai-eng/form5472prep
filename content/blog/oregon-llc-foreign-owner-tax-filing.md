@@ -2,7 +2,7 @@
 title: "Oregon LLC Foreign Owner Tax Filing Requirements"
 description: "A foreign owner of an Oregon LLC may need an annual report, Oregon CAT review, and the separate federal Form 5472 information return."
 date: 2026-08-28
-updated: 2026-11-04
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["oregon-llc", "foreign-owner", "form-5472", "oregon-cat"]
 draft: false
@@ -49,7 +49,7 @@ Verify current fees and the entity's exact registration category in the official
 
 ## What are Oregon's Corporate Activity Tax thresholds?
 
-Oregon guidance currently describes three levels of Oregon commercial activity: $750,000 or less is generally excluded from CAT requirements, more than $750,000 means registering for CAT, and more than $1 million means filing a CAT return and paying CAT. Sourcing and exclusions can change the result, so near a threshold consult an Oregon tax professional.
+Oregon guidance currently describes three levels of Oregon commercial activity: $750,000 or less is generally excluded from CAT requirements, more than $750,000 means registering for CAT, and more than $1 million means filing a CAT return. Tax is due only when taxable commercial activity, after the subtraction, is more than $1 million. Sourcing and exclusions can change the result, so near a threshold consult an Oregon tax professional.
 
 Oregon's [Corporate Activity Tax guidance](https://www.oregon.gov/DOR/programs/businesses/Pages/corporate-activity-tax.aspx) currently uses three important commercial-activity levels:
 
@@ -57,7 +57,7 @@ Oregon's [Corporate Activity Tax guidance](https://www.oregon.gov/DOR/programs/b
 |---|---|
 | $750,000 or less | Excluded from CAT requirements under the general threshold summary |
 | More than $750,000 | Register for CAT |
-| More than $1 million | File a CAT return and pay CAT |
+| More than $1 million | File a CAT return; pay CAT only if taxable commercial activity after the subtraction is also more than $1 million |
 
 The Department currently states that CAT is $250 plus 0.57% of taxable commercial activity over $1 million after the statutory subtraction. Registration and filing thresholds are based on Oregon commercial activity, not simply the LLC's bank balance or worldwide revenue.
 
@@ -83,6 +83,8 @@ Under the [IRS Form 5472 instructions](https://www.irs.gov/instructions/i5472), 
 
 High Oregon customer revenue is not itself a Form 5472 transaction when the customers are unrelated.
 
+For a calendar-year LLC, the tax year 2026 package is generally due 15 April 2027, or 15 October 2027 with a timely [Form 7004](/form-7004-extension).
+
 ## A clean compliance file
 
 Keep four folders:
@@ -96,7 +98,7 @@ Keep four folders:
 
 ### Does an Oregon LLC have an annual report?
 
-Yes. The post cites Oregon Secretary of State guidance saying an Oregon corporation or LLC must file an annual report, with the current fee verified in the official system when filing.
+Yes. The Oregon Secretary of State says an Oregon corporation or LLC must file an annual report and lists a $100 fee. Verify the current fee in the official system when filing.
 
 ### Does Oregon's lack of sales tax remove state tax duties?
 
@@ -112,7 +114,7 @@ Keep Oregon entity records, Oregon-sourced receipts and CAT calculations, federa
 
 ---
 
-Form5472 Prep prepares the federal Form 5472, pro forma Form 1120, and supporting statement for the standard foreign-owned disregarded LLC profile. It does not include the Oregon annual report, CAT, state income or excise tax, payroll, or local filings.
+Form5472 Prep prepares the federal Form 5472, pro forma Form 1120, and any required supporting statement for the standard foreign-owned disregarded LLC profile. It does not include the Oregon annual report, CAT, state income or excise tax, payroll, or local filings.
 
 [Start the reviewed federal filing](/start), and use Oregon's official portals or an Oregon tax professional for state obligations.
 

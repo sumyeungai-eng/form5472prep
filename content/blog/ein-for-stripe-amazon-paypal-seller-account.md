@@ -12,7 +12,7 @@ draft: false
 
 A platform rejection can look like an EIN problem when the number is valid. The account may contain a trading name instead of the LLC's legal name, an omitted “LLC” suffix, or owner information where entity information belongs. Repeated submissions with different spellings create more records to untangle.
 
-For a 2026 seller launch, the right preparation is deliberately boring: one formation record, one IRS record, and one consistent set of names and addresses. The IRS charges **$0** to issue an EIN and warns that nobody has to pay a government fee for one on its [online EIN page](https://www.irs.gov/businesses/small-businesses-self-employed/apply-for-an-employer-identification-number-ein-online). A paid service charges for preparing Form SS-4 and handling the application, not for selling the number.
+For a new seller launch, the right preparation is deliberately boring: one formation record, one IRS record, and one consistent set of names and addresses. The IRS charges **$0** to issue an EIN and warns that nobody has to pay a government fee for one on its [online EIN page](https://www.irs.gov/businesses/small-businesses-self-employed/apply-for-an-employer-identification-number-ein-online). A paid service charges for preparing Form SS-4 and handling the application, not for selling the number.
 
 If seller onboarding is waiting on the federal number, [get the LLC's EIN handled for {{price.ein}}](/ein). This guide begins after formation and concentrates on getting the EIN record ready for platform review; the separate [EIN application checklist](/blog/ein-application-checklist-foreign-owned-llc) covers the underlying SS-4 inputs.
 

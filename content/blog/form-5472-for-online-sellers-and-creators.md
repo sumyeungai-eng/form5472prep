@@ -20,11 +20,11 @@ This guide covers a U.S. single-member LLC wholly owned by a foreign person and 
 
 Marketplace income does not change the basic filing test. A foreign-owned U.S. disregarded entity generally files Form 5472 when it has a reportable transaction with a related party during the tax year. A foreign owner is a related party. An ordinary unrelated customer or marketplace is not.
 
-The [IRS Form 5472 instructions, revised December 2024](https://www.irs.gov/instructions/i5472), distinguish monetary transactions, additional disregarded-entity transactions and nonmonetary transactions. We checked that revision on 30 November 2026. The routing tables below apply those categories to common earning models; the tables are a practical interpretation of the instructions, not an IRS list of approved platforms.
+The [IRS Form 5472 instructions, revised December 2026](https://www.irs.gov/instructions/i5472), distinguish monetary transactions, additional disregarded-entity transactions and nonmonetary transactions. We checked that revision on 22 December 2026. The routing tables below apply those categories to common earning models; the tables are a practical interpretation of the instructions, not an IRS list of approved platforms.
 
 The same instructions prescribe a **$25,000 penalty for reporting corporations that fail to file Form 5472 when due and in the prescribed manner for a tax year**. A substantially incomplete form counts as a failure. Revenue size does not supply a filing exemption for an owner contribution.
 
-## Which guide matches how you earn in 2027?
+## Which guide matches how you earned in tax year 2026?
 
 Start with the economic activity, then identify who paid whom. Every exclusion in the table assumes that the customer, platform or vendor is unrelated and that the revenue belongs to the LLC.
 
@@ -41,7 +41,7 @@ A mixed business can use several rows. A course creator selling memberships and 
 
 ## Which reportable-transaction category actually applies?
 
-The [Form 5472 itself, revised December 2023](https://www.irs.gov/pub/irs-pdf/f5472.pdf), shows the monetary categories in Part IV. Sales, rents, royalties, services, borrowing, lending and interest appear there because a transaction has that character **and involves the relevant foreign related party**. A heading called royalties does not make all KDP receipts reportable.
+The [Form 5472 itself, revised December 2026](https://www.irs.gov/pub/irs-pdf/f5472.pdf) and used for tax year 2026, shows the monetary categories in Part IV. Sales, rents, royalties, services, borrowing, lending and interest appear there because a transaction has that character **and involves the relevant foreign related party**. A heading called royalties does not make all KDP receipts reportable.
 
 Use a second classification after choosing the earning-model guide:
 
@@ -50,7 +50,7 @@ Use a second classification after choosing the earning-model guide:
 | Owner contributes capital or receives an ordinary draw | Part V statement for additional disregarded-entity transactions | Transfer record and contribution or distribution explanation |
 | Owner pays a business invoice personally | Contribution, loan or reimbursement analysis; Part V where not already reported in Part IV | Invoice, personal payment proof and any reimbursement |
 | Foreign related party sells goods, licenses rights, provides services or rents property to the LLC | Relevant Part IV monetary category | Agreement, invoice, counterparty ownership and payment record |
-| Owner or related company lends money | Part IV borrowing or lending review, with interest considered separately | Loan terms and opening and closing balances |
+| Owner or foreign related company lends money | Part IV borrowing or lending review, with interest considered separately | Loan terms and opening and closing balances |
 | LLC transfers property or provides personal use without full payment | Part VI review and any applicable Part V disclosure | Description, ownership, consideration and support for value |
 
 Part V captures other transactions not already entered in Part IV, including contributions, distributions and formation or dissolution movements. Part VI addresses nonmonetary and less-than-full-consideration transactions. Avoid automatically putting every owner transfer in Part V or recording the same transaction twice.
@@ -89,18 +89,18 @@ Build the annual file from both business and personal records. Platform exports 
 2. **Export all earning streams.** Download sales, royalties, subscriptions, sponsorships, service invoices, booking records, fees and refunds. Keep the platform account holder's name with each export.
 3. **Reconcile payouts.** Match platform settlements to LLC accounts. Label internal transfers so they do not become duplicate receipts or mistaken owner draws.
 4. **Build the related-party ledger.** Record contributions, distributions, loans, interest, personally paid expenses, reimbursements and personal use. Preserve direction and purpose rather than netting all money movements together.
-5. **Review the form categories.** Map listed monetary dealings to Part IV, other disregarded-entity dealings to Part V, and relevant noncash arrangements to Part VI. Keep loan-balance support where the instructions require it.
-6. **Document currency and delivery.** Keep U.S.-dollar conversions and the exchange-rate schedule, then retain the signed package and transmission evidence.
+5. **Review the form categories.** Map listed monetary dealings with the owner or another foreign related party to Part IV, other disregarded-entity dealings to Part V, and noncash or less-than-full-price arrangements to Part VI. Part III and Part VII are completed on every form. Keep loan-balance support where the instructions require it.
+6. **Document currency and delivery.** Convert Part IV amounts to U.S. dollars and attach the schedule of exchange rates used, then retain the signed package and transmission evidence.
 
 For category edge cases, the [reportable-transactions examples](/blog/form-5472-reportable-transactions-examples) provide a deeper companion to the earning-model table.
 
 ## What does the federal preparation service include?
 
-Use the marketplace and creator records to assemble the related-party ledger for Form5472 Prep's preparation of Form 5472, the pro forma Form 1120 and the Part V statement. A tax accountant who holds an IRS PTIN reviews every package; once you have checked and signed, we fax it to the IRS and provide a timestamped transmission receipt.
+Use the marketplace and creator records to assemble the related-party ledger for Form5472 Prep's preparation of Form 5472, the pro forma Form 1120 and any required Part V statement. A tax accountant who holds an IRS PTIN reviews every package; once you have checked and signed, we fax it to the IRS and provide a timestamped transmission receipt.
 
 For the seller or creator's federal package, choose Standard at {{price.standard}} with a turnaround of 5-7 business days, or Express at {{price.express}}, ready for you to check and sign in under 3 days, 7 days a week. Add {{price.additionalYear}} for each additional past tax year. Income-tax advice, platform withholding disputes and state returns require separate attention.
 
-The pro forma Form 1120 with Form 5472 is generally due on the 15th day of the 4th month after the tax year ends (15 April for a calendar-year entity), or 15 October for a calendar-year entity with a timely [Form 7004 extension](/form-7004-extension).
+The pro forma Form 1120 with Form 5472 is generally due on the 15th day of the 4th month after the tax year ends. For calendar tax year 2026 that is 15 April 2027, or 15 October 2027 with a timely [Form 7004 extension](/form-7004-extension).
 
 ## Frequently asked questions
 

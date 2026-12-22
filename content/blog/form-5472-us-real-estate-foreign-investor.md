@@ -2,13 +2,13 @@
 title: "Form 5472 Foreign Owner US Rental Property LLC"
 description: "Foreign owner with a US rental LLC? Form 5472 can be due even when rental tax is handled on Form 1040-NR. See what each return covers."
 date: 2026-08-19
-updated: 2026-08-19
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "real-estate", "foreign-investor", "rental-property", "fdap"]
 draft: false
 ---
 
-**A foreign owner of a US rental property LLC usually has two separate filing tracks: Form 5472 for owner-to-LLC transactions, and Form 1040-NR for rental income or a section 871(d) net election. Funding the property purchase can make Form 5472 due even before rent starts.**
+**A foreign owner of a US rental property LLC usually has two separate filing tracks: Form 5472 for transactions between the LLC and its owner or another related party, and Form 1040-NR for rental income or a section 871(d) net election. Funding the property purchase can make Form 5472 due even before rent starts.**
 
 Foreign real estate investors often buy US property through a single-member LLC because lenders, title companies and property managers understand the structure. The LLC wrapper does not make the federal filing disappear. If the LLC is disregarded and wholly owned by a non-US person, the IRS treats it as a corporation only for Form 5472 reporting.
 
@@ -16,13 +16,13 @@ The [IRS Instructions for Form 5472](https://www.irs.gov/instructions/i5472) sta
 
 ## Why does a rental property LLC file Form 5472?
 
-A rental property LLC files Form 5472 because money and property move between the foreign owner and the US LLC. The form reports related-party transactions; it is not a rental income tax return.
+A rental property LLC files Form 5472 because money and property move between the US LLC and its foreign owner or another related party. The form reports related-party transactions; it is not a rental income tax return.
 
 The purchase year is the year many investors miss. If you wired personal funds into the LLC bank account, paid closing costs personally, or transferred property into the LLC, the LLC had a reportable transaction with its foreign owner. The same rule applies when the owner pays repairs, insurance, HOA dues or property-management costs personally and the LLC treats the payment as a contribution or reimbursement.
 
 Customer rent is different. Rent paid by an unrelated tenant is not a transaction between the LLC and the foreign owner. Rental income belongs on the owner's income tax analysis, usually Form 1040-NR for an individual owner. Form 5472 asks what happened between the LLC and related parties. A short-term rental follows the same split; see [Airbnb US LLC non-resident taxes and Form 5472](/blog/form-5472-airbnb-short-term-rental-host).
 
-For a 2025 calendar-year LLC, the Form 5472 package is due with the pro forma Form 1120 on 15 April 2026, or 15 October 2026 if Form 7004 was filed by the regular due date. The same IRS instructions say a foreign-owned US disregarded entity cannot file Form 5472 electronically and must fax or mail the package to the Ogden PIN Unit.
+For tax year 2026, a calendar-year LLC's Form 5472 package is generally due with the pro forma Form 1120 on 15 April 2027, or 15 October 2027 if Form 7004 is filed by the regular due date. The same IRS instructions say a foreign-owned US disregarded entity cannot file Form 5472 electronically and must fax or mail the package to the Ogden PIN Unit.
 
 ## Which return covers what?
 
@@ -40,7 +40,7 @@ Keeping the filings separate prevents the most expensive mistake: believing that
 
 US rental income paid to a nonresident alien is generally FDAP income taxed at **30%** of gross rent unless the income is effectively connected with a US trade or business or the owner makes the section 871(d) election. The IRS explains the general rule and the election on its [nonresident real property page](https://www.irs.gov/individuals/international-taxpayers/nonresident-aliens-real-property-located-in-the-us).
 
-The election matters because gross-rent taxation can be harsh. Without the election, the tax is based on gross rent, not net profit. With a valid section 871(d) election, the owner treats US real property income as effectively connected income, files Form 1040-NR, and can claim deductions attributable to the rental property. The IRS page also says a valid election keeps applying in later years unless revoked.
+The election matters because gross-rent taxation can be harsh. Without the election, rent that is not otherwise effectively connected with a US trade or business is generally taxed at 30% of the gross amount, not on net profit, unless a treaty gives a lower rate. With a valid section 871(d) election, the owner treats US real property income as effectively connected income, files Form 1040-NR, and can claim deductions attributable to the rental property. The IRS page also says a valid election keeps applying in later years unless revoked.
 
 The decision to make the election is not mechanical. It can interact with treaty positions, ownership structure, financing, state tax, and the owner's home-country treatment of the LLC. This article explains the Form 5472 side; the 871(d) and treaty decision needs a tax adviser.
 
@@ -48,7 +48,7 @@ The decision to make the election is not mechanical. It can interact with treaty
 
 When a foreign person sells a US real property interest, FIRPTA (IRC § 1445) generally requires the buyer to withhold **15%** of the amount realized and remit it to the IRS. The IRS describes the rule on its [FIRPTA withholding page](https://www.irs.gov/individuals/international-taxpayers/firpta-withholding), including the general 15% rate for dispositions after 16 February 2016.
 
-That withholding is not a Form 5472 substitute. A sale can create multiple moving parts at once: FIRPTA withholding at closing, a Form 1040-NR income tax return to report the disposition, and Form 5472 if money or property moved between the LLC and the foreign owner during the year.
+That withholding is not a Form 5472 substitute. A sale can create multiple moving parts at once: FIRPTA withholding at closing, a Form 1040-NR income tax return to report the disposition, and Form 5472 if money or property moved between the LLC and its foreign owner or another related party during the year.
 
 For example, if the LLC distributes net sale proceeds to the owner after closing, that owner distribution is a related-party transaction for Form 5472. If the owner pays legal fees personally because the LLC bank account has already been closed, that owner-paid expense may also need to be reflected in the Part V statement.
 
@@ -56,7 +56,7 @@ For example, if the LLC distributes net sale proceeds to the owner after closing
 
 Part V is where a foreign-owned US disregarded entity reports owner contributions, distributions, formation amounts, acquisition amounts, disposition amounts and similar transactions that are not already entered in Part IV. Line 1f then picks up the total value reported on the form for that related party.
 
-Illustrative worked example, using the figures requested in this guide:
+Illustrative worked example:
 
 | Item | Illustrative fact | Form 5472 treatment |
 |---|---:|---|
@@ -72,10 +72,10 @@ Do not put unrelated tenant rent in Part V just because the property is the LLC'
 Build the Form 5472 file from the closing statement, bank activity and owner payment history, not from the rent ledger alone.
 
 1. **Confirm the LLC classification.** A single-member LLC owned by a non-US individual is normally disregarded unless it elected corporate treatment.
-2. **List every owner-to-LLC transfer.** Include purchase funding, escrow deposits, operating contributions, owner-paid costs, owner loans and owner withdrawals.
+2. **List every owner-to-LLC transfer.** Include purchase funding, escrow deposits, operating contributions, owner-paid costs, owner loans and owner withdrawals. List dealings with any other related party too.
 3. **Separate unrelated rental activity.** Tenant rent and third-party property manager payments usually belong in the rental income workpapers, not the Form 5472 related-party list.
-4. **Prepare the Part V statement.** Group similar owner transactions, show US dollar amounts, and keep the closing statement and bank support.
-5. **Complete the pro forma Form 1120.** Write "Foreign-owned U.S. DE" across the top, sign it, and attach Form 5472.
+4. **Prepare the Part V statement.** Group similar owner transactions, show US dollar amounts, keep loans out of it because they belong on Part IV lines 17 or 31, and keep the closing statement and bank support.
+5. **Complete the pro forma Form 1120.** Write "Foreign-owned U.S. DE" across the top, sign and date it, and attach Form 5472.
 6. **Fax or mail by the deadline.** The IRS instructions list fax 855-887-7737 at 300 DPI or higher, or the Ogden PIN Unit mailing address.
 7. **Keep proof.** The IRS does not normally send a simple acceptance notice for the faxed package.
 
@@ -91,9 +91,9 @@ Build the Form 5472 file from the closing statement, bank activity and owner pay
 
 ## How can Form5472 Prep help with a rental LLC?
 
-Form5472 Prep prepares the Form 5472 side of the rental LLC compliance file: Form 5472, the pro forma Form 1120, and the Part V statement showing owner funding, owner-paid expenses, distributions and loans. The package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN) before it is faxed to the IRS Ogden PIN Unit at 855-887-7737 with a timestamped receipt.
+Form5472 Prep prepares the Form 5472 side of the rental LLC compliance file: Form 5472, the pro forma Form 1120, and any required supporting statement for the owner transactions you report. The package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN) before it is faxed to the IRS Ogden PIN Unit at 855-887-7737 with a timestamped receipt.
 
-Standard service is **{{price.standard}}** and ready in 5-7 business days. Express service is **{{price.express}}** and ready for you to check and sign in under 3 days. Each additional past tax year is **+{{price.additionalYear}}**. Fax delivery is included. EIN service is **{{price.ein}}** at [/ein](/ein), and ITIN service is **{{price.itin}}** at [/itin](/itin).
+Standard service is **{{price.standard}}** and ready in 5-7 business days. Express service is **{{price.express}}** and ready for you to check and sign in under 3 days, 7 days a week. Each additional past tax year is **+{{price.additionalYear}}**. Fax delivery is included. EIN service is **{{price.ein}}** at [/ein](/ein), and ITIN service is **{{price.itin}}** at [/itin](/itin).
 
 We are not a CPA firm and do not give tax advice. We do not decide whether you should make a section 871(d) election, claim treaty relief, or report rental deductions on Form 1040-NR. We prepare and submit the information return accurately.
 
@@ -101,7 +101,7 @@ We are not a CPA firm and do not give tax advice. We do not decide whether you s
 
 ### Does a foreign-owned rental LLC file Form 5472 if it has no rent?
 
-Yes, if the LLC had an owner transaction. Funding the purchase, paying closing costs, or paying repairs personally can be reportable even when the property had no tenant and no rental income.
+Yes, if the LLC had a reportable transaction with its owner or another related party. Funding the purchase, paying closing costs, or paying repairs personally can be reportable even when the property had no tenant and no rental income.
 
 ### Is tenant rent reported on Form 5472?
 
@@ -109,7 +109,7 @@ Usually no. Rent from an unrelated tenant is not a related-party transaction bet
 
 ### Does Form 1040-NR replace Form 5472?
 
-No. Form 1040-NR reports the nonresident owner's US income tax position. Form 5472 reports transactions between the US LLC and the foreign owner. A rental investor may need both.
+No. Form 1040-NR reports the nonresident owner's US income tax position. Form 5472 reports transactions between the US LLC and its foreign owner or other related parties. A rental investor may need both.
 
 ### What is the section 871(d) election?
 

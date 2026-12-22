@@ -3,7 +3,7 @@ title: "Do You Need an ITIN to File Form 5472?"
 description: "A foreign owner usually does not need an ITIN solely to file Form 5472. The LLC needs an EIN; the owner can use an FTIN and reference ID."
 date: 2026-08-31
 publishAt: "2026-08-31T09:00:00-04:00"
-updated: 2026-09-05
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "itin", "ein", "foreign-owned-llc"]
 draft: false
@@ -17,7 +17,7 @@ If the LLC already has an EIN, [start your Form 5472 filing](/start) without wai
 
 The LLC uses an Employer Identification Number. An EIN is a nine-digit business tax identifier assigned by the IRS. Form 5472 and the attached pro forma Form 1120 identify the reporting LLC with that EIN.
 
-International applicants who cannot use the online EIN application can apply by telephone, fax, or mail under the [IRS Form SS-4 instructions](https://www.irs.gov/instructions/iss4). Those instructions permit “foreign” or “N/A” on line 7b when the responsible party lacks and is ineligible for an SSN or ITIN.
+A U.S.-formed LLC that cannot use the online EIN application can apply by fax or mail under the [IRS Form SS-4 instructions](https://www.irs.gov/instructions/iss4). Those instructions permit “foreign” or “N/A” on line 7d when the responsible party lacks and is ineligible for an SSN or ITIN.
 
 ## Which tax ID belongs to the foreign owner?
 
@@ -30,7 +30,7 @@ The foreign owner’s section can contain several identifiers:
 | FTIN | Foreign owner | Foreign-country taxpayer number, if any |
 | Reference ID | Foreign owner or related party | Filer-created identifier when required |
 
-The [IRS Instructions for Form 5472](https://www.irs.gov/instructions/i5472) say a foreign-owned U.S. disregarded entity must enter an FTIN, if any, for each listed foreign owner. If no FTIN exists, the instructions permit “None” or “N/A” in the FTIN box.
+The [IRS Instructions for Form 5472](https://www.irs.gov/instructions/i5472) say a foreign-owned U.S. disregarded entity must enter an FTIN, if any, for each listed foreign owner. An owner with no foreign tax number from any country enters “None” or “N/A” there, even if the owner has a U.S. identifying number. The reference ID is a separate entry, not an alternative: it is also required whenever the owner has no U.S. identifying number.
 
 ## When might the owner need an ITIN anyway?
 
@@ -51,7 +51,7 @@ A reference ID is created by the filer; the IRS does not issue or preapprove it.
 
 ## How does Form5472 Prep help?
 
-Form5472 Prep’s guided intake separates LLC identifiers from owner identifiers and produces the Form 5472 plus pro forma Form 1120. The {{price.standard}} Standard plan includes review by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), IRS fax delivery, and a timestamped delivery receipt, ready in 5-7 business days; Express is {{price.express}} and the same filing is ready for you to check and sign in under 3 days; we fax it once you sign.
+Form5472 Prep’s guided intake separates LLC identifiers from owner identifiers and produces the Form 5472 plus pro forma Form 1120. The {{price.standard}} Standard plan includes review by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), and is ready for you to check and sign in 5-7 business days. Express is {{price.express}} and the same filing is ready for you to check and sign in under 3 days, 7 days a week. We fax it to the IRS after you sign and give you a timestamped fax receipt, which shows it was sent, not that the IRS accepted it.
 
 [Start the filing](/start). If the LLC still needs an EIN, use the site’s [EIN service](/ein) before preparing Form 5472.
 

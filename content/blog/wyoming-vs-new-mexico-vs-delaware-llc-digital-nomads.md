@@ -2,13 +2,13 @@
 title: "Wyoming vs New Mexico vs Delaware LLC for Digital Nomads"
 description: "Form 5472 is identical in Wyoming, New Mexico and Delaware. Only state paperwork and cost differ. See each state's figure, due date and source."
 date: 2026-09-18
-updated: 2026-09-18
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "digital-nomads", "wyoming-llc", "new-mexico-llc", "delaware-llc"]
 draft: false
 ---
 
-**The federal Form 5472 duty is the same whether your single-member LLC is formed in Wyoming, New Mexico or Delaware. A foreign-owned LLC files Form 5472 with a pro forma Form 1120 each year it has a reportable transaction with its owner. The three states differ only in their own annual paperwork and state fee.**
+**The federal Form 5472 duty is the same whether your single-member LLC is formed in Wyoming, New Mexico or Delaware. A foreign-owned LLC files Form 5472 with a pro forma Form 1120 each year it has a reportable transaction with its owner or another related party. The three states differ only in their own annual paperwork and state fee.**
 
 Digital nomads usually pick a formation state from a list of three: Wyoming, New Mexico or Delaware. The marketing around each blurs two separate systems: what the **state** asks of the LLC every year, and what the **IRS** asks of a foreign-owned LLC every year.
 
@@ -27,7 +27,7 @@ The mechanics are therefore identical in Wyoming, New Mexico and Delaware:
 - Form 5472 attaches to a **pro forma Form 1120** marked **"Foreign-owned U.S. DE"** across the top of page 1.
 - Only the LLC's name and address and **items B and E** of the pro forma 1120 are required.
 - The package **cannot be e-filed**. It is faxed to **855-887-7737** or mailed to the IRS in Ogden.
-- For a calendar-year entity the regular due date is generally **April 15**, and Form 7004 extends it.
+- For a calendar-year entity the regular due date is generally **April 15**. Form 7004 extends it if faxed or mailed to the same IRS unit by that date.
 - The [IRS Instructions for Form 5472](https://www.irs.gov/instructions/i5472) state a **$25,000** penalty may apply for failure to file when due and in the prescribed manner, and that filing a substantially incomplete Form 5472 constitutes a failure to file.
 
 ## How do Wyoming, New Mexico and Delaware compare each year?
@@ -41,7 +41,7 @@ The table sets the three state regimes side by side, with the federal filing as 
 | Due date | First day of the LLC's anniversary month of formation | Not applicable | On or before **June 1** (for the prior year) |
 | Late consequence | Delinquent on the second day of the following month; administratively dissolved if not filed within 60 days of the due date | Not applicable | **$200** penalty plus **1.5%** interest per month on tax and penalty |
 | State source | [Wyoming SOS business FAQ](https://sos.wyo.gov/faqs.aspx?root=BUS) | [New Mexico SOS statute index](https://www.sos.nm.gov/business-services/statutes-governing-business-in-nm/) | [Delaware LLC tax instructions](https://corp.delaware.gov/alt-entitytaxinstructions/) |
-| Federal Form 5472 + pro forma 1120 | **Identical**: required each year with a reportable owner transaction; due generally April 15 | **Identical** | **Identical** |
+| Federal Form 5472 + pro forma 1120 | **Identical**: required each year with a reportable related-party transaction; due generally April 15 | **Identical** | **Identical** |
 
 The state rows differ in kind, not just amount: Wyoming is a yearly report with a small tax, New Mexico has no yearly report, and Delaware is a yearly tax with no report.
 
@@ -59,7 +59,7 @@ The FAQ notes that online card payment carries a processor convenience fee. Our 
 
 A New Mexico LLC files no annual report. The New Mexico Secretary of State's statute index lists the Limited Liability Companies Act (**53-19-1 to 53-19-74 NMSA 1978**) separately from the "Corporate Reports" chapter that governs corporations' periodic reports. With no annual report, there is no annual report fee, so the recurring state figure in the table is **$0**. You may read online that New Mexico added a triennial LLC report from 2024. That comes from a 2023 bill (HB 281, a revised LLC act) which would have created one but was not enacted; the LLC Act in force, 53-19-1 to 53-19-74 NMSA 1978, contains no periodic report.
 
-The LLC must still keep a registered agent, and "no annual report" says nothing about federal reporting: the IRS still expects Form 5472 in any year with a reportable owner transaction.
+The LLC must still keep a registered agent, and "no annual report" says nothing about federal reporting: the IRS still expects Form 5472 in any year with a reportable transaction with the owner or another related party.
 
 State law can change. We checked the Secretary of State's statute index on 18 September 2026; before relying on the $0 figure, log into the New Mexico business portal and confirm your LLC shows no report due. Our [New Mexico LLC foreign-owner guide](/blog/new-mexico-llc-foreign-owner-tax-filing) covers gross receipts tax nexus and the federal filing for New Mexico owners.
 
@@ -99,11 +99,11 @@ If you change countries often, keep one stable address for state and IRS mail an
 
 The procedure below is the same for a Wyoming, New Mexico or Delaware LLC.
 
-1. **List every owner transaction for the year.** Contributions in, distributions out, loans either way, and owner-paid LLC expenses. Customer revenue, such as a Stripe or Wise payout from a client, is not a reportable transaction; a transfer from that balance to your personal account is.
+1. **List every transaction with you or another related party for the year.** Contributions in, distributions out, loans either way, and owner-paid LLC expenses. State them in US dollars, and attach a schedule of the exchange rates used if any were in another currency. Revenue from unrelated customers, such as a Stripe or Wise payout from a client, is not a reportable transaction; a transfer from that balance to your personal account is.
 2. **Prepare the pro forma Form 1120.** Write "Foreign-owned U.S. DE" across the top of page 1 and complete the LLC's name, address, and items B and E.
-3. **Complete Form 5472.** Report the owner in Part II. Where you have no US identifying number, the instructions address an FTIN and a reference ID number.
-4. **Sign the pro forma 1120.**
-5. **Submit by fax or mail.** Fax to **855-887-7737** or mail to Internal Revenue Service, 1973 Rulon White Blvd, M/S 6112, Attn: PIN Unit, Ogden, UT 84201. If you need more time, file Form 7004 by the regular due date.
+3. **Complete Form 5472.** Report the owner in Part II. Enter your FTIN, and a reference ID number as well if you have no US identifying number. Complete Part III for the related party and Part VII too, even when the owner is already in Part II.
+4. **Sign and date the pro forma 1120.**
+5. **Submit by fax or mail.** Fax to **855-887-7737** or mail to Internal Revenue Service, 1973 Rulon White Blvd, M/S 6112, Attn: PIN Unit, Ogden, UT 84201. If you need more time, fax or mail Form 7004 to the same unit by the regular due date.
 6. **Keep the evidence.** Keep the fax receipt with the filed copy. A fax receipt is transmission evidence, not IRS acceptance of the return.
 
 Then handle the state item separately, on the state's own calendar.
@@ -113,7 +113,7 @@ Then handle the state item separately, on the state's own calendar.
 We prepare the Form 5472 and pro forma Form 1120 package and fax it to the IRS. The state filing stays with you or your registered agent.
 
 - **Standard:** {{price.standard}}, delivered in 5–7 business days
-- **Express:** {{price.express}}, ready to sign in under 3 days
+- **Express:** {{price.express}}, ready for you to check and sign in under 3 days, 7 days a week
 - **Each additional past tax year:** +{{price.additionalYear}}
 - **IRS fax delivery:** included
 
@@ -147,10 +147,10 @@ We do not rank states for tax purposes. The three differ in state paperwork and 
 
 ### Do I file Form 5472 if my LLC had no owner transactions?
 
-Form 5472 is required for a year with a reportable transaction between the LLC and its owner. Many owners have at least one, such as a capital contribution or owner-paid formation cost. Review the year's records before concluding nothing is due.
+Form 5472 is required for a year with a reportable transaction between the LLC and its owner or another related party. Many owners have at least one, such as a capital contribution or owner-paid formation cost. Review the year's records before concluding nothing is due.
 
 ---
 
-The state you chose decides your state paperwork; it does not decide your federal filing. If your LLC had owner transactions this year or earlier, [start your Form 5472 filing](/start) and we will prepare and fax the package. For state-specific detail, see the [Delaware guide](/blog/delaware-llc-foreign-owner-tax-filing).
+The state you chose decides your state paperwork; it does not decide your federal filing. If your LLC had transactions with you or another related party this year or earlier, [start your Form 5472 filing](/start) and we will prepare and fax the package. For state-specific detail, see the [Delaware guide](/blog/delaware-llc-foreign-owner-tax-filing).
 
 *Educational content only; not tax or legal advice.*

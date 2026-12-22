@@ -2,7 +2,7 @@
 title: "US Bank Account for a Foreign-Owned LLC"
 description: "A foreign-owned LLC can often open a US business account after getting an EIN. See the documents, remote options and Form 5472 record trail."
 date: 2026-08-28
-updated: 2026-10-07
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["foreign-owned-llc", "us-bank-account", "ein", "form-5472", "non-resident-founder"]
 draft: false
@@ -90,7 +90,7 @@ Do not submit several altered versions after a rejection without understanding t
 
 The first owner-funded deposit is commonly the LLC’s first reportable transaction. The bank sees opening cash; Form 5472 sees a transaction between a foreign owner and a foreign-owned US disregarded entity.
 
-The [Form 5472 instructions](https://www.irs.gov/instructions/i5472) say Part V covers other transactions under Treasury Regulation §1.6038A-2, including amounts connected with formation and contributions to or distributions from the entity. The LLC checks Part V and describes those transactions on an attached statement.
+The [Form 5472 instructions](https://www.irs.gov/instructions/i5472) say Part V covers any other transaction, as defined by Regulations section 1.482-1(i)(7), that is not already entered in Part IV, including amounts connected with formation and contributions to or distributions from the entity. The LLC checks Part V and describes those transactions on an attached statement.
 
 Consider this illustrative funding trail, created for the guide:
 
@@ -98,12 +98,12 @@ Consider this illustrative funding trail, created for the guide:
 |---|---|---|---|
 | 10 January | Owner wires **$8,000** from a personal foreign account | Owner capital contribution | Report **$8,000** contribution |
 | 12 January | Bank deducts **$25** incoming or intermediary charge | Bank fee paid to an unrelated provider | Keep in books; not another owner contribution |
-| 20 February | Owner pays **$1,250** LLC software bill personally | Contribution, loan, or amount due to owner | Report the owner-funded **$1,250** under the supported classification |
-| 5 March | LLC repays owner **$250** | Reimbursement or partial repayment | Report the **$250** movement back to owner |
+| 20 February | Owner pays **$1,250** LLC software bill personally | Contribution, loan, or amount due to owner | Describe a contribution of **$1,250** in Part V; if it is a loan, report it in Part IV, line 17 |
+| 5 March | LLC repays owner **$250** | Reimbursement or partial repayment | If it repays a loan, it reduces the loan balance reported in Part IV, line 17. If not, report the **$250** payment to the owner under its own classification |
 
-The owner-to-LLC value reviewed for Part V is **$9,250 = $8,000 + $1,250**. The separate LLC-to-owner value is **$250**. The **$25** third-party bank fee belongs in the books but is not owner funding. Do not net the flows into **$9,000**; preserve direction and description.
+If the $1,250 is a contribution, the contributions described in Part V total **$9,250 = $8,000 + $1,250**. If it is a loan, Part V shows only the **$8,000** contribution and the loan goes in Part IV, line 17. The **$250** paid back to the owner follows the same choice: it either reduces the loan balance or is reported as its own payment to the owner. The **$25** third-party bank fee belongs in the books but is not owner funding. Do not net the flows into **$9,000**; preserve direction and description.
 
-If the owner sent another currency, keep the original amount, transaction date, exchange-rate source, calculation, and resulting US-dollar amount. The Form 5472 instructions require US-dollar reporting and an exchange-rate schedule for foreign-currency related-party transactions.
+If the owner sent another currency, keep the original amount, transaction date, exchange-rate source, calculation, and resulting US-dollar amount. The Form 5472 instructions require US-dollar reporting and an attached exchange-rate schedule for foreign-currency related-party transactions.
 
 ## What bank records should the LLC keep?
 
@@ -127,17 +127,17 @@ Separate customer receipts from owner deposits as soon as the account opens. A w
 
 No. A US account does not turn a disregarded LLC into a C corporation, prove that no income tax is due, or replace any federal return. Tax classification comes from federal default rules and elections; tax exposure depends on the business facts.
 
-A foreign-owned US disregarded LLC generally files Form 5472 with a pro forma Form 1120 when it had a reportable transaction. For the **2025 calendar tax year**, the filing was due **15 April 2026**, or **15 October 2026** after a timely Form 7004 extension.
+A foreign-owned US disregarded LLC generally files Form 5472 with a pro forma Form 1120 when it had a reportable transaction with its owner or another related party. For the **2026 calendar tax year**, the filing is generally due **15 April 2027**, or **15 October 2027** after a timely Form 7004 extension.
 
-Write “Foreign-owned U.S. DE” across the pro forma Form 1120. The package cannot be e-filed. Fax it at **300 DPI or higher** to **855-887-7737**, or mail it to the IRS Ogden PIN Unit address in the instructions. If the owner has no FTIN, enter “None” or “N/A”; when no US identifying number exists, use the required reference ID consistently each year.
+Write “Foreign-owned U.S. DE” across the pro forma Form 1120. The package cannot be e-filed. Fax it at **300 DPI or higher** to **855-887-7737**, or mail it to the IRS Ogden PIN Unit address in the instructions. If the owner has no US identifying number, enter a reference ID and use the same one every year, and also enter the owner’s FTIN. Write “None” or “N/A” in the FTIN field only if the owner has no FTIN from any country.
 
-The initial failure-to-file penalty is **$25,000 per form per year**, and a substantially incomplete return counts as failure. After 90 days from an IRS notice, IRC §6038A(d)(2) can add **$25,000 for each 30-day period or fraction** that the failure continues.
+The initial failure-to-file penalty is **$25,000 per form per year**, and a substantially incomplete return counts as failure. After 90 days from an IRS notice, IRC §6038A(d)(2) can add **$25,000 per related party for each 30-day period or fraction** that the failure continues.
 
 ## How can Form5472 Prep turn bank records into the filing?
 
-Form5472 Prep prepares Form 5472, the pro forma Form 1120, and the Part V statement from the LLC’s related-party records. The package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), and we fax it to the IRS Ogden PIN Unit with a timestamped receipt.
+Form5472 Prep prepares Form 5472, the pro forma Form 1120, and, where needed, the Part V statement from the LLC’s related-party records. The package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), and we fax it to the IRS Ogden PIN Unit with a timestamped receipt.
 
-Standard is **{{price.standard}}** and ready in **5-7 business days**. Express is **{{price.express}}** and ready for you to check and sign in **under 3 days**. Each additional past tax year is **+{{price.additionalYear}}**, and fax delivery is included. If the missing prerequisite is the federal number, EIN service is **{{price.ein}}** at [/ein](/ein).
+Standard is **{{price.standard}}** and ready in **5-7 business days**. Express is **{{price.express}}** and ready for you to check and sign in **under 3 days**, 7 days a week. Each additional past tax year is **+{{price.additionalYear}}**, and fax delivery is included. If the missing prerequisite is the federal number, EIN service is **{{price.ein}}** at [/ein](/ein).
 
 We are not a CPA firm and do not give tax advice. We do not open, recommend, or guarantee bank accounts. We prepare the federal information return; income tax, licensing, banking eligibility, and home-country questions need the appropriate advisers and providers.
 
@@ -165,7 +165,7 @@ Use it only where the application asks for the LLC’s registered address and th
 
 ### Is the first deposit reportable on Form 5472?
 
-Usually, when the foreign owner funds a disregarded LLC. Record it as a contribution, loan, or other supported owner transaction and describe it in the Part V attachment rather than treating it as customer revenue.
+Usually, when the foreign owner funds a disregarded LLC. Record it as a contribution, loan, or other supported owner transaction rather than customer revenue. A contribution is described in the Part V attachment; a loan from the foreign owner is reported in Part IV, line 17.
 
 ### Does a bank account mean the LLC owes US tax?
 

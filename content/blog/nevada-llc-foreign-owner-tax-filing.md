@@ -2,13 +2,13 @@
 title: "Nevada LLC Non-Resident Annual Fees and Filings"
 description: "A Nevada LLC needs an annual list and business license renewal, while foreign owners may also owe Form 5472. See the complete checklist."
 date: 2026-08-19
-updated: 2026-09-05
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "nevada-llc", "foreign-owned-llc", "annual-fees", "non-resident"]
 draft: false
 ---
 
-**A foreign-owned Nevada LLC must renew its Nevada annual list and state business license, usually by the last day of its anniversary month. Those state filings do not replace federal Form 5472. A wholly foreign-owned disregarded LLC generally files Form 5472 after any owner or other foreign related-party transaction.**
+**A foreign-owned Nevada LLC must renew its Nevada annual list and state business license, usually by the last day of its anniversary month. Those state filings do not replace federal Form 5472. A wholly foreign-owned disregarded LLC generally files Form 5472 after any reportable owner or other related-party transaction.**
 
 Nevada is regularly sold to non-residents on the strength of its tax climate and business reputation. The missing part of that pitch is recurring compliance. Nevada has more state-level maintenance than New Mexico or Wyoming, and the IRS applies the same federal information-reporting rule regardless of where the LLC was formed.
 
@@ -58,7 +58,7 @@ Nevada normally requires two annual state payments, while Wyoming combines its a
 |---|---|---|
 | Nevada | Annual list + state business license | **$350 total** |
 | Wyoming | Annual report + license tax | **$60 minimum** |
-| Delaware | Annual LLC tax; no LLC annual report | **$400 (from tax year 2026; $300 for 2025)** |
+| Delaware | Annual LLC tax; no LLC annual report | **$400** |
 
 The Wyoming, Delaware, and Nevada figures were checked against each state's current official guidance.
 
@@ -66,21 +66,21 @@ State cost is only one formation factor. Nevada's recurring administration may b
 
 ## When does a Nevada LLC have to file Form 5472?
 
-A Nevada LLC that is disregarded for federal income-tax purposes and wholly owned by a foreign person generally files Form 5472 for a year in which it had a reportable transaction with that owner or another foreign related party.
+A Nevada LLC that is disregarded for federal income-tax purposes and wholly owned by a foreign person generally files Form 5472 for a year in which it had a reportable transaction with that owner or another related party.
 
-Reportable movements commonly include owner capital contributions, distributions, loans, reimbursements, owner-paid LLC bills, and payments for goods or services involving a foreign related company. Customer revenue and payments to independent vendors are not owner transactions merely because a Nevada LLC made or received them.
+Reportable movements commonly include owner capital contributions, distributions, loans, reimbursements, owner-paid LLC bills, and payments for goods or services involving a related person or company. Revenue from unrelated customers and payments to unrelated vendors are not related-party transactions merely because a Nevada LLC made or received them.
 
-The [IRS Instructions for Form 5472](https://www.irs.gov/instructions/i5472) set a **$25,000 penalty per form per year** for failure to file. A substantially incomplete form is treated as a failure. If the failure continues beyond 90 days after an IRS notice, another **$25,000** applies for each 30-day period or fraction while the failure continues.
+The [IRS Instructions for Form 5472](https://www.irs.gov/instructions/i5472) set a **$25,000 penalty per form per year** for failure to file. A substantially incomplete form is treated as a failure. If the failure continues beyond 90 days after an IRS notice, another **$25,000** applies, with respect to each related party, for each 30-day period or part of one while the failure continues.
 
-For a calendar-year LLC, the **2025 tax-year** return was due **15 April 2026**. A Form 7004 delivered by that date extended the deadline to **15 October 2026**. The federal calendar does not follow the LLC's Nevada anniversary month, so the two deadlines need separate reminders.
+For a calendar-year LLC, the **2026 tax-year** return is generally due **15 April 2027**. A timely Form 7004 extends the deadline to **15 October 2027**. The 2025 tax-year dates, 15 April 2026 and 15 October 2026, have passed. The federal calendar does not follow the LLC's Nevada anniversary month, so the two deadlines need separate reminders.
 
 ## What belongs in the federal filing package?
 
-The federal package contains a pro forma Form 1120, Form 5472 for each reportable foreign related party, and any necessary Part V statement. It is an information return package, not a Nevada annual renewal and not a full corporate income-tax return for a disregarded LLC.
+The federal package contains a pro forma Form 1120, Form 5472 for each related party with reportable transactions, and any necessary Part V statement. It is an information return package, not a Nevada annual renewal and not a full corporate income-tax return for a disregarded LLC.
 
-Part II identifies the foreign owner. Line 4b(3) asks for the foreign tax identifying number; enter “None” or “N/A” if no FTIN exists, rather than leaving it blank. When line 4b(1) has no US identifying number, line 4b(2) requires a reference ID. Use the same reference ID every year.
+Part II identifies the foreign owner. Line 4b(3) asks for the foreign tax identifying number; enter “None” or “N/A” only if the owner has no FTIN from any country. When line 4b(1) has no US identifying number, line 4b(2) requires a reference ID as well as the entry on line 4b(3). Use the same reference ID every year. Parts III and VII are completed too, even though the owner already appears in Part II.
 
-Write **“Foreign-owned U.S. DE”** across the top of the pro forma Form 1120. The package cannot be e-filed. Fax it at **300 DPI or higher** to **855-887-7737**, or mail it to Internal Revenue Service, 1973 Rulon White Blvd, M/S 6112, Attn: PIN Unit, Ogden, UT 84201. Keep a timestamped fax receipt or tracked mailing evidence.
+Write **“Foreign-owned U.S. DE”** across the top of the pro forma Form 1120, then sign and date it. The package cannot be e-filed. Fax it at **300 DPI or higher** to **855-887-7737**, or mail it to Internal Revenue Service, 1973 Rulon White Blvd, M/S 6112, Attn: PIN Unit, Ogden, UT 84201. Keep a timestamped fax receipt or tracked mailing evidence.
 
 ## What do four Nevada LLC scenarios look like?
 
@@ -104,7 +104,7 @@ A foreign parent contributes funds and charges the LLC for management support. C
 
 ## How does an anniversary-and-tax calendar prevent missed filings?
 
-The original Nevada two-calendar method puts state and federal dates on different tracks. Start with the LLC's formation month for Nevada, then add the calendar-year federal dates.
+Put state and federal dates on two separate calendars. Start with the LLC's formation month for Nevada, then add the calendar-year federal dates.
 
 Assume an LLC was formed in September, the owner contributed **$5,000** in January, paid **$800** of company software personally, and took a **$14,000** draw in November. The compliance map is:
 
@@ -118,9 +118,9 @@ The arithmetic is **$5,000 + $800 + $14,000 = $19,800**. Ordinary customer recei
 
 ## How can Form5472 Prep handle the federal return?
 
-Form5472 Prep prepares Form 5472, the pro forma Form 1120, and the Part V statement. The package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), and we fax it to the IRS Ogden PIN Unit with a timestamped confirmation receipt.
+Form5472 Prep prepares Form 5472, the pro forma Form 1120, and any required Part V statement. The package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), and we fax it to the IRS Ogden PIN Unit with a timestamped transmission receipt.
 
-Standard is **{{price.standard}}**, ready in **5-7 business days**. Express is **{{price.express}}**, ready for you to check and sign in **under 3 days**. Each additional past tax year is **+{{price.additionalYear}}**, and IRS fax delivery is included. EIN service is **{{price.ein}}** at [/ein](/ein).
+Standard is **{{price.standard}}**, ready in **5-7 business days**. Express is **{{price.express}}**, ready for you to check and sign in **under 3 days**, 7 days a week. Each additional past tax year is **+{{price.additionalYear}}**, and IRS fax delivery is included. EIN service is **{{price.ein}}** at [/ein](/ein).
 
 For current federal filing tiers, [see current pricing](/pricing).
 
@@ -154,7 +154,7 @@ No. The annual list is a state entity filing. Form 5472 is a federal related-par
 
 ### Can a foreign-owned Nevada LLC e-file Form 5472?
 
-No. A foreign-owned US disregarded entity must fax or mail the Form 5472 package to the IRS Ogden PIN Unit. Keep proof that the complete, signed package was delivered.
+No. A foreign-owned US disregarded entity must fax or mail the Form 5472 package to the IRS Ogden PIN Unit. Keep the fax or mailing record as evidence that you sent the complete, signed package.
 
 ---
 

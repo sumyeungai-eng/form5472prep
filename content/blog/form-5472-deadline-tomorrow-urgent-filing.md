@@ -3,13 +3,13 @@ title: "Missed the Form 5472 Deadline? What to Do Now"
 seoTitle: "Missed the Form 5472 Deadline?"
 description: "Missed the 2025 Form 5472 deadline? File late now. Express ({{price.express}}) has your package ready to check and sign in under 3 days."
 date: 2026-10-13
-updated: 2026-12-13
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "late-filing", "deadline", "form-7004", "foreign-owned-llc"]
 draft: false
 ---
 
-**The extended deadline for a 2025 Form 5472 was 15 October 2026 and it has passed. If the return is still unfiled and you had a valid Form 7004, it is now late; without a timely Form 7004 it has been late since 16 April 2026. A late filing is the task now. The next deadline is 15 April 2027, for tax year 2026.**
+**The extended deadline for a calendar-year 2025 Form 5472 was 15 October 2026 and it has passed. If the return is still unfiled and you had a valid Form 7004, it is now late; without a timely Form 7004 it has been late since 16 April 2026. A late filing is the task now. The next deadline is 15 April 2027, for tax year 2026.**
 
 If a 2025 Form 5472 is still unfiled, the deadline is no longer the thing to plan around — the filing is. [Start your filing now](/start); the rest of this page covers what a late package involves, what delay costs, and how the signed return reaches the IRS.
 
@@ -68,15 +68,15 @@ Everything up to the signature runs on our clock; everything after begins with y
 Four things let the intake be answered in one sitting:
 
 - **The LLC's EIN**, exactly as issued, plus the legal name, state and formation date. If the EIN is pending, say so rather than guessing. Use the address of the LLC's principal office or place of business. It can be abroad. Spell out the country name and use an address that can receive IRS mail. Leave the state registered agent's address off the forms. ([IRS Form 1120 instructions](https://www.irs.gov/instructions/i1120))
-- **Owner details** — full legal name, address, country of residence and the foreign tax ID (FTIN), if any.
-- **The 2025 related-party transaction totals**: money in, money out, loans either way, and any sales or services between owner and LLC. Year totals, not a transaction list.
-- **Year-end total assets** at 31 December 2025, the figure for item E of the pro forma Form 1120 — the current form and instructions sit on the [IRS Form 5472 page](https://www.irs.gov/forms-pubs/about-form-5472).
+- **Owner details** — full legal name, address, country of citizenship, country of tax residence and the foreign tax ID (FTIN), if the owner has one from any country.
+- **The 2025 related-party transaction totals**: money in, money out, loans either way, and any sales or services between the LLC and its owner or another related party. Year totals, not a transaction list.
+- **Year-end total assets** at 31 December 2025, the figure for line 1c of Form 5472 — the current form and instructions sit on the [IRS Form 5472 page](https://www.irs.gov/forms-pubs/about-form-5472).
 
 Where a number is genuinely unknown, flag it rather than inventing one: a flagged estimate beats a confident wrong figure, because a substantially incomplete form is treated as a failure to file in its own right.
 
 ## How does the signed package reach the IRS?
 
-By fax or by mail, never electronically. The Instructions for Form 5472 state that a foreign-owned US disregarded entity cannot file Form 5472 electronically, which is why no amount of urgency makes this a one-click submission. The signed package goes by fax to **855-887-7737**, or by mail to the Internal Revenue Service, 1973 Rulon White Blvd, M/S 6112, Attn: PIN Unit, Ogden, UT 84201. For a late package fax is the sensible route, and it is included on both tiers.
+By fax or by mail, never electronically. The Instructions for Form 5472 state that a foreign-owned US disregarded entity cannot file Form 5472 electronically, which is why no amount of urgency makes this a one-click submission. The signed package goes by fax at 300 DPI or higher to **855-887-7737**, or by mail to the Internal Revenue Service, 1973 Rulon White Blvd, M/S 6112, Attn: PIN Unit, Ogden, UT 84201. For a late package fax is the sensible route, and it is included on both tiers.
 
 Keep the transmission receipt, and be clear about what it is: evidence that a package was transmitted at a given date and time. It is not IRS acceptance, and the instructions do not describe a routine acknowledgment for a faxed package, so silence afterwards establishes neither acceptance nor rejection.
 
@@ -90,7 +90,7 @@ Standard is not a lesser filing either. The forms, the accountant review, the re
 
 ## When are the next Form 5472 deadlines?
 
-Tax year 2026 is due 15 April 2027, extended to 15 October 2027 if Form 7004 is filed by that April date. Form 7004 has to be filed by that regular due date to exist at all, and it does not extend the time to pay any tax due. See [Form 7004 extension filing](/form-7004-extension) to request the October 2027 date.
+A calendar-year 2026 return is due 15 April 2027, generally extended to 15 October 2027 if Form 7004 is filed by that April date. Form 7004 has to be filed by that regular due date to exist at all, and it does not extend the time to pay any tax due. See [Form 7004 extension filing](/form-7004-extension) to request the October 2027 date.
 
 Two consequences for anyone reading ahead. A 2026 package cannot be rescued in October 2027 by a Form 7004 filed that September, because the April date creates the extension. And an unfiled 2025 package does not fold into the 2026 cycle — it is a separate return, late now.
 
@@ -98,7 +98,7 @@ Two consequences for anyone reading ahead. A 2026 package cannot be rescued in O
 
 ### Is it too late to file my 2025 Form 5472?
 
-No. A late Form 5472 is still the filing the IRS expects, and nothing closes the window. The extended deadline of 15 October 2026 has passed, so the package is late rather than timely. File it and keep the transmission receipt.
+No. A late Form 5472 is still the filing the IRS expects, and nothing closes the window. The calendar-year extended deadline of 15 October 2026 has passed, so the package is late rather than timely. File it and keep the transmission receipt.
 
 ### I filed Form 7004 — does that still help?
 
@@ -106,7 +106,7 @@ Form 7004 carried a calendar-year 2025 return to 15 October 2026 and no further.
 
 ### What is the penalty for filing Form 5472 late?
 
-$25,000 for failing to file when due and in the manner prescribed, and a substantially incomplete form counts as a failure. Where the failure continues more than 90 days after IRS notification, a further $25,000 applies per related party for each 30-day period, with no stated maximum.
+$25,000 for failing to file when due and in the manner prescribed, and a substantially incomplete form counts as a failure. Where the failure continues more than 90 days after IRS notification, a further $25,000 applies per related party for each 30-day period, or part of one, with no stated maximum.
 
 ### Does a reasonable cause statement stop the penalty?
 

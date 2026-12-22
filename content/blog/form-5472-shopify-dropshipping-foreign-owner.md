@@ -2,7 +2,7 @@
 title: "Shopify Dropshipping LLC: Non-Resident Form 5472"
 description: "Shopify sales and supplier payments usually stay off Form 5472, but owner transfers may not. Learn what a non-resident LLC must report."
 date: 2026-08-19
-updated: 2026-08-19
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "shopify", "dropshipping", "foreign-owned-llc", "ecommerce"]
 draft: false
@@ -44,7 +44,7 @@ For platform-by-platform examples, see [Form 5472 for Stripe, PayPal, and Wise](
 
 Payments to independent dropshipping suppliers are generally ordinary third-party purchases, not Form 5472 transactions. A supplier being foreign does not make it related. The relevant tests concern ownership, control, and the relationships described in the federal related-party rules.
 
-The result changes when you own or control the supplier. Treasury's [reportable-transaction regulation](https://www.ecfr.gov/current/title-26/section-1.6038A-2) covers monetary dealings between the reporting corporation and a foreign related party, including purchases and sales of tangible property and payments for services.
+The result changes when you own or control the supplier. Treasury's [reportable-transaction regulation](https://www.ecfr.gov/current/title-26/section-1.6038A-2) covers monetary dealings between the reporting corporation and a foreign related party, including purchases and sales of tangible property and payments for services. A US supplier you own or control also counts for the filing test, although its payments are not itemised in Parts IV to VI.
 
 Suppose a non-resident owns the US LLC and a separate foreign sourcing company. If the US LLC pays that sourcing company for inventory, fulfilment, product research, or management, the foreign company is not just “the supplier.” It is another related party. Prepare a separate Form 5472 for it and retain invoices, contracts, pricing support, payment evidence, and the business reason for each charge.
 
@@ -64,8 +64,8 @@ Use this annual procedure:
 4. Mark unrelated suppliers, apps, processors, and advertising platforms as ordinary operations.
 5. Identify every transfer to or from the owner, including personal-card top-ups and reimbursements.
 6. Identify every company owned or controlled by the owner or relevant family members.
-7. Build a separate related-party schedule with dates, direction, description, source currency, conversion method, and US-dollar amount.
-8. Tie each annual related-party total to Form 5472 Part IV or the Part V statement.
+7. Build a separate related-party schedule with dates, direction, description, source currency, conversion method, and US-dollar amount. Attach a schedule of the exchange rates used.
+8. Tie each foreign related party’s annual totals to Part IV, the Part V statement or Part VI, whichever applies. A US related party is identified in Part III, with no transaction details in Parts IV to VI.
 
 The reconciliation should explain why total store revenue differs from cash payouts and why both differ from the Form 5472 total.
 
@@ -121,19 +121,19 @@ Sales tax collected from customers is not an owner transaction merely because it
 
 ## When and how does the LLC file the federal package?
 
-A calendar-year foreign-owned disregarded LLC generally files Form 5472 with a pro forma Form 1120 by **15 April**. For the **2025 tax year**, that meant **15 April 2026**. A timely Form 7004 extended the deadline to **15 October 2026**.
+A calendar-year foreign-owned disregarded LLC generally files Form 5472 with a pro forma Form 1120 by the 15th day of the 4th month after year-end. For the **2026 tax year**, that is **15 April 2027**, or **15 October 2027** with a timely Form 7004. Both dates for the 2025 tax year have passed, so a missing 2025 package is now a late filing.
 
-Part II identifies the foreign owner. Enter the owner's FTIN on line 4b(3), or “None” or “N/A” if no FTIN exists. When line 4b(1) has no US identifying number, line 4b(2) requires a reference ID. Keep that reference ID consistent every year.
+Part II identifies the foreign owner. Every filer also completes Part III for the related party, even when it is the same owner, and answers Part VII. Enter the owner's FTIN on line 4b(3), or “None” or “N/A” if no FTIN exists. When line 4b(1) has no US identifying number, line 4b(2) requires a reference ID. Keep that reference ID consistent every year.
 
-Write **“Foreign-owned U.S. DE”** across the top of the pro forma Form 1120. A foreign-owned US disregarded entity cannot e-file the package. Fax it at **300 DPI or higher** to **855-887-7737**, or mail it to Internal Revenue Service, 1973 Rulon White Blvd, M/S 6112, Attn: PIN Unit, Ogden, UT 84201.
+Write **“Foreign-owned U.S. DE”** across the top of the pro forma Form 1120, then sign and date it. A foreign-owned US disregarded entity cannot e-file the package. Fax it at **300 DPI or higher** to **855-887-7737**, or mail it to Internal Revenue Service, 1973 Rulon White Blvd, M/S 6112, Attn: PIN Unit, Ogden, UT 84201.
 
-A substantially incomplete filing counts as failure to file. After 90 days from an IRS notice, a continuing failure can add **$25,000 for each 30-day period or fraction** under IRC §6038A(d)(2). Keep source reports and proof of delivery.
+A substantially incomplete filing counts as failure to file. After 90 days from an IRS notice, a continuing failure can add **$25,000 per affected related party for each 30-day period, or part of one,** under IRC §6038A(d)(2). Keep source reports and proof of delivery.
 
 ## How can Form5472 Prep clean up Shopify activity?
 
-Form5472 Prep prepares Form 5472, the pro forma Form 1120, and the Part V statement from the related-party totals. The package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), and we fax it to the IRS Ogden PIN Unit with a timestamped receipt.
+Form5472 Prep prepares Form 5472, the pro forma Form 1120, and any required Part V statement from the related-party totals. The package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), and we fax it to the IRS Ogden PIN Unit with a timestamped receipt.
 
-Standard is **{{price.standard}}** and ready in **5-7 business days**. Express is **{{price.express}}** and ready for you to check and sign in **under 3 days**. Each additional past tax year is **+{{price.additionalYear}}**, and fax delivery is included. EIN service is **{{price.ein}}** at [/ein](/ein).
+Standard is **{{price.standard}}** and ready in **5-7 business days**. Express is **{{price.express}}** and ready for you to check and sign in **under 3 days, 7 days a week**. Each additional past tax year is **+{{price.additionalYear}}**, and fax delivery is included. EIN service is **{{price.ein}}** at [/ein](/ein).
 
 We are not a CPA firm and do not give tax advice. We prepare and submit the federal information return; income tax, transfer pricing, sales tax, and home-country positions should be reviewed with the appropriate adviser.
 
@@ -141,7 +141,7 @@ We are not a CPA firm and do not give tax advice. We prepare and submit the fede
 
 ### Do Shopify sales go on Form 5472?
 
-Ordinary sales to unrelated customers generally do not. Form 5472 focuses on transactions with the foreign owner and other foreign related parties, not the LLC's complete revenue statement.
+Ordinary sales to unrelated customers generally do not. Form 5472 focuses on transactions with the foreign owner and other related parties, not the LLC's complete revenue statement.
 
 ### Are Shopify Payments payouts reportable?
 

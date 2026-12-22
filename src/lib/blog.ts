@@ -141,6 +141,8 @@ async function readFile(slug: string): Promise<Post | null> {
 }
 
 const ARTWORK_ALTS: Record<string, string> = {
+  "best-form-5472-filing-service-2027":
+    "A filing sheet beside a checklist with three items ticked illustrates choosing a Form 5472 filing service",
   "form-5472-by-country-of-residence":
     "A globe beside a routing table illustrates what the owner's country of residence changes on Form 5472",
   "form-5472-penalty-and-late-filing-guide":

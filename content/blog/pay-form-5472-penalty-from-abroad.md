@@ -16,7 +16,7 @@ The problem is practical: the LLC has an EIN and a penalty notice, but the owner
 
 For a tax year not covered by an IRS penalty notice, [start a preventative Form 5472 filing](/start). For an existing notice, consult an enrolled agent, CPA or attorney. We offer no general notice-response, appeal or penalty-negotiation service. If an error in our own preparation causes a penalty, we handle the IRS response at no charge.
 
-## Which payment routes can you use in 2026?
+## Which payment routes can you use in 2027?
 
 Use the notice's taxpayer name, EIN, assessed period and payment instructions. The comparison below separates access to a payment system from confirmation that the system accepts the particular penalty.
 
@@ -47,7 +47,7 @@ That subsection is dated 10-27-2017 and does not endorse any particular product;
 
 EFTPS business enrollment (online at [EFTPS.gov](https://www.eftps.gov/eftps/), or the paper [Form 9779, Rev. 12-2011](https://www.irs.gov/pub/irs-pdf/f9779.pdf)) asks for the bank's routing transit number and account number when scheduling payments yourself. An ordinary foreign account number or IBAN alone is insufficient. The IRS EFTPS webpage says new enrollments can take up to five business days to process.
 
-[EFTPS.gov](https://www.eftps.gov/eftps/) says: “Payments using this Web site or our voice response system must be scheduled by 8 p.m. ET the day before the due date to be received timely by the IRS.” Ask EFTPS about any available alternative when time is short. The current IRS webpage also ends individual EFTPS payments from November 12, 2026; the LLC's business enrollment and the owner's personal account are different arrangements.
+[EFTPS.gov](https://www.eftps.gov/eftps/) says: “Payments using this Web site or our voice response system must be scheduled by 8 p.m. ET the day before the due date to be received timely by the IRS.” Ask EFTPS about any available alternative when time is short. The IRS webpage says EFTPS stopped taking payments from individuals on November 12, 2026; the LLC's business enrollment and the owner's personal account are different arrangements.
 
 ## Can a foreign debit or credit card pay this penalty?
 
@@ -126,7 +126,7 @@ No guaranteed international delivery time appears in the IRS guidance reviewed. 
 
 No. Payment and return submission are separate tasks. Check the missing filing years with the representative handling the notice.
 
-For a foreign-owned US disregarded entity, the pro forma Form 1120 with [Form 5472 attached](https://www.irs.gov/instructions/i5472) is generally due the [15th day of the 4th month](https://www.irs.gov/instructions/i1120) after the tax year ends (15 April for a calendar-year entity, or 15 October with a timely [Form 7004](https://www.irs.gov/instructions/i7004)), subject to weekend and legal-holiday adjustments.
+For a foreign-owned US disregarded entity, the pro forma Form 1120 with [Form 5472 attached](https://www.irs.gov/instructions/i5472) is generally due the [15th day of the 4th month](https://www.irs.gov/instructions/i1120) after the tax year ends (for a calendar-year entity's 2026 tax year, 15 April 2027, or 15 October 2027 with a timely [Form 7004](https://www.irs.gov/instructions/i7004)), subject to weekend and legal-holiday adjustments.
 
 ### Can Form5472 Prep negotiate my payment plan?
 

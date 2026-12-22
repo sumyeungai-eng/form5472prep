@@ -2,7 +2,7 @@
 title: "Paying Family From Your US LLC: Is It on Form 5472?"
 description: "Spouses, parents, children and siblings are related parties of your LLC. See which family payments go on Form 5472 and when a relative needs its own form."
 date: 2026-09-30
-updated: 2026-09-30
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "related-parties", "reportable-transactions", "foreign-owned-llc"]
 draft: false
@@ -73,12 +73,12 @@ Then the LLC has two members, and it is no longer a single-member LLC. Paying a 
 
 Work from the list of people and companies the LLC dealt with, not from memory. The steps below produce one form per related party:
 
-1. **List every counterparty for the year.** Include everyone the LLC paid, was paid by, lent to or borrowed from.
+1. **List every counterparty for the year.** Include everyone who exchanged money, property, rights or services with the LLC, including anything free or below full price.
 2. **Test each one.** Check the § 267(c)(4) family list and the more-than-50% ownership rule, or run each item through the [reportable transactions checker](/form-5472-reportable-transactions-checker).
-3. **Group the transactions by related party.** Each related relative, and each related company, gets its own Form 5472.
+3. **Group the transactions by related party.** Each related relative, and each related company, with a reportable transaction gets its own Form 5472.
 4. **Convert every amount to US dollars.** Part IV amounts must be stated in US dollars with "a schedule showing the exchange rates used".
 5. **Complete Part III.** Enter the relative's name and address, their US identifying number if they have one or a reference ID for a foreign relative without one, and tick the line 8e boxes that apply. "Related to 25% foreign shareholder" always fits a family member; because § 267(c)(2) treats a relative as owning your stake, "Related to reporting corporation" can apply too.
-6. **Complete Part IV or Part VI.** Use the lines in the table above for a foreign relative; use Part VI for less-than-full-consideration transactions.
+6. **Complete Part IV or Part VI.** Use the lines in the table above for a foreign relative; use Part VI for nonmonetary or less-than-full-consideration transactions with a foreign relative. For a US relative, leave Part IV blank.
 7. **Complete lines 1g and 1h.** Line 1g is the total number of Forms 5472 filed for the year, including your own; line 1h is the total value of foreign related-party transactions across all of them.
 8. **File every form together.** Attach all the Forms 5472 to the one pro forma Form 1120 and fax or mail the package as the instructions direct.
 
@@ -86,7 +86,7 @@ Work from the list of people and companies the LLC dealt with, not from memory. 
 
 One LLC, one year, four relatives. The figures are illustrative.
 
-**1. A sister abroad, paid in euros.** The LLC pays the owner's sister in Spain €6,000 for design work in 2025. Using the [IRS 2025 yearly average rate](/irs-yearly-average-exchange-rates) of 0.886 euros per dollar, that is €6,000 ÷ 0.886 = **$6,772.01**. It goes on her own Form 5472, Part IV, line 29.
+**1. A sister abroad, paid in euros.** The LLC pays the owner's sister in Spain €6,000 for design work in 2025. Using the [IRS 2025 yearly average rate](/irs-yearly-average-exchange-rates) of 0.886 euros per dollar, that is €6,000 ÷ 0.886 = **$6,772.01**. It goes on her own Form 5472, Part IV, line 29, with a schedule of the rate used attached. For a 2026 payment use a 2026 rate; the IRS had not published its 2026 yearly averages when we checked on 22 December 2026.
 
 **2. A father's loan.** The owner's father lends the LLC $10,000 on 1 March 2025 at agreed interest, and the LLC pays him $250 of interest in December. The full $10,000 is still owed at year-end. Using the outstanding balance method, his Form 5472 shows $0 on line 17a, $10,000 on line 17b and $250 on line 32.
 
@@ -98,10 +98,10 @@ Add the owner's own Form 5472 for contributions and distributions, and the year 
 
 ## How does Form5472 Prep handle LLCs with family transactions?
 
-Our questionnaire asks about every related party, not only the owner, and we prepare a separate Form 5472 for each one alongside the pro forma Form 1120 and the Part V statement. We fax the complete package to the IRS Ogden PIN Unit with a timestamped transmission receipt. Every filing is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN) before it is submitted.
+Our questionnaire asks about every related party, not only the owner, and we prepare a separate Form 5472 for each one alongside the pro forma Form 1120 and, where needed, the Part V statement. We fax the complete package to the IRS Ogden PIN Unit with a timestamped transmission receipt. Every filing is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN) before it is submitted.
 
 - **Standard:** {{price.standard}}, ready in 5–7 business days
-- **Express:** {{price.express}}, ready to sign in under 3 days
+- **Express:** {{price.express}}, ready for you to check and sign in under 3 days, 7 days a week
 - **Each additional past tax year:** +{{price.additionalYear}}
 - **IRS fax delivery:** included
 

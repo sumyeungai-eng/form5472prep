@@ -4,7 +4,7 @@ seoTitle: "Form 5472 by Country of Residence"
 description: "Find your country’s Form 5472 guide. Compare FTIN, address and treaty questions while keeping the same U.S. LLC filing rules."
 date: 2026-12-01
 publishAt: "2026-12-01T09:00:00+00:00"
-updated: 2026-12-01
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "country-of-residence", "foreign-owned-llc", "ftin", "tax-treaties"]
 draft: false
@@ -18,7 +18,7 @@ Find your country guide, then check the shared federal rules. For preparation he
 
 A foreign-owned U.S. disregarded entity uses the same filing package across residence countries, including the United Kingdom, India and Brazil. The IRS does not publish country-specific Forms 5472.
 
-The [Instructions for Form 5472 (Rev. 12-2024)](https://www.irs.gov/instructions/i5472) require owner identification in Part II, including a foreign taxpayer identification number, if any, and explain reference IDs and foreign addresses.
+The [Instructions for Form 5472 (Rev. 12/2026)](https://www.irs.gov/instructions/i5472) require owner identification in Part II, including a foreign taxpayer identification number, if any, and explain reference IDs and foreign addresses.
 
 | Question | What can vary? | What remains the same? |
 |---|---|---|
@@ -28,7 +28,7 @@ The [Instructions for Form 5472 (Rev. 12-2024)](https://www.irs.gov/instructions
 
 Nationality, mailing address and tax residence are different questions. Explain moves during the year and supply supporting records, especially when identification documents show an older address.
 
-## Which country guide should I use in 2026?
+## Which country guide should I use in 2027?
 
 Choose the country where you need residence-specific guidance. The directory includes every existing country residence guide, with separate Hong Kong and Taiwan guides.
 
@@ -71,15 +71,15 @@ Choose the country where you need residence-specific guidance. The directory inc
 | United Kingdom | [United Kingdom guide](/blog/form-5472-uk-residents-us-llc) | Listed |
 | Vietnam | [Vietnam guide](/blog/form-5472-vietnam-residents-us-llc) | Not listed by the IRS |
 
-The column records only whether the [IRS A-to-Z page](https://www.irs.gov/businesses/international-businesses/united-states-income-tax-treaties-a-to-z) names the country: read on 30 November 2026, with a footer last-reviewed date of 3 January 2026. Of these 36 countries, 24 appear: 23 without a flag, plus Hungary flagged “Treaty Terminated”; 12 do not appear. South Korea appears as “Korea”; Hong Kong and Taiwan do not appear. An unlisted country may still have a treaty signed but not yet in force or otherwise not shown on that page: “Not listed by the IRS” does not mean no treaty exists.
+The column records only whether the [IRS A-to-Z page](https://www.irs.gov/businesses/international-businesses/united-states-income-tax-treaties-a-to-z) names the country: read on 22 December 2026, with a footer last-reviewed date of 15 December 2026. Of these 36 countries, 24 appear: 23 without a flag, plus Hungary flagged “Treaty Terminated”; 12 do not appear. South Korea appears as “Korea”; Hong Kong and Taiwan do not appear. An unlisted country may still have a treaty signed but not yet in force or otherwise not shown on that page: “Not listed by the IRS” does not mean no treaty exists.
 
 After a move, retain documents for both places and explain the timing to the preparer.
 
 ## What does not change with the owner’s country?
 
-For a foreign-owned U.S. DE, the pro forma Form 1120 with Form 5472 attached is generally due the 15th day of the 4th month after its tax year ends (15 April for a calendar-year entity), or 15 October for a calendar-year entity with a timely Form 7004 (Instructions for Form 5472, Rev. 12-2024; [Instructions for Form 1120 (2025)](https://www.irs.gov/pub/irs-pdf/i1120.pdf); Instructions for Form 7004, Rev. December 2025).
+For a foreign-owned U.S. DE, the pro forma Form 1120 with Form 5472 attached is generally due the 15th day of the 4th month after its tax year ends (15 April for a calendar-year entity), or 15 October for a calendar-year entity with a timely Form 7004 (Instructions for Form 5472, Rev. 12/2026; [Instructions for Form 1120 (2025)](https://www.irs.gov/pub/irs-pdf/i1120.pdf); Instructions for Form 7004, Rev. December 2025). For tax year 2026 those dates are 15 April 2027 and 15 October 2027.
 
-The Instructions for Form 5472 (Rev. 12-2024), “When and Where To File,” give the entity its owner’s U.S. tax filing year or, if none, the calendar year. The [deadline guide](/blog/form-5472-deadline-2026) explains the distinction between the tax year and filing year.
+The Instructions for Form 5472 (Rev. 12/2026), “When and Where To File,” give the entity its owner’s U.S. tax filing year or, if none, the calendar year. The [deadline guide](/blog/form-5472-deadline-2026) explains the distinction between the tax year and filing year.
 
 The pro forma Form 1120 contains the DE’s name, address and items B and E on its first page, with the required foreign-owned DE notation across the top.
 
@@ -87,11 +87,11 @@ Reportable transactions remain the filing trigger. Part V covers relevant amount
 
 Exception 1 concerns an absence of reportable transactions in the relevant parts, including Part V for a foreign-owned DE. Review contributions, distributions and other related-party activity when checking exception 1, even in a year with zero profit.
 
-The filing penalty is also country-neutral: the Instructions for Form 5472 (Rev. 12-2024), “Penalties,” prescribe $25,000 for a reporting corporation that fails to file Form 5472 when due and in the prescribed manner for the applicable tax year.
+The filing penalty is also country-neutral: the Instructions for Form 5472 (Rev. 12/2026), “Penalties,” prescribe $25,000 for a reporting corporation that fails to file Form 5472 when due and in the prescribed manner for the applicable tax year.
 
 ## Does my country’s tax treaty remove Form 5472?
 
-A country marked “Listed” in the directory does not change the Form 5472 filing for a foreign-owned U.S. DE. Exception 4 in the Instructions for Form 5472 (Rev. 12-2024) concerns a **foreign corporation** without a U.S. permanent establishment under an applicable income tax treaty that timely files Form 8833. A U.S.-formed disregarded LLC is a domestic DE; the foreign owner’s residence does not make the LLC that foreign corporation.
+A country marked “Listed” in the directory does not change the Form 5472 filing for a foreign-owned U.S. DE. Exception 4 in the Instructions for Form 5472 (Rev. 12/2026) concerns a **foreign corporation** without a U.S. permanent establishment under an applicable income tax treaty that timely files Form 8833. A U.S.-formed disregarded LLC is a domestic DE; the foreign owner’s residence does not make the LLC that foreign corporation.
 
 Exception 6 concerns situations in which both parties are not U.S. persons and the transactions do not generate the specified U.S.-source or effectively connected income, or deductions allocable to that income. The instructions then expressly say: “Exception 6 does not apply to foreign-owned U.S. DEs.”
 
@@ -99,7 +99,7 @@ For a foreign-owned U.S. DE, exception 6 remains unavailable even without effect
 
 ## Which numbers belong in the FTIN and reference ID fields?
 
-The Instructions for Form 5472 (Rev. 12-2024), Part II, distinguish the owner’s U.S. identifying number, reference ID and FTIN. Keep the three categories separate from the LLC’s own EIN.
+The Instructions for Form 5472 (Rev. 12/2026), Part II, distinguish the owner’s U.S. identifying number, reference ID and FTIN. Keep the three categories separate from the LLC’s own EIN.
 
 For an individual owner, the U.S. identifying-number field takes an SSN or ITIN, if any. The reference ID is required when no U.S. identifying number was entered on the preceding line. Having an FTIN does not remove that reference ID requirement.
 
@@ -113,7 +113,7 @@ Keep evidence of the number actually assigned to the owner. Do not copy a compan
 
 Distinguish the owner’s address from the LLC’s address: a registered-agent address is not evidence of where the owner lives. Supply street, unit, city, province or state, country and any postal code, explaining conflicting records.
 
-The Instructions for Form 5472 (Rev. 12-2024), Part I foreign-address paragraph, specify city, province or state, then country; local practice controls postal codes, if any. Do not abbreviate the country name. The paragraph concerns the reporting corporation’s address, not the individual owner’s tax residence.
+The Instructions for Form 5472 (Rev. 12/2026), Part I foreign-address paragraph, specify city, province or state, then country; local practice controls postal codes, if any. Do not abbreviate the country name. The paragraph concerns the reporting corporation’s address, not the individual owner’s tax residence.
 
 For a mobile owner, retain a dated address history with travel and residence records to reconcile changes during the filing year.
 
@@ -139,10 +139,10 @@ The [digital-nomad Form 5472 guide](/blog/form-5472-digital-nomad-us-llc) addres
 1. **Select the relevant residence guide.** Use the alphabetical table, then add a city or mobile-owner guide if your records span several places. Tell the preparer about moves rather than silently replacing the old address.
 2. **Separate entity and owner documents.** Gather the LLC’s EIN record, owner identification, any FTIN, the reference ID used previously, and address evidence. Flag a missing document instead of inventing an identifying number.
 3. **Review the tax year and transactions.** Identify contributions, distributions and other related-party activity from the actual records. Confirm the entity remains a foreign-owned U.S. DE before using the pro forma filing route.
-4. **Confirm timing and delivery.** The Instructions for Form 5472 (Rev. 12-2024) require Form 7004 by the regular due date for an extension. Use the [Form 7004 extension service](/form-7004-extension) when relevant. Keep the extension request and its delivery evidence with the tax-year records.
-5. **Check and sign the prepared package.** The foreign-owned DE filing route is fax or mail, rather than electronic filing. Keep the signed package and delivery evidence together with the identification records used to prepare the return.
+4. **Confirm timing and delivery.** The Instructions for Form 5472 (Rev. 12/2026) require Form 7004 to be faxed or mailed to the Ogden PIN Unit by the regular due date for an extension. Use the [Form 7004 extension service](/form-7004-extension) when relevant. Keep the extension request and its delivery evidence with the tax-year records.
+5. **Check and sign the prepared package.** A foreign-owned DE cannot e-file. Fax the signed package at 300 DPI or higher to 855-887-7737, or mail it to the Ogden PIN Unit address in the instructions. Keep the signed package and delivery evidence together with the identification records used to prepare the return.
 
-The [IRS About Form 5472 page, reviewed 30 March 2026](https://www.irs.gov/forms-pubs/about-form-5472), lists current instructions and reports no recent developments. Use that page to check the available form revision for later years.
+Use the December 2026 revision of Form 5472 for tax year 2026, and the December 2023 revision for tax year 2025. The [IRS About Form 5472 page](https://www.irs.gov/forms-pubs/about-form-5472) links the current form and instructions; check it for later years.
 
 ## Frequently asked questions
 

@@ -2,7 +2,7 @@
 title: "Does the IRS Have an Official Exchange Rate? (Form 5472)"
 description: "No. The IRS says it has no official rate and accepts any posted rate used consistently. Compare the IRS, Treasury and Federal Reserve rates for Form 5472."
 date: 2026-09-30
-updated: 2026-09-30
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "exchange-rates", "foreign-currency", "recordkeeping"]
 draft: false
@@ -12,7 +12,7 @@ draft: false
 
 Foreign owners meet three different euro rates in the same week: the one their bank applied, the one a search engine shows, and the one in an IRS table. All three are "real". The question for Form 5472 is not which one is official, because none is, but which one you can document and apply the same way every year.
 
-The [IRS yearly average currency exchange rates page](https://www.irs.gov/individuals/international-taxpayers/yearly-average-currency-exchange-rates), last updated on 17 September 2026, lists 2025 averages of **0.886 euros** and **0.759 pounds** per US dollar, among 39 currencies. Our free [IRS yearly average exchange rates tool](/irs-yearly-average-exchange-rates) shows the full 2021–2025 table with a converter. Once the numbers are ready, you can [start your Form 5472 filing](/start) and we will prepare the package with the exchange-rate schedule attached.
+The [IRS yearly average currency exchange rates page](https://www.irs.gov/individuals/international-taxpayers/yearly-average-currency-exchange-rates), last updated on 15 December 2026, lists 2025 averages of **0.886 euros** and **0.759 pounds** per US dollar, among 39 currencies. Our free [IRS yearly average exchange rates tool](/irs-yearly-average-exchange-rates) shows the full 2021–2025 table with a converter. Once the numbers are ready, you can [start your Form 5472 filing](/start) and we will prepare the package with the exchange-rate schedule attached.
 
 ## What does the IRS actually say about exchange rates?
 
@@ -28,7 +28,7 @@ The IRS [foreign currency and currency exchange rates page](https://www.irs.gov/
 
 | Source | Publisher | How often | How it is quoted | Typical use |
 |---|---|---|---|---|
-| Yearly average exchange rates | IRS | One average per year; the page shows 2021–2025 | Foreign currency per US dollar | Many same-currency amounts spread across a year |
+| Yearly average exchange rates | IRS | One average per year; the page shows 2021–2025, with no 2026 average yet | Foreign currency per US dollar | Many same-currency amounts spread across a year |
 | Treasury Reporting Rates of Exchange | Treasury, Bureau of the Fiscal Service | Quarterly | Foreign currency per US dollar | Currencies missing from the IRS table |
 | H.10 (daily) and G.5A (annual averages) | Federal Reserve Board | H.10 weekly, with daily rates; G.5A once a year | Mostly foreign currency per dollar; the euro, pound, and Australian and New Zealand dollars in dollars per unit | A dated rate for a single large transfer |
 | Your bank or payment provider | The provider | Per transaction | Varies by provider | The rate you actually received |
@@ -50,6 +50,8 @@ Different sources measure different things: an average across a year, a rate on 
 
 The two annual averages, from the IRS and the Federal Reserve, differ by only $38.64. The two quarter-end rates from the same Treasury table differ by $1,856.74, because the euro strengthened against the dollar during 2025. The lesson is not that one number is right. It is that a point-in-time rate and a yearly average answer different questions, and the schedule should say which one you used.
 
+**Filing for tax year 2026?** When we checked on 22 December 2026, the IRS table still ended at 2025. Do not apply a 2025 average to 2026 transactions. Check the IRS page again before you file. If there is still no 2026 average, use a documented 2026 rate from another source, such as the Treasury table or your bank, and name it on the schedule.
+
 For a currency that moved less, the gap nearly disappears. ₹500,000 converts to $5,738.35 at the IRS 2025 average of 87.133 rupees per dollar, and to $5,737.45 at the Federal Reserve's 87.1468, a difference of 90 cents.
 
 Direction matters as much as source. Dividing €20,000 by 0.886 gives $22,573.36; multiplying by 0.886 by mistake gives $17,720.00, which is wrong by almost $4,900. The IRS page gives the rule for its own table: "divide the foreign currency amount by the applicable yearly average exchange rate."
@@ -69,7 +71,7 @@ Our [Form 5472 exchange rates guide](/blog/form-5472-currency-conversion-exchang
 
 ## Are there mistakes in the IRS yearly average table?
 
-Yes, two, both typing errors in otherwise complete rows. On the IRS page as retrieved on 30 September 2026, the Euro Zone rate for 2024 is printed as "0,924", with a comma, and the Russia rate for 2021 as ".73.686", with a stray leading full stop.
+Yes, two, both typing errors in otherwise complete rows. On the version of the IRS page last updated on 15 December 2026, the Euro Zone rate for 2024 is printed as "0,924", with a comma, and the Russia rate for 2021 as ".73.686", with a stray leading full stop.
 
 The neighbouring years make the intended values clear: 0.924 for the euro in 2024 and 73.686 for the ruble in 2021. Our exchange-rate tool shows the corrected values and footnotes the published text, so the difference is visible rather than hidden. If you paste the IRS table into a spreadsheet, check those two cells, because a comma or a double full stop can turn a rate into text or a wrong number.
 
@@ -100,10 +102,10 @@ A good schedule lets anyone reproduce each dollar figure without asking you. The
 
 ## How does Form5472 Prep handle currency conversion?
 
-We work from your original-currency records. We convert each reportable transaction using a documented source, attach the exchange-rate schedule the instructions require, and prepare the pro forma Form 1120, Form 5472 and Part V statement. We then fax the package to the IRS Ogden PIN Unit with a timestamped transmission receipt. Every filing is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN) before it is submitted. It is the same package as our [Form 5472 filing service](/services/form-5472-filing-service), with the conversion schedule attached.
+We work from your original-currency records. We convert each reportable transaction using a documented source, attach the exchange-rate schedule the instructions require, and prepare the pro forma Form 1120, Form 5472 and any Part V statement needed. We then fax the package to the IRS Ogden PIN Unit with a timestamped transmission receipt. Every filing is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN) before it is submitted. It is the same package as our [Form 5472 filing service](/services/form-5472-filing-service), with the conversion schedule attached.
 
 - **Standard:** {{price.standard}}, ready in 5–7 business days
-- **Express:** {{price.express}}, ready to sign in under 3 days
+- **Express:** {{price.express}}, ready for you to check and sign in under 3 days, 7 days a week
 - **Each additional past tax year:** +{{price.additionalYear}}
 - **IRS fax delivery:** included
 

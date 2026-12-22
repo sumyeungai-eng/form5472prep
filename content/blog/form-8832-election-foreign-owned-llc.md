@@ -2,7 +2,7 @@
 title: "Form 8832 Election for a Foreign-Owned LLC"
 description: "Form 8832 can make a foreign-owned LLC taxable as a corporation. Learn the defaults, timing limits, filing steps and Form 5472 effect."
 date: 2026-08-28
-updated: 2026-08-28
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-8832", "form-5472", "foreign-owned-llc", "entity-classification", "c-corporation"]
 draft: false
@@ -12,7 +12,7 @@ draft: false
 
 “Check the box” sounds administrative, but the result is structural. A disregarded LLC uses a limited pro forma Form 1120 solely to transmit Form 5472. An LLC taxed as a corporation files a real Form 1120, computes corporate income tax, and may still attach Form 5472 because foreign ownership and related-party transactions remain.
 
-The compliance stakes do not disappear after an election. The [IRS Instructions for Form 5472](https://www.irs.gov/instructions/i5472) set a **$25,000 penalty per required form per year** for failure to file on time and in the required manner. If the classification is already settled and the entity had related-party transactions, [start the Form 5472 work](/start) while the adviser handles the election and income-tax return.
+The compliance stakes do not disappear after an election. The [IRS Instructions for Form 5472](https://www.irs.gov/instructions/i5472) set a **$25,000 penalty per required form per year** for failure to file on time and in the required manner. If the LLC had reportable transactions in a year when it was still disregarded, you can [start the Form 5472 work](/start) for that year while an adviser handles the election and the corporate return.
 
 ## What does Form 8832 do for a foreign-owned LLC?
 
@@ -93,7 +93,7 @@ Before a corporate election, a foreign-owned single-member US LLC is generally t
 
 After the election, the entity is a domestic corporation for federal income-tax purposes. The [Form 1120 instructions](https://www.irs.gov/instructions/i1120) say an entity electing association status files Form 1120 and attaches Form 8832 for the election year. The corporation reports its income, gains, losses, deductions, credits, and tax on that return.
 
-The Form 5472 test then follows the corporate rule. A domestic corporation that is at least 25% foreign-owned generally files Form 5472 when it has a reportable transaction with a foreign related party. Owner loans, capital movements, interest, services, rents, royalties, inventory dealings, and other specified categories still need review under Treasury Regulation §1.6038A-2.
+The Form 5472 test then follows the corporate rule. A domestic corporation that is at least 25% foreign-owned generally files Form 5472 when it has a reportable transaction with a foreign or domestic related party. Owner loans, capital movements, interest, services, rents, royalties, inventory dealings, and other specified categories still need review under Treasury Regulation §1.6038A-2.
 
 | Period | Form 1120 role | Form 5472 consequence |
 |---|---|---|
@@ -104,13 +104,13 @@ The election does not convert an owner contribution into customer revenue or era
 
 ## What happens to the filing method and deadline?
 
-The filing method changes with the classification. A foreign-owned US disregarded entity cannot e-file Form 5472 — the corporation-after-election described earlier is the one exception to that rule, because its Form 5472 rides on a real, e-fileable Form 1120. It faxes the pro forma Form 1120 and Form 5472 at **300 DPI or higher** to **855-887-7737**, or mails the dedicated IRS Ogden PIN Unit address shown in the instructions.
+The filing method changes with the classification. A foreign-owned US disregarded entity cannot e-file Form 5472. It faxes the pro forma Form 1120 and Form 5472 at **300 DPI or higher** to **855-887-7737**, or mails the dedicated IRS Ogden PIN Unit address shown in the instructions.
 
-A corporation generally files Form 5472 as an attachment to its Form 1120, including with an electronically filed corporate return. For a calendar-year **2025 tax year**, the regular due date was **15 April 2026** and a timely extension moved the filing deadline to **15 October 2026**.
+An LLC that elected corporate status is no longer a disregarded entity, so that rule stops applying to it. A corporation generally files Form 5472 as an attachment to its Form 1120, including with an electronically filed corporate return. For the calendar-year **2026 tax year**, the regular due date is generally **15 April 2027**, and a timely Form 7004 moves the filing deadline to **15 October 2027**.
 
-The disregarded-entity Part II identity rules still matter before the election. Enter the foreign owner’s FTIN, or “None” or “N/A” if none exists. When no US identifying number is entered, use the required reference ID consistently from year to year.
+The disregarded-entity Part II identity rules still matter before the election. Enter the foreign owner’s FTIN, or “None” or “N/A” if the owner has no FTIN from any country. When no US identifying number is entered, use the required reference ID consistently from year to year.
 
-A substantially incomplete Form 5472 is treated as a failure to file. If failure continues after 90 days from an IRS notice, IRC §6038A(d)(2) adds **$25,000 for each 30-day period or fraction**. Electing corporate status does not restart or forgive a missed earlier filing.
+A substantially incomplete Form 5472 is treated as a failure to file. If failure continues after 90 days from an IRS notice, IRC §6038A(d)(2) adds **$25,000 per related party for each 30-day period or fraction**. Electing corporate status does not restart or forgive a missed earlier filing.
 
 ## What should a founder check before signing Form 8832?
 
@@ -131,9 +131,9 @@ If the LLC has multiple members, read [multi-member LLC Form 5472 or Form 1065](
 
 ## How can Form5472 Prep handle the information-return side?
 
-Form5472 Prep prepares Form 5472, the pro forma Form 1120, and the Part V statement for a foreign-owned disregarded LLC. The package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), and we fax it to the IRS Ogden PIN Unit with a timestamped receipt. If Form 8832 is already effective, contact us before ordering because the entity also needs a full corporate Form 1120.
+Form5472 Prep prepares Form 5472, the pro forma Form 1120, and any Part V statement needed for a foreign-owned disregarded LLC. The package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), and we fax it to the IRS Ogden PIN Unit with a timestamped receipt. We do not prepare returns for an LLC taxed as a corporation. Once Form 8832 is effective, the entity needs a preparer who handles its full Form 1120 and any Form 5472 that goes with it.
 
-Standard is **{{price.standard}}** and ready in **5-7 business days**. Express is **{{price.express}}** and ready for you to check and sign in **under 3 days**. Each additional past tax year is **+{{price.additionalYear}}**, and fax delivery is included. EIN service is **{{price.ein}}** at [/ein](/ein).
+Standard is **{{price.standard}}** and ready in **5-7 business days**. Express is **{{price.express}}** and ready for you to check and sign in **under 3 days**, 7 days a week. Each additional past tax year is **+{{price.additionalYear}}**, and fax delivery is included. EIN service is **{{price.ein}}** at [/ein](/ein).
 
 We are not a CPA firm and do not give tax advice. We do not recommend or file a Form 8832 election as part of the standard Form 5472 package. Classification changes, deemed transactions, corporate returns, treaties, and home-country consequences need qualified advisers.
 
@@ -157,7 +157,7 @@ Generally, 60 months after the effective date of an election that changed classi
 
 ### Does Form 8832 eliminate Form 5472?
 
-Usually not. A corporation at least 25% foreign-owned can still need Form 5472 when it transacts with a foreign related party. The election changes the Form 1120 package and the applicable Form 5472 test.
+Usually not. A corporation at least 25% foreign-owned can still need Form 5472 when it has reportable transactions with a related party. The election changes the Form 1120 package and the applicable Form 5472 test.
 
 ### Does Form 8832 turn an LLC into a legal corporation?
 
@@ -169,4 +169,4 @@ Not without legal and tax advice. Investors may prefer a corporate structure, bu
 
 ---
 
-Form 8832 can replace a simple disregarded-entity package with a full corporate tax regime, so model the result before choosing the date. [Start the Form 5472 filing](/start), or compare [Form 5472 with the pro forma Form 1120](/blog/pro-forma-form-1120-foreign-owned-llc).
+Form 8832 can replace a simple disregarded-entity package with a full corporate tax regime, so model the result before choosing the date. If the LLC is still disregarded, [start the Form 5472 filing](/start), or compare [Form 5472 with the pro forma Form 1120](/blog/pro-forma-form-1120-foreign-owned-llc).

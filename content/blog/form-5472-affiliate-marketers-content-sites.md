@@ -3,13 +3,13 @@ title: "Form 5472 for Affiliate Marketers and Content Site Owners"
 description: "Affiliate and ad-network payouts stay off Form 5472; your withdrawals, owner-paid tools and a site contributed in kind do not. See the money-flow table."
 date: 2026-10-12
 publishAt: "2026-10-12T09:00:00+01:00"
-updated: 2026-10-12
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "affiliate-marketing", "content-sites", "foreign-owned-llc", "adsense"]
 draft: false
 ---
 
-**Affiliate commissions and ad-network payouts into your single-member US LLC are customer revenue and stay off Form 5472. What the form reports is money moving between the LLC and you: withdrawals, money you put in, site costs you paid personally, and a domain or site you handed the LLC. File for every year one of those happened.**
+**Affiliate commissions and ad-network payouts into your single-member US LLC are customer revenue and stay off Form 5472. What the form reports is value moving between the LLC and its related parties, usually you: withdrawals, money you put in, site costs you paid personally, and a domain or site you handed the LLC. File for every year one of those happened.**
 
 An affiliate business is easy to run through a US LLC and easy to mix up with yourself. The sites predate the LLC, the hosting renews on an old personal card, and sponsors email you rather than the company. None of that changes what Form 5472 asks for; all of it changes your answer.
 
@@ -17,7 +17,7 @@ The [IRS Instructions for Form 5472](https://www.irs.gov/instructions/i5472) sta
 
 ## Does an affiliate or content site's US LLC have to file Form 5472?
 
-Yes, in almost every year it operated. A foreign-owned US single-member LLC files when three things are true: it is a disregarded entity for US tax purposes, its owner is a foreign person, and during the tax year it had at least one reportable transaction with that owner or another foreign related party.
+Yes, in almost every year it operated. A foreign-owned US single-member LLC files when three things are true: it is a disregarded entity for US tax purposes, its owner is a foreign person, and during the tax year it had at least one reportable transaction with that owner or another related party, foreign or US.
 
 Under **Treas. Reg. § 1.6038A-1**, for tax years beginning on or after 1 January 2017 and ending on or after 13 December 2017, a foreign-owned US disregarded entity is treated as a corporation separate from its owner **solely** for the § 6038A reporting rules. A content LLC owing no US corporate tax still files a corporate-style information return.
 
@@ -35,9 +35,9 @@ Sort every flow by who stands on the other side. Networks, sponsors, hosts and v
 | LLC pays hosting, CDN, email and rank-tracking tools itself | Unrelated vendors | No; operating expenses | Not reported |
 | LLC sells a content site to an unrelated buyer | Unrelated buyer | No; sale to an outsider | Not reported |
 | **You pay an LLC hosting or tool subscription on your personal card** | Foreign owner | **Yes** | Part V statement, as a contribution or reimbursable amount; Part IV "Amounts borrowed" if booked as a loan |
-| **You transfer a domain or a finished site to the LLC for nothing** | Foreign owner | **Yes** | Part V statement, as a contribution |
+| **You transfer a domain or a finished site to the LLC for nothing** | Foreign owner | **Yes** | Part V statement, as a contribution; review Part VI as a nonmonetary transfer |
 | **LLC transfers money to your personal account** | Foreign owner | **Yes** | Part V statement, as a distribution |
-| **A sponsor pays you personally and you forward it to the LLC** | Foreign owner, on the forwarding leg | **Yes** | Part V statement, as a contribution or loan |
+| **A sponsor pays you personally and you forward it to the LLC** | Foreign owner, for the money held or passed on | **Review** | Depends on who earned the fee. Your own fee put in: Part V if contributed, Part IV "Amounts borrowed" if lent. The LLC's fee: trace the receipt and the transfer before classifying |
 | **LLC lends you money, or you lend the LLC money** | Foreign owner | **Yes** | Part IV "Amounts loaned" or "Amounts borrowed" |
 | **LLC pays a content agency you own abroad** | Foreign related party | **Yes** | Part IV, as a services payment or "Other amounts paid"; that party may need its own Form 5472 |
 
@@ -47,7 +47,7 @@ Part IV line numbers move between revisions, so the table names categories inste
 
 No. Part IV has lines for commissions, and that wording catches people out, but every Part IV line reports an amount exchanged with a **foreign related party**. A commission an unrelated network pays your LLC is customer revenue, and never appears on the form.
 
-Keep the network account, payout method and bank account in the LLC's name: revenue that lands on you first becomes an owner movement when you pass it on.
+Keep the network account, payout method and bank account in the LLC's name: revenue that lands on you first has to be traced through your personal account before it can be classified.
 
 ## Which card paid the subscription?
 
@@ -61,13 +61,13 @@ A reimbursement you pay yourself in a later year is a second reportable movement
 
 Yes. Handing the LLC a domain, a built-out site or an email list without being paid for it is a contribution to the entity, and the Part V statement covers contributions whether they arrive as cash or as property. Affiliates who registered domains personally and formed the LLC later do this without recording it.
 
-Two parts need care and neither is ours to decide: the value to attribute is a valuation question for a qualified adviser, and your home-country treatment of giving an asset to a US entity is outside what we prepare. The movement belongs on the statement for the year of the transfer, with the transfer agreement or registrar record beside it. The reverse direction is reportable too: a site the LLC owns that you move into your own name is a distribution, not an internal reshuffle.
+Two parts need care and neither is ours to decide: the value to attribute is a valuation question for a qualified adviser, and your home-country treatment of giving an asset to a US entity is outside what we prepare. Because no cash changed hands, review Part VI too: its attached description covers the property and a reasonable estimate or other indicator of its value. Do not count the same transfer twice. The movement belongs in the filing for the year of the transfer, with the transfer agreement or registrar record beside it. The reverse direction is reportable too: a site the LLC owns that you move into your own name is a distribution, not an internal reshuffle.
 
 ## What if a sponsor pays you personally instead of the LLC?
 
-The sponsorship fee is still unrelated-party revenue, but your handling of it creates a reportable movement. A sponsor who pays your personal account has not made a related-party payment; passing that money to the LLC afterwards is a contribution or a loan from you, and is reported as one.
+The sponsor's payment is not a related-party transaction, but your handling of it can be. Start with who earned the fee under the sponsorship agreement. If you earned it personally, putting it into the LLC is a contribution or a loan from you. If the LLC earned it, you were holding the LLC's money, so trace both the receipt in your account and the onward transfer before classifying any owner transaction.
 
-The fix is upstream: invoice sponsorships in the LLC's name with the LLC's bank details, so the money never routes through you. Where it has already happened, record the date, amount and direction and keep both bank records with the invoice. Keeping a fee personally creates no owner movement at all, which moves that income out of the LLC's books and into a question for your own adviser.
+The fix is upstream: invoice sponsorships in the LLC's name with the LLC's bank details, so the money never routes through you. Where it has already happened, record the date, amount and direction and keep both bank records with the invoice. If you kept a fee the LLC had earned, that is an owner transaction to classify too, even though the cash never touched the LLC's bank account.
 
 ## What happens on Form 5472 when you sell a content site?
 
@@ -75,6 +75,7 @@ Selling a site to an unrelated buyer is not reportable. The buyer is a third par
 
 - **Selling a site is not selling the LLC.** Selling membership interests changes the LLC's ownership, a separate question handled in [Form 5472 and a change of ownership](/blog/form-5472-change-of-ownership).
 - **Selling to yourself or your own company is not a third-party sale.** That is a related-party disposition and goes on the form.
+
 One commercial detail, not a tax one: Amazon's **Associates Program Operating Agreement** (updated October 15, 2025, checked 3 October 2026) states, "You may not assign this Agreement, by operation of law or otherwise, without our express prior written approval." A buyer therefore usually opens their own accounts, which shapes the deal, not the filing.
 
 ## What do the ad and affiliate platforms' own pages say about payouts?
@@ -88,22 +89,22 @@ Neither page addresses Form 5472, and neither needs to: both describe a platform
 
 ## When and how is the affiliate LLC's package filed?
 
-For a calendar-year LLC, the 2025 package is generally due **15 April 2026**; a timely Form 7004 filed under the special disregarded-entity instructions extends it. It cannot be e-filed.
+For a calendar-year LLC, the tax year 2026 package is generally due **15 April 2027**, or **15 October 2027** with a timely Form 7004 filed under the special disregarded-entity instructions. A foreign-owned US disregarded entity cannot e-file Form 5472, and the IRS directs it to fax or mail Form 7004 to the same Ogden PIN Unit by the regular due date.
 
 1. Build the owner-movement schedule: every transfer between the LLC and you, every site cost you paid personally, every in-kind contribution, with date, direction, amount and category.
-2. Convert non-USD amounts to US dollars and record the rate and its source.
-3. Prepare Form 5472 with the Part V statement, and the **pro forma Form 1120** carrying "Foreign-owned U.S. DE" across the top of page 1, where only the entity's name and address and items B and E are required.
+2. Convert non-USD amounts to US dollars, record each rate and its source, and attach a schedule of the rates used for Part IV amounts.
+3. Prepare Form 5472, completing Parts I to III and Part VII in every case and attaching a Part V statement for contributions, distributions and similar transactions not already in Part IV. Prepare the **pro forma Form 1120** carrying "Foreign-owned U.S. DE" across the top of page 1, where only the entity's name and address and items B and E are required.
 4. Sign and date the pro forma return.
-5. Fax it to the IRS on **855-887-7737**, or mail it to Internal Revenue Service, 1973 Rulon White Blvd, M/S 6112, Attn: PIN Unit, Ogden, UT 84201.
+5. Fax it at 300 DPI or higher to the IRS on **855-887-7737**, or mail it to Internal Revenue Service, 1973 Rulon White Blvd, M/S 6112, Attn: PIN Unit, Ogden, UT 84201.
 6. Keep the fax receipt: transmission evidence, not IRS acceptance.
 
 The [About Form 5472 page](https://www.irs.gov/forms-pubs/about-form-5472) links the current form and instructions. The $25,000 penalty also applies to a failure to maintain the records required by § 1.6038A-3, so the schedule behind the form matters as much as the form itself.
 
 ## How can Form5472 Prep handle an affiliate or content-site filing?
 
-We prepare Form 5472, the pro forma Form 1120 and the Part V statement from your network reports and owner-movement schedule, have the package reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), fax it to the IRS and send you the receipt.
+We prepare Form 5472, the pro forma Form 1120 and any required Part V statement from your network reports and owner-movement schedule, have the package reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), fax it to the IRS and send you the receipt.
 
-Standard is **{{price.standard}}** (5–7 business days); Express is **{{price.express}}** (ready to sign in under 3 days); each additional past tax year is **+{{price.additionalYear}}**; IRS fax delivery is included. [Start your Form 5472 package](/start).
+Standard is **{{price.standard}}** (5–7 business days); Express is **{{price.express}}** (ready for you to check and sign in under 3 days, 7 days a week); each additional past tax year is **+{{price.additionalYear}}**; IRS fax delivery is included. [Start your Form 5472 package](/start).
 
 We are not a CPA firm and we do not give tax advice. Valuing a contributed site, whether your income is effectively connected with a US trade or business, and your home-country return are questions for the appropriate adviser. If part of your income is coaching or courses rather than content, [Form 5472 for coaches and course creators](/blog/form-5472-coaches-consultants-course-creators) covers that mix.
 
@@ -111,7 +112,7 @@ We are not a CPA firm and we do not give tax advice. Valuing a contributed site,
 
 ### Do affiliate commissions go on Form 5472?
 
-No. A commission an unrelated network pays your LLC is customer revenue. Form 5472 reports transactions between the LLC and its foreign owner or other foreign related parties, not amounts earned from outsiders.
+No. A commission an unrelated network pays your LLC is customer revenue. Form 5472 reports transactions between the LLC and its foreign owner or another related party, foreign or US, not amounts earned from outsiders.
 
 ### Is AdSense or ad-network revenue reportable?
 
@@ -127,11 +128,11 @@ Yes. A domain or site transferred to the LLC for no payment is a contribution an
 
 ### A sponsor paid me personally. What do I report?
 
-The sponsor's payment is not a related-party transaction. Forwarding it to the LLC is, as a contribution or loan. Invoice future sponsorships in the LLC's name so the money reaches the company directly.
+The sponsor's payment is not a related-party transaction. What you did with the money may be. Check who earned the fee under the agreement. If it was yours, putting it into the LLC is a contribution or loan. If it was the LLC's, trace both the receipt and the transfer before classifying anything. Invoice future sponsorships in the LLC's name so the money reaches the company directly.
 
 ### My sites earned nothing this year. Do I still file?
 
-Possibly. A renewal on your personal card, money you put in, or anything you took out is reportable even in a zero-revenue year. A year with no owner movements at all may not require the form.
+Possibly. A renewal on your personal card, money you put in, or anything you took out is reportable even in a zero-revenue year. A year with no reportable transactions with you or any other related party may not require the form.
 
 ---
 

@@ -3,7 +3,7 @@ title: "Form 5472 for Royalties, License Fees, and Intellectual Property"
 seoTitle: "Form 5472 for Royalties, License Fees and IP"
 description: "Related-party royalties, software licenses, trademarks, patents, and other IP transactions may require Form 5472 and a separate US withholding review."
 date: 2026-08-28
-updated: 2026-11-04
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "royalties", "license-fees", "intellectual-property"]
 draft: false
@@ -34,7 +34,7 @@ The contract label is not conclusive. A “software service” may contain a lic
 
 ## Does Form 5472 decide whether withholding applies to royalties?
 
-No. Form 5472 disclosure and withholding are separate workstreams. IRS rules generally source patent and copyright royalties by where the property is used, and U.S.-source fixed or determinable income is generally subject to 30% gross withholding unless a treaty or another rule reduces it, so the payer must analyze what each payment represents.
+No. Form 5472 disclosure and withholding are separate workstreams. IRS rules generally source patent and copyright royalties by where the property is used, and U.S.-source fixed or determinable income is generally subject to 30% gross withholding unless a treaty or another rule reduces it, so the payer must analyze what each payment represents. A payment between a disregarded LLC and its sole owner is [generally ignored for federal income tax](https://www.irs.gov/businesses/small-businesses-self-employed/single-member-limited-liability-companies), because the LLC is not treated as separate from its owner, even though the payment can be reportable on Form 5472. A payment to a separate foreign affiliate needs its own sourcing and withholding analysis.
 
 The IRS [source-of-income rules for nonresident aliens](https://www.irs.gov/individuals/international-taxpayers/nonresident-aliens-sourcing-of-income) generally source patent and copyright royalties according to where the property is used. The broader [NRA withholding overview](https://www.irs.gov/individuals/international-taxpayers/nra-withholding) explains that US-source fixed or determinable annual or periodical income is generally subject to 30% gross withholding unless a treaty or another rule reduces or removes it.
 
@@ -81,7 +81,7 @@ Avoid reverse-engineering a royalty only from the cash sent. Start with the sign
 
 ### Are related-party royalties reportable on Form 5472?
 
-They can be. The post explains that amounts paid or received for the sale, lease, or license of intangible property can be Part IV monetary reportable transactions when they involve a foreign related party.
+They can be. Amounts paid or received for the sale, lease, or license of intangible property can be Part IV monetary reportable transactions when they involve a foreign related party.
 
 ### Does Form 5472 decide whether withholding applies?
 
@@ -99,7 +99,7 @@ Keep the legal payer and payee, relationship, IP ownership, rights granted, paym
 
 ## Filing scope
 
-Form5472 Prep prepares the Form 5472, pro forma Form 1120, and supporting statement for the standard foreign-owned US disregarded LLC filing. The package receives review by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN) before submission through the dedicated IRS filing route.
+Form5472 Prep prepares the Form 5472, pro forma Form 1120, and any supporting statement needed for the standard foreign-owned US disregarded LLC filing. The package receives review by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN) before submission through the dedicated IRS filing route.
 
 [Start the IP transaction filing](/start) when the agreement, ownership chart, gross amounts, currency records, and withholding documents are ready. Use an international tax specialist for pricing, treaty, sourcing, and withholding conclusions.
 

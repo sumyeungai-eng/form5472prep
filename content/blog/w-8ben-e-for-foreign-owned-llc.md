@@ -4,7 +4,7 @@ seoTitle: "W-8BEN-E for a Foreign-Owned US LLC"
 description: "Line by line: whose name goes on line 1, when the LLC belongs on line 3, where the reference line goes and how long a W-8BEN-E stays valid."
 date: 2026-11-08
 publishAt: "2026-11-08T09:00:00+00:00"
-updated: 2026-11-08
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "w-8ben-e", "w-8ben", "withholding", "foreign-owned-llc"]
 draft: false
@@ -20,7 +20,7 @@ The foreign entity that owns the LLC completes the form. The [IRS Instructions f
 
 So the LLC is not the filer. A payer may have requested the form in the LLC's name, but the signature block is signed for the owner.
 
-If the single owner is a foreign *individual* rather than a foreign company, Form W-8BEN-E is the wrong form. The individual uses Form W-8BEN, and the [Instructions for Form W-8BEN](https://www.irs.gov/instructions/iw8ben) confirm that a disregarded entity's single owner "is considered the beneficial owner of income received by the disregarded entity."
+If the single owner is a foreign *individual* rather than a foreign company, Form W-8BEN-E is the wrong form. The individual uses Form W-8BEN, and the [Instructions for Form W-8BEN](https://www.irs.gov/instructions/iw8ben) confirm that a disregarded entity's single owner is "considered the beneficial owner of income received by the disregarded entity."
 
 ## Whose name goes on line 1 of Form W-8BEN-E?
 
@@ -75,7 +75,7 @@ Form W-9 is for a US person. The [Instructions for Form W-9](https://www.irs.gov
 
 Two conditions genuinely change the answer. If the single owner is a US person, the W-9 comes from "the U.S. owner of the disregarded entity and not the disregarded entity." If the LLC has made an entity-classification election it is no longer disregarded, and the W-9 instructions give line 3a a box and space for an LLC to note its classification as a corporation, S corporation or partnership. Confirm any election and its effective date before choosing a form.
 
-Note that the W-9 instructions contain no passage on a disregarded entity whose owner is a *foreign* person; that rule lives in the W-8BEN and W-8BEN-E instructions. The full routing analysis is in [W-8BEN or W-9 for a foreign-owned LLC](/blog/w8ben-vs-w9-foreign-owned-llc).
+[Form W-9](https://www.irs.gov/pub/irs-pdf/fw9.pdf) says the same thing from the other side: where the owner of the disregarded entity is a foreign person, the owner must complete an appropriate Form W-8 instead of a Form W-9, even if that owner has a US TIN. The full routing analysis is in [W-8BEN or W-9 for a foreign-owned LLC](/blog/w8ben-vs-w9-foreign-owned-llc).
 
 ## How long does a completed W-8BEN-E stay valid?
 
@@ -95,7 +95,7 @@ They also run on different clocks. A Form W-8 is refreshed when it expires or th
 
 ## How does Form5472 Prep fit in?
 
-Form5472 Prep prepares Form 5472 with the pro forma Form 1120 and the Part V statement. Every package is reviewed by a tax accountant who holds an IRS PTIN and faxed to the IRS Ogden PIN Unit with a timestamped receipt.
+Form5472 Prep prepares Form 5472 with the pro forma Form 1120 and, where needed, the Part V statement. Every package is reviewed by a tax accountant who holds an IRS PTIN and faxed to the IRS Ogden PIN Unit with a timestamped receipt.
 
 Standard is **{{price.standard}}** and ready in **5-7 business days**. Express is **{{price.express}}** and ready for you to check and sign in under 3 days, 7 days a week. Each additional past tax year is **+{{price.additionalYear}}**. EIN service is **{{price.ein}}** at [/ein](/ein) and ITIN service is **{{price.itin}}** at [/itin](/itin).
 
@@ -109,7 +109,7 @@ The owner. The instructions state that a disregarded entity generally does not s
 
 ### Can the LLC's name go on line 1?
 
-No. The instructions say that a disregarded entity or branch must not enter its business name on line 1. The legal name of the owner goes there instead, because the owner is the beneficial owner being certified.
+Generally no. The instructions say that a disregarded entity or branch must not enter its business name on line 1. The owner's legal name goes there, because the owner is the beneficial owner being certified. The exception is a qualifying hybrid entity claiming treaty benefits on its own behalf, which enters its own legal name on line 1.
 
 ### Should line 3 be completed for a normal trading LLC?
 

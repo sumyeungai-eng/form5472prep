@@ -2,13 +2,13 @@
 title: "How Long Does an ITIN Take? Processing Time and Delays"
 description: "See the current IRS ITIN processing window, what the status page means, when to follow up, and how to prevent avoidable Form W-7 delays."
 date: 2026-09-03
-updated: 2026-09-03
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["itin-processing-time", "itin-status", "form-w-7", "caa", "non-resident"]
 draft: false
 ---
 
-**The IRS says to allow seven weeks for an ITIN application status notice. It can take nine to eleven weeks during tax season—January 15 through April 30—or when the application is submitted from overseas. As of September 3, 2026, the IRS operations page said it was processing Forms W-7 received in July 2026.**
+**The IRS says to allow seven weeks for an ITIN application status notice. It can take nine to eleven weeks during tax season—January 15 through April 30—or when the application is submitted from overseas. As of December 22, 2026, the IRS operations page said it was processing Forms W-7 received in December 2026.**
 
 Those timeframes begin when the IRS receives a complete package, not when you start collecting documents. [Start with a prepared Form W-7 and CAA certification](/itin/apply) if you want to reduce avoidable pre-submission errors without mailing your original passport.
 
@@ -26,9 +26,9 @@ The published seven- or nine-to-eleven-week window is the third stage. Add prepa
 
 ## What does the IRS processing-status page mean?
 
-The [IRS processing-status page](https://www.irs.gov/help/processing-status-for-tax-forms) reports the receipt month currently being worked for Form W-7. On September 3, 2026, it displayed **July 2026**. That is a dated operational snapshot, not an approval forecast for a particular applicant.
+The [IRS processing-status page](https://www.irs.gov/help/processing-status-for-tax-forms) reports the receipt month currently being worked for Form W-7. On December 22, 2026, it displayed **December 2026**; on September 3, 2026, it had displayed July 2026. That is a dated operational snapshot, not an approval forecast for a particular applicant.
 
-Your file may move faster or slower because the page does not show whether it requires error correction, exception review, document validation, or correspondence. Check the page again before publication or before making a time-sensitive decision; the receipt month changes as the queue advances.
+Your file may move faster or slower because the page does not show whether it requires error correction, exception review, document validation, or correspondence. Check the page again before making a time-sensitive decision; the receipt month changes as the queue advances.
 
 ## When should you check your ITIN status?
 
@@ -66,4 +66,4 @@ If the ITIN will appear on a U.S. return, do not treat the filing date as the da
 
 [Start the ITIN application](/itin/apply) for Form W-7 preparation and CAA certification. The flat fee is {{price.itin}}, and your original passport stays with you.
 
-*Operational status checked September 3, 2026. Processing queues change. Educational information only; not tax or legal advice.*
+*Operational status checked December 22, 2026. Processing queues change. Educational information only; not tax or legal advice.*

@@ -2,7 +2,7 @@
 title: "Washington LLC Foreign Owner Tax Filing Requirements"
 description: "A foreign owner of a Washington LLC may face a state annual report, B&O and sales-tax registration, plus the separate federal Form 5472 filing."
 date: 2026-08-28
-updated: 2026-11-04
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["washington-llc", "foreign-owner", "form-5472", "business-and-occupation-tax"]
 draft: false
@@ -33,7 +33,7 @@ This matrix prevents a common mistake: treating a Secretary of State renewal as 
 
 The Secretary of State says the report is due by the last day of the month in which the entity was first formed or registered. Calendar the deadline using the entity's original Washington registration month, not the federal tax-return due date. A registered agent with a physical Washington address is also required.
 
-The Washington Secretary of State's [annual-report guidance](https://www.sos.wa.gov/vi/node/30116) currently lists a $70 fee for a profit corporation or LLC and a $25 delinquency fee.
+The Washington Secretary of State's [annual-report guidance](https://www.sos.wa.gov/node/30116) currently lists a $70 fee for a profit corporation or LLC and a $25 delinquency fee.
 
 Fees and procedures can change, so verify the amount in the official filing system when submitting.
 
@@ -78,6 +78,8 @@ The [IRS Form 5472 instructions](https://www.irs.gov/instructions/i5472) require
 
 Customer sales to unrelated parties do not become Form 5472 transactions merely because the customers are in Washington. Build a separate related-party ledger and use the state books only as a reconciliation source.
 
+For a calendar-year LLC, the tax year 2026 package is generally due 15 April 2027, or 15 October 2027 with a timely [Form 7004](/form-7004-extension).
+
 ## Frequently asked questions
 
 ### Does a Washington LLC annual report replace Form 5472?
@@ -86,11 +88,11 @@ No. The annual report keeps the Washington entity record current. Form 5472 is a
 
 ### Is Washington B&O tax based on profit?
 
-No. The post explains that Washington B&O tax is a gross-receipts tax, and the Department of Revenue generally does not allow deductions for labor, materials, taxes, or other costs from gross income.
+No. Washington B&O tax is a gross-receipts tax, and the Department of Revenue generally does not allow deductions for labor, materials, taxes, or other costs from gross income.
 
 ### Can remote sales create Washington registration duties?
 
-Yes. The post notes that remote businesses exceeding Washington's current gross-receipts threshold generally must register and report, while a Washington-organized or commercially domiciled business may have duties without waiting for that threshold.
+Yes. Remote businesses exceeding $100,000 of combined Washington gross receipts in the current or prior year generally must register and report, while a Washington-organized or commercially domiciled business may have duties without waiting for that threshold.
 
 ### What does Form5472 Prep handle for Washington LLCs?
 

@@ -2,21 +2,21 @@
 title: "Form 5472 for Etsy and Print-on-Demand Sellers"
 description: "Etsy sales and unrelated POD supplier bills usually stay off Form 5472. Owner top-ups, draws and related-company payments are different."
 date: 2026-08-28
-updated: 2026-08-28
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "etsy", "print-on-demand", "foreign-owned-llc", "ecommerce"]
 draft: false
 ---
 
-**A non-US owner’s Etsy or print-on-demand LLC generally does not report ordinary Etsy sales or payments to unrelated Printful, Printify, or other suppliers on Form 5472. It reports qualifying transactions with the foreign owner and foreign related parties, including top-ups, draws, loans, reimbursements, owner-paid samples, and related-company service payments.**
+**A non-US owner’s Etsy or print-on-demand LLC generally does not report ordinary Etsy sales or payments to unrelated Printful, Printify, or other suppliers on Form 5472. It reports qualifying transactions with the foreign owner and any other related party, foreign or US, including top-ups, draws, loans, reimbursements, owner-paid samples, and related-company service payments.**
 
-One Etsy order can create a sale, marketplace tax, refund reserve, listing or processing entry, currency conversion, payout, and print-on-demand fulfilment charge. Form 5472 is not a second Etsy ledger. The filing isolates transactions between the LLC and its foreign owner or another foreign related party.
+One Etsy order can create a sale, marketplace tax, refund reserve, listing or processing entry, currency conversion, payout, and print-on-demand fulfilment charge. Form 5472 is not a second Etsy ledger. The filing isolates transactions between the LLC and its foreign owner or another related party, foreign or US.
 
 That classification matters because the [IRS Instructions for Form 5472](https://www.irs.gov/instructions/i5472) impose a **$25,000 penalty per form per year** when a required filing is missing or substantially incomplete. If the shop records mix owner top-ups with ordinary marketplace cash, [start an accountant-reviewed filing](/start).
 
 ## Which Etsy and print-on-demand transactions are reportable?
 
-Identify the person on the other side of each transaction before looking at the platform or payment rail. Etsy, a payout processor, and an independent fulfilment supplier are normally operating counterparties. The owner and an owner-controlled foreign business are related parties.
+Identify the person on the other side of each transaction before looking at the platform or payment rail. Etsy, a payout processor, and an independent fulfilment supplier are normally operating counterparties. The owner and any business the owner controls, foreign or US, are related parties.
 
 | Shop movement | Counterparty | Usual Form 5472 treatment |
 |---|---|---|
@@ -37,7 +37,7 @@ Etsy sales are receipts from unrelated buyers, commonly settled through the mark
 
 The annual books should still reconcile gross sales to refunds, marketplace-collected tax, platform deductions, reserves, currency conversions, and net bank deposits. That reconciliation explains the business’s revenue and cash. It does not determine the Form 5472 total.
 
-The reportable-transaction categories in the [Form 5472 instructions](https://www.irs.gov/instructions/i5472) cover dealings with foreign related parties, including listed payments and the contributions, distributions, acquisitions, and dispositions reported for a foreign-owned US disregarded entity. Unrelated customer sales remain outside that relationship.
+The reportable-transaction categories in the [Form 5472 instructions](https://www.irs.gov/instructions/i5472) cover dealings with the foreign owner and other related parties, including listed payments and the contributions, distributions, acquisitions, and dispositions reported for a foreign-owned US disregarded entity. Unrelated customer sales remain outside that relationship.
 
 The answer changes if a buyer, wholesaler, or licensing company is owned or controlled by the LLC owner. A transaction that looks like ordinary revenue can be related-party revenue when the counterparty is related.
 
@@ -47,7 +47,7 @@ Payments to an unrelated print-on-demand company are generally third-party opera
 
 Do not classify by brand name alone. A seller may also use a private foreign fulfilment company, design studio, or sourcing company that the owner controls. Payments to that business are related-party transactions, even if they appear beside Printful or Printify charges in the same expense category.
 
-Keep supplier contracts, invoices, order-level fulfilment reports, refunds, and payment records. For a related supplier, also keep the service or product description, gross annual amount, currency conversion basis, and pricing support. A separate Form 5472 is generally prepared for each foreign related party.
+Keep supplier contracts, invoices, order-level fulfilment reports, refunds, and payment records. For a related supplier, also keep the service or product description, gross annual amount, currency conversion basis, and pricing support. A separate Form 5472 is filed for each related party, foreign or US, with reportable transactions. For a US related party, the transactions are not itemised in Parts IV, V or VI.
 
 ## How does Etsy marketplace sales tax affect the filing?
 
@@ -76,7 +76,7 @@ Build a bridge from marketplace orders to related-party totals.
 5. Identify every transfer between the LLC and the owner’s personal bank accounts or cards.
 6. Identify personally paid samples, subscriptions, advertising, design work, and other LLC costs.
 7. Identify every company owned or controlled by the owner and prepare a separate schedule for each related party.
-8. Record date, direction, description, source currency, exchange-rate basis, and US-dollar amount, then map gross categories to Part IV or the Part V statement.
+8. Record date, direction, description, source currency, exchange-rate basis, and US-dollar amount, then map dealings with the owner and other foreign related parties to Part IV or the Part V statement. Report loans in Part IV as balances (opening and closing, or the monthly average), not as gross movements. Attach a schedule of the exchange rates used.
 
 Do not use a single “net profit withdrawn” number. Owner funding, owner-paid costs, reimbursements, and draws can move in opposite directions and belong in different reporting descriptions.
 
@@ -96,7 +96,7 @@ Consider this **illustrative example created for this guide**, not a seller stat
 
 The marketplace bridge is **$36,000 - $4,000 = $32,000** in net Etsy payouts. The Printful or Printify charges affect business profit but remain unrelated supplier costs in this fact pattern.
 
-The simplified related-party amount reviewed for Form 5472 is **$11,600: $3,000 top-up + $600 owner-paid samples + $8,000 draw**. Do not net the inflows against the outflow and report only **$4,400**. The filing and Part V statement describe gross direction and category.
+The simplified related-party amount reviewed for Form 5472 is **$11,600: $3,000 top-up + $600 owner-paid samples + $8,000 draw**. Do not net the inflows against the outflow and report only **$4,400**. The filing shows gross amounts, by direction and category.
 
 If the fulfilment provider were instead the owner’s foreign company, the **$15,000** supplier total would move into a separate related-party analysis and could require another Form 5472.
 
@@ -122,19 +122,19 @@ The LLC pays a foreign company controlled by the owner for artwork, licences, cu
 
 ## When and how does the seller LLC file?
 
-A calendar-year foreign-owned US disregarded LLC generally files its 2025 Form 5472 package by **15 April 2026**. A Form 7004 timely submitted by that date extends the deadline to **15 October 2026**.
+A calendar-year foreign-owned US disregarded LLC generally files its tax year 2026 Form 5472 package by **15 April 2027**. A Form 7004 timely submitted by that date extends the deadline to **15 October 2027**.
 
-Part II identifies the owner. Enter the FTIN on line 4b(3), or “None” or “N/A” when none exists. A reference ID on line 4b(2) is required whenever line 4b(1) has no US identifying number, and that reference ID must remain consistent each year.
+Part II identifies the owner. Enter the FTIN on line 4b(3), or “None” or “N/A” only if no country has issued one. A reference ID on line 4b(2) is required whenever line 4b(1) has no US identifying number, and that reference ID must remain consistent each year.
 
 Write **“Foreign-owned U.S. DE”** across the top of the [pro forma Form 1120](/pro-forma-1120). The package cannot be e-filed. Fax it at **300 DPI or higher** to **855-887-7737**, or mail it to the IRS Ogden PIN Unit address in the instructions. Keep the signed package, source schedules, and timestamped delivery record. The [Form 5472 fax number](/form-5472-fax-number) page has the details.
 
-After 90 days from an IRS notice, a continuing failure can add **$25,000 for each 30-day period or fraction** under §6038A(d)(2). Etsy or KDP tax documentation does not replace the LLC’s information return.
+After 90 days from an IRS notice, a continuing failure adds **$25,000 for each 30-day period or fraction**, per affected related party, under §6038A(d)(2). Etsy or KDP tax documentation does not replace the LLC’s information return.
 
 ## How can Form5472 Prep handle marketplace records?
 
-Form5472 Prep prepares Form 5472, the pro forma Form 1120, and the Part V statement from the seller’s related-party schedule. The package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), and we fax it to the IRS Ogden PIN Unit with a timestamped receipt.
+Form5472 Prep prepares Form 5472, the pro forma Form 1120, and any required Part V statement from the seller’s related-party schedule. The package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), and we fax it to the IRS Ogden PIN Unit with a timestamped receipt.
 
-Standard is **{{price.standard}}** and ready in **5-7 business days**. Express is **{{price.express}}** and ready for you to check and sign in **under 3 days**. Each additional past tax year is **+{{price.additionalYear}}**, and fax delivery is included. EIN service is **{{price.ein}}** at [/ein](/ein).
+Standard is **{{price.standard}}** and ready in **5-7 business days**. Express is **{{price.express}}** and ready for you to check and sign in under 3 days, 7 days a week. Each additional past tax year is **+{{price.additionalYear}}**, and fax delivery is included. EIN service is **{{price.ein}}** at [/ein](/ein).
 
 We are not a CPA firm and do not give tax advice. We prepare and submit the federal information return; withholding, marketplace sales tax, income tax, deductions, and home-country positions require the appropriate adviser.
 
@@ -142,11 +142,11 @@ We are not a CPA firm and do not give tax advice. We prepare and submit the fede
 
 ### Do Etsy sales go on Form 5472?
 
-Ordinary sales to unrelated Etsy buyers generally do not. Reconcile gross orders to net payouts, then separately identify transactions with the foreign owner and other foreign related parties.
+Ordinary sales to unrelated Etsy buyers generally do not. Reconcile gross orders to net payouts, then separately identify transactions with the foreign owner and any other related party, foreign or US.
 
 ### Are Printful and Printify payments reportable?
 
-Usually not when the supplier is unrelated. If the owner controls the supplier or a related foreign company provides designs, goods, or fulfilment, its payments may require a separate Form 5472.
+Usually not when the supplier is unrelated. If the owner controls the supplier or another related company provides designs, goods, or fulfilment, its payments may require a separate Form 5472.
 
 ### Are owner top-ups reportable?
 

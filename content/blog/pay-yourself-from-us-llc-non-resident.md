@@ -2,7 +2,7 @@
 title: "How to Pay Yourself From a US LLC as a Non-Resident"
 description: "A non-resident owner takes distributions, not a salary. How each way of moving money is characterised and exactly where it lands on Form 5472."
 date: 2026-09-20
-updated: 2026-12-12
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "owner-distributions", "foreign-owned-llc", "disregarded-entity"]
 draft: false
@@ -42,7 +42,7 @@ Neither answer changes the information return. Form 5472 is due on the transacti
 
 Each movement has a characterisation, and each characterisation has a home on the form. Part IV holds the listed monetary categories; Part V holds the other transactions of a foreign-owned US disregarded entity, described on an attached statement.
 
-The line numbers below follow [Form 5472 (Rev. December 2026)](https://www.irs.gov/pub/irs-pdf/f5472.pdf). Check [IRS.gov/Form5472](https://www.irs.gov/Form5472) for the revision that applies to the return you’re filing. All amounts go on the form in US dollars.
+The line numbers below follow [Form 5472 (Rev. December 2026)](https://www.irs.gov/pub/irs-pdf/f5472.pdf). Check [IRS.gov/Form5472](https://www.irs.gov/Form5472) for the revision that applies to the return you’re filing: the December 2026 form is for tax year 2026 onward, and tax year 2025 uses the December 2023 form, which has the same line numbers. All amounts go on the form in US dollars.
 
 | How you move the money | How it is characterised | Where it lands on Form 5472 | Evidence to keep |
 |---|---|---|---|
@@ -76,17 +76,17 @@ The instructions do not prescribe a layout for the statement; our [Part V statem
 
 ## Does money you put into the LLC count as a reportable capital contribution?
 
-**Yes. Money you put into your foreign-owned LLC without a documented loan agreement is a capital contribution, and contributions are reportable under the same regulation as distributions. Each one goes in the Part V statement, including the deposit that first funded the bank account, listed separately from the distributions you took out.**
+**Yes. Money you put into your foreign-owned LLC is generally a capital contribution unless the facts support a loan, and contributions are reportable under the same regulation as distributions. Each contribution goes in the Part V statement, including the deposit that first funded the bank account, listed separately from the distributions you took out.**
 
 Gross reporting matters most when money goes in both directions in one year. Take an owner who funds the LLC with **$10,000** in January and draws **$1,500** a month from July to December. The Part V statement shows a contribution of **$10,000** and distributions of **$9,000 = 6 × $1,500**. It does not show a net **$1,000**, because netting would hide seven transactions behind one figure.
 
-If you want money you put in to be a loan instead, the note has to exist before the transfer, and the loan is then reported as a balance on Part IV line 17 rather than in Part V. The classification rules are set out in [owner loans, contributions and reimbursements on Form 5472](/blog/form-5472-owner-loans-contributions-reimbursements).
+If you want money you put in to be a loan instead, have a signed note in place before the transfer, and the loan is then reported as a balance on Part IV line 17 rather than in Part V. The classification rules are set out in [owner loans, contributions and reimbursements on Form 5472](/blog/form-5472-owner-loans-contributions-reimbursements).
 
 ## What actually separates a distribution from a loan?
 
 Documentation, before the money moves, and repayment behaviour afterwards.
 
-A loan needs a written note with an amount, a rate and a repayment date, and a repayment history that matches it. Without those, a transfer out is a distribution however the memo field describes it, and a transfer in is a capital contribution.
+A written note with an amount, a rate and a repayment date, and a repayment history that matches it, all support loan treatment. Missing documents weaken that position, whatever the memo field says: a transfer out may then be a distribution, and a transfer in a capital contribution. Decide on all the facts before you report the transfer.
 
 The reporting mechanics also differ, and this is where filings drift. The instructions require amounts borrowed and amounts loaned — including borrowings and loans in place at the start of the year — to be reported using either the outstanding balance method or the monthly average method. Under the balance method you enter the beginning and ending balances; under the monthly average method you skip the beginning balance line and enter the monthly average. A loan is therefore reported as a **balance**, not as a list of transfers, while a distribution is reported as an amount that moved.
 
@@ -97,13 +97,13 @@ One rule applies throughout: report gross. Do not net a withdrawal against a con
 Work from the bank record, not from memory.
 
 1. **Export every account the LLC used** for the whole tax year, including Wise, Mercury, Relay or any payment platform balance.
-2. **Set aside customer revenue.** What clients paid the LLC is not a related-party transaction; only movements between the LLC and you or another foreign related party are. More cases: [reportable transaction examples](/blog/form-5472-reportable-transactions-examples).
+2. **Set aside customer revenue.** What unrelated clients paid the LLC is not a related-party transaction. Movements between the LLC and you or another related party are, and that includes sales to a related company. More cases: [reportable transaction examples](/blog/form-5472-reportable-transactions-examples).
 3. **Label every remaining owner movement** as a contribution, distribution, loan advance, loan repayment, interest, reimbursement or service payment.
 4. **Convert non-US-dollar amounts** on a consistent, reasonable basis, and attach the exchange-rate schedule the instructions ask for.
 5. **Map each label to its destination** — a Part IV line, or the Part V statement — and total each category gross.
 6. **Total to the summary lines.** The value reported flows to line 1f, and line 1h totals across all Forms 5472 filed for the year. Two foreign related parties usually means two Forms 5472.
 7. **Attach Form 5472 to a pro forma Form 1120** with **"Foreign-owned U.S. DE"** across the top of page 1; only the name and address and items B and E are required there.
-8. **Sign and file on paper.** A foreign-owned US DE cannot e-file. Fax to **855-887-7737** or mail to Internal Revenue Service, 1973 Rulon White Blvd, M/S 6112, Attn: PIN Unit, Ogden, UT 84201, and keep the timestamped receipt.
+8. **Sign, date and send by fax or mail.** A foreign-owned US DE cannot e-file. Fax to **855-887-7737** or mail to Internal Revenue Service, 1973 Rulon White Blvd, M/S 6112, Attn: PIN Unit, Ogden, UT 84201, and keep the timestamped receipt.
 
 Keep the notes, receipts and statements behind each label — our [recordkeeping checklist](/blog/form-5472-recordkeeping-checklist) sets out what we ask for.
 
@@ -119,7 +119,7 @@ If payroll filings or Forms W-2 were actually issued for the owner, that is beyo
 
 Our work is the classification and the paperwork: reading the year's statements, separating customer revenue from owner movements, drafting the Part V statement, completing Form 5472 and the pro forma Form 1120, and faxing the package to the Ogden PIN Unit with a timestamped receipt — transmission evidence, not IRS acceptance.
 
-**{{price.standard}}** standard (5–7 business days), **{{price.express}}** express (ready to sign in under 3 days), **+{{price.additionalYear}}** per additional past tax year, IRS fax delivery included; see [pricing](/pricing).
+**{{price.standard}}** standard (5–7 business days), **{{price.express}}** express (ready for you to check and sign in under 3 days, 7 days a week), **+{{price.additionalYear}}** per additional past tax year, IRS fax delivery included; see [pricing](/pricing).
 
 Each package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN) before submission. We are not a CPA firm and do not give tax advice: we do not decide income tax positions, treaty positions or withholding, and we do not advise on any other country's tax.
 

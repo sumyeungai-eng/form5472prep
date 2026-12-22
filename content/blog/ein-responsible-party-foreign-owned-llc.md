@@ -1,20 +1,20 @@
 ---
 title: "Who Is the EIN Responsible Party for a Foreign-Owned LLC?"
-description: "Learn who belongs on Form SS-4 as the responsible party, why a formation agent cannot be named, and what foreign owners enter on line 7b."
+description: "Learn who belongs on Form SS-4 as the responsible party, why a formation agent cannot be named, and what foreign owners enter on line 7d."
 date: 2026-09-03
-updated: 2026-09-03
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["ein", "responsible-party", "form-ss-4", "foreign-owned-llc", "non-resident"]
 draft: false
 ---
 
-**For a foreign-owned single-member LLC, the EIN responsible party is normally the individual who ultimately owns or controls the entity and its funds. It is not the registered agent, formation company, mailbox provider, or another nominee with only limited authority. If that foreign individual has no SSN or ITIN and is ineligible for one, Form SS-4 permits “Foreign” or “N/A” on line 7b.**
+**For a foreign-owned single-member LLC, the EIN responsible party is normally the individual who ultimately owns or controls the entity and its funds. It is not the registered agent, formation company, mailbox provider, or another nominee with only limited authority. If that foreign individual has no SSN or ITIN and is ineligible for one, Form SS-4 permits “Foreign” or “N/A” on line 7d.**
 
-If you want the responsible-party and line 7b entries checked as part of the application, [start the {{price.ein}} EIN service](/ein/apply).
+If you want the responsible party's name and tax-number entries checked as part of the application, [start the {{price.ein}} EIN service](/ein/apply).
 
 ## The IRS control test
 
-The [IRS responsible-party guidance](https://www.irs.gov/businesses/responsible-parties-and-nominees) defines the role by real authority. The person ultimately owns, controls, or exercises effective control over the entity and directly or indirectly manages its funds and assets.
+The [IRS responsible-party guidance](https://www.irs.gov/businesses/small-businesses-self-employed/responsible-parties-and-nominees) defines the role by real authority. The person ultimately owns, controls, or exercises effective control over the entity and directly or indirectly manages its funds and assets.
 
 For a straightforward LLC wholly owned by one foreign individual, that individual is usually the answer. The result can require more analysis when ownership runs through another company, several people share control, a trust is involved, or the operating agreement separates economic ownership from management.
 
@@ -31,9 +31,11 @@ For a straightforward LLC wholly owned by one foreign individual, that individua
 
 The IRS says nominees cannot apply or be listed as the responsible party. Naming one can expose the company’s tax information to someone without continuing authority.
 
-## What goes on lines 7a and 7b?
+## What goes on lines 7c and 7d?
 
-Line 7a contains the responsible party’s full legal name. Line 7b normally asks for that person’s SSN or ITIN. Under the [Form SS-4 instructions](https://www.irs.gov/instructions/iss4), an applicant enters **“Foreign” or “N/A”** when the responsible party has no SSN or ITIN and is ineligible to obtain one.
+The December 2026 revision of Form SS-4 moved the responsible party to lines 7c and 7d. Lines 7a and 7b now apply only when the applicant is a minor.
+
+Line 7c contains the responsible party’s full legal name. Line 7d normally asks for that person’s SSN or ITIN. Under the [Form SS-4 instructions](https://www.irs.gov/instructions/iss4), an applicant enters **“Foreign” or “N/A”** when the responsible party has no SSN or ITIN and is ineligible to obtain one.
 
 That permission is narrower than “every nonresident can write Foreign.” If the responsible party already has a valid U.S. taxpayer identification number, use it. If the person is eligible for an SSN, do not substitute a foreign entry merely to avoid the SSN process.
 
@@ -49,7 +51,7 @@ A multi-member LLC is normally taxed as a partnership unless it elects otherwise
 
 ## Third-party designee is a separate question
 
-Form SS-4 lets the applicant authorize a third party to receive the EIN and answer questions about the form. This limited authorization ends when the EIN is assigned and released to the designee. The actual responsible party remains the owner or controller identified on lines 7a and 7b.
+Form SS-4 lets the applicant authorize a third party to receive the EIN and answer questions about the form. This limited authorization ends when the EIN is assigned and released to the designee. The actual responsible party remains the owner or controller identified on lines 7c and 7d.
 
 This is how an authorized service provider can handle the application without falsely becoming the company’s responsible party.
 

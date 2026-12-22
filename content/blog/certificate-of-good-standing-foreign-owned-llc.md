@@ -2,7 +2,7 @@
 title: "Certificate of Good Standing for a Foreign-Owned LLC"
 description: "A certificate of good standing proves your LLC is current with the state, not the IRS. Who asks for one, how states name it, and where Form 5472 fits."
 date: 2026-09-17
-updated: 2026-09-17
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["foreign-owned-llc", "form-5472", "good-standing"]
 draft: false
@@ -42,7 +42,7 @@ Nobody asks for a certificate of good standing out of curiosity — each request
 
 Whatever the formation state's own requirements are — there's no federal standard. The two most common triggers are the annual report or tax, and the registered agent.
 
-Wyoming requires an annual report and license tax — the greater of $60 or $0.0002 per dollar of Wyoming-situs assets — due the first day of the LLC's anniversary month, per the [Wyoming Secretary of State's annual report page](https://wyobiz.wyo.gov/Business/AnnualReport.aspx). Delaware LLCs don't file an annual report at all, but they owe a flat annual tax of $400, due by June 1, per the Delaware Division of Corporations' [LLC, LP and GP tax instructions](https://corp.delaware.gov/alt-entitytaxinstructions/) — raised from $300 by Delaware House Bill 400, effective 1 January 2026. Late payment carries a $200 penalty plus interest at 1.5% per month, per the [Delaware annual tax page](https://corp.delaware.gov/frtax/), which at the time of writing still shows the superseded $300 figure. Every state also requires a currently effective registered agent with an in-state address; if the agent resigns and isn't replaced, that alone can put the LLC out of good standing even if the tax is paid.
+Wyoming requires an annual report and license tax — the greater of $60 or $0.0002 per dollar of Wyoming-situs assets — due the first day of the LLC's anniversary month, per the [Wyoming Secretary of State's annual report page](https://wyobiz.wyo.gov/Business/AnnualReport.aspx). Delaware LLCs don't file an annual report at all, but they owe a flat annual tax of $400, due by June 1, per the Delaware Division of Corporations' [LLC, LP and GP tax instructions](https://corp.delaware.gov/alt-entitytaxinstructions/) — raised from $300 by Delaware House Bill 400, effective 1 January 2026. Late payment carries a $200 penalty plus interest at 1.5% per month, per the [Delaware annual tax page](https://corp.delaware.gov/frtax/). Every state also requires a currently effective registered agent with an in-state address; if the agent resigns and isn't replaced, that alone can put the LLC out of good standing even if the tax is paid.
 
 ## What causes an LLC to lose good standing?
 
@@ -73,7 +73,7 @@ No. State good standing and federal tax compliance are two completely separate s
 
 ## What we do and don't do
 
-Form5472 Prep prepares and faxes the annual Form 5472 and pro forma Form 1120 from your related-party transaction records — Standard is {{price.standard}} (5–7 business days), Express is {{price.express}} (ready to sign in under 3 days), and each additional past tax year is +{{price.additionalYear}}. EIN service is {{price.ein}} at [/ein](/ein), ITIN service is {{price.itin}} at [/itin](/itin). We do not order certificates of good standing, act as your registered agent, or file state annual reports, and we do not maintain your LLC's state standing on your behalf. We are not a law firm or a CPA firm, and nothing here is legal or tax advice — for state compliance questions specific to your entity, use your formation state's Secretary of State site or a local attorney.
+Form5472 Prep prepares and faxes the annual Form 5472 and pro forma Form 1120 from your related-party transaction records — Standard is {{price.standard}} (5–7 business days), Express is {{price.express}} (ready for you to check and sign in under 3 days, 7 days a week), and each additional past tax year is +{{price.additionalYear}}. EIN service is {{price.ein}} at [/ein](/ein), ITIN service is {{price.itin}} at [/itin](/itin). We do not order certificates of good standing, act as your registered agent, or file state annual reports, and we do not maintain your LLC's state standing on your behalf. We are not a law firm or a CPA firm, and nothing here is legal or tax advice — for state compliance questions specific to your entity, use your formation state's Secretary of State site or a local attorney.
 
 ## Frequently asked questions
 

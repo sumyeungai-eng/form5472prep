@@ -1,16 +1,16 @@
 ---
 title: "How to Fill Out Form SS-4 for a Foreign-Owned LLC"
-description: "Complete Form SS-4 line by line for a foreign-owned single-member LLC, including line 7b, entity type, common blanks and submission routes."
+description: "Complete Form SS-4 line by line for a foreign-owned single-member LLC, including line 7d, entity type, common blanks and submission routes."
 date: 2026-08-30
-updated: 2026-08-30
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["ein", "form-ss-4", "foreign-owned-llc", "disregarded-entity", "non-resident"]
 draft: false
 ---
 
-**To fill out Form SS-4 for a foreign-owned single-member US LLC, use the LLC's exact state-registered name, identify the real foreign owner as responsible party, enter “foreign” or “N/A” on line 7b when permitted, mark the LLC as a foreign-owned US disregarded entity, and submit the signed form through an international IRS route.**
+**To fill out Form SS-4 for a foreign-owned single-member US LLC, use the LLC's exact state-registered name, identify the real foreign owner as responsible party, enter “foreign” or “N/A” on line 7d when permitted, mark the LLC as a foreign-owned US disregarded entity, and fax or mail the signed form to the IRS destination that matches the LLC's location.**
 
-Form SS-4 is short, but several answers establish the IRS account that later appears on banking records and federal filings. This walkthrough uses the [current IRS Form SS-4](https://www.irs.gov/pub/irs-pdf/fss4.pdf) and its December 2025 revision, current in 2026.
+Form SS-4 is short, but several answers establish the IRS account that later appears on banking records and federal filings. This walkthrough uses the [current IRS Form SS-4](https://www.irs.gov/pub/irs-pdf/fss4.pdf) and its December 2026 revision. That revision moved the responsible party from lines 7a and 7b to lines 7c and 7d, so check the date at the top of your form.
 
 The [IRS EIN application page](https://www.irs.gov/businesses/small-businesses-self-employed/apply-for-an-employer-identification-number-ein-online) says the EIN is free and limits issuance to **one EIN per responsible party per day**. If you prefer to have the form prepared and the IRS contact handled, [use our {{price.ein}} EIN service](/ein).
 
@@ -31,7 +31,7 @@ These eight entries create most of the classification, identity and duplicate-re
 | **1** | Exact LLC legal name from the state record | Founder uses a brand, drops the “LLC” suffix or changes punctuation |
 | **4a–5b** | Real mailing address and physical address if different | Registered-agent, mailbox and operating addresses are treated as interchangeable |
 | **6** | Actual principal physical location; use N/A rather than inventing a US county if none applies | Formation state is copied even though the business is managed abroad |
-| **7a–7b** | Real individual owner/controller; existing SSN or ITIN, or “foreign”/“N/A” when permitted | Agent is named as owner, or line 7b is left blank |
+| **7c–7d** | Real individual owner/controller; existing SSN or ITIN, or “foreign”/“N/A” when permitted | Agent is named as owner, or line 7d is left blank |
 | **8a–8c** | Yes; one member; yes, organised in the United States | Foreign ownership is confused with foreign organisation |
 | **9a** | Other: “Foreign-owned U.S. disregarded entity-Form 5472” | Corporation is ticked without a Form 8832 election |
 | **10** | One truthful reason, commonly the special Form 5472 wording under Other | Several boxes are checked or the reason conflicts with the entity description |
@@ -45,9 +45,9 @@ Lines 1 through 6 identify the LLC and distinguish where it receives mail from w
 
 **Line 1 — legal name.** Enter the complete LLC name exactly as it appears on the state formation document, including its suffix. Do not put the owner's name here.
 
-**Line 2 — trade name.** Enter a genuine “doing business as” name only if it differs from line 1. Otherwise leave line 2 blank.
+**Line 2 — trade name.** Enter a genuine “doing business as” name only if it differs from line 1. Otherwise enter N/A.
 
-**Line 3 — care-of name.** A simple owner-managed LLC normally leaves this blank. Use it for an actual designated person receiving tax information, not to repeat the owner.
+**Line 3 — care-of name.** A simple owner-managed LLC normally enters N/A here. Use it for an actual designated person receiving tax information, not to repeat the owner.
 
 **Lines 4a and 4b — mailing address.** Enter a reliable correspondence address. A foreign address includes city, province or state, postal code and the unabbreviated country name. A P.O. box is allowed here.
 
@@ -59,9 +59,11 @@ Lines 1 through 6 identify the LLC and distinguish where it receives mail from w
 
 Lines 7 through 9 identify who controls the LLC, confirm that it is a US-organised single-member LLC and describe its federal classification.
 
-**Line 7a — responsible party.** Enter the individual who ultimately owns or controls the LLC and its funds—normally the foreign member in this example. Do not name a registered agent, formation company or nominee. See the [responsible-party guide](/blog/ein-responsible-party-foreign-owned-llc) for complex ownership.
+**Lines 7a and 7b: minors only.** These apply only when the applicant is a minor. Skip them otherwise.
 
-**Line 7b — SSN, ITIN or foreign entry.** Use an existing SSN or ITIN. If the owner has neither and is ineligible for one, enter **“foreign” or “N/A.”** An entry is required. This rule does not open the online assistant, which requires an SSN or ITIN and a US principal place of business. See the [EIN without an SSN guide](/blog/ein-for-foreign-owned-llc-without-ssn).
+**Line 7c — responsible party.** Enter the individual who ultimately owns or controls the LLC and its funds—normally the foreign member in this example. Do not name a registered agent, formation company or nominee. See the [responsible-party guide](/blog/ein-responsible-party-foreign-owned-llc) for complex ownership.
+
+**Line 7d — SSN, ITIN or foreign entry.** Use an existing SSN or ITIN. If the owner has neither and is ineligible for one, enter **“foreign” or “N/A.”** An entry is required. This rule does not open the online assistant, which requires an SSN or ITIN and a US principal place of business. See the [EIN without an SSN guide](/blog/ein-for-foreign-owned-llc-without-ssn).
 
 **Lines 8a–8c — LLC facts.** Check Yes on 8a, enter **1** member on 8b, and check Yes on 8c because the LLC was organised under US state law. Do not count agents or designees as members; foreign ownership does not make the entity foreign-organised.
 
@@ -69,7 +71,7 @@ Lines 7 through 9 identify who controls the LLC, confirm that it is a US-organis
 
 Do not tick Corporation merely because the applicant is a company. Form SS-4 is not a classification election. Read the [Form 8832 election guide](/blog/form-8832-election-foreign-owned-llc) before describing an LLC as a corporation.
 
-**Line 9b — place of incorporation.** Leave it blank for this disregarded LLC; it applies when Corporation is selected.
+**Line 9b — state or foreign country.** Enter the state where the LLC was formed. The December 2026 form asks all entity types where they were created, organised or incorporated; older versions asked only corporations.
 
 ## What goes on lines 10 through 12?
 
@@ -85,7 +87,7 @@ Lines 10 through 12 explain why the EIN is needed, when the business started and
 
 Lines 13 through 18 establish employee-return settings, business activity and whether the entity already received an EIN.
 
-**Line 13 — expected employees.** Enter the highest expected agricultural, household and other employee counts. Enter **0** in each box if none are expected.
+**Line 13 — expected employees.** Enter the highest agricultural, household and other employee counts you expect in the next 12 months. Enter **0** in each box if none are expected.
 
 **Line 14 — Form 944 choice.** Skip it when no employees are expected. An employer must separately determine whether the annual Form 944 choice applies.
 
@@ -99,33 +101,33 @@ Lines 13 through 18 establish employee-return settings, business activity and wh
 
 ## How do you complete the designee and signature blocks?
 
-Complete the Third Party Designee block only to authorise a named person to receive the new EIN and answer SS-4 questions. The authority ends when the EIN is assigned and released; it does not make the designee the responsible party. The signature area must be completed for the authorisation to work.
+Complete the Third Party Designee block only to authorise a named person to receive the new EIN and answer SS-4 questions. The authority ends when the EIN is assigned and released; it does not make the designee the responsible party. The signature area must be completed for the authorisation to work, and the instructions require a handwritten signature: a stamped or electronic one will not be accepted.
 
 Print the authorised signer's name and title, add a reachable telephone number with country code, sign and date, and include a return fax number when used. A foreign applicant may use a duly authorised signer. Keep the complete signed copy.
 
 ## Which Form SS-4 lines are commonly left blank?
 
-Blank is correct only where a field does not apply. For the assumed disregarded LLC with no employees:
+The instructions say to enter N/A generally on lines that do not apply. For the assumed disregarded LLC with no employees:
 
-- line 2 is blank when there is no trade name;
-- line 3 is blank when there is no care-of person;
-- lines 5a–5b are blank when the physical and mailing addresses are the same;
-- line 9b is blank because the Corporation box is not selected;
+- line 2 is N/A when there is no trade name;
+- line 3 is N/A when there is no care-of person;
+- lines 5a–5b are not needed when the physical and mailing addresses are the same;
+- lines 7a–7b are skipped because the applicant is not a minor;
 - line 14 is skipped because no employees are expected; and
 - the Third Party Designee block is blank when no one is being authorised.
 
-Never leave lines 7b, 10 or 17 blank. Line 15 takes N/A when no employees are planned.
+Never leave lines 7d, 9b, 10 or 17 blank. Line 15 takes N/A when no employees are planned.
 
 ## How does a foreign owner submit Form SS-4?
 
-A foreign applicant whose principal place of business is outside the United States uses phone, fax or mail. The online assistant is unavailable in that case and separately requires the responsible party's SSN or ITIN.
+A US-formed LLC whose principal place of business is outside the United States and its territories applies by fax or mail. The online assistant is unavailable in that case and separately requires the responsible party's SSN or ITIN.
 
 1. **Review against the source records.** Compare lines 1, 7, 8, 9, 10, 11 and 18 with the formation document, owner record and prior applications.
 2. **Sign the form.** A designee block without the applicant's signature does not create valid authority.
 3. **Choose one route.** Do not send simultaneous requests through several channels.
-4. **Call when eligible.** International applicants may call **+1-267-941-1099**, Monday to Friday, 6 a.m. to 11 p.m. Eastern time, with the completed form available.
-5. **Fax from the correct location.** Use **855-215-1627** from within the United States or **304-707-9471** from outside, and provide a working return fax number.
-6. **Or mail the signed form.** Address it to Internal Revenue Service, Attn: EIN International Operation, Cincinnati, OH 45999.
+4. **Call only if eligible.** The line is **+1-267-941-1099**, Monday to Friday, 6 a.m. to 11 p.m. Eastern time. The [IRS EIN page](https://www.irs.gov/businesses/employer-identification-number) lists this line for anyone whose principal place of business is abroad, but the December 2026 SS-4 instructions limit it to entities created outside the United States, and the [IRS manual](https://www.irs.gov/irm/part21/irm_21-007-013r) tells phone staff to point callers for U.S.-formed entities to the other routes. So plan on fax for a US-formed LLC.
+5. **Fax to the correct number.** Use **855-641-6935** if the LLC has a legal residence, principal place of business, or principal office or agency in a US state or DC. Otherwise use **855-215-1627** from within the United States or **304-707-9471** from outside. Provide a working return fax number.
+6. **Or mail the signed form.** Address it to Internal Revenue Service, Cincinnati, OH 45999. Mark it Attn: EIN Operation if the LLC meets the same location test, or Attn: EIN International Operation if it does not.
 7. **Keep the submission record.** Save the signed SS-4, attachments, fax report or mailing evidence and the EIN notice together.
 
 The IRS instructions publish ordinary route estimates, but this guide makes no processing-time promise. Missing information, duplicate-name research and IRS workload can change the outcome.
@@ -140,9 +142,9 @@ Annual Form 5472 filing is a separate service: **{{price.standard}}** standard, 
 
 ## Frequently asked questions
 
-### What do I put on line 7b without an SSN or ITIN?
+### What do I put on line 7d without an SSN or ITIN?
 
-Enter “foreign” or “N/A” if the responsible party has no SSN or ITIN and is ineligible to obtain one. The current instructions require an entry.
+Enter “foreign” or “N/A” if the responsible party has no SSN or ITIN and is ineligible to obtain one. The current instructions require an entry. On forms dated before December 2026 this was line 7b.
 
 ### Should a foreign-owned single-member LLC check Corporation?
 
@@ -166,7 +168,7 @@ Only if separately authorised to sign for the applicant. The designee block alon
 
 ### Can I submit Form SS-4 online from abroad?
 
-No, not when the principal place of business is outside the United States. Use the international phone, fax or mail route published by the IRS.
+No, not when the principal place of business is outside the United States. For a US-formed LLC, fax or mail Form SS-4 to the IRS destination that matches the LLC's location.
 
 ---
 

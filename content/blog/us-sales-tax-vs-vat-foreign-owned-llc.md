@@ -1,10 +1,10 @@
 ---
 title: "US Sales Tax vs VAT: What a Foreign-Owned LLC Must Know"
 seoTitle: "US Sales Tax vs VAT for a Foreign LLC"
-description: "US sales tax is not VAT: no federal tax, no input credits, no single registration. Verified 2026 thresholds for South Dakota, California and Texas."
+description: "US sales tax is not VAT: no federal tax, no input credits, no single registration. Checked thresholds for South Dakota, California and Texas."
 date: 2026-11-09
 publishAt: "2026-11-09T09:00:00+00:00"
-updated: 2026-11-09
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "sales-tax", "foreign-owned-llc", "state-compliance", "vat"]
 draft: false
@@ -40,7 +40,7 @@ An invoice from a US LLC therefore carries no VAT line and no VAT number. Custom
 
 There is no VAT-style input credit in US sales tax. A foreign-owned LLC that pays sales tax on equipment, software or supplies does not file a return to recover it the way a VAT-registered business recovers input VAT.
 
-The nearest equivalent is narrower and works differently: a resale exemption. A business buying goods to resell can generally give the seller a resale certificate so the tax is not charged on that purchase in the first place, rather than paying it and reclaiming it later. The Texas Comptroller's remote-seller guidance illustrates that resale sales are still part of the measurement, noting that total Texas revenue includes gross receipts from taxable and nontaxable sales, "including sales for resale and sales to exempt entities" ([Texas Comptroller](https://comptroller.texas.gov/taxes/sales/remote-sellers.php)).
+The nearest equivalent is narrower and works differently: a resale exemption. A business buying goods to resell can generally give the seller a resale certificate so the tax is not charged on that purchase in the first place, rather than paying it and reclaiming it later. The Texas Comptroller's remote-seller guidance illustrates that resale sales are still part of the measurement, noting that total Texas revenue is based on taxable and nontaxable sales and "also includes sales for resale and sales to exempt entities" ([Texas Comptroller](https://comptroller.texas.gov/taxes/sales/remote-sellers.php)).
 
 Two consequences follow for a foreign owner's budgeting. Sales tax collected from customers is not revenue, and sales tax paid on the LLC's own costs is generally just a cost.
 
@@ -48,7 +48,7 @@ Two consequences follow for a foreign owner's budgeting. Sales tax collected fro
 
 No. Each state sets its own threshold, its own measurement period and its own test. The general rule that a state can require an out-of-state seller to collect without the seller being physically present there dates from the 2018 Supreme Court decision in *South Dakota v. Wayfair, Inc.*; California's tax agency presents its own remote-seller rule as flowing from that decision together with state legislation AB 147, applying "to taxable sales of tangible personal property to California consumers on and after April 1, 2019" ([CDTFA](https://www.cdtfa.ca.gov/industry/wayfair.htm)).
 
-Three states, each verified against that state's own revenue pages on 30 October 2026, show how little they have in common:
+Three states, each verified against that state's own revenue pages on 22 December 2026, show how little they have in common:
 
 | State | Threshold | What is measured | Measurement period |
 |---|---|---|---|
@@ -62,7 +62,7 @@ Note what differs beyond the headline number. Texas measures a rolling twelve ca
 
 Registration timing also differs. Texas states that a seller crossing the threshold must begin collecting use tax "beginning no later than the first day of the fourth month after the month" in which it crossed. Thresholds and rules change, so confirm each state's current page before acting on any figure, including the figures above.
 
-Rates are separate from thresholds and are also set per state. South Dakota states that "The state sales and use tax rate is 4.2%", and local rates can apply on top in many states.
+Rates are separate from thresholds and are also set per state. South Dakota states that "The state sales and use tax rate is 4.2%", but that is a temporary cut: [state law](https://sdlegislature.gov/Statutes/10-45-2) returns the sales tax rate to 4.5% from 1 July 2027. Local rates can apply on top in many states.
 
 ## Who collects the tax when the sale goes through a marketplace?
 
@@ -76,12 +76,12 @@ Two qualifications matter for a foreign owner. A seller's own website is not a m
 
 No. Sales tax and Form 5472 are unrelated obligations that happen to land on the same LLC.
 
-Form 5472 is a federal information return, filed with a pro forma Form 1120, reporting transactions between a foreign-owned US disregarded entity and its foreign related parties — owner funding, withdrawals, loans and owner-paid costs. The [IRS Form 5472 instructions](https://www.irs.gov/instructions/i5472) set the penalty for failing to file when required at $25,000 per form per year. Sales tax registration is a state matter that never appears on that federal return, and an LLC with no sales tax obligation anywhere can still have a Form 5472 filing requirement. For the federal side in full, see [what Form 5472 is and who must file](/blog/what-is-form-5472).
+Form 5472 is a federal information return, filed with a pro forma Form 1120, reporting transactions between a foreign-owned US disregarded entity and its related parties, such as owner funding, withdrawals, loans and owner-paid costs. The [IRS Form 5472 instructions](https://www.irs.gov/instructions/i5472) set the penalty for failing to file when required at $25,000 per form per year. Sales tax registration is a state matter that never appears on that federal return, and an LLC with no sales tax obligation anywhere can still have a Form 5472 filing requirement. For the federal side in full, see [what Form 5472 is and who must file](/blog/what-is-form-5472).
 
 ## What should a foreign owner actually check?
 
 1. Separate direct sales, made through the LLC's own website, from marketplace sales where a platform collects.
-2. For direct sales, total the sales into each state and compare them against that state's own current threshold and measurement period.
+2. Total the sales each state tells you to count, and compare them with that state's own threshold and measurement period. [Texas](https://comptroller.texas.gov/taxes/sales/remote-sellers-marketplace-faq.php) and [California](https://cdtfa.ca.gov/industry/MPFAct.htm) both count marketplace sales, even when the platform collects the tax.
 3. Check whether inventory is physically stored in any state, which is a separate test from the sales threshold.
 4. Confirm, platform by platform, which sales a marketplace is already collecting on.
 5. Keep marketplace sales records; Texas, for example, requires them for at least four years.
@@ -90,7 +90,7 @@ Form 5472 is a federal information return, filed with a pro forma Form 1120, rep
 
 ## What Form5472 Prep does and does not do
 
-Form5472 Prep prepares the federal package: Form 5472, the pro forma Form 1120 and the Part V statement, reviewed by a tax accountant who holds an IRS PTIN and faxed to the IRS Ogden PIN Unit with a timestamped receipt.
+Form5472 Prep prepares the federal package: Form 5472, the pro forma Form 1120 and any required Part V statement, reviewed by a tax accountant who holds an IRS PTIN and faxed to the IRS Ogden PIN Unit with a timestamped receipt.
 
 Standard is **{{price.standard}}** and ready in **5-7 business days**. Express is **{{price.express}}** and ready for you to check and sign in under 3 days, 7 days a week. Each additional past tax year is **+{{price.additionalYear}}**. EIN service is **{{price.ein}}** at [/ein](/ein) and ITIN service is **{{price.itin}}** at [/itin](/itin).
 
@@ -120,7 +120,7 @@ Not entirely. Texas states that a seller selling only through a marketplace prov
 
 ### Is sales tax included in the advertised price?
 
-Sales tax is calculated on the taxable sale and collected from the customer, and the amount depends on the state and local rates that apply to that sale. South Dakota states a state rate of 4.2%, with local rates possible on top in many states.
+Sales tax is calculated on the taxable sale and collected from the customer, and the amount depends on the state and local rates that apply to that sale. South Dakota's state rate is 4.2% until 30 June 2027 and 4.5% from 1 July 2027 under current law, with local rates possible on top in many states.
 
 ### Does owing sales tax mean the LLC owes US federal income tax?
 

@@ -4,7 +4,7 @@ seoTitle: "Decoding IRS Form 5472 Penalty Notices"
 description: "Decode the number on your IRS envelope — CP215, CP259, CP518B, CP161, CP162, CP504, LT11 and Notice 972CG — and what each one asks a filer for."
 date: 2026-10-05
 publishAt: "2026-10-05T09:00:00+01:00"
-updated: 2026-10-05
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "irs-notice", "penalty", "foreign-owned-llc", "cp215"]
 draft: false
@@ -42,9 +42,9 @@ Two safety lines matter more than any row in that table.
 
 ## What does a CP215 notice actually say on its face?
 
-CP215 says a civil penalty has been charged, and nothing more specific. The IRS page — reviewed 29 January 2026 — gives one sentence: "We sent you this notice because we charged you a civil penalty." It does not name Form 5472, cite a code section, or publish a response window in days.
+CP215 says a civil penalty has been charged, and nothing more specific. The IRS page — reviewed 30 November 2026 — gives one sentence: "We sent you this notice because we charged you a civil penalty." It does not name Form 5472, cite a code section, or publish a response window in days.
 
-That silence is why the notice disorients people. The entity name, tax year and amount on your copy identify the penalty, not the number. Read the year first and check it against the years your LLC existed and had owner transactions. The response itself has its own guide: see [our walkthrough of a Form 5472 penalty notice](/blog/form-5472-penalty-notice-what-to-do).
+That silence is why the notice disorients people. The entity name, tax year and amount on your copy identify the penalty, not the number. Read the year first and check it against the years your LLC existed and had transactions with its owner or another related party. The response itself has its own guide: see [our walkthrough of a Form 5472 penalty notice](/blog/form-5472-penalty-notice-what-to-do).
 
 ## Why would a foreign-owned LLC get a CP259 or a CP518B?
 
@@ -78,7 +78,7 @@ Neither page publishes a day count, and both say to act immediately. An unpaid [
 6. **Diarise the printed deadline and work backwards.** If the date is close and your package is not ready, a written request for more time beats silence.
 7. **Keep the envelope and the postmark.** Dates of receipt occasionally matter later.
 
-If step 4 shows a tax year with no package at all that is not covered by an IRS penalty notice, that gap is fixable this week. We prepare the pro forma Form 1120, Form 5472 and the Part V statement for each outstanding year, have it reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), and fax it to the IRS Ogden PIN Unit at 855-887-7737, returning the timestamped confirmation. Standard is {{price.standard}} in 5-7 business days, Express {{price.express}} ready for you to check and sign in under 3 days, 7 days a week, each extra past year {{price.additionalYear}}; [see pricing](/pricing).
+If step 4 shows a tax year with no package at all that is not covered by an IRS penalty notice, we can start preparing that package now and fax it after you check and sign it. We prepare the pro forma Form 1120, Form 5472 and, where needed, the Part V statement for each outstanding year, have it reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), and fax it to the IRS Ogden PIN Unit at 855-887-7737, returning the timestamped confirmation. Standard is {{price.standard}} in 5-7 business days, Express {{price.express}} ready for you to check and sign in under 3 days, 7 days a week, each extra past year {{price.additionalYear}}; [see pricing](/pricing).
 
 We are not a CPA firm and we do not give tax advice. A provider fax receipt is transmission evidence, not IRS acceptance — but it is a dated fact you can put in front of the IRS. To move a missing tax year not covered by an IRS penalty notice, [start your filing here](/start). If the notice concerns a deadline you can still meet, [the Form 5472 deadline guide](/blog/form-5472-deadline-2026) sets out the dates.
 
@@ -90,7 +90,7 @@ On the right corner of the letter, according to the IRS notices hub. Look for a 
 
 ### Does every Form 5472 penalty arrive as a CP215?
 
-The IRS publishes no mapping between Form 5472 and any notice number, and the CP215 page says only that a civil penalty was charged. Identify the penalty from the entity name, tax year and amount on your own copy, not the number alone.
+Usually, for an LLC. [IRM 20.1.9.5.2](https://www.irs.gov/irm/part20/irm_20-001-009) says a CP215 is generated once a section 6038A penalty is assessed on a business account. But CP215 covers other civil penalties too, and its public page says only that a civil penalty was charged. Identify the penalty from the entity name, tax year and amount on your own copy, not the number alone.
 
 ### My notice gives no deadline in days. What is my deadline?
 
@@ -114,6 +114,6 @@ We can tell you whether a tax year has a Form 5472 package on file with us. We o
 
 ---
 
-Decoding the number is the first five minutes; reading the printed dates on your own copy is the next five. If a tax year not covered by an IRS penalty notice has no Form 5472 package behind it, [start that filing here](/start) — a dated fax receipt is the one new fact you can add this week. For the notice itself, take it to an enrolled agent, CPA or attorney.
+Decoding the number is the first five minutes; reading the printed dates on your own copy is the next five. If a tax year not covered by an IRS penalty notice has no Form 5472 package behind it, [start that filing here](/start) — once it is signed and sent, the fax receipt is a new dated fact for your file. For the notice itself, take it to an enrolled agent, CPA or attorney.
 
 *Educational content only; not tax or legal advice.*

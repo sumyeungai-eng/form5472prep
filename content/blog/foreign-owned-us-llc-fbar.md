@@ -2,7 +2,7 @@
 title: "Does a Foreign-Owned U.S. LLC Need an FBAR?"
 description: "A U.S. LLC can need an FBAR even when its foreign owner does not. Check account ownership, location and balances separately from Form 5472."
 date: 2026-09-11
-updated: 2026-09-11
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["fbar", "foreign-owned-llc", "foreign-bank-account", "form-5472"]
 draft: false
@@ -78,7 +78,7 @@ Neither Form 5472 nor an FBAR substitutes for Form 8938. Its covered persons, as
 
 ## When should you act?
 
-The ordinary FBAR deadline is April 15 following the reporting calendar year, with an automatic extension to October 15 that does not require a request. Specific relief can change a deadline. For calendar-year 2025, the ordinary extended date is October 15, 2026. Verify any applicable relief through the [IRS FBAR page](https://www.irs.gov/businesses/small-businesses-self-employed/report-of-foreign-bank-and-financial-accounts-fbar).
+The ordinary FBAR deadline is April 15 following the reporting calendar year, with an automatic extension to October 15 that does not require a request. Specific relief can change a deadline. For calendar-year 2026 accounts, the report is due April 15, 2027, with the automatic extension to October 15, 2027. The ordinary dates for calendar-year 2025 have passed. Verify any applicable relief through the [IRS FBAR page](https://www.irs.gov/businesses/small-businesses-self-employed/report-of-foreign-bank-and-financial-accounts-fbar).
 
 If prior reports may be missing, consult a qualified professional about the facts and appropriate correction route. Do not assume a Form 5472 reasonable-cause package resolves an FBAR failure, and do not ignore a notice while researching general guidance.
 

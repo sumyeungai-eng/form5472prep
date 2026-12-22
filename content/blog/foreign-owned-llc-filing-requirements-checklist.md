@@ -2,7 +2,7 @@
 title: "Foreign-Owned US LLC Filing Checklist"
 description: "A practical federal and state compliance checklist for a foreign-owned U.S. single-member LLC, including Form 5472, BOI, FBAR, and state-status checks."
 date: 2026-08-15
-updated: 2026-12-13
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "foreign-owned-llc", "compliance", "boi", "filing-guide"]
 draft: false
@@ -16,10 +16,10 @@ This is a compliance map, not a substitute for advice on income tax, withholding
 
 | Item | When to check it | Practical next step |
 |---|---|---|
-| **Form 5472 + pro forma Form 1120** | A foreign-owned U.S. disregarded entity had a reportable related-party transaction | Prepare the package by the due date; a calendar-year entity's regular due date is generally April 15 |
+| **Form 5472 + pro forma Form 1120** | A foreign-owned U.S. disregarded entity had a reportable related-party transaction | Prepare the package by the due date; a calendar-year entity's regular due date is generally April 15 (15 April 2027 for tax year 2026) |
 | **Form 7004 extension** | More time is needed for a Form 5472 package | File by the regular due date using the IRS's special DE instructions |
 | **Formation-state status, report, or tax** | Every year and when the entity changes details | Check the state of formation's current entity record, due date, fees, and required filing; states do not use one universal annual-report rule |
-| **BOI report** | Entity was formed outside the United States and registered to do business in the United States | Check FinCEN's current definition and deadline; U.S.-created entities are currently exempt |
+| **BOI report** | Entity was formed outside the United States and registered to do business in the United States | Check FinCEN's current definition and deadline; U.S.-created entities are exempt under FinCEN's August 2026 final rule |
 | **FBAR (FinCEN Form 114)** | The LLC has a financial interest in or authority over accounts outside the United States | Test the LLC separately as a U.S. person; location and aggregate value matter |
 | **Income-tax, withholding, or information returns** | The owner/LLC has U.S. tax, payment, employee, or business-presence facts | Obtain advice specific to the facts before treating a return as unnecessary |
 
@@ -45,7 +45,7 @@ For the account-location matrix and records worksheet, see our [foreign-owned U.
 
 ## Does the LLC still file BOI?
 
-For an entity created in the United States, **no under the current FinCEN rule.** FinCEN's current [BOI page](https://www.fincen.gov/boi) says U.S.-created entities and their beneficial owners are exempt. Certain entities formed under foreign law that register to do business in the United States can still be reporting companies, so check FinCEN directly if the LLC was formed abroad.
+For an entity created in the United States, **no under the current FinCEN rule.** FinCEN's current [BOI page](https://www.fincen.gov/boi) says U.S.-created entities and their beneficial owners are exempt, and a final rule effective 14 August 2026 made that exemption permanent. Certain entities formed under foreign law that register to do business in the United States can still be reporting companies, so check FinCEN directly if the LLC was formed abroad.
 
 ## What state filing does the LLC need?
 

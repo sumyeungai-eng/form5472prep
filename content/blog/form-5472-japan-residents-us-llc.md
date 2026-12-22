@@ -2,7 +2,7 @@
 title: "Form 5472 for Japan Residents With a US LLC"
 description: "Japan-resident US LLC owners may need Form 5472 after owner transactions. See the My Number, treaty, yen conversion, and filing rules."
 date: 2026-08-25
-updated: 2026-08-25
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "japan", "foreign-owned-llc", "my-number"]
 draft: false
@@ -68,12 +68,12 @@ A contribution and later distribution remain separate gross transactions. The [F
 
 1. **Verify the entity path.** Confirm one foreign owner and no election that changes disregarded status.
 2. **Identify each related party.** Distinguish the individual owner from any Japanese company that also dealt with the LLC.
-3. **Reconcile and convert the ledger.** Preserve JPY records and calculate supported USD gross amounts.
+3. **Reconcile and convert the ledger.** Preserve JPY records, calculate supported USD gross amounts, and attach a schedule of the exchange rates used for Part IV transactions.
 4. **Prepare the filing package.** Complete the pro forma Form 1120, Form 5472, and Part V or other statements.
-5. **Sign and deliver it to Ogden.** The package must be faxed or mailed; it cannot be e-filed for a foreign-owned US disregarded entity.
+5. **Sign and deliver it to Ogden.** A foreign-owned US disregarded entity cannot e-file the package. Fax it at 300 DPI or higher to 855-887-7737, or mail it to Internal Revenue Service, 1973 Rulon White Blvd, M/S 6112, Attn: PIN Unit, Ogden, UT 84201.
 6. **Retain proof and source records.** Keep the exact signed package, transmission record, My Number support, and conversion schedule.
 
-For a calendar-year LLC, the filing is generally due April 15 following the tax year, or October 15 after a timely Form 7004 extension.
+For a calendar-year LLC, the filing is generally due April 15 following the tax year, or October 15 after a timely Form 7004 extension. For tax year 2026 that means April 15, 2027 or October 15, 2027.
 
 ## Frequently asked questions
 

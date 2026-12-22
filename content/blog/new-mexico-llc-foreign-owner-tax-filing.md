@@ -2,17 +2,17 @@
 title: "New Mexico LLC Non-Resident Annual Requirements"
 description: "A New Mexico LLC has no annual report, but a foreign owner may still need Form 5472. See the state, federal, and nexus checklist."
 date: 2026-08-19
-updated: 2026-09-05
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "new-mexico-llc", "foreign-owned-llc", "annual-requirements", "non-resident"]
 draft: false
 ---
 
-**A New Mexico LLC has no state annual report, but that does not remove its federal filing duties. A foreign-owned single-member LLC generally files Form 5472 with a pro forma Form 1120 after any owner transaction. It must also keep a New Mexico registered agent and assess state tax nexus.**
+**A New Mexico LLC has no state annual report, but that does not remove its federal filing duties. A foreign-owned single-member LLC generally files Form 5472 with a pro forma Form 1120 after a reportable transaction with its owner or another related party. It must also keep a New Mexico registered agent and assess state tax nexus.**
 
 New Mexico is often marketed to non-residents as a private, low-maintenance formation state. The pitch has a sound core: the state does not require an LLC annual report, and the public formation record need not work like a detailed annual ownership return. But “no annual report” is easily misheard as “no annual requirements.”
 
-The federal rule is separate. The [IRS Instructions for Form 5472](https://www.irs.gov/instructions/i5472) state that failure to file can trigger a **$25,000 penalty per form per year**. If your New Mexico LLC received money from you, paid money to you, or dealt with another foreign related party, [start a reviewed filing](/start) before treating the company as maintenance-free.
+The federal rule is separate. The [IRS Instructions for Form 5472](https://www.irs.gov/instructions/i5472) state that failure to file can trigger a **$25,000 penalty per form per year**. If your New Mexico LLC received money from you, paid money to you, or dealt with another related party, [start a reviewed filing](/start) before treating the company as maintenance-free.
 
 ## What must a non-resident New Mexico LLC owner do annually?
 
@@ -52,7 +52,7 @@ New Mexico has the lightest recurring entity filing in this three-state comparis
 |---|---|---|
 | New Mexico | No LLC annual report; annual-report cost **$0** | None |
 | Wyoming | Annual report and license tax; **$60 minimum** | None |
-| Delaware | No LLC annual report; **$400 annual LLC tax (from tax year 2026; $300 for 2025)** | None |
+| Delaware | No LLC annual report; **$400 annual LLC tax** | None |
 
 The Wyoming figure was checked against the Wyoming Secretary of State's current fee guidance. Delaware's Division of Corporations now confirms a **$400** annual LLC tax on its [LLC tax instructions](https://corp.delaware.gov/alt-entitytaxinstructions/). State amounts change; check the state page again when payment is due.
 
@@ -60,7 +60,7 @@ New Mexico can be attractive when the owner values a small recurring state workl
 
 ## When does a foreign-owned New Mexico LLC file Form 5472?
 
-A New Mexico single-member LLC wholly owned by a non-US person generally files Form 5472 when it has a reportable transaction with its foreign owner or another foreign related party. The filing is attached to a limited pro forma Form 1120 even though the LLC is disregarded for most federal income-tax purposes.
+A New Mexico single-member LLC wholly owned by a non-US person generally files Form 5472 when it has a reportable transaction with its foreign owner or another related party. The filing is attached to a limited pro forma Form 1120 even though the LLC is disregarded for most federal income-tax purposes.
 
 Common triggers include:
 
@@ -69,26 +69,26 @@ Common triggers include:
 - a loan between the owner and LLC;
 - an LLC bill paid from the owner's personal account;
 - a reimbursement between the LLC and owner; or
-- goods, services, rent, royalties, or other dealings with a foreign related company.
+- goods, services, rent, royalties, or other dealings with a related person or company.
 
-Customer revenue and payments to unrelated vendors are not included merely because they pass through the LLC bank account. The counterparty and relationship control the Form 5472 analysis. The formation year is easy to miss because opening deposits and formation expenses can create reportable transactions before the business makes a sale.
+Revenue from unrelated customers and payments to unrelated vendors are not included merely because they pass through the LLC bank account. The counterparty and relationship control the Form 5472 analysis. The formation year is easy to miss because opening deposits and formation expenses can create reportable transactions before the business makes a sale.
 
-The **2025 tax-year** filing for a calendar-year LLC was due **15 April 2026**. A timely Form 7004 extends the filing deadline to **15 October 2026**. An extension moves the due date; it does not convert owner transfers into non-reportable activity.
+The **2026 tax-year** filing for a calendar-year LLC is generally due **15 April 2027**. A timely Form 7004 extends the filing deadline to **15 October 2027**. The 2025 tax-year dates, 15 April 2026 and 15 October 2026, have passed. An extension moves the due date; it does not convert owner transfers into non-reportable activity.
 
 ## What identifiers and filing details does the IRS require?
 
-The LLC needs an EIN, and the foreign owner needs complete Part II identification. On line 4b(3), enter the owner's foreign tax identifying number. If none exists, enter “None” or “N/A”; do not leave the field blank. If line 4b(1) has no US identifying number, line 4b(2) requires a reference ID. Keep that reference ID unchanged in later years.
+The LLC needs an EIN, and the foreign owner needs complete Part II identification. On line 4b(3), enter the owner's foreign tax identifying number. Enter “None” or “N/A” only if the owner has no such number from any country. If line 4b(1) has no US identifying number, line 4b(2) requires a reference ID as well as the entry on line 4b(3). Keep that reference ID unchanged in later years. Parts III and VII are completed too, even though the owner already appears in Part II.
 
 The filing process is:
 
 1. Reconcile every LLC account and identify owner or related-party movements.
-2. Complete the pro forma Form 1120 and write **“Foreign-owned U.S. DE”** across the top.
-3. Complete one Form 5472 for each reportable foreign related party, including Part V support for transactions not captured in Part IV.
-4. Convert reportable amounts to US dollars using a consistent, documented method.
+2. Complete the pro forma Form 1120 and write **“Foreign-owned U.S. DE”** across the top. Sign and date it.
+3. Complete one Form 5472 for each related party with reportable transactions, and attach a Part V statement for a foreign related party whose transactions are not already in Part IV. Dealings with a US related party do not have to be itemised in Parts IV, V or VI.
+4. Convert reportable amounts to US dollars using a consistent, documented method, and attach a schedule of the exchange rates used for Part IV amounts.
 5. Fax the signed package at **300 DPI or higher** to **855-887-7737**, or mail it to Internal Revenue Service, 1973 Rulon White Blvd, M/S 6112, Attn: PIN Unit, Ogden, UT 84201.
 6. Keep the complete package, source records, and timestamped fax confirmation.
 
-A foreign-owned US disregarded entity cannot e-file this package. A substantially incomplete Form 5472 counts as a failure to file. After the IRS sends a notice, a continuing failure beyond the stated 90-day period can add **$25,000 for each 30-day period or fraction** under IRC §6038A(d)(2).
+A foreign-owned US disregarded entity cannot e-file this package. A substantially incomplete Form 5472 counts as a failure to file. After the IRS sends a notice, a continuing failure beyond the stated 90-day period can add **$25,000 for each 30-day period or part of one**, with respect to each related party, under IRC §6038A(d)(2).
 
 ## What do four New Mexico LLC scenarios look like?
 
@@ -96,7 +96,7 @@ Four scenarios, worked through, show why “no annual report” is not a complet
 
 ### Scenario 1: A consultant operating entirely from abroad
 
-Leila forms a New Mexico LLC, contributes **$2,500**, serves clients outside New Mexico, and withdraws **$18,000** during the year. No New Mexico annual report is due. The contribution and draw are owner transactions for Form 5472; client receipts are not related-party transactions. New Mexico gross receipts nexus still deserves a facts check, especially if customers or services connect to the state.
+Leila forms a New Mexico LLC, contributes **$2,500**, serves clients outside New Mexico, and withdraws **$18,000** during the year. No New Mexico annual report is due. The contribution and draw are owner transactions for Form 5472; receipts from unrelated clients are not. New Mexico gross receipts nexus still deserves a facts check, especially if customers or services connect to the state.
 
 ### Scenario 2: A dormant LLC with one opening deposit
 
@@ -110,7 +110,7 @@ Aya runs the store abroad but stores inventory in New Mexico. Property in the st
 
 A foreign holding company owns the New Mexico LLC and also provides management services. The holding company is both owner and related-party service provider. The LLC may need to report contributions, payments, and service transactions, with a separate Form 5472 for each distinct reportable related party.
 
-## How does an original New Mexico compliance map work?
+## How does a New Mexico compliance map work?
 
 Use a two-axis map: **who received or sent the money**, and **where the activity occurred**. It prevents state and federal questions from being mixed together.
 
@@ -122,9 +122,9 @@ This map is useful because one bank statement can support two reviews without fo
 
 ## How can Form5472 Prep handle the federal filing?
 
-Form5472 Prep prepares Form 5472, the pro forma Form 1120, and the Part V supporting statement. The package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), and we fax it to the IRS Ogden PIN Unit with a timestamped confirmation receipt.
+Form5472 Prep prepares Form 5472, the pro forma Form 1120, and any required Part V supporting statement. The package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), and we fax it to the IRS Ogden PIN Unit with a timestamped transmission receipt.
 
-Standard is **{{price.standard}}** and ready in **5-7 business days**. Express is **{{price.express}}** and ready for you to check and sign in **under 3 days**. Each additional past tax year is **+{{price.additionalYear}}**, and IRS fax delivery is included. If the LLC still needs its federal number, EIN service is **{{price.ein}}** at [/ein](/ein).
+Standard is **{{price.standard}}** and ready in **5-7 business days**. Express is **{{price.express}}** and ready for you to check and sign in **under 3 days**, 7 days a week. Each additional past tax year is **+{{price.additionalYear}}**, and IRS fax delivery is included. If the LLC still needs its federal number, EIN service is **{{price.ein}}** at [/ein](/ein).
 
 For current federal filing tiers, [see current pricing](/pricing).
 
@@ -138,7 +138,7 @@ No. New Mexico does not require an LLC annual report. The LLC must still maintai
 
 ### Does a foreign-owned New Mexico LLC need Form 5472?
 
-Usually, if a wholly foreign-owned disregarded LLC had a transaction with its owner or another foreign related party. Initial funding, owner draws, loans, reimbursements, and owner-paid costs are common triggers.
+Usually, if a wholly foreign-owned disregarded LLC had a transaction with its owner or another related party. Initial funding, owner draws, loans, reimbursements, and owner-paid costs are common triggers.
 
 ### Is there a New Mexico LLC franchise tax?
 

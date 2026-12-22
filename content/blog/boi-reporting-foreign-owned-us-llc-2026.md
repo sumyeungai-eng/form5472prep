@@ -1,8 +1,8 @@
 ---
-title: "BOI Reporting for a Foreign-Owned US LLC in 2026"
+title: "BOI Reporting for a Foreign-Owned US LLC in 2027"
 description: "FinCEN's August 2026 final rule exempts US-formed LLCs from BOI reporting, even if wholly foreign-owned. What still applies, and how to spot scam letters."
 date: 2026-09-17
-updated: 2026-09-17
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["foreign-owned-llc", "boi", "form-5472"]
 draft: false
@@ -37,14 +37,16 @@ The practical result for a foreign-owned US LLC has been stable since March 2025
 | US LLC, wholly foreign-owned | No | N/A — exempt regardless of owner nationality |
 | US LLC, wholly US-owned | No | N/A — exempt |
 | US corporation (domestic) | No | N/A — exempt |
-| Foreign (e.g., UK) company registered to do business in a US state | Yes, if it meets the definition | Foreign individual beneficial owners only |
+| Foreign (e.g., UK) company registered to do business in a US state | Yes, if it meets the definition | Foreign individual beneficial owners and, if registered on or after January 1, 2024, non-US company applicants |
 | Foreign company's US beneficial owners who are themselves US persons | N/A for that person | FinCEN's rule says US persons do not need to provide BOI to reporting companies, even a foreign one |
 
 A foreign-formed entity that becomes a BOI reporting company still does not report a beneficial owner who is a US person — that exemption runs with the person's status, not the entity's.
 
 ## What happens to BOI data already filed?
 
-FinCEN's announcement states it "will delete previously reported information by U.S. persons — now exempt from the reporting requirements." If your LLC filed a BOI report in 2024 under the original rule, you do not need to take any action to have it removed; FinCEN has said it will handle deletion. There is no owner-side "withdrawal" form to file, and nothing in FinCEN's guidance asks a formerly-reporting US company to submit anything further.
+FinCEN's announcement says it will delete information previously reported by U.S. persons. That promise may not cover you as a foreign owner. The [final rule](https://www.federalregister.gov/documents/2026/08/14/2026-16576/beneficial-ownership-information-reporting-requirement-revision) describes a one-time process for US companies and US persons, and it identifies individuals by the document they reported, such as a U.S. passport or U.S. driver's license. It does not say that details of a non-US owner who reported a foreign passport will be deleted.
+
+You do not need to act either way. FinCEN says it does not expect to ask US companies or US persons to request removal, and it will not confirm individual deletions. It will post a notice on its website when the process is complete. The deletion is a one-time exercise: the rule says FinCEN does not expect to delete US company or US person information from filings made after 10 February 2027. We found no "withdrawal" form for a formerly reporting US company.
 
 ## How do you spot a fake BOI compliance letter?
 
@@ -65,18 +67,18 @@ If a letter fails more than one of these, treat it as fraudulent and do not pay 
 BOI exemption does not touch two separate obligations:
 
 - **Formation-state requirements.** Annual reports, franchise or license taxes, and registered-agent maintenance are set by the state, not FinCEN. See our [Wyoming](/blog/wyoming-llc-foreign-owner-tax-filing) and [Delaware](/blog/delaware-llc-foreign-owner-tax-filing) LLC filing guides.
-- **Federal Form 5472.** A foreign-owned US disregarded entity with a reportable related-party transaction still owes Form 5472 attached to a pro forma Form 1120, faxed to the IRS — an entirely separate statute (IRC §6038A) from the Corporate Transparency Act. See the [foreign-owned LLC filing checklist](/blog/foreign-owned-llc-filing-requirements-checklist) and [do you need to file Form 5472](/do-i-need-to-file-form-5472).
+- **Federal Form 5472.** A foreign-owned US disregarded entity with a reportable related-party transaction still owes Form 5472 attached to a pro forma Form 1120, faxed or mailed to the IRS — an entirely separate statute (IRC §6038A) from the Corporate Transparency Act. See the [foreign-owned LLC filing checklist](/blog/foreign-owned-llc-filing-requirements-checklist) and [do you need to file Form 5472](/do-i-need-to-file-form-5472).
 
 ## Four scenarios
 
 1. **Wyoming LLC owned by a UK resident.** The LLC is US-formed, so it is exempt from BOI reporting regardless of the owner living in London. Its Form 5472 and Wyoming annual-report obligations are unchanged.
 2. **Delaware LLC owned by a foreign parent company.** Still a US-formed entity — still exempt from BOI, even though its sole member is itself a foreign corporation. The Delaware LLC's own Form 5472 filing, reporting transactions with that foreign parent, is unaffected.
 3. **A UK Ltd registered to do business in Texas.** The UK Ltd is formed under foreign law and has registered with a US state, so it meets FinCEN's current reporting-company definition and files a BOI report for its foreign individual beneficial owners — not for the Texas registration alone, but because of what it is.
-4. **An owner who filed BOI in 2024 and wants it removed.** No owner action is required; FinCEN has stated it will delete previously reported information from US persons who are now exempt.
+4. **A non-US owner whose LLC filed BOI in 2024 and who wants the data removed.** The LLC has nothing more to file. FinCEN's one-time deletion is described for US companies and US persons, so do not assume it removes an owner's record that was filed with a foreign passport.
 
 ## Where Form5472 Prep fits
 
-[Form5472 Prep](/) prepares and faxes the annual federal Form 5472 and pro forma Form 1120 for foreign-owned US disregarded entities — {{price.standard}} standard (5–7 business days), {{price.express}} express (ready to sign in under 3 days), plus {{price.additionalYear}} per additional past year. We also offer EIN service at {{price.ein}} ([/ein](/ein)) and ITIN service at {{price.itin}} ([/itin](/itin)). We do not offer registered-agent, LLC formation, or BOI-filing services, and we are not a law or CPA firm — nothing here is legal or tax advice.
+[Form5472 Prep](/) prepares and faxes the annual federal Form 5472 and pro forma Form 1120 for foreign-owned US disregarded entities — {{price.standard}} standard (5–7 business days), {{price.express}} express (ready for you to check and sign in under 3 days, 7 days a week), plus {{price.additionalYear}} per additional past year. We also offer EIN service at {{price.ein}} ([/ein](/ein)) and ITIN service at {{price.itin}} ([/itin](/itin)). We do not offer registered-agent, LLC formation, or BOI-filing services, and we are not a law or CPA firm — nothing here is legal or tax advice.
 
 ## Frequently asked questions
 
@@ -86,7 +88,7 @@ Not under the current rule. FinCEN's final rule, effective 14 August 2026, exemp
 
 ### Do I need to withdraw a BOI report I filed in 2024?
 
-No. FinCEN has stated it will delete previously reported information from US persons who are now exempt. No owner-side withdrawal or removal request is described in FinCEN's guidance.
+No. The LLC has nothing more to file, and the final rule describes no withdrawal request. FinCEN says it will delete information about US companies and US persons in one sweep; it does not promise to delete a non-US owner's details.
 
 ### Is this BOI exemption permanent or could it change again?
 

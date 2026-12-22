@@ -3,13 +3,11 @@ title: "Final Form 5472 After Closing a U.S. LLC"
 description: "Closing a foreign-owned U.S. LLC does not erase its final Form 5472 filing. Report dissolution transactions and mark the pro forma 1120 final."
 date: 2026-09-28
 publishAt: "2026-09-28T09:00:00-04:00"
-updated: 2026-10-15
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "llc-dissolution", "final-return", "foreign-owned-llc"]
 draft: false
 ---
-
-**Last updated: October 2026**
 
 A foreign-owned U.S. single-member LLC generally files a final Form 5472 with a [pro forma Form 1120](/pro-forma-1120) for the year it closes when reportable transactions occurred. Dissolution expenses, owner-paid bills, debt settlements, and final distributions can be reportable. Mark the pro forma Form 1120 as final, send the package by the applicable deadline, and retain proof of delivery. For the filing steps, see [how to file Form 5472](/file-form-5472).
 
@@ -47,7 +45,7 @@ Record the gross events separately. A bank account that ends at zero can still c
 
 The pro forma Form 1120 includes a “Final return” checkbox in item E. Marking that box tells the IRS the filing covers the entity’s final return period. The Form 5472 remains attached as the information return.
 
-The IRS says a foreign-owned U.S. disregarded entity cannot e-file Form 5472. The package must be faxed or mailed to the dedicated Ogden PIN Unit under the [current filing instructions](https://www.irs.gov/instructions/i5472). See [where to file Form 5472](/form-5472-fax-number) for the fax number and address.
+The IRS says a foreign-owned U.S. disregarded entity cannot e-file Form 5472. The package must be faxed, at 300 DPI or higher, or mailed to the dedicated Ogden PIN Unit under the [current filing instructions](https://www.irs.gov/instructions/i5472). See [where to file Form 5472](/form-5472-fax-number) for the fax number and address.
 
 ## What else should happen when an LLC closes?
 
@@ -60,11 +58,11 @@ Use the Form5472 Prep closeout order:
 3. Reconcile all owner and related-party balances.
 4. Record final cash and property distributions.
 5. Prepare the final Form 5472 package.
-6. Retain the signed return and delivery receipt before closing access to records.
+6. Retain the signed return and the fax receipt or proof of mailing before closing access to records.
 
 ## When is the final Form 5472 due?
 
-The due date depends on the LLC’s final tax period and classification. A calendar-year foreign-owned disregarded entity that remains on a calendar year generally follows the Form 1120 due date in the following year, with a timely extension available.
+The due date depends on the LLC’s final tax period and classification. A calendar-year foreign-owned disregarded entity that remains on a calendar year generally follows the Form 1120 due date in the following year: April 15, 2027 for tax year 2026, or October 15, 2027 with a timely Form 7004.
 
 For a final short year, the [Form 5472 deadline calculator](/form-5472-deadline-calculator) helps separate the federal due date from the state dissolution date.
 
@@ -72,7 +70,7 @@ Do not assume state dissolution makes the federal return immediately due or elim
 
 ## How does Form5472 Prep handle a final year?
 
-Form5472 Prep prepares the pro forma Form 1120, Form 5472, Part V supporting statement, and filing package based on the closure transactions you provide. Every package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN) and faxed to the IRS with a timestamped delivery receipt. Our service page on the [final Form 5472 for a dissolved LLC](/services/final-form-5472-for-dissolved-llc) lists what the final-year filing covers and what to have ready.
+Form5472 Prep prepares the pro forma Form 1120, Form 5472, and any required Part V supporting statement based on the closure transactions you provide. Every package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN) and faxed to the IRS with a timestamped fax receipt. Our service page on the [final Form 5472 for a dissolved LLC](/services/final-form-5472-for-dissolved-llc) lists what the final-year filing covers and what to have ready.
 
 [Start the final-year filing](/start) while the bank statements and owner records are still accessible.
 

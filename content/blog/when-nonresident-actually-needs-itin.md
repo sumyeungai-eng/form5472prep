@@ -2,7 +2,7 @@
 title: "When Does a Nonresident Actually Need an ITIN?"
 description: "Many nonresidents do not need an ITIN. Use this decision guide to separate real US tax needs from LLC, EIN, banking and Form 5472 myths."
 date: 2026-09-05
-updated: 2026-09-05
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["itin", "non-resident", "form-w-7", "form-1040-nr", "foreign-owned-llc"]
 draft: false
@@ -34,9 +34,9 @@ Form W-7 is not a general identity application. Wanting a US number for convenie
 
 A nonresident does not need an ITIN merely to own a US LLC, obtain the LLC's EIN, open an ordinary business bank account, or file the LLC's Form 5472 package. Each task uses a business identifier or foreign-owner information instead.
 
-**Form 5472.** The LLC uses its EIN. The [IRS Form 5472 instructions](https://www.irs.gov/instructions/i5472) say a foreign-owned US disregarded entity enters the owner's FTIN, if any, and “None” or “N/A” when none exists. A reference ID is required when no US identifying number is entered. Read [why Form 5472 does not itself require an ITIN](/blog/itin-required-form-5472) before applying for the wrong number.
+**Form 5472.** The LLC uses its EIN. The [IRS Form 5472 instructions](https://www.irs.gov/instructions/i5472) say a foreign-owned US disregarded entity enters the owner's FTIN, if any, and “None” or “N/A” only when the owner has no FTIN from any country. Separately, a reference ID is required when no US identifying number is entered. Read [why Form 5472 does not itself require an ITIN](/blog/itin-required-form-5472) before applying for the wrong number.
 
-**An EIN.** The responsible party can enter “foreign” or “N/A” on Form SS-4 line 7b when that person has no SSN or ITIN and is ineligible for either. The LLC—not its owner—receives the EIN. The [foreign-owner EIN guide](/blog/ein-for-foreign-owned-llc-without-ssn) explains the separate application.
+**An EIN.** The responsible party can enter “foreign” or “N/A” on Form SS-4 line 7d (line 7b on forms dated before December 2026) when that person has no SSN or ITIN and is ineligible for either. The LLC—not its owner—receives the EIN. The [foreign-owner EIN guide](/blog/ein-for-foreign-owned-llc-without-ssn) explains the separate application.
 
 **Business banking.** The [IRS EIN page](https://www.irs.gov/businesses/employer-identification-number) lists opening a bank account as an EIN use. A bank can impose its own checks, but an account is not by itself a W-7 reason. Ask whether “tax ID” means the LLC's EIN, the owner's FTIN, or a personal US TIN.
 
@@ -48,8 +48,8 @@ The correct route starts with the transaction or filing, then identifies the num
 
 | Your situation | ITIN needed? | What you use instead if not | W-7 reason or exception if yes |
 |---|---|---|---|
-| File Form 5472 for a foreign-owned US disregarded LLC | No, not for Form 5472 alone | LLC EIN; owner FTIN or “None”/“N/A”; reference ID when required | None |
-| Obtain an EIN for a foreign-owned LLC | No | Form SS-4 with the permitted foreign line 7b entry | None |
+| File Form 5472 for a foreign-owned US disregarded LLC | No, not for Form 5472 alone | LLC EIN; owner FTIN (“None” or “N/A” only if there is none from any country); also a reference ID if there is no US identifying number | None |
+| Obtain an EIN for a foreign-owned LLC | No | Form SS-4 with the permitted foreign line 7d entry | None |
 | Open an ordinary US business bank account | Usually no tax trigger | LLC EIN plus the bank's requested identity records | None unless a separate federal tax purpose exists |
 | Give Form W-8BEN only to document foreign status | Usually no | FTIN where the instructions require one | None |
 | Claim treaty withholding relief with an acceptable FTIN | Often no | Foreign TIN on Form W-8BEN line 6a | None |
@@ -123,11 +123,11 @@ No. Ownership alone does not require an ITIN. The LLC may need an EIN, and a for
 
 ### Do I need an ITIN to file Form 5472?
 
-Usually not. The LLC uses its EIN. The foreign owner can use an FTIN and, when no US identifying number exists, a consistent reference ID. If no FTIN exists, the Form 5472 instructions permit “None” or “N/A.”
+Usually not. The LLC uses its EIN. The form takes the foreign owner's FTIN and, when no US identifying number exists, a consistent reference ID as well. If the owner has no FTIN from any country, the Form 5472 instructions permit “None” or “N/A.”
 
 ### Can I get an EIN without an ITIN?
 
-Yes. Form SS-4 permits “foreign” or “N/A” on line 7b when the responsible party has no SSN or ITIN and is ineligible for either. The EIN belongs to the entity, not the foreign owner personally.
+Yes. Form SS-4 permits “foreign” or “N/A” on line 7d when the responsible party has no SSN or ITIN and is ineligible for either. The EIN belongs to the entity, not the foreign owner personally.
 
 ### Does Form W-8BEN always require an ITIN?
 

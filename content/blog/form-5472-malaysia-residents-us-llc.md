@@ -2,13 +2,13 @@
 title: "Form 5472 for Malaysia Residents with a US LLC"
 description: "No comprehensive US-Malaysia tax treaty is in force, and that changes nothing about Form 5472. See what it does change and what goes in the FTIN box."
 date: 2026-09-18
-updated: 2026-09-18
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "malaysia", "foreign-owned-llc", "digital-nomad", "ftin"]
 draft: false
 ---
 
-**If you live in Malaysia and own a US single-member LLC, you must file Form 5472 with a pro forma Form 1120 for every year the LLC had a reportable transaction with you. No comprehensive US–Malaysia income tax treaty is in force, and that removes nothing from the filing. The FTIN box takes your LHDN tax identification number if you have one. If you don't, you enter "None" and a reference ID.**
+**If you live in Malaysia and own a US single-member LLC, you must file Form 5472 with a pro forma Form 1120 for every year the LLC had a reportable transaction with you or another related party. No comprehensive US–Malaysia income tax treaty is in force, and that removes nothing from the filing. The FTIN box takes your LHDN tax identification number or other applicable FTIN, or "None" if you have no tax number from any country. Either way, you also need a reference ID if you have no US tax number.**
 
 Malaysia has a large and growing group of US LLC owners. Kuala Lumpur and Penang are home to agency owners, SaaS founders, Amazon sellers and freelance developers who set up Wyoming, Delaware or New Mexico LLCs so they can use US payment processors and US bank accounts. Since MDEC launched the DE Rantau Nomad Pass, remote workers from abroad have joined them, and many of those arrive with an LLC already formed.
 
@@ -22,11 +22,11 @@ Yes, on the same terms as every other non-US owner. Three conditions apply:
 
 1. The LLC is a US disregarded entity, meaning a single-member LLC that has not elected to be taxed as a corporation.
 2. Its sole member is a non-US person. A Malaysian citizen, or a foreign national living in Malaysia, who is not a US citizen, green card holder or US tax resident meets this condition.
-3. The LLC had at least one **reportable transaction** during the tax year with its owner or another foreign related party.
+3. The LLC had at least one **reportable transaction** during the tax year with its owner or another related party, foreign or US.
 
-Treasury Regulation § 1.6038A-1 sets the rule. For tax years beginning on or after 1 January 2017, a foreign-owned US disregarded entity is treated as a corporation separate from its owner **solely** for the § 6038A reporting rules. Where you live, and whether a treaty exists, has no bearing on that regulation.
+Treasury Regulation § 1.6038A-1 sets the rule. For tax years beginning on or after 1 January 2017 and ending on or after 13 December 2017, a foreign-owned US disregarded entity is treated as a corporation separate from its owner **solely** for the § 6038A reporting rules. Where you live, and whether a treaty exists, has no bearing on that regulation.
 
-A reportable transaction is money, property or services moving **between you and your own LLC**. That covers contributions in, distributions out, loans in either direction, and payments for goods or services between you and the LLC. **Customer revenue is not reportable.** A Stripe or Wise payout from a client does not go on the form. A transfer from that balance to your personal ringgit account at Maybank or CIMB does.
+A reportable transaction is money, property or services moving **between you and your own LLC**, or between the LLC and another related party. That covers contributions in, distributions out, loans in either direction, and payments for goods or services between you and the LLC. **Revenue from unrelated customers is not reportable.** Sales or services to a related customer can be. A Stripe or Wise payout from an unrelated client does not go on the form. A transfer from that balance to your personal ringgit account at Maybank or CIMB does.
 
 A typical year for a Malaysia-based owner might include:
 
@@ -35,7 +35,7 @@ A typical year for a Malaysia-based owner might include:
 - Cash you lent the LLC to cover software or ad spend before revenue arrived: **reportable loan**
 - Payments the LLC made to your own Malaysian Sdn Bhd for services: **reportable, and a second related party**
 
-The IRS instructions state that a **$25,000** penalty may apply for failing to file when due and in the prescribed manner, for filing a substantially incomplete Form 5472, or for failing to keep the required records. A substantially incomplete form counts as a failure to file. The penalty is not automatic for every small error, but it is the risk the filing exists to manage. Our [reportable transactions examples](/blog/form-5472-reportable-transactions-examples) walk through the edge cases.
+The IRS instructions state that a **$25,000** penalty applies for failing to file when due and in the prescribed manner, for filing a substantially incomplete Form 5472, or for failing to keep the required records. A substantially incomplete form counts as a failure to file. The penalty is not automatic for every small error, but it is the risk the filing exists to manage. Our [reportable transactions examples](/blog/form-5472-reportable-transactions-examples) walk through the edge cases.
 
 ## Does the US–Malaysia tax treaty change anything?
 
@@ -62,7 +62,7 @@ The last row matters more than it looks. Most businesses run from Malaysia have 
 
 ## What goes in the FTIN box when you are in Malaysia on a nomad pass?
 
-Enter the tax identification number (TIN) that Lembaga Hasil Dalam Negeri (LHDN, also branded HASiL) issued you, if you have one. If you don't, enter "None" and use a self-assigned reference ID.
+Enter the tax identification number (TIN) that Lembaga Hasil Dalam Negeri (LHDN, also branded HASiL) issued you, if you have one. If you don't, enter the tax number another country issued you, or "None" or "N/A" if you have none. Separately, line 4b(2) needs a self-assigned reference ID whenever line 4b(1) has no US number, even if you entered an FTIN.
 
 LHDN's registration page says that Malaysian citizens and permanent residents aged 18 and over are registered for a TIN automatically, using data from the National Registration Department. Since 1 January 2024, anyone else applies online through the e-Daftar service on the MyTax portal. That route is open to non-citizens, and LHDN lists a valid passport or a copy of a visit pass among the documents it accepts.
 
@@ -70,9 +70,9 @@ In practice, Malaysia-based owners fall into three groups:
 
 | Your situation | Part II, line 4b(3) FTIN | Line 4b(2) reference ID |
 |---|---|---|
-| Malaysian citizen or PR, automatically registered | Your LHDN TIN, as shown in MyTax | Optional if you enter an FTIN |
-| Foreign resident who has registered through e-Daftar | The TIN LHDN issued you | Optional if you enter an FTIN |
-| DE Rantau holder or other foreigner with no Malaysian TIN | "None" or "N/A", never blank | Required: a self-assigned ID, the same one every year |
+| Malaysian citizen or PR, automatically registered | Your LHDN TIN, as shown in MyTax | Required unless line 4b(1) has a US number |
+| Foreign resident who has registered through e-Daftar | The TIN LHDN issued you | Required unless line 4b(1) has a US number |
+| DE Rantau holder or other foreigner with no Malaysian TIN | Another country's tax number if you have one, otherwise "None" or "N/A" | Required unless line 4b(1) has a US number |
 
 Two mistakes come up again and again. The first is entering a passport or visit-pass number as an FTIN. An identity document number is not a tax number. The second is using your Sdn Bhd's tax number, which belongs to the company, not to you. You also don't need a US ITIN just to fill this section. The reference ID mechanism exists for owners who have no US number. See our [FTIN and reference ID guide](/blog/form-5472-ftin-reference-id-foreign-address) for how to construct one.
 
@@ -95,12 +95,12 @@ What you owe in Malaysia is a question for LHDN or a Malaysian tax adviser. We d
 Form 5472 for a foreign-owned US disregarded entity cannot be e-filed. It goes by fax or by post.
 
 1. **Prepare the pro forma Form 1120.** Write **"Foreign-owned U.S. DE"** across the top of page 1. Only the LLC's name and address and items B and E are required.
-2. **Prepare Form 5472.** Part I covers the LLC. Part II covers you, with your Malaysian address, your LHDN TIN or "None", and a reference ID where needed. Part III covers the related party, and Parts IV and V cover the transactions, with a statement itemising contributions and distributions.
-3. **Convert ringgit to US dollars** at a reasonable rate for each transaction date, apply it consistently, and state your basis in the supporting statement.
-4. **Sign and submit.** Fax to **855-887-7737**, or mail to Internal Revenue Service, 1973 Rulon White Blvd, M/S 6112, Attn: PIN Unit, Ogden, UT 84201.
+2. **Prepare Form 5472.** Part I covers the LLC. Part II covers you, with your Malaysian address, your LHDN TIN or other FTIN (or "None"), and a reference ID when line 4b(1) is blank. Part III covers the related party, Part IV covers monetary transactions with foreign related parties, including loans, and Part VII covers the additional information. If contributions, distributions or other transactions with a foreign related party are not already in Part IV, check Part V and attach a statement describing them.
+3. **Convert ringgit to US dollars** at a reasonable rate for each transaction date, and apply it consistently. Report US dollar amounts, and attach a schedule showing the exchange rates used for foreign-currency Part IV transactions.
+4. **Sign and date the pro forma Form 1120, then submit.** Fax at 300 DPI or higher to **855-887-7737**, or mail to Internal Revenue Service, 1973 Rulon White Blvd, M/S 6112, Attn: PIN Unit, Ogden, UT 84201.
 5. **Keep the fax transmission receipt.** It is evidence that you sent the filing, not IRS acceptance of the return, and the IRS generally sends no acknowledgement.
 
-The regular due date for a calendar-year LLC is generally 15 April. Form 7004 extends it under the special instructions for foreign-owned disregarded entities. Dates and edge cases are in our [Form 5472 deadline guide](/blog/form-5472-deadline-2026).
+The regular due date for a calendar-year LLC is generally 15 April. Form 7004 extends it under the special instructions for foreign-owned disregarded entities. For tax year 2026 that means 15 April 2027, or 15 October 2027 with a timely Form 7004. Dates and edge cases are in our [Form 5472 deadline guide](/blog/form-5472-deadline-2026).
 
 ## Getting it filed from Malaysia
 
@@ -108,7 +108,7 @@ Most Malaysia-specific errors are small ones that make a return substantially in
 
 We prepare the complete package: Form 5472, the pro forma Form 1120 and the supporting statement. It is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), then we fax it to the IRS Ogden PIN Unit and send you the timestamped transmission receipt.
 
-**{{price.standard}}** Standard, ready in 5–7 business days. **{{price.express}}** Express, ready to sign in under 3 days. **+{{price.additionalYear}}** per additional past tax year. IRS fax delivery is included, so you never have to send an international fax from Kuala Lumpur.
+**{{price.standard}}** Standard, ready in 5–7 business days. **{{price.express}}** Express, ready for you to check and sign in under 3 days, 7 days a week. **+{{price.additionalYear}}** per additional past tax year. IRS fax delivery is included, so you never have to send an international fax from Kuala Lumpur.
 
 We are not a CPA firm and do not give tax advice, and we do not advise on Malaysian tax. We prepare and submit the US information return.
 
@@ -122,7 +122,7 @@ No comprehensive income tax treaty is in force. Malaysia is absent from the IRS 
 
 ### Does the lack of a treaty mean I can skip Form 5472?
 
-No. Form 5472 is an information return under IRC § 6038A, not a treaty matter. If your single-member LLC had a reportable transaction with you, the filing is due whether or not a treaty exists.
+No. Form 5472 is an information return under IRC § 6038A, not a treaty matter. If your single-member LLC had a reportable transaction with you or another related party, the filing is due whether or not a treaty exists.
 
 ### I am on the DE Rantau Nomad Pass. Do I still file?
 
@@ -130,7 +130,7 @@ Yes. The pass governs your stay in Malaysia. It has no effect on your US LLC's r
 
 ### What FTIN do I use if I have no Malaysian TIN?
 
-Enter "None" or "N/A" in the FTIN block. Don't leave it blank. Then enter a self-assigned reference ID and use the same one every year you file. Never substitute a passport or visit-pass number.
+Enter the tax number another country issued you, or "None" or "N/A" if you have none. Don't leave the block blank. Separately, line 4b(2) needs a self-assigned reference ID when line 4b(1) is blank. Use the same one every year you file. Never substitute a passport or visit-pass number.
 
 ### Does spending 182 days in Malaysia affect my US filing?
 
@@ -142,7 +142,7 @@ Yes. Your Sdn Bhd is a foreign related party, so payments between it and the LLC
 
 ---
 
-The missing treaty changes what tax relief you can claim, not whether you file. If money moved between you and your US LLC this year, Form 5472 is due.
+The missing treaty changes what tax relief you can claim, not whether you file. If your calendar-year LLC had a reportable transaction with you or another related party during 2026, its Form 5472 package is generally due 15 April 2027.
 
 [File from Malaysia in about 15 minutes](/start), or read the [FTIN and reference ID guide](/blog/form-5472-ftin-reference-id-foreign-address) first.
 

@@ -1,14 +1,14 @@
 ---
 title: "Is a US LLC Really Tax-Free for Digital Nomads?"
-description: "Often no US income tax, but never no US filing: the LLC still owes Form 5472 with a $25,000 penalty, and your residence country may tax the profit."
+description: "Often no US income tax, but rarely no US filing: the LLC usually owes Form 5472, with a $25,000 penalty, and your residence country may tax the profit."
 date: 2026-09-18
-updated: 2026-09-18
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "digital-nomad", "foreign-owned-llc", "us-tax", "non-resident"]
 draft: false
 ---
 
-**Often there is no US income tax for a nonresident owner whose LLC has no US trade or business. But "tax-free" is not "filing-free": the LLC still files Form 5472 with a pro forma Form 1120 each year it has a reportable transaction with you, the penalty for missing it is $25,000, and your residence country may tax the profit.**
+**Often there is no US income tax for a nonresident owner whose LLC has no US trade or business. But "tax-free" is not "filing-free": the LLC still files Form 5472 with a pro forma Form 1120 each year it has a reportable transaction with you or another related party, the penalty for missing it is $25,000, and your residence country may tax the profit.**
 
 The pitch is familiar: form a Wyoming or New Mexico LLC, connect Stripe, and pay 0% tax while you work from Lisbon or Bangkok. Part of it is true. A single-member LLC pays no US tax of its own, and many nonresident owners who work entirely outside the United States owe no US income tax.
 
@@ -46,16 +46,16 @@ Because Form 5472 is an information return about money moving between the LLC an
 
 The [IRS Instructions for Form 5472](https://www.irs.gov/instructions/i5472) state that a foreign-owned US disregarded entity is treated as a corporation separate from its owner for the limited purposes of section 6038A reporting. Treas. Reg. § 1.6038A-1 applies that rule for tax years beginning on or after 1 January 2017 and ending on or after 13 December 2017. The same instructions tell a foreign-owned US DE to file a pro forma Form 1120 with Form 5472 attached, completing only the entity's name and address and items B and E on page 1, with "Foreign-owned U.S. DE" written across the top.
 
-The trigger is a **reportable transaction** between the LLC and you, or another foreign related party, during the year. The instructions include contributions to and distributions from the entity. In practice that means:
+The trigger is a **reportable transaction** between the LLC and you, or another related party, during the year. The instructions include contributions to and distributions from the entity. In practice that means:
 
 - the money you wired in to open or fund the account
 - transfers from the LLC to your personal account
 - loans in either direction
 - the LLC paying your personal costs, or you paying the LLC's
 
-**Customer revenue is not a reportable transaction.** A Stripe or Wise payout from a client stays off the form. Moving that balance to your personal account goes on it.
+**Payments from unrelated customers are not reportable, but sales or services to a related customer can be.** A Stripe or Wise payout from an unrelated client stays off the form. Moving that balance to your personal account goes on it.
 
-The instructions set a **$25,000** penalty for failing to file when due and in the prescribed manner, and add a further $25,000 for each 30-day period, or part of one, that the failure continues more than 90 days after IRS notification. It is not automatic for every error, but it is a fixed amount with no connection to profit. An LLC that made $3,000 faces the same figure as one that made $3 million.
+The instructions set a **$25,000** penalty for failing to file when due and in the prescribed manner, and add a further $25,000 per affected related party for each 30-day period, or part of one, that the failure continues more than 90 days after IRS notification. Reasonable-cause relief is decided case by case, but the amount is fixed and has no connection to profit. An LLC that made $3,000 faces the same figure as one that made $3 million.
 
 ## When does a nomad's US LLC stop being US-tax-free?
 
@@ -83,30 +83,30 @@ We do not advise on any country's personal tax. The question for your revenue au
 
 | Obligation | Applies when | Where the rule comes from |
 |---|---|---|
-| Form 5472 with pro forma Form 1120 | A reportable transaction with the foreign owner occurred during the year | IRS Instructions for Form 5472 |
+| Form 5472 with pro forma Form 1120 | A reportable transaction with the foreign owner or another related party occurred during the year | IRS Instructions for Form 5472 |
 | Form 1040-NR | You had ECI, or were engaged in a US trade or business, or otherwise meet the filing conditions | IRS Instructions for Form 1040-NR |
 | State annual report or tax | Depends on the formation state; amounts and due dates vary | The state's own filing office (see our [Wyoming guide](/blog/wyoming-llc-foreign-owner-tax-filing) for one example) |
 | Residence-country tax and filings | Depends on where you are tax resident | Your country's revenue authority |
 
-None of these rows depends on whether the LLC made a profit.
+A year without profit does not by itself switch off any of these filings.
 
 ## How do you file the Form 5472 the "tax-free" pitch leaves out?
 
-On paper, once a year. A foreign-owned US DE cannot file Form 5472 electronically.
+By fax or mail, for each year with a reportable transaction. A foreign-owned US DE cannot file Form 5472 electronically.
 
 1. **Prepare a pro forma Form 1120** with **"Foreign-owned U.S. DE"** across the top of page 1, completing only the LLC's name and address and items B and E.
-2. **Prepare Form 5472**: Part I for the LLC, Part II for you as the foreign owner, including your foreign tax identification number (FTIN) or a reference ID, and the transaction parts listing contributions, distributions and other related-party amounts.
-3. **Total each category in US dollars**, converting any other currency at a consistent, stated rate.
-4. **Sign, then fax to 855-887-7737** (an IRS line), or mail to Internal Revenue Service, 1973 Rulon White Blvd, M/S 6112, Attn: PIN Unit, Ogden, UT 84201.
+2. **Prepare Form 5472**: Part I for the LLC, Part II for you as the foreign owner, including your foreign tax identification number (FTIN), or "None" if you have none, plus a reference ID if you have no US identifying number; Part III for the related party (complete it even when that is you again), Part IV for the listed monetary transactions with a foreign related party, including owner loans, Part V with an attached statement only for contributions, distributions and other items not already in Part IV, and the Part VII questions. Use a separate form for each related party the LLC had a reportable transaction with, and leave out Parts IV and VI for a US related party.
+3. **Total each category in US dollars**, converting any other currency at a consistent rate, and attach a schedule of the exchange rates used.
+4. **Sign and date the pro forma Form 1120, then fax the package at 300 DPI or higher to 855-887-7737** (an IRS line), or mail to Internal Revenue Service, 1973 Rulon White Blvd, M/S 6112, Attn: PIN Unit, Ogden, UT 84201.
 5. **Keep the timestamped fax receipt** and the bank statements behind every figure.
 
-For a calendar-year LLC the due date is generally **15 April**, and Form 7004 extends it. If you bought the "tax-free" story and never filed, file every outstanding year promptly; our [late filing guide](/blog/form-5472-filed-late-never-filed) covers the [reasonable cause statement](/form-5472-reasonable-cause-statement).
+For a calendar-year LLC the due date is generally **15 April**, so 15 April 2027 for the 2026 return, and a Form 7004 faxed or mailed by that date extends it to 15 October 2027. If you bought the "tax-free" story and never filed, file every outstanding year promptly; our [late filing guide](/blog/form-5472-filed-late-never-filed) covers the [reasonable cause statement](/form-5472-reasonable-cause-statement).
 
 ## Getting the filing done without a US address or fax machine
 
 We prepare the package, have it reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), and fax it to the IRS Ogden PIN Unit, returning the timestamped receipt. That receipt is transmission evidence, not IRS acceptance of the return.
 
-**{{price.standard}}** Standard (5–7 business days), **{{price.express}}** Express (ready to sign in under 3 days), **+{{price.additionalYear}}** per additional past tax year, IRS fax delivery included.
+**{{price.standard}}** Standard (5–7 business days), **{{price.express}}** Express (ready for you to check and sign in under 3 days, 7 days a week), **+{{price.additionalYear}}** per additional past tax year, IRS fax delivery included.
 
 We are not a CPA firm and do not give tax advice. We do not decide whether you have ECI, and we do not advise on your residence country's tax. We prepare and submit the information return accurately.
 
@@ -122,7 +122,7 @@ Not merely because the clients are American. What matters is whether you are eng
 
 ### My LLC made no profit. Do I still file?
 
-Probably yes. Form 5472 is triggered by a reportable transaction with you, such as funding the account or taking money out, not by profit. Only a year with no reportable transaction at all needs no filing.
+Probably yes. Form 5472 is triggered by a reportable transaction with you or another related party, such as funding the account or taking money out, not by profit. Only a year with no reportable transaction at all needs no filing.
 
 ### Does a tax treaty make the LLC tax-free?
 
@@ -138,7 +138,7 @@ Personal services performed in the US can create a US trade or business, and US 
 
 ### What happens if I never filed Form 5472?
 
-The instructions set a $25,000 penalty for failing to file, and more if the failure continues after IRS notice. File every missed year promptly, with a reasonable cause statement, before the IRS contacts you.
+The instructions set a $25,000 penalty for failing to file, and more if the failure continues after IRS notice. File every missed year promptly. If the IRS has not contacted you about those returns, and you are not under IRS examination or criminal investigation, the delinquent-return procedures apply. You can attach a reasonable cause statement, but the IRS may assess a penalty before it considers it.
 
 ---
 

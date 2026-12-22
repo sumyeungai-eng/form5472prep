@@ -2,13 +2,13 @@
 title: "Form 5472 Deadlines: 2026 Tax Year and Late Returns"
 description: "Tax year 2026 is generally due 15 April 2027, or 15 October 2027 with a timely Form 7004. See late-filing steps for 2025."
 date: 2026-08-15
-updated: 2026-12-12
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "deadline", "extension", "form-7004", "foreign-owned-llc"]
 draft: false
 ---
 
-**For a calendar-year foreign-owned US LLC, Form 5472 with its pro forma Form 1120 is due 15 April of the following year, extended to 15 October if Form 7004 was filed on time. The 2025 tax year return was due 15 April 2026, or 15 October 2026 with an extension. The 2026 tax year return is due 15 April 2027.**
+**For a calendar-year foreign-owned US LLC, Form 5472 with its pro forma Form 1120 is due 15 April of the following year, generally extended to 15 October if Form 7004 was filed on time. The 2026 tax year return is due 15 April 2027, or 15 October 2027 with an extension. The 2025 tax year return was due 15 April 2026, or 15 October 2026 with an extension; both dates have passed.**
 
 Form 5472 deadlines are simple in outline and easy to miss in practice, because this foreign-owned U.S. DE package is not e-filed. The current Form 5472 instructions do not describe a routine acceptance acknowledgment for the faxed package, so keep the exact submission and its transmission evidence. Silence establishes neither acceptance nor rejection.
 
@@ -29,7 +29,7 @@ A calendar-year foreign-owned US LLC files Form 5472 with its pro forma Form 112
 
 If a due date falls on a Saturday, Sunday or legal holiday, it moves to the next business day.
 
-**For the 2025 tax year, the final extended filing deadline was 15 October 2026**, and only if Form 7004 was filed by 15 April 2026. There is no further extension. If you did not file Form 7004, your 2025 return has been late since 16 April 2026 and the penalty exposure is already running. Because 15 October 2026 has passed, an unfiled 2025 return is late either way, so file it as soon as possible. Our guide to [filing late now that the 15 October 2026 deadline has passed](/blog/form-5472-deadline-tomorrow-urgent-filing) covers the fastest route.
+**For the 2025 calendar tax year, the final extended filing deadline was 15 October 2026**, and only if Form 7004 was filed by 15 April 2026. There is no further extension. If you did not file Form 7004, your 2025 return has been late since 16 April 2026 and the penalty exposure is already running. Because 15 October 2026 has passed, an unfiled 2025 return is late either way, so file it as soon as possible. Our guide to [filing late now that the 15 October 2026 deadline has passed](/blog/form-5472-deadline-tomorrow-urgent-filing) covers the fastest route.
 
 ## When is Form 5472 due?
 
@@ -39,7 +39,7 @@ For a **calendar-year** LLC — which is the default and covers almost every for
 
 For a **fiscal-year** LLC, the due date is generally the 15th day of the fourth month after the tax year ends — with one live exception. A tax year **ending 30 June that began before 1 January 2026** is due on the 15th day of the **third** month (so a year ended 30 June 2026 was due **15 September 2026**), and its automatic extension runs **seven** months, to 15 April 2027. Only a June-30 year that *begins* on or after 1 January 2026 — the first is the year ended 30 June 2027 — follows the standard fourth-month rule and the six-month extension. See the [Form 1120 instructions](https://www.irs.gov/instructions/i1120) and [Form 7004 instructions](https://www.irs.gov/instructions/i7004).
 
-For short years, fiscal years and extension scenarios, the [Form 5472 deadline calculator](/form-5472-deadline-calculator) converts those rules into a specific filing date. To move tax year 2026 to 15 October 2027, the [Form 7004 extension filing](/form-7004-extension) has to reach the IRS by 15 April 2027.
+For short years, fiscal years and extension scenarios, the [Form 5472 deadline calculator](/form-5472-deadline-calculator) converts those rules into a specific filing date. To move a calendar-year 2026 return to 15 October 2027, the [Form 7004 extension filing](/form-7004-extension) has to be faxed or mailed to the IRS Ogden PIN Unit by 15 April 2027. Keep the fax confirmation or proof of mailing.
 
 The due date does not change based on:
 
@@ -51,7 +51,7 @@ The due date does not change based on:
 
 ## When is the Form 5472 for tax year 2025 due?
 
-**For a calendar-year foreign-owned LLC, the tax year 2025 Form 5472 and pro forma Form 1120 were due 15 April 2026, or 15 October 2026 if Form 7004 reached the Ogden PIN Unit by 15 April. Both dates have passed, so an unfiled 2025 return is now late.**
+**For a calendar-year foreign-owned LLC, the tax year 2025 Form 5472 and pro forma Form 1120 were due 15 April 2026, or 15 October 2026 if Form 7004 was faxed or mailed to the Ogden PIN Unit by 15 April. Both dates have passed, so an unfiled 2025 return is now late.**
 
 "Tax year 2025" means the year in which the transactions happened, 1 January to 31 December 2025 for a calendar-year LLC, not the year you send the package. The 2025 return is the one filed during 2026.
 
@@ -60,7 +60,7 @@ Most foreign-owned LLCs are on the calendar year. The [IRS Form 5472 instruction
 To place your 2025 return:
 
 1. **Check whether Form 7004 was faxed or mailed to the Ogden PIN Unit by 15 April 2026.** An extension filed through ordinary e-file channels may not have reached the right unit.
-2. **If it was, your deadline was 15 October 2026, and it has passed.** There was no second extension beyond it.
+2. **If it was, your calendar-year deadline was 15 October 2026, and it has passed.** There was no second extension beyond it.
 3. **If it was not, the return is late.** File the complete package now, with a reasonable cause statement.
 
 For a fiscal-year or short first year, the [Form 5472 deadline calculator](/form-5472-deadline-calculator) works out the specific date.
@@ -86,14 +86,14 @@ Two points apply to every row. The pro forma Form 1120 needs only the LLC's name
 
 You extend by filing **Form 7004** by the regular due date. That generally buys six months (seven for the June-30 fiscal-year exception above), to 15 October for a calendar-year LLC. There is no second extension.
 
-**The part that is specific to foreign-owned LLCs, and that catches people out:** you cannot file Form 7004 the normal way. The IRS Form 5472 instructions direct a foreign-owned US DE to **"fax or mail the Form 7004 to the fax number or mailing address identified earlier, by the due date (excluding extensions) of the return."**
+**The part that is specific to foreign-owned LLCs, and that catches people out:** you do not send Form 7004 the normal way. The IRS Form 5472 instructions direct a foreign-owned US DE to **"fax or mail the Form 7004 to the fax number or mailing address identified earlier by the due date (excluding extensions) of the return."**
 
 "The fax number or mailing address identified earlier" is the Ogden PIN Unit — the same destination as the Form 5472 package itself:
 
 - **Fax: 855-887-7737**
 - **Mail: Internal Revenue Service, 1973 Rulon White Blvd, M/S 6112, Attn: PIN Unit, Ogden, UT 84201**
 
-So an extension request e-filed through ordinary tax software, or mailed to the standard Form 7004 service centre, may never reach the unit that processes your return. Owners who did that in good faith can find the extension was never recorded and the return treated as late — with the penalty attached. Keep the timestamped fax confirmation for the Form 7004 exactly as you would for the return.
+So an extension request e-filed through ordinary tax software, or mailed to the standard Form 7004 service centre, may never reach the unit that processes your return. Owners who did that in good faith can find the extension was never recorded and the return treated as late — with the penalty attached. Keep the timestamped fax confirmation or proof of mailing for the Form 7004 exactly as you would for the return.
 
 Full detail is in our [Form 5472 extension guide](/blog/form-5472-extension).
 
@@ -116,9 +116,9 @@ File anyway, as soon as possible, with a reasonable cause statement. There is no
 The sequence:
 
 1. **Identify every affected year.** Include the year the LLC was formed and funded — the initial capital contribution is a reportable transaction, so the formation year almost always requires a filing.
-2. **Prepare a complete package for each year.** Pro forma Form 1120 with "Foreign-owned U.S. DE" across the top, Form 5472, and the Part V supporting statement — using the form revision applicable to that year.
+2. **Prepare a complete package for each year.** Pro forma Form 1120 with "Foreign-owned U.S. DE" across the top, Form 5472, and, where needed, the Part V supporting statement — using the form revision applicable to that year.
 3. **Write a reasonable cause statement** covering the full period, signed under penalties of perjury, with a specific dated chronology rather than a general explanation.
-4. **Fax the whole set to the Ogden PIN Unit** and keep the timestamped receipt.
+4. **Fax the whole set to the Ogden PIN Unit** at 300 DPI or higher, or mail it there, and keep the timestamped receipt or proof of mailing.
 
 One thing to know before you send it, because most catch-up guides omit it. The IRS's [delinquent international information return submission procedures page](https://www.irs.gov/individuals/international-taxpayers/delinquent-international-information-return-submission-procedures), reviewed 19 April 2026, states: **"During the processing of the delinquent information return, penalties may be assessed without considering the attached reasonable cause statement."** Forms 3520 and 3520-A get an explicit exception; Form 5472 does not.
 
@@ -128,14 +128,14 @@ Filing voluntarily before the IRS contacts you also matters for eligibility: the
 
 ## A calendar that keeps you out of trouble
 
-Because nothing in your normal software stack will remind you, set these yourself:
+For a calendar-year LLC, set these reminders yourself:
 
 | When | Action |
 |---|---|
 | **Early January** | Export the LLC's full-year bank and payment-processor statements |
-| **Mid January** | Total every transfer between you and the LLC, both directions, in USD |
+| **Mid January** | Total every transfer between the LLC and you or another related party, both directions, in USD |
 | **Early March** | Prepare and send the Form 5472 package — well ahead of the deadline |
-| **By 15 April** | Absolute deadline. If not ready, fax Form 7004 to the Ogden PIN Unit |
+| **By 15 April** | Absolute deadline. If not ready, fax or mail Form 7004 to the Ogden PIN Unit |
 | **By 15 October** | Extended deadline, if you extended. No further extension exists |
 | **State anniversary month** | Annual report and franchise or license tax |
 
@@ -145,13 +145,13 @@ Note that the March buffer also gives you time to discover that a prior year was
 
 ## Meeting the deadline without doing the work
 
-[Form5472 Prep](/) prepares the complete package — Form 5472, the pro forma Form 1120, and the Part V supporting statement — has it reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), and faxes it to the IRS Ogden PIN Unit, returning a timestamped provider transmission receipt. The receipt is useful transmission evidence; it is not an IRS acceptance notice. We include a reasonable-cause statement for each preventative late filing.
+[Form5472 Prep](/) prepares the complete package — Form 5472, the pro forma Form 1120, and, where needed, the Part V supporting statement — has it reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), and faxes it to the IRS Ogden PIN Unit, returning a timestamped provider transmission receipt. The receipt is useful transmission evidence; it is not an IRS acceptance notice. We include a reasonable-cause statement for each preventative late filing.
 
-**{{price.standard}}** standard, ready in **5-7 business days**. **{{price.express}}** express, ready for you to check and sign in **under 3 days**. **+{{price.additionalYear}}** per additional past tax year. IRS fax delivery included on both.
+**{{price.standard}}** standard, ready in **5-7 business days**. **{{price.express}}** express, ready for you to check and sign in **under 3 days, 7 days a week**. **+{{price.additionalYear}}** per additional past tax year. IRS fax delivery included on both.
 
 For current turnaround tiers before choosing a start date, [see current pricing](/pricing). For everything the package contains, see the [Form 5472 filing service](/services/form-5472-filing-service).
 
-Work backwards from your deadline: standard needs 5-7 business days and express is ready to sign in under 3 days, counted from when your details are complete, so leave room for both the turnaround and the fax. For a 2025 return, both dates have passed, so the question is no longer which tier fits the deadline but how quickly the late package can be closed. File as soon as you can rather than waiting for the next cycle. Starting earlier is always cheaper than starting later, because the express upgrade exists precisely to buy back time you have already spent.
+Work backwards from your deadline: standard needs 5-7 business days and express is ready for you to check and sign in under 3 days, 7 days a week, counted from when your details are complete, so leave room for both the turnaround and the fax. For a 2025 return, both dates have passed, so the question is no longer which tier fits the deadline but how quickly the late package can be closed. File as soon as you can rather than waiting for the next cycle. Starting earlier is always cheaper than starting later, because the express upgrade exists precisely to buy back time you have already spent.
 
 We are not a CPA firm and do not give tax advice. We prepare and submit the information return, on time.
 
@@ -161,7 +161,7 @@ We are not a CPA firm and do not give tax advice. We prepare and submit the info
 
 ### When is Form 5472 due for the 2025 tax year?
 
-15 April 2026 for a calendar-year LLC, or 15 October 2026 if Form 7004 was filed with the Ogden PIN Unit by 15 April 2026. There is no extension beyond 15 October.
+15 April 2026 for a calendar-year LLC, or 15 October 2026 if Form 7004 was filed with the Ogden PIN Unit by 15 April 2026. There is no extension beyond 15 October. Both dates have passed, so an unfiled 2025 return is late. The 2026 tax year return is due 15 April 2027.
 
 ### Can I get an extension for Form 5472?
 
@@ -173,7 +173,7 @@ Do not rely on one. Some corporations with books and records outside the United 
 
 ### What is the penalty for filing Form 5472 late?
 
-$25,000 per form, per year, under IRC § 6038A(d). If the failure continues more than 90 days after the IRS mails its notice, an additional $25,000 applies for each 30-day period or fraction that the failure continues after that 90-day window. The penalty is unrelated to the LLC's income.
+$25,000 per form, per year, under IRC § 6038A(d). If the failure continues more than 90 days after the IRS mails its notice, an additional $25,000 applies for each affected related party and each 30-day period, or part of one, that the failure continues after that 90-day window. The penalty is unrelated to the LLC's income.
 
 ### How long does the IRS take to confirm receipt?
 
@@ -189,6 +189,6 @@ File all of them together with one reasonable cause statement, as soon as possib
 
 ---
 
-15 October 2026 was the final extended date for the 2025 tax year. The next deadline after it is 15 April 2027, for the 2026 tax year — and the best time to prepare it is January, not April.
+15 October 2026 was the final extended date for the 2025 calendar tax year. The next deadline after it is 15 April 2027, for the 2026 tax year — and the best time to prepare it is January, not April.
 
 [Start your filing](/start), or read the [extension rules in detail](/blog/form-5472-extension) if you need more time.

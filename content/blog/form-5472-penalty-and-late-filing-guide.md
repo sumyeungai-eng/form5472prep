@@ -4,7 +4,7 @@ seoTitle: "Form 5472 Penalty and Late Filing Guide"
 description: "Use a Form 5472 penalty decision tree: unfiled returns, late filings, IRS notices, denied reasonable cause and multiple missing years."
 date: 2026-12-15
 publishAt: "2026-12-15T09:00:00+00:00"
-updated: 2026-12-15
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "penalty", "late-filing", "reasonable-cause", "foreign-owned-llc"]
 draft: false
@@ -14,9 +14,9 @@ draft: false
 
 Use the decision table to choose the matching guide. We prepare preventative late filings only for tax years not covered by an IRS penalty notice. For those years, [start a preventative late filing](/start). We offer no general notice-response, appeal or penalty-negotiation service.
 
-## What is the Form 5472 penalty in 2026?
+## What is the Form 5472 penalty in 2027?
 
-The [Instructions for Form 5472 (Rev. 12-2024), “Penalties”](https://www.irs.gov/instructions/i5472), prescribe a $25,000 penalty for a reporting corporation that fails to file Form 5472 when due and in the prescribed manner for the applicable tax year. The same penalty applies to failure to maintain records required by Regulations section 1.6038A-3. A substantially incomplete Form 5472 counts as failure to file.
+The [Instructions for Form 5472 (Rev. 12/2026), “Penalties”](https://www.irs.gov/instructions/i5472), prescribe a $25,000 penalty for a reporting corporation that fails to file Form 5472 when due and in the prescribed manner for the applicable tax year. The same penalty applies to failure to maintain records required by Regulations section 1.6038A-3. A substantially incomplete Form 5472 counts as failure to file.
 
 If the failure continues more than 90 days after IRS notification, an additional $25,000 applies with respect to each related party for which a failure occurs, for each 30-day period or part of a period after that window during which the failure continues. Criminal penalties may also apply for failing to submit information or filing false or fraudulent information.
 
@@ -38,9 +38,9 @@ The table routes the problem; the linked guides supply the detailed filing or ev
 
 ## What if I have never filed and the due date is approaching?
 
-For a foreign-owned U.S. DE, the pro forma Form 1120 with Form 5472 attached is generally due the 15th day of the 4th month after its tax year ends (15 April for a calendar-year entity), or 15 October for a calendar-year entity with a timely Form 7004 (Instructions for Form 5472, Rev. 12-2024; [Instructions for Form 1120 (2025)](https://www.irs.gov/pub/irs-pdf/i1120.pdf); Instructions for Form 7004, Rev. December 2025).
+For a foreign-owned U.S. DE, the pro forma Form 1120 with Form 5472 attached is generally due the 15th day of the 4th month after its tax year ends (15 April for a calendar-year entity, so 15 April 2027 for tax year 2026), or 15 October for a calendar-year entity with a timely Form 7004 (Instructions for Form 5472, Rev. 12/2026; [Instructions for Form 1120 (2025)](https://www.irs.gov/pub/irs-pdf/i1120.pdf); Instructions for Form 7004, Rev. December 2025).
 
-A timely extension and a late filing are different tasks. The Instructions for Form 5472 (Rev. 12-2024), “Extension of time to file,” require a foreign-owned U.S. DE to file Form 7004 by the regular due date. The extension uses the Form 1120 code and the foreign-owned DE notation, with the dedicated fax or mailing route.
+A timely extension and a late filing are different tasks. The Instructions for Form 5472 (Rev. 12/2026), “Extension of time to file,” require a foreign-owned U.S. DE to file Form 7004 by the regular due date. The extension uses the Form 1120 code and the foreign-owned DE notation, with the dedicated fax or mailing route.
 
 Use the [extension guide](/blog/form-5472-extension) for the filing mechanics and the [extension-versus-late-filing comparison](/blog/form-5472-extension-vs-late-filing) for the decision. The [Form 7004 extension service](/form-7004-extension) is relevant while the regular deadline remains open. An extension grants filing time; the return still needs to be complete and filed by the applicable extended deadline.
 
@@ -80,7 +80,7 @@ For a small entity’s factual circumstances, the [small-corporation reasonable-
 
 Build a worksheet with a row for each potentially relevant tax year. Record the entity’s status, related-party activity, available statements, prior filing evidence, extension evidence and any IRS correspondence. A worksheet helps a preparer see gaps without treating all years as one undifferentiated filing.
 
-The Instructions for Form 5472 (Rev. 12-2024), Part V, include relevant formation and dissolution transactions, contributions and distributions. The [dormant-LLC guide](/blog/form-5472-dormant-llc-no-income) helps identify why zero revenue is not the same as no reportable activity. The [final-year guide](/blog/final-form-5472-closing-foreign-owned-llc) covers closure transactions.
+The Instructions for Form 5472 (Rev. 12/2026), Part V, include relevant formation and dissolution transactions, contributions and distributions. The [dormant-LLC guide](/blog/form-5472-dormant-llc-no-income) helps identify why zero revenue is not the same as no reportable activity. The [final-year guide](/blog/final-form-5472-closing-foreign-owned-llc) covers closure transactions.
 
 Use the [reinstatement and catch-up guide](/blog/reinstate-dissolved-llc-catch-up-form-5472) when state dissolution complicates the records. Keep each old year on the worksheet with its filing status and available records; the [statute-of-limitations guide](/blog/form-5472-statute-of-limitations) identifies assessment-period questions for a specialist’s review.
 
@@ -98,7 +98,7 @@ We prepare preventative late filings only for tax years not covered by an IRS pe
 
 The preparation timetable concerns the package being ready for your review and signature. The package is faxed to the IRS Ogden fax line after you sign. The [filing-cost guide](/blog/form-5472-cost) explains the scope questions to compare before ordering.
 
-The Instructions for Form 5472 (Rev. 12-2024), “When and Where To File,” prohibit electronic filing for foreign-owned U.S. DEs and permit fax at 300 DPI or higher to the IRS Ogden fax line, 855-887-7737, or mail to Internal Revenue Service, 1973 Rulon White Blvd, M/S 6112 Attn: PIN Unit, Ogden, UT 84201.
+The Instructions for Form 5472 (Rev. 12/2026), “When and Where To File,” prohibit electronic filing for foreign-owned U.S. DEs and permit fax at 300 DPI or higher to the IRS Ogden fax line, 855-887-7737, or mail to Internal Revenue Service, 1973 Rulon White Blvd, M/S 6112 Attn: PIN Unit, Ogden, UT 84201.
 
 The [fax guide](/blog/how-to-fax-form-5472-irs) covers transmission records. Keep the signed package, attachments and fax report in the same tax-year folder.
 

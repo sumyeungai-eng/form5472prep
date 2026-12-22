@@ -4,7 +4,7 @@ seoTitle: "Records to Gather for Form 5472"
 description: "What a preparer actually needs before Form 5472 can be filled in — and how to reconstruct the owner-LLC money trail when nothing was kept."
 date: 2026-11-06
 publishAt: "2026-11-06T09:00:00+00:00"
-updated: 2026-11-06
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "recordkeeping", "foreign-owned-llc", "6038a-3", "pre-filing"]
 draft: false
@@ -29,7 +29,7 @@ Five things, in this order of difficulty.
 1. **Entity identity.** The LLC's EIN notice, its formation state and date, its registered address, and its current standing.
 2. **Owner identity.** Your legal name as it appears on identification, your residence address, your country of citizenship and of tax residence, and a foreign taxpayer identifying number if you have one.
 3. **Related-party identity.** The same details for every entity you control that transacted with the LLC — your offshore company, your other LLC, a family holding entity.
-4. **A labelled transaction ledger for 2026.** One row per movement between the LLC and you or a related party: date, amount, currency, direction, and a one-sentence description of what it was.
+4. **A labelled transaction ledger for 2026.** One row per movement between the LLC and you or a related party: date, amount, currency, direction, and a one-sentence description of what it was. If any amount was not in US dollars, keep the rate used for each conversion, because an exchange-rate schedule has to be attached.
 5. **The document behind each ledger row.** Invoice, loan note, receipt, resolution, valuation — whichever applies.
 
 Items 1 to 3 take an afternoon. Items 4 and 5 are the whole job.
@@ -48,11 +48,11 @@ Items 1 to 3 take an afternoon. Items 4 and 5 are the whole job.
 | The LLC was formed, dissolved, or restructured in 2026 | Part V | State formation or dissolution filings |
 | Total assets at the end of the tax year | Part I | A balance sheet as at the last day of the tax year |
 
-Two notes on the table. The Form 5472 instructions restrict Part IV to transactions with a *foreign* related party where money "was the sole consideration," and say not to complete it for domestic related parties. And a noncash capital contribution touches two parts — the instructions name "contributions and distributions" among the other transactions reported in Part V, while Part VI covers "nonmonetary and less-than-full consideration transactions" — which is exactly why a valuation, not just a description, is what the preparer needs for it.
+Two notes on the table. The Form 5472 instructions restrict Part IV to transactions with a *foreign* related party where money "was the sole consideration," and say not to complete it for domestic related parties. And a noncash capital contribution touches two parts — the instructions name "contributions to, and distributions from, the entity" among the other transactions reported in Part V, while Part VI covers "nonmonetary and less-than-full consideration transactions" — which is exactly why a valuation, not just a description, is what the preparer needs for it.
 
 ## What goes in Part V, and why does it need a written description?
 
-The box on its own is not the filing. The Form 5472 instructions say a foreign-owned US disregarded entity checks the Part V box if it had "any other transaction, as defined in Regulations section 1.482-1(i)(7)," that is not already reported in Part IV, and that such transactions "include formation, dissolution, acquisition, and disposition amounts, as well as contributions and distributions." The instructions then require those transactions to be described on an attached statement.
+The box on its own is not the filing. The Form 5472 instructions say a foreign-owned US disregarded entity checks the Part V box if it had "any other transaction, as defined by Regulations section 1.482-1(i)(7)," that is not already entered in Part IV, and that such transactions include amounts paid or received "in connection with the formation, dissolution, acquisition, and disposition of the entity, including contributions to, and distributions from, the entity." The instructions then require those transactions to be described on an attached statement.
 
 That attached statement is written from your ledger. If the ledger says "15 March 2026, $25,000 in, capital contribution to fund the Stripe reserve," the statement writes itself. If the ledger says "15 March 2026, $25,000 in," there is nothing to write, and the filing stalls while someone emails you to ask.
 
@@ -79,7 +79,7 @@ There is also a location rule most owners miss. Section 1.6038A-3 requires recor
 
 ## What happens if the records simply are not there?
 
-The exposure is the reason to act rather than wait. The Form 5472 instructions set a penalty of "$25,000" on a reporting corporation that "fails to file Form 5472 when due and in the manner prescribed," with "an additional penalty of $25,000" where the failure continues more than 90 days after IRS notification, applied "with respect to each related party for which a failure occurs for each 30-day period."
+The exposure is the reason to act rather than wait. The Form 5472 instructions set a penalty of "$25,000" on a reporting corporation that "fails to file Form 5472 when due and in the manner prescribed," with "an additional penalty of $25,000" where the failure continues more than 90 days after IRS notification, applied "with respect to each related party for which a failure occurs for each 30-day period," or part of one.
 
 A filing built from a reconstructed, documented ledger is a filing. A year left unfiled because the records felt too thin is the thing the penalty is written for.
 

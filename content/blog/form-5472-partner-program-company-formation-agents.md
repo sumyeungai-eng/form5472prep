@@ -2,7 +2,7 @@
 title: "Form 5472 Partner Program for Company Formation Agents"
 description: "Company-formation agencies can add a structured Form 5472 handoff, partner dashboard, client signature flow, and white-label delivery."
 date: 2026-09-03
-updated: 2026-11-04
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["company-formation-agents", "partner-program", "form-5472", "white-label"]
 draft: false
@@ -16,11 +16,11 @@ The opportunity is not to turn a formation specialist into a tax adviser. It is 
 
 ## Can company formation create the first reportable Form 5472 transaction?
 
-Yes. New LLCs frequently have owner activity before earning revenue, such as the owner paying the state fee or registered agent, depositing initial capital, or buying services personally. That is why having no sales is not enough to conclude that no filing is needed, and why agencies should preserve dates, payers, and receipts.
+Yes. New LLCs can have reportable owner activity before earning revenue, such as the owner paying the state fee or registered agent, depositing initial capital, or buying services personally. That is why having no sales is not enough to conclude that no filing is needed, and why agencies should preserve dates, payers, and receipts.
 
 The [IRS Instructions for Form 5472](https://www.irs.gov/instructions/i5472) apply special reporting rules to foreign-owned US disregarded entities. When the LLC has a reportable transaction with its foreign owner or another related party, it generally files Form 5472 with a pro forma Form 1120.
 
-New LLCs frequently have owner activity before earning revenue:
+Typical early owner activity includes:
 
 - the owner pays the state formation fee;
 - the owner pays the registered agent or address provider;

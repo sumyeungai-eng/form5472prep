@@ -2,7 +2,7 @@
 title: "Form 5472 for New Zealand Residents With a US LLC"
 description: "New Zealand owners of US LLCs may need Form 5472 after owner transactions. See the IRD number, local classification, and filing rules."
 date: 2026-08-25
-updated: 2026-10-07
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "new-zealand", "foreign-owned-llc", "ird-number"]
 draft: false
@@ -39,7 +39,7 @@ Inland Revenue states that an [IRD number is a tax identification number](https:
 | 4a | Owner’s legal name and actual New Zealand address |
 | 4b(1) | Existing SSN or ITIN, if any |
 | 4b(2) | Consistent LLC-assigned reference ID when no US number exists |
-| 4b(3) | Personal IRD number |
+| 4b(3) | Personal IRD number or other applicable FTIN; "None" or "N/A" only if the owner has no FTIN |
 | 4d/4e | Citizenship and country of income-tax residence based on the facts |
 
 The owner’s IRD number and the LLC’s EIN are not interchangeable. The owner also does not need an ITIN solely to complete Form 5472.
@@ -63,16 +63,16 @@ Personal services are generally sourced where the work is physically performed. 
 1. **Export every owner and related-party movement.** Include owner-paid expenses that never touched the LLC account.
 2. **Assign a transaction type.** Use contribution, distribution, loan, repayment, reimbursement, or related-party service/payment.
 3. **Record the original NZD amount and date.** Preserve the bank or card source.
-4. **Apply a named, consistent exchange-rate method.** Calculate the US-dollar amount and retain the arithmetic.
-5. **Reconcile totals to the Part V statement and line 1f.** Gross inflows and outflows remain separate.
+4. **Apply a named, consistent exchange-rate method.** Calculate the US-dollar amount, retain the arithmetic, and attach a schedule of the rates used for foreign-currency Part IV transactions.
+5. **Reconcile each transaction to the right part of the form.** Monetary loans and service payments with foreign related parties go in Part IV. Contributions and distributions go in a Part V statement. Do not complete Part IV for a US related party. Foreign related-party totals tie to line 1f, and gross inflows and outflows remain separate.
 
 The [owner-loan and contribution guide](/blog/form-5472-owner-loans-contributions-reimbursements) provides classification examples.
 
 ## How is the filing delivered?
 
-The pro forma Form 1120, Form 5472, and supporting statements are signed and submitted together. A foreign-owned US disregarded entity cannot e-file the package; it must use the dedicated IRS fax or mailing route shown in the current instructions.
+The pro forma Form 1120, Form 5472, and supporting statements are signed and submitted together. A foreign-owned US disregarded entity cannot e-file the package. Fax it at 300 DPI or higher to 855-887-7737, or mail it to Internal Revenue Service, 1973 Rulon White Blvd, M/S 6112, Attn: PIN Unit, Ogden, UT 84201.
 
-For a calendar-year LLC, the package is generally due April 15 following the tax year, or October 15 after a timely Form 7004 extension. Form5472 Prep prepares the documents, arranges review by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), faxes the final package, and returns a timestamped receipt.
+For a calendar-year LLC, the package is generally due April 15 following the tax year, or October 15 after a timely Form 7004 extension. For tax year 2026 that means April 15, 2027 or October 15, 2027. Form5472 Prep prepares the documents, arranges review by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), faxes the final package, and returns a timestamped receipt.
 
 ## Frequently asked questions
 

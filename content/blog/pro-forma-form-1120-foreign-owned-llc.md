@@ -2,7 +2,7 @@
 title: "Pro Forma Form 1120 for a Foreign-Owned LLC"
 description: "A foreign-owned disregarded LLC attaches Form 5472 to a limited pro forma Form 1120 marked Foreign-owned U.S. DE. Learn what that means."
 date: 2026-08-19
-updated: 2026-09-11
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "pro-forma-1120", "foreign-owned-llc", "filing-guide"]
 draft: false
@@ -78,16 +78,18 @@ The federal package commonly includes:
 - Form 5472 Part I for the reporting corporation details.
 - Form 5472 line 3 checked for foreign-owned U.S. DE status.
 - Form 5472 Part II for the foreign owner's information.
-- Form 5472 Part III when a related party is separately reportable.
-- Form 5472 Part IV, V or VI entries depending on transaction type.
-- A Part V attachment for formation, contribution, distribution, acquisition, disposition or dissolution transactions of the disregarded entity.
-- Optional schedules for exchange rates, ownership references or reasonable cause when filing late.
+- Form 5472 Part III for the related party. Every filer completes it, even when it repeats the owner details in Part II.
+- Form 5472 Part IV, whenever the foreign-person box in Part III is checked, and Part VI if there were nonmonetary or less-than-full-value transactions with a foreign related party.
+- Form 5472 Part VII. Every filer completes it.
+- A Part V attachment, when the LLC had formation, contribution, distribution, acquisition, disposition or dissolution transactions with a foreign related party that are not already entered in Part IV.
+- A schedule of exchange rates if any amounts were converted into U.S. dollars.
+- A reasonable cause statement if you are filing late and asking for penalty relief.
 
-If the owner has no U.S. identifying number, Form 5472 requires a reference ID number in the applicable Part II lines when no U.S. identifying number is entered for the foreign shareholder ([26 CFR §1.6038A-2](https://www.law.cornell.edu/cfr/text/26/1.6038A-2)).
+If the owner has no U.S. identifying number, Form 5472 requires a reference ID number in the applicable Part II lines when no U.S. identifying number is entered for the foreign shareholder ([26 CFR §1.6038A-2](https://www.law.cornell.edu/cfr/text/26/1.6038A-2)). Enter the owner's FTIN too, or "None" or "N/A" if the owner has no FTIN from any country.
 
 ## How is the pro forma package filed?
 
-The pro forma package is filed by fax or mail to the IRS Ogden PIN Unit. It is not e-filed through ordinary business tax software.
+The pro forma package is filed by fax or mail to the IRS Ogden PIN Unit. It cannot be e-filed. Software can prepare the package, but you still have to fax or mail it.
 
 Follow this sequence:
 
@@ -95,14 +97,14 @@ Follow this sequence:
 2. Confirm at least one reportable transaction occurred, or document why none occurred.
 3. Complete the limited Form 1120 page-one information: name, address, item B and item E.
 4. Write "Foreign-owned U.S. DE" across the top of Form 1120.
-5. Complete Form 5472 and the Part V statement.
-6. Assemble one ordered package with Form 1120 first and Form 5472 attached.
+5. Complete Form 5472, including Part VII, and, where needed, the Part V statement.
+6. Assemble one ordered package with Form 1120 first, signed and dated, and Form 5472 attached.
 7. Fax at 300 DPI or higher to 855-887-7737, or mail to the dedicated Ogden PIN Unit address listed in the Form 5472 instructions.
 8. Save the exact filed package and its transmission or mailing evidence.
 
 The IRS Form 5472 instructions say foreign-owned U.S. DEs must use the special mailing address, not ordinary Form 1120 mailing addresses, and cannot file electronically ([IRS Form 5472 instructions](https://www.irs.gov/instructions/i5472)). Signing technology is a separate question from filing route; review the [pro forma 1120 signature guide](/blog/form-5472-pro-forma-1120-signature) and the [1120 pro forma instructions](/1120-pro-forma-instructions) before assembling the final package.
 
-For the 2025 tax year, a calendar-year package was generally due 15 April 2026, or 15 October 2026 with a timely Form 7004. Both dates have passed. For tax year 2026, the calendar-year package is generally due 15 April 2027, or 15 October 2027 with a timely Form 7004. Form 7004 for this DE package must follow the same special foreign-owned U.S. DE fax or mail procedure described in the Form 5472 instructions.
+For tax year 2026, the calendar-year package is generally due 15 April 2027, or 15 October 2027 with a timely Form 7004. For tax year 2025, the dates were 15 April 2026 and 15 October 2026, and both have passed. Form 7004 for this DE package must follow the same special foreign-owned U.S. DE fax or mail procedure described in the Form 5472 instructions.
 
 ## What mistakes cause incomplete packages?
 
@@ -124,7 +126,7 @@ Use the [part-by-part Form 5472 guide](/blog/how-to-fill-out-form-5472) to cross
 
 A worked example shows how little goes on Form 1120 and how much belongs on Form 5472.
 
-Assume a foreign individual owns 100% of a Wyoming LLC. The owner formed the LLC in 2025, wired USD 1,200 into the LLC's bank account, and later withdrew USD 500. The LLC had no U.S. office, no U.S. employees and no U.S.-source income-tax position to report on a corporate return.
+Assume a foreign individual owns 100% of a Wyoming LLC. The owner formed the LLC in 2026, wired USD 1,200 into the LLC's bank account, and later withdrew USD 500. The LLC had no U.S. office, no U.S. employees and no U.S.-source income-tax position to report on a corporate return.
 
 The pro forma Form 1120 page-one work is limited:
 
@@ -138,6 +140,9 @@ The Form 5472 work carries the numbers:
 
 - line 3 checked to identify foreign-owned U.S. DE status;
 - Part II completed for the foreign owner;
+- Part III completed for the owner as the related party, with the foreign-person box checked;
+- Part IV completed, with no listed amounts to enter in this example;
+- Part VII completed, as in every filing;
 - Part V statement showing the USD 1,200 contribution and USD 500 distribution; and
 - arithmetic in the workpaper: 1,200 contributed - 500 distributed = 700 net owner funding for the year.
 
@@ -145,9 +150,9 @@ The arithmetic does not mean only 700 is reportable. The contribution and distri
 
 ## How does Form5472 Prep fit as the answer?
 
-Form5472 Prep prepares the whole federal package: Form 5472, the pro forma Form 1120 and the Part V statement. The package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN) before filing. The [pro forma 1120 filing service](/services/pro-forma-1120-filing-service) page shows which cover boxes are completed for you.
+Form5472 Prep prepares the whole federal package: Form 5472, the pro forma Form 1120 and the Part V statement where needed. The package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN) before filing. The [pro forma 1120 filing service](/services/pro-forma-1120-filing-service) page shows which cover boxes are completed for you.
 
-After signature, we fax the package to the IRS Ogden PIN Unit at 855-887-7737 and return the timestamped provider transmission receipt. The receipt records the provider's reported destination, time, status, and available page details; it is not an IRS acceptance notice. Standard service is {{price.standard}} and takes 5-7 business days. Express service is {{price.express}} and is ready to check and sign in under 3 days. Each additional past tax year is +{{price.additionalYear}}. Fax delivery is included.
+After signature, we fax the package to the IRS Ogden PIN Unit at 855-887-7737 and return the timestamped provider transmission receipt. The receipt records the provider's reported destination, time, status, and available page details; it is not an IRS acceptance notice. Standard service is {{price.standard}} and takes 5-7 business days. Express service is {{price.express}} and is ready for you to check and sign in under 3 days, 7 days a week. Each additional past tax year is +{{price.additionalYear}}. Fax delivery is included.
 
 We are not a CPA firm and do not give tax advice. If the LLC still needs an EIN, the EIN service is {{price.ein}} at [/ein](/ein). If the Form 5472 package is ready, use the [pro forma 1120 intake](/start).
 
@@ -179,7 +184,7 @@ No. The Form 5472 instructions say a foreign-owned U.S. DE cannot file Form 5472
 
 ### What goes in the Part V statement?
 
-The Part V statement describes disregarded-entity reportable transactions, such as formation, contributions, distributions, acquisitions, dispositions and dissolutions involving the foreign owner or related parties.
+The Part V statement describes disregarded-entity reportable transactions, such as formation, contributions, distributions, acquisitions, dispositions and dissolutions with the foreign owner or another foreign related party that are not already entered in Part IV.
 
 ---
 

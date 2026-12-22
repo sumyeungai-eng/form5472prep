@@ -2,7 +2,7 @@
 title: "U.S. LLC Paying Foreign Contractors: Tax Forms and Form 5472"
 description: "A payer-side guide to W-8 and W-9 documentation, work-location sourcing, Form 1099, Form 1042-S, and related-party Form 5472 checks."
 date: 2026-09-11
-updated: 2026-09-11
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "foreign-contractors", "w-8ben", "1099-nec", "withholding"]
 draft: false
@@ -65,7 +65,7 @@ Use the [reportable-transactions examples](/blog/form-5472-reportable-transactio
 
 ## What about Form 1099-NEC, Form 1042-S, and withholding?
 
-Do not apply a single “foreign contractor” answer. Publication 515 says foreign persons who provide a valid Form W-8 are exempt from Form 1099 reporting and backup withholding. Form 1099-NEC should instead be reviewed for a U.S. nonemployee or when claimed foreign status is undocumented or unreliable. Its threshold and exceptions are tax-year specific.
+Do not apply a single “foreign contractor” answer. Publication 515 says foreign persons who provide a valid Form W-8 are exempt from Form 1099 reporting and backup withholding. Form 1099-NEC should instead be reviewed for a U.S. nonemployee or when claimed foreign status is undocumented or unreliable. For payments made in 2026 the general reporting threshold is $2,000, up from $600, and it may be adjusted for inflation from 2027 ([IRS Instructions for Forms 1099-MISC and 1099-NEC](https://www.irs.gov/instructions/i1099mec)).
 
 Forms 1042 and 1042-S are part of the foreign-payee track. Publication 515 states that compensation for U.S.-performed personal services by a nonresident alien is generally subject to withholding unless an exemption or graduated-rate rule applies. It also requires Form 1042-S for covered amounts even in some cases where no tax is withheld. Treaty claims, effectively connected income, mixed-location work, and missing documentation deserve specialist review.
 

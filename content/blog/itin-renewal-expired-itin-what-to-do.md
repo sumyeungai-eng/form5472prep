@@ -2,7 +2,7 @@
 title: "ITIN Expired? How to Renew It"
 description: "An ITIN expires after three tax years of non-use. Check your last-use year, learn when renewal is needed, and submit the right W-7 package."
 date: 2026-09-05
-updated: 2026-09-05
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["itin", "itin-renewal", "expired-itin", "form-w-7", "nonresident"]
 draft: false
@@ -18,23 +18,24 @@ If renewal is needed, [our {{price.itin}} ITIN service](/itin) prepares the W-7 
 
 ## When does an ITIN expire?
 
-An ITIN expires after it has not been included on a US federal tax return for three consecutive tax years. Expiry occurs on December 31 of the third non-use year; the number is expired from the next day.
+An ITIN expires after it has not been included on a US federal tax return for three consecutive tax years. It then lapses on December 31 of the year after the third non-use year. The IRS manual's own example: an ITIN missing from the 2023, 2024 and 2025 returns expires on December 31, 2026 ([IRM 3.21.263.8.2](https://www.irs.gov/irm/part3/irm_03-021-263r)).
 
-Focus on the tax year shown on the return, not the calendar year when the return was mailed. If the ITIN appeared on a 2022 Form 1040-NR, the next three tax years are 2023, 2024, and 2025. With no use in any of them, the ITIN expired after December 31, 2025.
+Focus on the tax year shown on the return, not the calendar year when the return was mailed. If the ITIN appeared on a 2022 Form 1040-NR, the next three tax years are 2023, 2024, and 2025. With no use in any of them, the ITIN expires on December 31, 2026.
 
 An ITIN does not expire merely because the passport used for the original application expired. Renewal still requires current supporting documents, but number expiry follows the federal-return non-use rule.
 
 ## How can you tell whether your ITIN expired?
 
-Find the most recent federal income tax return on which the ITIN was actually included, then count the next three tax years. The table applies the IRS rule as of September 2026.
+Find the most recent federal income tax return on which the ITIN was actually included, then count the next three tax years. The table follows the worked examples in the IRS manual and assumes the last return was filed on time.
 
-| Last tax-year return using the ITIN | Three consecutive non-use years | Valid through | Status on January 1, 2026 |
+| Last tax-year return using the ITIN | Three consecutive non-use years | Expires | Status on January 1, 2027 |
 |---|---|---|---|
-| 2025 | 2026, 2027, 2028 | December 31, 2028 | Active |
-| 2024 | 2025, 2026, 2027 | December 31, 2027 | Active |
-| 2023 | 2024, 2025, 2026 | December 31, 2026 | Active |
-| 2022 | 2023, 2024, 2025 | December 31, 2025 | Expired |
-| 2021 | 2022, 2023, 2024 | December 31, 2024 | Expired |
+| 2024 or 2025 | Not reached yet | Later than 2027 | Active |
+| 2023 | 2024, 2025, 2026 | December 31, 2027 | Active |
+| 2022 | 2023, 2024, 2025 | December 31, 2026 | Expired |
+| 2021 | 2022, 2023, 2024 | December 31, 2025 | Expired |
+
+**If you last used your ITIN on a timely 2023 return, you do not need to renew it before filing for 2026.** Only 2024 and 2025 were missed, and an on-time 2026 return that includes the number restarts the count. Some IRS pages describe expiry as December 31 "of the third consecutive tax year", which reads like a year earlier. The dated examples in the IRS manual, and the statute, [26 U.S.C. § 6109(i)(3)](https://www.law.cornell.edu/uscode/text/26/6109), both wait until the third year's return could have been filed.
 
 The later filing of an older return needs care. The operative question is whether the ITIN was included on a federal return for a tax year within the three-year sequence. When late filings or amended returns make the history unclear, review the IRS account record and the exact return years before treating the table as conclusive.
 
@@ -91,7 +92,7 @@ An extension request or estimated-tax payment also does not itself justify an IT
 
 Each scenario starts with the last-use year and the next federal tax purpose.
 
-**Scenario 1 — Last used on a 2022 return, filing again for 2026.** The non-use years were 2023, 2024, and 2025, so the ITIN expired after December 31, 2025. Submit a renewal W-7 with the 2026 federal return and current documents, unless a listed exception controls.
+**Scenario 1 — Last used on a 2022 return, filing again for 2026.** The non-use years were 2023, 2024, and 2025, so the ITIN expired on December 31, 2026. Submit a renewal W-7 with the 2026 federal return and current documents, unless a listed exception controls.
 
 **Scenario 2 — Last used on a 2024 return, filing again for 2026.** The absence from a 2025 return is only one non-use year. Use the existing ITIN on the 2026 return; the number has not reached three consecutive non-use years.
 
@@ -119,11 +120,11 @@ We are not a CPA firm and do not give tax advice. A taxpayer who is unsure wheth
 
 ### How many years of non-use make an ITIN expire?
 
-Three consecutive tax years without the ITIN appearing on a US federal tax return. It expires on December 31 after the third non-use year and is expired beginning the following day.
+Three consecutive tax years without the ITIN appearing on a US federal tax return. It expires on December 31 of the following year. For example, an ITIN unused for 2023, 2024 and 2025 expires on December 31, 2026.
 
 ### Did my ITIN expire if I last used it in 2022?
 
-Yes, if it did not appear on returns for 2023, 2024, or 2025. Under the three-year rule, it expired after December 31, 2025.
+Yes, if it did not appear on returns for 2023, 2024, or 2025. Under the three-year rule, it expires on December 31, 2026, so renew it with your 2026 return.
 
 ### Do I get a new number when I renew an ITIN?
 
@@ -147,4 +148,4 @@ No. ITIN expiry follows federal-return non-use, not passport validity. Renewal n
 
 ---
 
-An expired ITIN should be renewed only when a federal return or documented exception requires it. Check the last-use year, reuse the existing number, and submit a complete package. [Have our IRS-authorised CAA handle the renewal for {{price.itin}}](/itin), or read [when Form 5472 can be filed without an ITIN](/blog/itin-required-form-5472).
+An expired ITIN should be renewed only when a federal return or documented exception requires it. Check the last-use year, reuse the existing number, and submit a complete package. [Have Form5472 Prep handle the renewal for {{price.itin}}](/itin), or read [when Form 5472 can be filed without an ITIN](/blog/itin-required-form-5472).

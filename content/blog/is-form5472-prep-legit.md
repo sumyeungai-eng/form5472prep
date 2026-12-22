@@ -3,6 +3,7 @@ title: "Is Form5472 Prep Legit? What It Is and What It Is Not"
 seoTitle: "Is Form5472 Prep Legit? What It Is and Is Not"
 description: "What Form5472 Prep does, who reviews your filing, how payments and data are handled, and the limits of our preparation-and-fax service."
 date: 2026-11-16
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "foreign-owned-llc", "filing", "compliance"]
 draft: false
@@ -16,7 +17,7 @@ This is our explanation of the service and its limits. The [About page](/about),
 
 We prepare and fax the Form 5472 and pro forma Form 1120 package for foreign-owned US single-member LLCs treated as disregarded entities. You complete a guided intake form about the LLC, its owner and the year's transactions. Our team prepares the package from those answers, then sends it through review before you sign.
 
-The package includes a cover letter and Part V supporting statement, plus a reasonable cause statement for a late filing. We prepare preventative filings for tax years not covered by an IRS penalty notice, including dormant-LLC and final-year filings. See the [Form 5472 filing service](/services/form-5472-filing-service) for that filing scope.
+The package includes a cover letter, any required Part V statement, and a reasonable cause statement if late. We prepare preventative filings for tax years not covered by an IRS penalty notice, including dormant-LLC and final-year filings. See the [Form 5472 filing service](/services/form-5472-filing-service) for that filing scope.
 
 After you check and sign online, we fax the signed package to the IRS Ogden PIN Unit and send the timestamped fax receipt. The receipt records transmission; it is not an IRS acceptance notice.
 
@@ -34,7 +35,7 @@ We do not prepare Form 1065, a full Form 1120 for an LLC taxed as a corporation,
 
 ## How is payment handled?
 
-Fees are paid per filing, in advance, through Stripe. Card details are entered with Stripe and never reach our servers. We receive payment status and limited payment metadata for receipts, refunds and accounting. Standard is {{price.standard}}, ready to sign in 5-7 business days; Express is {{price.express}}, ready to sign in under 3 days, 7 days a week.
+Fees are paid per filing, in advance, through Stripe. Card details are entered with Stripe and never reach our servers. We receive payment status and limited payment metadata for receipts, refunds and accounting. Standard is {{price.standard}}, ready to sign in 5-7 business days; Express is {{price.express}}, ready for you to check and sign in under 3 days, 7 days a week.
 
 Both tiers include the same filing, review and IRS fax delivery. Each additional past tax year adds {{price.additionalYear}} on either tier. The [pricing page](/pricing) has the current options. Our terms explain refunds before preparation, deductions for work already done before submission, and the absence of refunds after IRS submission.
 
@@ -60,8 +61,8 @@ No. Payment covers the preparation-and-fax service. You check and sign after rev
 
 ### Can I use Express for the same filing as Standard?
 
-Yes. Both tiers include the same package, accountant review and IRS fax delivery. Express changes the turnaround to ready to sign in under 3 days, 7 days a week; you still need to check and sign.
+Yes. Both tiers include the same package, accountant review and IRS fax delivery. Express is ready for you to check and sign in under 3 days, 7 days a week.
 
 ### Will you represent me if the IRS questions the return?
 
-No. We offer no general notice-response service. If an error in our own preparation causes a penalty, we handle the IRS response at no charge. Otherwise, consult a tax professional with IRS practice rights.
+No. We offer no general notice-response service. If an error in our own preparation causes a penalty, we handle the IRS response at no charge. Otherwise, consult an enrolled agent, certified public accountant or attorney.

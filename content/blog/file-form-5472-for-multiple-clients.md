@@ -3,7 +3,7 @@ title: "How to File Form 5472 for Multiple Clients Without Losing Track"
 seoTitle: "How to File Form 5472 for Multiple Clients"
 description: "Run a book of Form 5472 filings without losing track: the season workflow, the artefact that proves each stage, and a capacity model for 10 to 50 clients."
 date: 2026-09-18
-updated: 2026-11-24
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["partner-program", "form-5472", "foreign-owned-llc", "deadline"]
 draft: false
@@ -44,7 +44,7 @@ Add a client LLC to the list when your firm takes it on rather than in January, 
 
 ## When is each client's filing due?
 
-For a calendar-year client LLC the regular due date is generally 15 April of the following year, and 15 October with a timely extension. Our [Form 5472 deadline guide](/blog/form-5472-deadline-2026) carries the full calendar, including fiscal-year cases.
+For a calendar-year client LLC the regular due date is generally 15 April of the following year, and 15 October with a timely extension. For tax year 2026 that means 15 April 2027 and 15 October 2027. Our [Form 5472 deadline guide](/blog/form-5472-deadline-2026) carries the full calendar, including fiscal-year cases.
 
 The extension mechanic catches firms out. The extension is requested on Form 7004 by the regular due date, and the Form 5472 instructions direct a foreign-owned US DE to fax or mail that Form 7004 to the same destination used for the return itself — the IRS Ogden PIN Unit. An extension pushed through ordinary e-file channels may never reach the unit that handles the return. See the [Form 7004 instructions](https://www.irs.gov/instructions/i7004) and the [Form 1120 instructions](https://www.irs.gov/instructions/i1120) for the underlying due dates. The fax number and mailing address are on our [where to file Form 5472](/form-5472-fax-number) page.
 
@@ -99,7 +99,7 @@ Two conclusions follow. A fifty-client book is under three working days of partn
 
 We prepare the package, arrange the review and send it. For each client LLC we prepare the Form 5472 and pro forma Form 1120, have it reviewed by a tax accountant, collect the authorised signer's signature through the secure link, fax the signed package to the IRS Ogden PIN Unit, and store the provider receipt against that filing.
 
-Pricing is identical to the direct-customer price, so there is no partner rate to explain: **{{price.standard}} Standard**, ready in 5–7 business days, **{{price.express}} Express**, ready to sign in under 3 days, and **+{{price.additionalYear}} per additional past tax year** on either tier. IRS fax delivery is included, there is no platform fee and no subscription, and each filing is paid individually at checkout. The filing work and accountant review are identical on both tiers; only speed differs. Volume pricing and consolidated invoicing are available on request through support@form5472prep.com.
+Pricing is identical to the direct-customer price, so there is no partner rate to explain: **{{price.standard}} Standard**, ready in 5–7 business days, **{{price.express}} Express**, ready for you to check and sign in under 3 days, 7 days a week, and **+{{price.additionalYear}} per additional past tax year** on either tier. IRS fax delivery is included, there is no platform fee and no subscription, and each filing is paid individually at checkout. The filing work and accountant review are identical on both tiers; only speed differs. Volume pricing and consolidated invoicing are available on request through support@form5472prep.com.
 
 Your own client fee is your firm's commercial decision. We pay the partner nothing, so any margin is the difference between what your firm charges and what the filing costs.
 

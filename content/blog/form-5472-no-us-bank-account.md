@@ -2,7 +2,7 @@
 title: "Form 5472 With No US Bank Account"
 description: "A foreign-owned LLC can need Form 5472 without a US bank account. Owner-paid fees, formation costs, and foreign-account transfers may still count."
 date: 2026-08-25
-updated: 2026-08-25
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "no-bank-account", "foreign-owned-llc", "dormant-llc"]
 draft: false
@@ -39,7 +39,7 @@ A genuinely dormant LLC with no reportable transaction can fall outside the annu
 
 No. Money can move between a foreign owner and a US LLC through a non-US account, fintech wallet, payment processor, or direct vendor payment. The related-party character comes from who supplied or received the value, not the country printed on the account statement.
 
-Bank location can create other compliance questions, but do not automatically add FBAR to a nonresident owner’s list. FBAR is generally a US-person obligation. A nonresident owner is not required to file FBAR merely because the LLC uses a foreign account; the ownership, account holder, and US-person status must be analyzed separately.
+Bank location can create other compliance questions, but do not automatically add FBAR to a nonresident owner’s list. FBAR is generally a US-person obligation. A nonresident owner is not required to file FBAR merely because the LLC uses a foreign account; the ownership, account holder, and US-person status must be analyzed separately. The LLC is a different case: a US-organized LLC is itself a US person for FBAR, so foreign accounts it holds can require an LLC FBAR once their combined value exceeds $10,000 at any time in the calendar year. See [does a foreign-owned US LLC need an FBAR?](/blog/foreign-owned-us-llc-fbar)
 
 The IRS [FBAR overview](https://www.irs.gov/businesses/small-businesses-self-employed/report-of-foreign-bank-and-financial-accounts-fbar) confirms that the filing applies to US persons with qualifying foreign financial accounts. It is a different regime from Form 5472.
 
@@ -47,7 +47,7 @@ The IRS [FBAR overview](https://www.irs.gov/businesses/small-businesses-self-emp
 
 Yes, an EIN is generally needed to identify the reporting LLC on the pro forma Form 1120 and Form 5472. The foreign owner does not need an SSN or ITIN solely to obtain the LLC’s EIN or file Form 5472.
 
-If the LLC has no EIN, use the [EIN guide for foreign owners](/blog/ein-for-foreign-owned-llc-without-ssn) before the filing deadline. Do not put the owner’s foreign tax number in the LLC EIN field.
+If the LLC has no EIN, use the [EIN guide for foreign owners](/blog/ein-for-foreign-owned-llc-without-ssn) and apply well before the filing deadline. If the EIN is still pending when the return is due, the [Form 1120 instructions](https://www.irs.gov/instructions/i1120) say to enter “Applied For” and the application date in the EIN space. Do not put the owner’s foreign tax number in the LLC EIN field.
 
 ## What is a defensible zero-activity workpaper?
 
@@ -67,9 +67,9 @@ If any answer is not zero, classify and document the transaction rather than rel
 1. **Collect personal and foreign-account records.** Search for LLC-related charges and transfers.
 2. **Reconcile formation and annual-maintenance invoices.** Identify who actually paid each item.
 3. **Build the owner ledger.** Record gross contributions, distributions, loans, reimbursements, and direct vendor payments.
-4. **Convert foreign currency to US dollars.** Retain the original amount, rate source, and arithmetic.
+4. **Convert foreign currency to US dollars.** Retain the original amount, rate source, and arithmetic, and attach a schedule of the rates used.
 5. **Prepare Form 5472 and the pro forma Form 1120.** Attach the Part V statement where required.
-6. **Fax or mail the signed package.** A foreign-owned US disregarded entity cannot e-file it.
+6. **Sign and date the pro forma Form 1120, then fax or mail the package.** Fax at 300 DPI or higher. A foreign-owned US disregarded entity cannot e-file it.
 
 Form5472 Prep handles the document preparation, IRS fax submission, and timestamped receipt, and has the package reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), even when all supporting activity occurred outside a US bank account.
 
@@ -89,11 +89,11 @@ Possibly. The IRS provides an exception when no reportable transaction occurred,
 
 ### Is an EIN required without a bank account?
 
-Yes, the filing package generally still needs the LLC’s EIN. Banking status does not replace federal entity identification.
+Yes, the LLC still needs to apply for its own EIN, whether or not it has a bank account. If the EIN is pending at the deadline, enter “Applied For” and the application date on the pro forma Form 1120.
 
 ### Does a nonresident owner automatically file FBAR for a foreign account?
 
-No. FBAR generally applies to US persons. A nonresident owner should not assume an FBAR obligation solely from owning a US LLC or using a foreign account.
+No. FBAR generally applies to US persons. A nonresident owner should not assume a personal FBAR obligation solely from owning a US LLC or using a foreign account. The US LLC is a US person, so test accounts held by the LLC separately.
 
 ---
 

@@ -2,7 +2,7 @@
 title: "Form 5472 for Spain Residents With a US LLC"
 description: "Spanish owners of US LLCs may need Form 5472 after owner transactions. See the NIF, treaty, deadline, and transaction rules."
 date: 2026-08-25
-updated: 2026-11-04
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "spain", "foreign-owned-llc", "nif"]
 draft: false
@@ -18,14 +18,14 @@ If the LLC was funded, paid owner expenses, or returned money to Spain, [start a
 
 A Spain-owned LLC generally files when it is a domestic single-member LLC disregarded for federal income-tax purposes, its sole owner is foreign for US tax purposes, and it had at least one related-party transaction during the year.
 
-The [IRS Instructions for Form 5472](https://www.irs.gov/instructions/i5472) include contributions, distributions, formation payments, dissolution payments, and other transactions with the foreign owner. The IRS states that failure to file a timely and substantially complete form can trigger a **$25,000 penalty per form, per year**.
+The [IRS Instructions for Form 5472](https://www.irs.gov/instructions/i5472) include contributions, distributions, formation payments, dissolution payments, and other transactions with the foreign owner or another related party. The IRS states that failure to file a timely and substantially complete form can trigger a **$25,000 penalty per form, per year**.
 
 | LLC event | Form 5472 treatment | Typical record |
 |---|---|---|
 | Owner pays the state formation fee | Owner-funded formation transaction | Receipt and formation invoice |
 | Owner wires EUR to the LLC | Capital contribution | Bank transfer and exchange-rate record |
 | LLC sends cash to the owner in Spain | Distribution | Bank statement and owner ledger |
-| Spanish client pays an invoice | Third-party customer revenue, not an owner transaction | Invoice and sales ledger |
+| Unrelated Spanish client pays an invoice | Third-party customer revenue, not an owner transaction | Invoice and sales ledger |
 | LLC pays the owner’s Spanish company | Related-party payment | Contract, invoice, and separate Form 5472 analysis |
 
 Gross related-party movements should not be netted. A USD 5,000 contribution and a USD 2,000 distribution remain two reportable movements even though the owner’s net funding is USD 3,000.
@@ -42,7 +42,7 @@ Use the actual Spanish NIF belonging to the individual owner on Part II line 4b(
 |---|---|
 | 4b(1) US identifying number | Existing SSN or ITIN, if any; do not obtain an ITIN solely for Form 5472 |
 | 4b(2) Reference ID | LLC-created alphanumeric ID when line 4b(1) is blank; reuse it every year |
-| 4b(3) FTIN | Spanish NIF, commonly based on DNI or NIE |
+| 4b(3) FTIN | Spanish NIF, commonly based on DNI or NIE. If you have none, use another country's tax number; enter "None" or "N/A" only if no country has issued you one |
 | 4a owner address | The owner’s real Spanish address, not the LLC’s registered-agent address |
 
 An NIF and a reference ID serve different fields. Providing the NIF does not eliminate the reference-ID requirement when no US identifying number appears on line 4b(1). Our [FTIN and reference-ID guide](/blog/form-5472-ftin-reference-id-foreign-address) explains the distinction.
@@ -85,7 +85,7 @@ The implementing regulation, [Real Decreto 1065/2007](https://www.boe.es/buscar/
 
 ## How are euro amounts converted to US dollars?
 
-Report Form 5472 amounts in US dollars, converted with a reasonable, consistently applied method. Keep the transaction date, original EUR amount, rate source, rate, and USD result for every related-party movement, and attach the schedule to the Part V statement.
+Report Form 5472 amounts in US dollars, converted with a reasonable, consistently applied method. Keep the transaction date, original EUR amount, rate source, rate, and USD result for every related-party movement, and attach a schedule of the exchange rates used to the filing.
 
 Worked example for a 2026 calendar year:
 
@@ -103,9 +103,9 @@ The rates above are illustrative; use documented rates for the relevant dates or
 1. **Confirm the entity classification.** The streamlined package applies to a foreign-owned domestic disregarded entity, not a multi-member partnership or an LLC that elected corporate treatment.
 2. **Reconcile owner and related-party activity.** Separate customer revenue and ordinary supplier costs from contributions, distributions, loans, reimbursements, and related-company payments.
 3. **Convert euro amounts to US dollars.** Record the transaction date, original EUR amount, rate source, rate used, and resulting USD amount.
-4. **Complete the pro forma Form 1120 and Form 5472.** Write “Foreign-owned U.S. DE” across the Form 1120 and attach the required Part V statement.
-5. **Sign and file by the deadline.** A calendar-year 2026 package is generally due April 15, 2027, or October 15, 2027 after a timely Form 7004 extension.
-6. **Keep the exact filed copy and delivery evidence.** Foreign-owned disregarded entities cannot e-file this package; the IRS instructions provide the dedicated fax and mailing routes.
+4. **Complete the pro forma Form 1120 and Form 5472.** Write “Foreign-owned U.S. DE” across the top of the Form 1120. On Form 5472, complete Part III and Part VII, and use Part IV for the listed monetary transactions with foreign related parties. Attach a Part V statement for contributions, distributions and other items not already in Part IV. Prepare a separate Form 5472 for each related party the LLC had a reportable transaction with.
+5. **Sign, date and file by the deadline.** A calendar-year 2026 package is generally due April 15, 2027, or October 15, 2027 after a timely Form 7004 extension.
+6. **Keep the exact filed copy and delivery evidence.** Foreign-owned disregarded entities cannot e-file this package; fax it at 300 DPI or higher, or mail it, to the dedicated Ogden PIN Unit.
 
 Our step-by-step guide on [how to file Form 5472](/file-form-5472) covers the line-by-line steps, the 300 DPI fax requirement, and the mailing alternative.
 
@@ -131,9 +131,9 @@ Most errors come from netting movements, using the wrong identifier, or treating
 
 ## How can Form5472 Prep help a Spain owner?
 
-We handle the US package; your Spanish adviser handles Spanish tax. You complete our guided intake form, our team prepares the pro forma Form 1120, Form 5472 and Part V statement, a tax accountant who holds an IRS PTIN reviews the package, you check and sign it, and we fax it to the IRS Ogden PIN Unit and return a timestamped receipt.
+We handle the US package; your Spanish adviser handles Spanish tax. You complete our guided intake form, our team prepares the pro forma Form 1120, Form 5472 and any required Part V statement, a tax accountant who holds an IRS PTIN reviews the package, you check and sign it, and we fax it to the IRS Ogden PIN Unit and return a timestamped receipt.
 
-Standard service is **{{price.standard}}** and takes 5–7 business days. Express is **{{price.express}}** and is ready to sign in under 3 days. Each additional past tax year is **+{{price.additionalYear}}**. Form5472 Prep does not give Spanish or US tax advice.
+Standard service is **{{price.standard}}** and takes 5–7 business days. Express is **{{price.express}}** and is ready for you to check and sign in under 3 days, 7 days a week. Each additional past tax year is **+{{price.additionalYear}}**. Form5472 Prep does not give Spanish or US tax advice.
 
 ## Frequently asked questions
 

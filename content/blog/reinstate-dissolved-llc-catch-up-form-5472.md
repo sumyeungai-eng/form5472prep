@@ -4,13 +4,13 @@ seoTitle: "Dissolved LLC: Do You Still Owe Form 5472?"
 description: "Administrative dissolution is a state action. It does not erase a Form 5472 that was already due. The two tracks, in order, and which one we handle."
 date: 2026-10-08
 publishAt: "2026-10-08T09:00:00+01:00"
-updated: 2026-10-08
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "administrative-dissolution", "llc-reinstatement", "late-filing", "foreign-owned-llc"]
 draft: false
 ---
 
-**Administrative dissolution is a state action against your LLC's registration. It does not cancel a federal information return that was already due. If your foreign-owned US LLC had a reportable transaction with you in a tax year, the Form 5472 for that year stays outstanding — and reinstating the entity with the state does not file it.**
+**Administrative dissolution is a state action against your LLC's registration. It does not cancel a federal information return that was already due. If your foreign-owned US LLC had a reportable transaction with you or another related party in a tax year, the Form 5472 for that year stays outstanding — and reinstating the entity with the state does not file it.**
 
 Most owners find out the same way: a bank asks for a certificate of good standing, or a registered agent forwards a notice, and the state register now shows the LLC as dissolved, void, revoked or forfeited for a missed annual report. The instinct is to fix the state record and treat the federal side as resolved along with it.
 
@@ -51,11 +51,11 @@ No figure for the state column appears on purpose. Reinstatement fees, back-repo
 
 ## Which Form 5472 years are still outstanding?
 
-Every tax year in which the LLC was a foreign-owned US disregarded entity and had at least one reportable transaction with you or another foreign related party.
+Every tax year in which the LLC was a foreign-owned US disregarded entity and had at least one reportable transaction with you or another related party.
 
-What counts is narrower than most owners expect. **Customer and platform revenue is not a reportable transaction.** The reportable items are the ones that cross between you and the LLC: owner contributions, distributions, loans in either direction, company costs you paid personally, and payments for services between you and the LLC.
+What counts is narrower than most owners expect. **Ordinary receipts from unrelated customers and platforms generally are not reportable transactions.** The reportable items are the ones between the LLC and you or another related party: contributions, distributions, loans in either direction, company costs you paid personally, and payments for goods or services.
 
-So the year-by-year question is not "did the LLC trade?" but "did money or property move between the owner and the LLC?" A year in which the LLC collected from customers, paid its vendors and sent nothing to the owner may be a year with no reportable transaction at all — the position covered in our guide to a [dormant LLC with no income](/blog/form-5472-dormant-llc-no-income).
+So the year-by-year question is not "did the LLC trade?" but "did money, property or services move between the LLC and its owner or another related party?" A year in which the LLC only collected from unrelated customers and paid unrelated vendors may be a year with no reportable transaction at all — the position covered in our guide to a [dormant LLC with no income](/blog/form-5472-dormant-llc-no-income).
 
 Years around the dissolution deserve their own look rather than an assumption. A revoked entity often still has movements recorded against it: a registered-agent invoice settled from the owner's personal card, a final sweep of the business account, a reimbursement of formation costs. Whether a specific post-revocation year is still a filing year for your entity depends on facts a blog post cannot assess, so treat it as a question for a qualified tax professional rather than a rule we compute for you. The catch-up mechanics themselves — how delinquent years are packaged, what the IRS procedures contemplate, and how reasonable cause is argued — are covered in [filed late or never filed Form 5472](/blog/form-5472-filed-late-never-filed) and are not restated here.
 
@@ -73,10 +73,10 @@ Run the two tracks in parallel and treat neither as a prerequisite for the other
 
 **The federal Form 5472 track:**
 
-1. Establish which tax years are outstanding, using the entity's formation date, its EIN, the years the bank account was open, and the owner-side movements in each year.
-2. Reconstruct those movements per year from bank and card statements, loan notes and invoices, so each reportable item has a document behind it.
-3. Build one package per outstanding year: a pro forma Form 1120 with "Foreign-owned U.S. DE" written across the top of page 1, only the entity's name and address and **items B and E** completed, and Form 5472 attached.
-4. Deliver the package by fax to 855-887-7737 or by mail to the Ogden PIN Unit, because a foreign-owned US disregarded entity cannot e-file.
+1. Establish which tax years are outstanding, using the entity's formation date, its EIN, the years the bank account was open, and the year's transactions with the owner and every other related party.
+2. Reconstruct those transactions for each year from bank and card statements, loan notes and invoices, so each reportable item has a document behind it.
+3. Build one package per outstanding year: a pro forma Form 1120 with "Foreign-owned U.S. DE" written across the top of page 1, only the entity's name and address and **items B and E** completed, the form signed and dated, and Form 5472 attached.
+4. Deliver the package by fax to 855-887-7737 (at 300 DPI or higher) or by mail to the Ogden PIN Unit, because a foreign-owned US disregarded entity cannot e-file.
 5. Consider whether the delinquent-return framing fits. The IRS [delinquent international information return submission procedures](https://www.irs.gov/individuals/international-taxpayers/delinquent-international-information-return-submission-procedures) are addressed to "Taxpayers who have identified the need to file delinquent international information returns who are not under a civil examination or a criminal investigation by the IRS and have not already been contacted by the IRS," and allow a filer to "attach a reasonable cause statement to each delinquent information return filed for which reasonable cause is being asserted." The same page warns that "penalties may be assessed without considering the attached reasonable cause statement" during initial processing.
 6. Retain the evidence: the signed package for each year, the transmission receipt, and the schedule showing which years were sent when. A provider's fax receipt is **transmission evidence, not IRS acceptance**.
 
@@ -92,9 +92,11 @@ The IRS [single-member LLC page](https://www.irs.gov/businesses/small-businesses
 
 ## What does the federal side cost?
 
-Our Standard package is **{{price.standard}}** and is prepared in 5–7 business days; **{{price.express}}** Express is prepared ready to sign in under 3 days; each additional past tax year is **+{{price.additionalYear}}**. IRS fax delivery is included in every package, and current tiers are listed on our [pricing page](/pricing).
+Our Standard package is **{{price.standard}}** and is prepared in 5–7 business days; **{{price.express}}** Express is prepared ready for you to check and sign in under 3 days, 7 days a week; each additional past tax year is **+{{price.additionalYear}}**. IRS fax delivery is included in every package, and current tiers are listed on our [pricing page](/pricing).
 
-**We are not a CPA firm and we do not give tax advice.** Each package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN) before it leaves. What we do is narrow on purpose: establish the outstanding years with you, prepare the pro forma Form 1120 and Form 5472 for each one, deliver the package to the IRS, and give you the receipt and a copy to keep.
+**We are not a CPA firm and we do not give tax advice.** Each package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN) before it leaves. We prepare preventative filings for tax years that are not themselves covered by an IRS penalty notice. If a year already has a notice, speak to an enrolled agent, CPA or attorney; we do not offer notice-response, appeal or penalty-negotiation services. If an error in our own preparation causes a penalty, we handle the IRS response at no charge.
+
+What we do is narrow on purpose: establish the outstanding years with you, prepare the pro forma Form 1120 and Form 5472 for each one, deliver the package to the IRS, and give you the receipt and a copy to keep.
 
 [Start the federal catch-up](/start) while your bank statements for the dissolved years are still retrievable — access to the entity's records tends to get harder, not easier, after a dissolution.
 
@@ -118,7 +120,7 @@ No. The IRS and your formation state do not reconcile records for you. A dissolu
 
 ### How many back years should I expect to file?
 
-One package per tax year in which a reportable transaction occurred between the LLC and you or another foreign related party. The count comes from your records, not from the dissolution date.
+One package per tax year in which a reportable transaction occurred between the LLC and you or another related party. The count comes from your records, not from the dissolution date.
 
 ### Is a fax receipt proof the IRS accepted the filing?
 

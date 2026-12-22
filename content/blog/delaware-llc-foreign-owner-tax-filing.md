@@ -1,20 +1,20 @@
 ---
 title: "Delaware LLC Filing Checklist for Foreign Owners"
-description: "A foreign-owned Delaware LLC may owe the $400 state tax and need federal Form 5472 with a pro forma 1120. See the 2026 checklist."
+description: "A foreign-owned Delaware LLC may owe the $400 state tax and need federal Form 5472 with a pro forma 1120. See the 2027 checklist."
 date: 2026-08-19
-updated: 2026-09-05
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "delaware-llc", "foreign-owned-llc", "state-compliance"]
 draft: false
 ---
 
-**A foreign-owned Delaware single-member LLC commonly has two separate annual obligations: Delaware's [$400 LLC tax due June 1](https://corp.delaware.gov/alt-entitytaxinstructions/) and federal Form 5472 attached to a pro forma Form 1120, generally due April 15 for a calendar-year entity with a reportable owner transaction. House Bill 400 raised that tax from $300 to $400 with effect from 1 January 2026; some pages on Delaware's own site still show the superseded $300 figure, so confirm the amount on the Division of Corporations' tax instructions page before paying. Delaware LLCs do not file a state annual report, but the federal filing can still apply.**
+**A foreign-owned Delaware single-member LLC commonly has two separate annual obligations: Delaware's [$400 LLC tax due June 1](https://corp.delaware.gov/alt-entitytaxinstructions/) and federal Form 5472 attached to a pro forma Form 1120, generally due April 15 for a calendar-year entity with a reportable transaction with its owner or another related party. House Bill 400 raised that tax from $300 to $400 with effect from 1 January 2026, so guides that still quote $300 are out of date. Delaware LLCs do not file a state annual report, but the federal filing can still apply.**
 
 Delaware is popular because state maintenance is simple. That simplicity causes a specific mistake: a foreign owner pays the Delaware LLC tax, sees no annual report requirement, and assumes the IRS has nothing to receive. Delaware maintenance and federal related-party reporting are separate systems.
 
 The Delaware Division of Corporations states that Delaware limited liability companies do not file an annual report, but they must pay an annual tax of $400 on or before June 1 ([LLC, LP and GP tax instructions](https://corp.delaware.gov/alt-entitytaxinstructions/)); late payment carries a $200 penalty and interest at 1.5% per month ([Delaware annual report and tax information](https://corp.delaware.gov/frtax/)). If the federal transaction ledger is the part you need completed, [start the Form 5472 filing](/start) and treat the Delaware tax as a separate state payment.
 
-## What does a foreign-owned Delaware LLC file in 2026?
+## What does a foreign-owned Delaware LLC file in 2027?
 
 A foreign-owned Delaware LLC should screen for the Delaware annual LLC tax, federal Form 5472, and any income, payroll or sales-tax filings created by actual activity. The Delaware entity record alone does not answer the federal question.
 
@@ -34,7 +34,7 @@ The point is not that every Delaware LLC owes U.S. income tax. Many foreign-owne
 
 A Delaware LLC does not file the Delaware annual report, but it does pay the Delaware LLC annual tax. The no-report rule is real, and it applies only to the Delaware state report.
 
-The Delaware Division of Corporations states that domestic and foreign LLCs, LPs and GPs formed or registered in Delaware are required to pay an annual tax of $400.00 and that there is no requirement to file an annual report ([LLC, LP and GP tax instructions](https://corp.delaware.gov/alt-entitytaxinstructions/)). The same Division's annual tax page gives the operational rule — taxes due on or before June 1, a $200 penalty for non-payment or late payment, and 1.5% monthly interest on the tax and penalty — but at the time of writing still states the superseded $300 amount ([Delaware annual report and tax information](https://corp.delaware.gov/frtax/)). Where two official pages disagree on the figure, pay from the tax instructions page and keep the payment confirmation.
+The Delaware Division of Corporations states that domestic and foreign LLCs, LPs and GPs formed or registered in Delaware are required to pay an annual tax of $400.00 and that there is no requirement to file an annual report ([LLC, LP and GP tax instructions](https://corp.delaware.gov/alt-entitytaxinstructions/)). The same Division's annual tax page confirms the $400 amount and gives the operational rule: taxes due on or before June 1, a $200 penalty for non-payment or late payment, and 1.5% monthly interest on the tax and penalty ([Delaware annual report and tax information](https://corp.delaware.gov/frtax/)). Keep the payment confirmation.
 
 That state rule is often the entire Delaware compliance job for a simple LLC with no Delaware activity. It is not the entire U.S. compliance job for a foreign-owned disregarded entity. The IRS Form 5472 package is still analysed under federal reporting rules.
 
@@ -62,13 +62,13 @@ A Delaware foreign owner should manage the federal and state deadlines as two se
 
 1. **January:** download bank, processor and registered-agent records for the prior year.
 2. **February:** mark every owner-paid invoice, contribution, withdrawal and loan movement.
-3. **March:** prepare the Form 5472 transaction summary and Part V statement.
-4. **By 15 April 2026 for the 2025 tax year:** file the federal package, or file Form 7004 for the extension.
-5. **By 1 June 2026:** pay the Delaware annual LLC tax for active Delaware entities.
+3. **March:** prepare the Form 5472 transaction summary and any required Part V statement.
+4. **Generally by 15 April 2027 for a calendar-year LLC's 2026 tax year:** file the federal package, or file Form 7004 for the extension.
+5. **By 1 June 2027:** pay the 2026 Delaware annual LLC tax for active Delaware entities.
 6. **After each filing:** save the IRS fax receipt and Delaware payment confirmation in separate folders.
 7. **Before cancelling:** confirm every prior Delaware tax year and federal Form 5472 year is closed.
 
-The 2025 tax year federal package is the one most foreign owners will file in 2026. A timely federal extension moves the Form 5472 package deadline to 15 October 2026 for a calendar-year filer, but it does not extend the Delaware June 1 LLC tax.
+The 2026 tax year federal package is the one most foreign owners will file in 2027. A timely federal extension moves the Form 5472 package deadline to 15 October 2027 for a calendar-year filer, but it does not extend the Delaware June 1 LLC tax.
 
 ## What records should a Delaware LLC retain?
 
@@ -82,7 +82,7 @@ A Delaware LLC should retain one state-maintenance file and one federal related-
 | EIN confirmation | Usually not needed for Delaware annual tax | Required for the federal package |
 | Bank statements | Usually not submitted to Delaware | Source for contributions and distributions |
 | Owner ledger | Usually internal only | Core Form 5472 support |
-| Fax receipt | No Delaware purpose | Proof the IRS package was sent |
+| Fax receipt | No Delaware purpose | Evidence the IRS package was sent |
 
 The owner ledger should classify cash in, cash out, owner-paid expenses, reimbursements, loans, repayments and non-cash transfers. The [Form 5472 recordkeeping checklist](/blog/form-5472-recordkeeping-checklist) gives a broader annual evidence list.
 
@@ -96,21 +96,21 @@ Delaware scenarios usually turn on whether the owner moved money, not whether De
 
 **3. Delaware LLC missed the June 1 state tax by three months.** Arithmetic using Delaware's published charges: $400 annual tax + $200 late-payment penalty = $600 before interest. Interest also accrues at 1.5% per month on the tax and penalty under the Delaware annual tax page. That state balance does not file or fix Form 5472.
 
-**4. Delaware LLC is closing in 2026.** Delaware cancellation stops future state accruals only after proper legal filing. The final federal year still needs a Form 5472 review because liquidation distributions, owner-paid cancellation costs or final reimbursements can be reportable related-party transactions.
+**4. Delaware LLC is closing in 2027.** Delaware does not prorate the annual tax, and the current year's tax falls due when the certificate is cancelled. Pay the full 2027 tax and anything owed for earlier years before filing the cancellation. The final federal year still needs a Form 5472 review because liquidation distributions, owner-paid cancellation costs or final reimbursements can be reportable related-party transactions.
 
 ## Does Delaware's no-report rule reduce IRS risk?
 
 Delaware's no-report rule does not reduce IRS Form 5472 risk. Delaware is saying the LLC does not file a Delaware annual report; the IRS is asking whether a foreign-owned U.S. disregarded entity had reportable related-party transactions.
 
-The penalty difference is also stark. Delaware's late-payment penalty for the LLC tax is $200, plus interest. The IRS [Form 5472 penalty](/form-5472-penalty) is $25,000 per form, per year under the Form 5472 instructions, with additional penalties if the failure continues after IRS notice ([IRS Form 5472 instructions](https://www.irs.gov/instructions/i5472)).
+The penalty difference is also stark. Delaware's late-payment penalty for the LLC tax is $200, plus interest. The IRS [Form 5472 penalty](/form-5472-penalty) is $25,000 per form, per year under the Form 5472 instructions, and if the failure continues more than 90 days after an IRS notice, another $25,000 applies with respect to each related party for each 30-day period or part of one ([IRS Form 5472 instructions](https://www.irs.gov/instructions/i5472)).
 
 That mismatch explains why foreign owners should not let the easy Delaware filing create false confidence. Paying the state keeps the entity in better standing. Filing Form 5472 keeps the federal information-return obligation from becoming a fixed-dollar penalty problem.
 
 ## How does Form5472 Prep fit as the answer?
 
-Form5472 Prep handles the federal package for foreign-owned Delaware LLCs. We prepare Form 5472, the pro forma Form 1120 and the Part V statement, then have the package reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN).
+Form5472 Prep handles the federal package for foreign-owned Delaware LLCs. We prepare Form 5472, the pro forma Form 1120 and any required Part V statement, then have the package reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN).
 
-After signature, we fax the package to the IRS Ogden PIN Unit at 855-887-7737 and return the timestamped receipt. Standard service is {{price.standard}} and takes 5-7 business days. Express service is {{price.express}} and is ready to check and sign in under 3 days. Each additional past tax year is +{{price.additionalYear}}. Fax delivery is included.
+After signature, we fax the package to the IRS Ogden PIN Unit at 855-887-7737 and return the timestamped receipt. Standard service is {{price.standard}} and takes 5-7 business days. Express service is {{price.express}} and is ready for you to check and sign in under 3 days, 7 days a week. Each additional past tax year is +{{price.additionalYear}}. Fax delivery is included.
 
 For current federal filing tiers, [see current pricing](/pricing).
 

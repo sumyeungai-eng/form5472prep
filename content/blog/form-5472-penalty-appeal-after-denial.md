@@ -24,13 +24,13 @@ IRM 8.11.5.3 identifies campus determinations including Letter 854C, and sometim
 
 For the original response, use [our penalty-notice guide](/blog/form-5472-penalty-notice-what-to-do). If the rejection concerns First Time Abate, the [conditional Form 5472 abatement exception](/blog/form-5472-first-time-penalty-abatement) is worth having the representative check. The question now is which review remains available, not how to rewrite the first letter from scratch.
 
-## Which appeal stages and deadlines apply in 2026?
+## Which appeal stages and deadlines apply in 2027?
 
-The stage table is a routing aid. The letter's actual deadline and the procedure offered control. The IRS “Penalty appeal” page generally gives 30 days from a rejection letter; some collection-office penalty procedures use a shorter period, described below.
+The stage table is a routing aid. The letter's actual deadline and the procedure offered control. Follow the deadline printed in your letter: periods differ between IRS offices, and one collection-office penalty procedure, described below, allows only 15 days.
 
 | Stage | What you file | Deadline | What happens if you miss it |
 |---|---|---|---|
-| IRS office denies penalty relief and offers Appeals | Written protest or permitted small-case request to the address in the letter | Date specified; IRS general guidance says usually 30 days from the letter | Do not assume the ordinary referral remains available; ask about remaining procedures immediately |
+| IRS office denies penalty relief and offers Appeals | Written protest or permitted small-case request to the address in the letter | The date printed in the letter | Do not assume the ordinary referral remains available; ask about remaining procedures immediately |
 | Appeals considers the penalty | Evidence and responses requested by the Appeals employee | Dates in Appeals correspondence; no universal completion deadline verified | The file may be decided without the missing explanation or evidence |
 | Appeals sustains the penalty and you pursue a refund | Pay the required liability; file an administrative refund claim, generally Form 843 | Statutory claim period; have counsel calculate it from payment and filing facts | A late claim or expired refund lookback can bar recovery |
 | Refund claim denied, or IRS does not act | Refund suit in a court with jurisdiction | Generally within two years after mailing of claim disallowance; ordinarily wait six months after filing unless the IRS decides sooner | Missing the suit period can defeat recovery; administrative reconsideration does not automatically extend it |
@@ -105,7 +105,7 @@ Ask the IRS to confirm what is suspended and keep responding to collection notic
 
 The passport-certification program concerns **US passports**. It is not a general mechanism to revoke a foreign owner's foreign passport.
 
-IRM 5.19.25.3 includes certain assessed civil penalties in an individual's seriously delinquent tax debt. Certification also requires the inflation-adjusted threshold and qualifying collection action, subject to exclusions. The IRS passport page lists a threshold exceeding $66,000 for 2026; verify the applicable year's figure before relying on it.
+IRM 5.19.25.3 includes certain assessed civil penalties in an individual's seriously delinquent tax debt. Certification also requires the inflation-adjusted threshold and qualifying collection action, subject to exclusions. The IRS passport page lists a threshold exceeding $68,000 for 2027 ($66,000 for 2026); it is adjusted every year.
 
 An LLC assessment does not by itself establish a personal debt of the owner. The sources reviewed do not expressly resolve certification of this particular LLC's Form 5472 penalty. Treat that application as conditional: identify the assessed taxpayer and any personal liability with counsel, rather than inferring passport consequences from the notice amount.
 
@@ -117,7 +117,7 @@ No. A denial offering appeal rights can lead to Appeals review if you follow its
 
 ### Do I always have 30 days?
 
-No. General IRS penalty-appeal guidance says usually 30 days, but the collection-office procedure discussed here uses 15 days. Read the actual letter and act by its deadline.
+No. The period depends on the office and the procedure; the collection-office procedure discussed here uses 15 days. Read the actual letter and act by the deadline printed in it.
 
 ### Can I email a protest directly to Appeals?
 

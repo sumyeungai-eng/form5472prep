@@ -2,7 +2,7 @@
 title: "Form 5472 Address: Business vs Foreign Owner Address"
 description: "Use the correct Form 5472 and pro forma 1120 addresses. See principal-office, registered-agent, C/O, and foreign-owner rules."
 date: 2026-08-25
-updated: 2026-08-25
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "business-address", "foreign-address", "registered-agent"]
 draft: false
@@ -24,7 +24,7 @@ If mail is genuinely received in care of an accountant, attorney, or another thi
 
 ## Which address goes on Form 5472?
 
-Part I line 1a identifies the reporting corporation or foreign-owned US disregarded entity. The [Form 5472 instructions](https://www.irs.gov/instructions/i5472) require the complete address and provide a specific order for foreign addresses.
+Part I line 1a identifies the reporting corporation or foreign-owned US disregarded entity. The [Form 5472 instructions](https://www.irs.gov/instructions/i5472) require the complete address and provide a specific order for foreign addresses. The December 2026 form, used for tax years 2026 onward, splits line 1a into separate boxes for street, room or suite, city, state or province, country and postal code. The December 2023 form, used for tax year 2025, has two combined address lines.
 
 Part II line 4a identifies the direct foreign owner. Enter the owner’s actual foreign residential address for an individual or the foreign entity’s real address for a company. Do not repeat the LLC’s US registered-agent address in the owner field unless it is genuinely the owner’s address, which is uncommon.
 

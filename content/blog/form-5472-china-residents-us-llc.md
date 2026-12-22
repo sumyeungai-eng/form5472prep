@@ -2,13 +2,13 @@
 title: "Form 5472 for China Residents With a US LLC"
 description: "Mainland China owners may need Form 5472 for a US LLC. Learn the Chinese TIN, treaty position, RMB conversion, and reportable transfers."
 date: 2026-08-28
-updated: 2026-08-28
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "china", "foreign-owned-llc", "ftin", "us-china-tax-treaty"]
 draft: false
 ---
 
-**A mainland China resident who wholly owns a US single-member LLC generally files Form 5472 with a pro forma Form 1120 when the LLC transacts with the owner or another foreign related party. Use the owner’s Chinese TIN, convert RMB transactions to US dollars, and keep the filing separate from any US–China treaty analysis.**
+**A mainland China resident who wholly owns a US single-member LLC generally files Form 5472 with a pro forma Form 1120 when the LLC transacts with the owner or another related party. Use the owner’s Chinese TIN, convert RMB transactions to US dollars, and keep the filing separate from any US–China treaty analysis.**
 
 The common mistake is to treat every dollar entering a US account as reportable. Form 5472 does not duplicate the LLC’s sales ledger. It focuses on money, property, or services exchanged with the foreign owner and other related parties: formation funding, later contributions, draws, loans, reimbursements, and payments to an owner-controlled Chinese company.
 
@@ -18,7 +18,7 @@ The [IRS Instructions for Form 5472](https://www.irs.gov/instructions/i5472) sta
 
 A mainland China owner’s filing duty usually turns on the entity and its transactions, not the owner’s nationality. This guide covers a US single-member LLC wholly owned by a non-US person and treated as a foreign-owned US disregarded entity for federal tax purposes.
 
-Form 5472 is generally required when that LLC had at least one reportable transaction with its owner or another foreign related party during the tax year. Contributions and distributions are included, as are amounts connected with formation, dissolution, acquisition, or disposition. An LLC can therefore have a filing duty before making its first sale.
+Form 5472 is generally required when that LLC had at least one reportable transaction with its owner or another related party during the tax year. Contributions and distributions are included, as are amounts connected with formation, dissolution, acquisition, or disposition. An LLC can therefore have a filing duty before making its first sale.
 
 | Money movement | Typical treatment | Evidence to retain |
 |---|---|---|
@@ -69,7 +69,7 @@ Use this RMB-to-USD evidence bridge:
 1. Export every LLC bank, processor, and card statement for the tax year.
 2. Mark transfers involving the owner or a company the owner controls.
 3. Identify the original CNY/RMB amount, date, direction, and business purpose.
-4. Select and preserve the exchange-rate source used for that transaction or consistent accounting method.
+4. Select and preserve the exchange-rate source used for that transaction or consistent accounting method, and attach a schedule of the rates used for Part IV transactions.
 5. Calculate the USD amount and keep the arithmetic in a workpaper.
 6. Group transactions by related party and reporting category without netting opposite directions.
 7. Tie the totals to Part IV or the Part V attachment and retain the source documents.
@@ -96,7 +96,7 @@ The LLC buys goods and stores inventory in US fulfilment centres. Customer sales
 
 ### Scenario 2: Digital services performed from Shenzhen
 
-The owner performs design, software, or agency work entirely from Shenzhen with no US office or personnel. US clients pay the LLC. Customer revenue generally stays off Form 5472; transfers between the LLC and owner remain reportable. The services location supports a different income-tax analysis from the ecommerce inventory scenario.
+The owner performs design, software, or agency work entirely from Shenzhen with no US office or personnel. US clients pay the LLC. Revenue from unrelated customers stays off Form 5472; transfers between the LLC and owner remain reportable. The services location supports a different income-tax analysis from the ecommerce inventory scenario.
 
 ### Scenario 3: A dormant LLC
 
@@ -106,19 +106,19 @@ The LLC has no customers and no revenue, but the owner funded its account and pa
 
 The individual owns both the US LLC and a mainland Chinese company. The LLC pays the company for sourcing, development, or management. The Chinese company is a second foreign related party and may require its own Form 5472. Keep its invoices separate from the individual owner’s draws and funding.
 
-## How is the 2025 filing package submitted in 2026?
+## How is the 2026 filing package submitted in 2027?
 
-A calendar-year foreign-owned US disregarded entity filed its 2025 package by **15 April 2026**, or by **15 October 2026** after a timely Form 7004 extension. The package consists of a pro forma Form 1120, Form 5472 for each foreign related party, and any required Part V statement.
+A calendar-year foreign-owned US disregarded entity generally files its 2026 package by **15 April 2027**, or by **15 October 2027** after a timely Form 7004 extension. The package consists of a pro forma Form 1120, one Form 5472 for each foreign or US related party the LLC had reportable transactions with, and a Part V statement where required.
 
 Write “Foreign-owned U.S. DE” across the top of the pro forma Form 1120. The IRS instructions say the LLC cannot e-file this package. Fax it at **300 DPI or higher** to **855-887-7737**, or use the dedicated Ogden PIN Unit mailing address in the current instructions. Keep the signed copy, conversion workpapers, and timestamped delivery evidence.
 
-A substantially incomplete form counts as failure to file. If a failure continues beyond 90 days after IRS notice, IRC §6038A(d)(2) adds **$25,000 for each 30-day period or fraction** during which the failure continues after that window.
+A substantially incomplete form counts as failure to file. If a failure continues beyond 90 days after IRS notice, IRC §6038A(d)(2) adds **$25,000 per affected related party for each 30-day period or fraction** during which the failure continues after that window.
 
 ## How can Form5472 Prep handle a China-owner filing?
 
 Form5472 Prep prepares Form 5472, the pro forma Form 1120, and the Part V statement from the LLC’s related-party records. The package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), and we fax it to the IRS Ogden PIN Unit with a timestamped receipt.
 
-Standard is **{{price.standard}}** and ready in **5-7 business days**. Express is **{{price.express}}** and ready for you to check and sign in **under 3 days**. Each additional past tax year is **+{{price.additionalYear}}**, and fax delivery is included. EIN service is **{{price.ein}}** at [/ein](/ein).
+Standard is **{{price.standard}}** and ready in **5-7 business days**. Express is **{{price.express}}** and ready for you to check and sign in **under 3 days**, 7 days a week. Each additional past tax year is **+{{price.additionalYear}}**, and fax delivery is included. EIN service is **{{price.ein}}** at [/ein](/ein).
 
 We are not a CPA firm and do not give tax advice. We prepare and submit the US information return; US income-tax positions, treaty claims, and mainland China obligations need the appropriate adviser.
 
@@ -126,7 +126,7 @@ We are not a CPA firm and do not give tax advice. We prepare and submit the US i
 
 ### Do China residents file Form 5472 for a US LLC?
 
-They generally do when a foreign-owned US disregarded LLC has a reportable transaction with its owner or another foreign related party. Contributions, draws, loans, reimbursements, and related-company payments are common triggers.
+They generally do when a foreign-owned US disregarded LLC has a reportable transaction with its owner or another related party. Contributions, draws, loans, reimbursements, and related-company payments are common triggers.
 
 ### What Chinese TIN goes on Form 5472?
 

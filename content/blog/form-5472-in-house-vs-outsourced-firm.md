@@ -2,7 +2,7 @@
 title: "Form 5472 In-House or Outsourced: How Firms Should Decide"
 description: "A firm's build-or-buy decision on Form 5472: side-by-side comparison, the true in-house cost lines, and a five-question test that resolves either way."
 date: 2026-09-18
-updated: 2026-11-24
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["partner-program", "form-5472", "accounting-firms", "outsourcing"]
 draft: false
@@ -18,7 +18,7 @@ We sell the outsourced route, so the in-house case below is stated at full stren
 
 Two ways to produce the same IRS package: your firm prepares Form 5472 and the pro forma Form 1120 itself, or a specialist prepares it. The package is identical either way. What differs is who owns fact collection, review, signature and submission evidence for each client, every year.
 
-Form 5472 for a foreign-owned US disregarded entity is not a standalone return. Per the [IRS Instructions for Form 5472](https://www.irs.gov/instructions/i5472), the entity attaches Form 5472 to a **pro forma Form 1120**, writes "Foreign-owned U.S. DE" across the top of page 1, and **cannot file electronically**. The package goes by fax to 855-887-7737, an IRS fax line and not a phone number, or by mail to the IRS Ogden PIN Unit in Ogden, Utah.
+Form 5472 for a foreign-owned US disregarded entity is not a standalone return. Per the [IRS Instructions for Form 5472](https://www.irs.gov/instructions/i5472), the entity attaches Form 5472 to a **pro forma Form 1120**, writes "Foreign-owned U.S. DE" across the top of page 1, and **cannot file electronically**. The package goes by fax at 300 DPI or higher to 855-887-7737, an IRS fax line and not a phone number, or by mail to the IRS Ogden PIN Unit in Ogden, Utah.
 
 So the question is not "can our staff fill in a form". It is whether your firm wants to own five capabilities per client, every year: fact collection, preparation against the current instructions, independent review, a signature from the person authorised to sign for the LLC, and a retained submission record. One failure there turns a compliant client into a penalty client.
 
@@ -27,7 +27,7 @@ So the question is not "can our staff fill in a form". It is whether your firm w
 | Factor | Prepared in-house | Outsourced to a specialist |
 |---|---|---|
 | **Setup effort** | Train staff on the DE pro forma 1120 route, write a procedure, arrange fax at 300 DPI or higher, build retention | Short application on `/partners`, approved manually in about one business day, passwordless email sign-in |
-| **Per-filing cost** | Staff and reviewer time at your own charge-out rates, plus a share of training, fax and retention overhead | {{price.standard}} Standard, ready in 5–7 business days; {{price.express}} Express, ready to sign in under 3 days; +{{price.additionalYear}} per additional past tax year; IRS fax included |
+| **Per-filing cost** | Staff and reviewer time at your own charge-out rates, plus a share of training, fax and retention overhead | {{price.standard}} Standard, ready in 5–7 business days; {{price.express}} Express, ready for you to check and sign in under 3 days, 7 days a week; +{{price.additionalYear}} per additional past tax year; IRS fax included |
 | **Review depth** | As deep as your own second-reviewer discipline: strong in an established 1120 practice, weak where one person does everything | A PTIN-holding tax accountant reviews every package before submission; we are not a CPA firm and do not give tax advice |
 | **Submission evidence** | Yours end to end: your fax report, your copy of the exact package, your retention schedule | Provider fax receipt per filing in the dashboard, which is transmission evidence, not IRS acceptance |
 | **Liability and client** | Your firm is the preparer and carries that exposure; check your indemnity cover extends to it | Your firm keeps the client and sets its own fee; we are the back office and pay no commission |
@@ -44,7 +44,7 @@ In-house wins when four conditions hold together.
 
 The firm already prepares Form 1120 returns. The pro forma route is unusual, but a team filing corporate returns understands the cover page, the signature question and the discipline of reconciling schedules. The DE variation is an increment, not a new practice line.
 
-Staff are trained and the training is current. The instructions carry a revision date for a reason, and a preparer who worked on packages last season and has read this season's instructions is genuinely capable.
+Staff are trained and the training is current. The instructions carry a revision date for a reason (the current one is December 2026), and a preparer who worked on packages last season and has read this season's instructions is genuinely capable.
 
 Annual volume keeps the knowledge alive. Competence here decays fast. A team doing this monthly retains the detail: which party goes in Part I, why Part V needs a described statement for contributions and distributions, why line 1g's form count changes when a related party is added.
 

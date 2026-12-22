@@ -132,10 +132,10 @@ describe("provider-prices helpers", () => {
 
   it("reproduces the survey's three-late-year arithmetic", () => {
     const byId = Object.fromEntries(lateYearProviders().map((p) => [p.id, threeLateYearsUsd(p)]));
-    // Edetax left this table on 2026-10-15: its page announced a price rise
-    // without saying what late years cost afterwards.
     expect(byId).toEqual({
+      edetax: 239.97,
       form5472prep: TIERS.standard.priceCents / 100 + (2 * MULTI_YEAR_ADDON_CENTS) / 100,
+      "5472direct": 497,
       "form5472-tax": 897,
       "laramie-ledger": 1347,
       "hiltzik-cpa": 2100,

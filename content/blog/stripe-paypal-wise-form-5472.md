@@ -3,13 +3,13 @@ title: "Form 5472 for Stripe, PayPal, and Wise Activity"
 description: "Stripe, PayPal and Wise activity is not automatically reportable on Form 5472. The key is whether the transaction involved a related party."
 date: 2026-08-03
 publishAt: "2026-08-03T09:00:00-04:00"
-updated: 2026-09-11
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "stripe", "paypal", "wise", "foreign-owned-llc"]
 draft: false
 ---
 
-**Stripe, PayPal, and Wise transactions do not belong on Form 5472 merely because they pass through a U.S. LLC account. Form 5472 reports transactions with related parties, usually the foreign owner. Customer receipts and unrelated processor fees are generally outside the form, while owner deposits, withdrawals, loans, and reimbursements usually belong in Part V.**
+**Stripe, PayPal, and Wise transactions do not belong on Form 5472 merely because they pass through a U.S. LLC account. Form 5472 reports transactions with related parties, usually the foreign owner. Customer receipts and unrelated processor fees are generally outside the form, while owner deposits, withdrawals, and reimbursements usually belong in Part V and owner-loan balances in Part IV.**
 
 Payment platforms create noise. A single month can show gross sales, refunds, reserves, fee reversals, currency conversions, and payouts. The filing question is narrower: who was on the other side of the transaction? If the counterparty was the foreign owner or another related party, slow down. If the counterparty was an unrelated customer or processor, keep the record but usually keep it outside Form 5472.
 
@@ -44,7 +44,7 @@ If the processor also issued Form 1099-K, reconcile its gross figure before comp
 
 Separate revenue from owner transfers by reconciling platforms to the bank first, then reconciling the bank to the owner ledger. Do not start by copying every Stripe line into a Form 5472 worksheet.
 
-Apply the Form5472 Prep platform-reconciliation method:
+Use this platform-reconciliation method:
 
 1. Export the annual transaction file from each platform.
 2. Mark customer receipts and refunds as ordinary operations.
@@ -52,7 +52,7 @@ Apply the Form5472 Prep platform-reconciliation method:
 4. Reconcile platform net payouts to the LLC bank account.
 5. Identify every bank transfer whose sender or recipient is the owner.
 6. Identify companies controlled by the owner or the owner's family.
-7. Build the Part V statement from owner and related-party movements only.
+7. For the foreign owner and any other foreign related party, enter monetary transactions, such as service payments and loan balances, in Part IV. Describe contributions, distributions and other items not already in Part IV on the Part V statement, and check nonmonetary or below-market dealings against Part VI. A US related party is identified in Part III, with no transaction details in Parts IV to VI.
 
 Keep the source-currency amount, U.S.-dollar amount, date, and conversion method. The IRS requires line amounts in U.S. dollars and an exchange-rate schedule for relevant foreign-currency reporting ([IRS Instructions for Form 5472](https://www.irs.gov/instructions/i5472)).
 
@@ -98,7 +98,7 @@ Wise multi-currency activity should be documented with both source currency and 
 
 Do not combine three different facts into one line called "Wise." For example, owner funding in euros, a conversion into U.S. dollars, and a payout to an unrelated vendor are separate bookkeeping facts. The Form 5472 item is the owner funding, not the internal currency conversion or the unrelated vendor payment.
 
-For exchange-rate handling, read [Form 5472 currency conversion and exchange rates](/blog/form-5472-currency-conversion-exchange-rates). The IRS Form 5472 instructions require U.S.-dollar amounts, and the support file should make the conversion method easy to follow. The [IRS yearly average exchange rates](/irs-yearly-average-exchange-rates) tool lists the published figures.
+For exchange-rate handling, read [Form 5472 currency conversion and exchange rates](/blog/form-5472-currency-conversion-exchange-rates). The IRS Form 5472 instructions require U.S.-dollar amounts, and a schedule of the exchange rates used is attached to the return. The [IRS yearly average exchange rates](/irs-yearly-average-exchange-rates) tool lists the published figures.
 
 ## What documentation should you keep for Stripe, PayPal, and Wise?
 
@@ -124,9 +124,9 @@ Whether the foreign owner separately owes U.S. income tax or must file Form 1040
 
 ## How can Form5472 Prep help with mixed platform activity?
 
-Form5472 Prep is the answer when the hard part is turning noisy platform records into a clean owner and related-party schedule. We prepare Form 5472, the pro forma Form 1120, and the Part V statement; the package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN); and we fax it to the IRS Ogden PIN Unit at **855-887-7737** with a timestamped receipt. The IRS instructions list that fax number for foreign-owned U.S. disregarded entities ([IRS Instructions for Form 5472](https://www.irs.gov/instructions/i5472)).
+Form5472 Prep is the answer when the hard part is turning noisy platform records into a clean owner and related-party schedule. We prepare Form 5472, the pro forma Form 1120, and any required Part V statement; the package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN); and we fax it to the IRS Ogden PIN Unit at **855-887-7737** with a timestamped receipt. The IRS instructions list that fax number for foreign-owned U.S. disregarded entities ([IRS Instructions for Form 5472](https://www.irs.gov/instructions/i5472)).
 
-The Standard package is **{{price.standard}}** and ready in 5-7 business days. Express is **{{price.express}}** and ready for you to check and sign in under 3 days. Each additional past tax year is **+{{price.additionalYear}}**. IRS fax delivery is included. EIN service is **{{price.ein}}** at [/ein](/ein).
+The Standard package is **{{price.standard}}** and ready in 5-7 business days. Express is **{{price.express}}** and ready for you to check and sign in under 3 days, 7 days a week. Each additional past tax year is **+{{price.additionalYear}}**. IRS fax delivery is included. EIN service is **{{price.ein}}** at [/ein](/ein).
 
 We are not a CPA firm and we do not give tax advice. We prepare and submit the information return accurately, and you or your adviser remain responsible for income-tax, sales-tax, and home-country tax positions.
 
@@ -146,7 +146,7 @@ The pro forma Form 1120 for a foreign-owned disregarded entity contains limited 
 
 ### Should I attach Stripe or PayPal statements?
 
-Keep statements as support, but do not attach every platform statement unless specifically required. The filing normally reports categorized totals and a Part V statement.
+Keep statements as support, but do not attach every platform statement unless specifically required. The filing normally reports categorized totals and any required Part V statement.
 
 ### Are Wise currency conversions reportable by themselves?
 

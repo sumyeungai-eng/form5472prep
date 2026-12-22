@@ -2,7 +2,7 @@
 title: "Can a Third-Party Designee Get an EIN for You?"
 description: "A third-party designee can receive an EIN and answer SS-4 questions, but cannot replace the real responsible party. Learn the limits and red flags."
 date: 2026-08-30
-updated: 2026-11-04
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["ein", "third-party-designee", "form-ss-4", "responsible-party", "foreign-owned-llc"]
 draft: false
@@ -10,11 +10,11 @@ draft: false
 
 **Yes. A named third-party designee can apply for an EIN, receive the newly assigned number, and answer IRS questions about Form SS-4 when the applicant gives valid signed authority. The designee does not become the LLC's responsible party, cannot replace the real owner or controller, and loses that SS-4 authority when the EIN is assigned and released.**
 
-For a 2026 application, the distinction is the whole decision. A responsible party tells the IRS who ultimately owns or controls the LLC. A third-party designee is a temporary contact for one application. A legitimate EIN service keeps those roles separate on Form SS-4.
+For any EIN application, the distinction is the whole decision. A responsible party tells the IRS who ultimately owns or controls the LLC. A third-party designee is a temporary contact for one application. A legitimate EIN service keeps those roles separate on Form SS-4.
 
 The IRS charges **$0** to issue an EIN and says applicants never have to pay a government fee on its [online EIN page](https://www.irs.gov/businesses/small-businesses-self-employed/apply-for-an-employer-identification-number-ein-online). Paying a provider is optional. The provider's fee should buy accurate preparation, submission, IRS contact, and follow-up—not privileged access to a number the IRS sells for nothing.
 
-If handling an international SS-4 call or fax is the problem, [use the {{price.ein}} EIN service](/ein). Form5472 Prep names the real responsible party, acts only within the signed designee authority, and returns the completed application record with the EIN.
+If handling the SS-4 submission and IRS follow-up is the problem, [use the {{price.ein}} EIN service](/ein). Form5472 Prep names the real responsible party, acts only within the signed designee authority, and returns the completed application record with the EIN.
 
 ## What does an SS-4 third-party designee authorise?
 
@@ -34,7 +34,7 @@ The block is not a continuing mandate over the LLC. It does not transfer ownersh
 
 ## What can a third-party designee not do?
 
-A third-party designee cannot turn temporary application authority into the identity of the business's real controller. Lines 7a and 7b still identify the responsible party, and the designee block separately identifies the person allowed to handle the SS-4 contact.
+A third-party designee cannot turn temporary application authority into the identity of the business's real controller. Lines 7c and 7d still identify the responsible party, and the designee block separately identifies the person allowed to handle the SS-4 contact.
 
 The designee may answer an SS-4 question and receive the number while authority is active. The block does not authorise an invalid signature, substitute owner, bank control, unrelated tax representation, or later work. The stopping point is simple: **the SS-4 job ends when the EIN is assigned and released.**
 
@@ -46,7 +46,7 @@ The IRS [responsible parties and nominees guidance](https://www.irs.gov/business
 
 Formation companies, registered agents, mail providers, preparers, designees, and friends do not become responsible parties merely by helping.
 
-A service provider and responsible party can only be the same person when that provider genuinely satisfies the ownership-or-control test for the entity—not because using the provider's identity makes an application easier. The separate [EIN responsible-party guide](/blog/ein-responsible-party-foreign-owned-llc) covers complex ownership structures and what belongs on lines 7a and 7b.
+A service provider and responsible party can only be the same person when that provider genuinely satisfies the ownership-or-control test for the entity—not because using the provider's identity makes an application easier. The separate [EIN responsible-party guide](/blog/ein-responsible-party-foreign-owned-llc) covers complex ownership structures and what belongs on lines 7c and 7d.
 
 ## How does a legitimate EIN service help?
 
@@ -104,9 +104,9 @@ Grant designee authority by limiting the provider to the SS-4 task, reviewing th
 
 1. **Verify the provider's identity and service terms.** Know the legal or personal name that will appear in the designee block, the fee, the deliverables, and the refund or correction terms.
 2. **Provide source documents through a secure channel.** Use the state formation record and genuine owner information. Do not send passwords for bank or seller accounts that are outside the EIN scope.
-3. **Confirm the responsible party.** Make sure lines 7a and 7b name the real owner or controller, not the provider.
+3. **Confirm the responsible party.** Make sure lines 7c and 7d name the real owner or controller, not the provider.
 4. **Review every material SS-4 answer.** Check legal name, addresses, entity type, reason for applying, start date, business activity, and responsible-party information.
-5. **Complete the designee and signature areas.** The Form SS-4 instructions require the signature area for the designee authorisation to be valid.
+5. **Complete the designee and signature areas.** The Form SS-4 instructions require the signature area for the designee authorisation to be valid. The December 2026 instructions say a handwritten signature is required and a stamped or electronic one will not be accepted.
 6. **Keep the signed final copy.** Save exactly what was submitted, not merely an intake questionnaire or invoice.
 7. **Collect the EIN and assignment evidence.** Store the number and IRS notice with the LLC's permanent records, then update the bank, accounting, and platform files consistently.
 

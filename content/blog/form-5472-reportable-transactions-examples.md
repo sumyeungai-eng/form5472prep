@@ -3,7 +3,7 @@ title: "Form 5472 Reportable Transactions: 15 Examples"
 description: "Form 5472 reports transactions between a foreign-owned U.S. LLC and related parties—not every sale or expense. See 15 practical examples."
 date: 2026-07-27
 publishAt: "2026-07-27T09:00:00-04:00"
-updated: 2026-12-07
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "reportable-transactions", "foreign-owned-llc", "filing-guide"]
 draft: false
@@ -88,7 +88,7 @@ Then reconcile:
 1. Tie owner money in to bank deposits and personal-payment receipts.
 2. Tie owner money out to bank withdrawals, Wise transfers, PayPal withdrawals, or checks.
 3. Match related-company invoices to contracts and payment proof.
-4. Convert foreign-currency amounts to U.S. dollars using a documented method. The IRS instructions require amounts in U.S. dollars and an exchange-rate schedule for relevant foreign-currency reporting ([IRS Instructions for Form 5472](https://www.irs.gov/instructions/i5472)).
+4. Convert foreign-currency amounts to U.S. dollars using a documented method. The IRS instructions require amounts in U.S. dollars and an attached exchange-rate schedule for relevant foreign-currency reporting ([IRS Instructions for Form 5472](https://www.irs.gov/instructions/i5472)).
 5. Keep the support file with the return workpapers.
 
 ## How does an owner-paid supplier reimbursement work?
@@ -110,9 +110,9 @@ If the LLC never reimburses the owner by year-end, the owner-paid cost still bel
 
 ## How does Form5472 Prep handle reportable transactions?
 
-Form5472 Prep is the answer when you have owner funding, withdrawals, loans, reimbursements, or related-company activity and need the information return package prepared cleanly. We prepare Form 5472, the pro forma Form 1120, and the Part V statement; the package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN); and we fax it to the IRS Ogden PIN Unit at **855-887-7737** with a timestamped receipt. The IRS instructions list that fax number for foreign-owned U.S. disregarded entities ([IRS Instructions for Form 5472](https://www.irs.gov/instructions/i5472)).
+Form5472 Prep is the answer when you have owner funding, withdrawals, loans, reimbursements, or related-company activity and need the information return package prepared cleanly. We prepare Form 5472, the pro forma Form 1120, and the Part V statement where one is needed; the package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN); and we fax it to the IRS Ogden PIN Unit at **855-887-7737** with a timestamped receipt. The IRS instructions list that fax number for foreign-owned U.S. disregarded entities ([IRS Instructions for Form 5472](https://www.irs.gov/instructions/i5472)).
 
-The Standard package is **{{price.standard}}** and ready in 5-7 business days. Express is **{{price.express}}** and ready for you to check and sign in under 3 days. Each additional past tax year is **+{{price.additionalYear}}**. IRS fax delivery is included. EIN service is **{{price.ein}}** at [/ein](/ein).
+The Standard package is **{{price.standard}}** and ready in 5-7 business days. Express is **{{price.express}}** and ready for you to check and sign in under 3 days, 7 days a week. Each additional past tax year is **+{{price.additionalYear}}**. IRS fax delivery is included. EIN service is **{{price.ein}}** at [/ein](/ein).
 
 We are not a CPA firm and we do not give tax advice. Unusual ownership, U.S. trade or business, real estate, employees, or entity-classification elections may require a qualified tax professional.
 
@@ -128,7 +128,7 @@ Customer payments processed by Stripe are not automatically reportable because S
 
 ### Do I attach every receipt to Form 5472?
 
-No. Keep evidence supporting the totals, but do not attach every invoice or bank statement unless an instruction specifically requires it. Foreign-owned disregarded entities generally attach a Part V transaction statement.
+No. Keep evidence supporting the totals, but do not attach every invoice or bank statement unless an instruction specifically requires it. A foreign-owned disregarded entity attaches a Part V statement when it has transactions that belong in Part V.
 
 ### What happens if a transaction is omitted?
 
@@ -136,7 +136,7 @@ The IRS treats a substantially incomplete Form 5472 as a failure to file. The st
 
 ### Is a loan from the foreign owner reportable?
 
-Usually yes. A loan from the owner to the LLC is a related-party movement. Keep the loan agreement, funding proof, repayment history, and interest details.
+Usually yes. A loan from the owner to the LLC is a related-party movement, reported in Part IV, line 17 rather than on the Part V statement. Keep the loan agreement, funding proof, repayment history, and interest details.
 
 ### Is a payment to an unrelated foreign contractor reportable?
 

@@ -2,7 +2,7 @@
 title: "Can You File Form 5472 for Clients Without Being a CPA?"
 description: "A CPA license is not what federal law requires to prepare a client's return. What a credential changes is your right to represent them before the IRS."
 date: 2026-09-18
-updated: 2026-09-18
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["partner-program", "form-5472", "tax-preparer-credentials", "foreign-owned-llc"]
 draft: false
@@ -44,7 +44,7 @@ The IRS credentials page splits practitioners by "representation rights." Enroll
 |---|---|---|---|
 | Unenrolled preparer, active PTIN, no credential | Yes — "authorized to prepare federal tax returns" | None. From 1 January 2016, preparing is "the only authority they have" | IRS credentials page |
 | Annual Filing Season Program participant | Yes | Limited: "clients whose returns they prepared and signed," and only before "revenue agents, customer service representatives, and similar IRS employees" | IRS credentials page; IRS AFSP page |
-| Enrolled agent | Yes | Unlimited. Licensed by the IRS; must pass a three-part Special Enrollment Examination | IRS credentials page; Circular 230 section 10.3(c) |
+| Enrolled agent | Yes | Unlimited. Licensed by the IRS, generally after passing a three-part Special Enrollment Examination; certain former IRS employees qualify through experience | IRS credentials page; [IRS former-employee page](https://www.irs.gov/tax-professionals/enrolled-agents/enrolled-agent-information-for-former-irs-employees); Circular 230 section 10.3(c) |
 | CPA | Yes | Unlimited. Licensed by state boards of accountancy | IRS credentials page; Circular 230 section 10.3(b) |
 | Attorney | Yes | Unlimited. Licensed by state courts | IRS credentials page; Circular 230 section 10.3(a) |
 
@@ -68,7 +68,7 @@ Pick the branch that matches what you want to sell, then read across.
 | Prepare for compensation | A PTIN, on the reading of the IRS FAQ above. The IRS requires no credential to prepare | Your firm | Volume grows, review depth does not, and the exposure below lands on your client |
 | Represent the client | Unlimited rights (enrolled agent, CPA, attorney), AFSP limited rights on a return you prepared and signed, or a section 10.7(c)(1) category | Whoever prepared the return | A PTIN-only firm answers an IRS notice it has no authority to answer |
 
-Branch two is why review depth matters. The Instructions for Form 5472 state that "[a] penalty of $25,000 will be assessed on any reporting corporation that fails to file Form 5472 when due," with a further $25,000 where non-compliance continues beyond 90 days after IRS notification.
+Branch two is why review depth matters. The Instructions for Form 5472 state that "[a] penalty of $25,000 will be assessed on any reporting corporation that fails to file Form 5472 when due," and if the failure continues for more than 90 days after IRS notification, a further $25,000 applies per affected related party for each 30-day period, or part of one, after that.
 
 ## Where does the partner program fit?
 
@@ -76,7 +76,7 @@ It is the coordinate-only branch, built as a product. Your firm applies on [/par
 
 Our posture, plainly: **we are not a CPA firm and we do not give tax advice.** We prepare and submit the information return, and every package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN). The person authorized to sign for the client LLC signs it — your firm does not sign for the client, and neither do we.
 
-Pricing matches what a direct customer pays, so your margin is whatever you charge your own client: {{price.standard}} Standard, ready in 5 to 7 business days, or {{price.express}} Express, ready to sign in under 3 days, plus {{price.additionalYear}} per additional past tax year. IRS fax delivery is included, there is no platform fee and no subscription, and each filing is paid individually at checkout — see [/pricing](/pricing). We pay no commission, referral fee or revenue share, because none exists.
+Pricing matches what a direct customer pays, so your margin is whatever you charge your own client: {{price.standard}} Standard, ready in 5 to 7 business days, or {{price.express}} Express, ready for you to check and sign in under 3 days, 7 days a week, plus {{price.additionalYear}} per additional past tax year. IRS fax delivery is included, there is no platform fee and no subscription, and each filing is paid individually at checkout — see [/pricing](/pricing). We pay no commission, referral fee or revenue share, because none exists.
 
 This route suits a firm that wants to coordinate a filing without becoming the paid preparer of record. It is not a route around a credential requirement, and nobody here can tell you whether your firm needs one.
 

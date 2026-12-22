@@ -6,7 +6,7 @@ import { IRS_OGDEN_FAX, IRS_OGDEN_MAIL_ADDRESS } from "@/lib/seo";
 import { EXPRESS_TURNAROUND, MULTI_YEAR_ADDON_CENTS, STANDARD_TURNAROUND, TIERS } from "@/lib/pricing";
 import { PRICES_CHECKED_ON_LABEL, PROVIDER_PRICES, perFilingRange, usd } from "@/lib/provider-prices";
 import { formatPrice } from "@/lib/utils";
-import { PENALTY_NOTICE_SERVICE_SCOPE } from "@/lib/faq";
+import { PENALTY_NOTICE_SERVICE_SCOPE, SNAPFILE_FACTS } from "@/lib/faq";
 
 // Our own prices, derived from src/lib/pricing.ts so landing copy can never
 // drift from what checkout charges (same pattern as services-pages.ts).
@@ -21,10 +21,20 @@ const PRICE_STD_2Y = formatPrice(STD_CENTS + MULTI_YEAR_ADDON_CENTS);
 const PRICE_EXP_2Y = formatPrice(EXP_CENTS + MULTI_YEAR_ADDON_CENTS);
 const PRICE_STD_3Y = formatPrice(STD_CENTS + MULTI_YEAR_ADDON_CENTS * 2);
 const PRICE_EXP_3Y = formatPrice(EXP_CENTS + MULTI_YEAR_ADDON_CENTS * 2);
+const PRICE_STD_4Y = formatPrice(STD_CENTS + MULTI_YEAR_ADDON_CENTS * 3);
 // Three single-year Standard filings (one per LLC).
 const PRICE_STD_X3 = formatPrice(STD_CENTS * 3);
 // One Standard filing plus Delaware's $400 annual LLC tax (a state figure).
 const PRICE_STD_PLUS_DE_TAX = formatPrice(STD_CENTS + 40_000);
+const PRICE_EXP_PLUS_DE_TAX = formatPrice(EXP_CENTS + 40_000);
+// The Standard total plus Atlas's $100 registered-agent renewal (year two onward).
+const PRICE_STD_PLUS_DE_TAX_AGENT = formatPrice(STD_CENTS + 50_000);
+// The same totals plus Stripe Atlas's $500 one-time setup fee.
+const PRICE_STD_PLUS_DE_TAX_ATLAS = formatPrice(STD_CENTS + 90_000);
+const PRICE_EXP_PLUS_DE_TAX_ATLAS = formatPrice(EXP_CENTS + 90_000);
+// Eligibility limits on the IRS delinquent-return page; use wherever a page offers that route.
+const DIIRSP_CONDITIONS =
+  "These procedures (DIIRSP) apply only if you are not under IRS civil examination or criminal investigation and the IRS has not contacted you about those returns. Penalties may be assessed during processing before your statement is considered.";
 
 // Competitor figures for the "alternatives" answers come from the sourced
 // survey in src/lib/provider-prices.ts (each row quotes the provider's own
@@ -102,10 +112,10 @@ export const LANDING_PAGES: LandingPage[] = [
       { label: "Treas. Reg. §1.6038A-2", url: "https://www.ecfr.gov/current/title-26/chapter-I/subchapter-A/part-1/subject-group-ECFRe4c8b1cb2ac9d43/section-1.6038A-2" },
     ],
     published: "2026-05-19",
-    updated: "2026-12-13",
+    updated: "2026-12-22",
     h1: "How to File IRS Form 5472",
     intro:
-      `Foreign-owned US single-member LLCs file Form 5472 attached to a pro forma Form 1120 by April 15 each year, by fax or mail to the IRS Ogden PIN Unit; it cannot be e-filed. Form5472 Prep prepares the package from a 15-minute questionnaire, a tax accountant who holds an IRS PTIN reviews it, and we fax it, from ${PRICE_STD}.`,
+      `Foreign-owned US disregarded LLCs file Form 5472 with a pro forma Form 1120 for each year with a reportable transaction, generally by April 15, by fax or mail to IRS Ogden, never by e-file. Form5472 Prep prepares the package from a 15-minute questionnaire, a tax accountant who holds an IRS PTIN reviews it, and we fax it, from ${PRICE_STD}.`,
     howTo: {
       section: "How do you file Form 5472 step by step?",
       supplies: [
@@ -119,19 +129,19 @@ export const LANDING_PAGES: LandingPage[] = [
     sections: [
       {
         heading: "How do you file Form 5472 step by step?",
-        body: `File Form 5472 by attaching it to a pro forma Form 1120 and faxing or mailing the package to the IRS Ogden PIN Unit by the Form 1120 due date; a foreign-owned LLC cannot e-file it. For each line, see the [Form 5472 instructions](/form-5472-instructions) and a [completed Form 5472 example](/form-5472-example).\n\n1. Gather your LLC info: legal name as registered with the state, EIN, the address of its principal office or place of business, date of formation, country of incorporation (US), state of incorporation, NAICS / principal business activity code. The address can be abroad. Spell out the country name and use an address that can receive IRS mail. The IRS Form 1120 instructions rule out the state registered agent's address.\n2. Gather your owner info: full legal name as on passport, foreign tax ID (FTIN) or self-assigned Reference ID, residential address abroad, country of citizenship, country of tax residence, country of organization of any related foreign entities.\n3. Add up year-end financials: capital contributions in, distributions out, total assets at year-end (in USD), and a list of every transaction between the LLC and any related party.\n4. Fill in Form 1120: name, address, item B (EIN) and applicable item E boxes, as the special DE instructions require. Leave income and tax sections blank. Stamp or type \"Foreign-Owned U.S. DE\" across the top margin.\n5. Fill in Form 5472: Part I (the LLC, with line 3 checked as a foreign-owned U.S. DE), Part II (25% foreign shareholder), Part III (related party), Part IV (monetary transactions), Part V (contributions, distributions and other DE transactions), Part VII (additional-information questions every filer answers).\n6. Attach a statement if you had Part V transactions such as contributions or distributions. List each transaction’s date, amount, related party, and nature.\n7. Sign once in the browser by drawing your signature; we place it on the pro forma Form 1120 and never sign for you. Form 5472 has no taxpayer signature block; [electronic-signature rules depend on the document and route](/blog/form-5472-pro-forma-1120-signature).\n8. Fax the package to the IRS: send the complete package at 300 DPI or higher to ${IRS_OGDEN_FAX} (IRS Ogden PIN Unit), or mail it to the Ogden address in the IRS instructions. Keep the fax confirmation receipt — it is your transmission evidence.`,
+        body: `File Form 5472 by attaching it to a pro forma Form 1120 and faxing or mailing the package to the IRS Ogden PIN Unit by the Form 1120 due date; a foreign-owned US disregarded entity cannot e-file it. For each line, see the [Form 5472 instructions](/form-5472-instructions) and a [completed Form 5472 example](/form-5472-example).\n\n1. Gather your LLC info: legal name as registered with the state, EIN, the address of its principal office or place of business, date of formation, country of incorporation (US), state of incorporation, NAICS / principal business activity code. The address can be abroad. Spell out the country name and use an address that can receive IRS mail. The IRS Form 1120 instructions rule out the state registered agent's address.\n2. Gather your owner info: full legal name as on passport, foreign tax ID (FTIN) if you have one, a self-assigned reference ID if you have no SSN or ITIN, residential address abroad, country of citizenship, country of tax residence, country of organization of any related foreign entities.\n3. Add up year-end financials: capital contributions in, distributions out, total assets at year-end (in USD), and a list of every transaction between the LLC and any related party.\n4. Fill in Form 1120: name, address, item B (EIN) and applicable item E boxes, as the special DE instructions require. Leave income and tax sections blank. Stamp or type \"Foreign-Owned U.S. DE\" across the top margin.\n5. Fill in Form 5472: Part I (the LLC, with line 3 checked as a foreign-owned U.S. DE), Part II (25% foreign shareholder), Part III (the related party the LLC transacted with), Part IV (monetary transactions with a foreign related party, in US dollars with a schedule of the exchange rates used), Part V (contributions, distributions and other transactions with a foreign related party not already in Part IV), Part VII (additional-information questions every filer answers). File a separate Form 5472 for each related party with reportable transactions.\n6. Attach a statement if you had Part V transactions such as contributions or distributions. List each transaction’s date, amount, related party, and nature.\n7. Sign once in the browser by drawing your signature; we place it on the pro forma Form 1120 and never sign for you. Form 5472 has no taxpayer signature block; [electronic-signature rules depend on the document and route](/blog/form-5472-pro-forma-1120-signature).\n8. Fax the package to the IRS: send the complete package at 300 DPI or higher to ${IRS_OGDEN_FAX} (IRS Ogden PIN Unit), or mail it to the Ogden address in the IRS instructions. Keep the fax confirmation receipt — it is your transmission evidence.`,
       },
       {
         heading: "Who has to file Form 5472?",
-        body: "You must file Form 5472 if all three are true:\n\n1. You own a single-member US LLC (Wyoming, Delaware, New Mexico, Florida, or any state).\n2. You are NOT a US person — meaning you are not a US citizen, green card holder, or US tax resident.\n3. Your LLC had at least one reportable transaction during the year (capital contributions in, distributions out, payments to or from the owner, loans, or any related-party transaction).\n\nEven if your LLC had zero revenue, you still have to file. Capital contributions and distributions count as reportable transactions — and almost every foreign-owned LLC has at least one. The seed money you wired in to open the bank account counts. A reimbursement you took out for a business expense counts. A payment from the LLC to a company you also own counts.\n\nIn practice, every active foreign-owned single-member LLC files Form 5472 every year. The only realistic exception is an LLC that has been totally dormant — no bank account, no money in or out, no contracts signed.",
+        body: "You must file Form 5472 if all three are true:\n\n1. You own a single-member US LLC (Wyoming, Delaware, New Mexico, Florida, or any state).\n2. You are NOT a US person — meaning you are not a US citizen, green card holder, or US tax resident.\n3. Your LLC had at least one reportable transaction during the year (capital contributions in, distributions out, payments to or from the owner, loans, or any related-party transaction).\n\nZero revenue does not remove the duty when the LLC had a reportable transaction. Capital contributions and distributions count as reportable transactions. The seed money you wired in to open the bank account counts. A reimbursement you took out for a business expense counts. A payment from the LLC to a company you also own counts.\n\nCheck each tax year separately. A year with no reportable transaction, for example one with no money in or out and no costs paid by the owner, does not by itself require Form 5472.",
       },
       {
         heading: "What forms do you actually file?",
-        body: "You file Form 5472 by attaching it to a pro forma Form 1120 (US Corporation Income Tax Return) as the cover. The 1120 is \"pro forma,\" meaning you don't fill in most of it. You only complete the entity identification section and stamp \"Foreign-Owned U.S. DE\" across the top of page 1.\n\nThe full package is:\n\n1. Cover letter identifying the filing.\n2. Pro forma Form 1120 with the \"Foreign-Owned U.S. DE\" stamp.\n3. Form 5472 with Parts I, II and III completed, Part IV and Part V as the year's transactions require, and the Part VII questions answered.\n4. Part V supporting statement that lists each reportable transaction in detail.\n5. Reasonable Cause Statement (only if you are filing late under DIIRSP).\n\nMissing any one of these can trigger the $25,000 penalty, even if you've technically \"filed\". The IRS treats substantially incomplete returns the same as missing returns under IRC § 6038A.",
+        body: "You file Form 5472 by attaching it to a pro forma Form 1120 (US Corporation Income Tax Return) as the cover. The 1120 is \"pro forma,\" meaning you don't fill in most of it. You only complete the entity identification section and stamp \"Foreign-Owned U.S. DE\" across the top of page 1.\n\nThe full package is:\n\n1. Cover letter identifying the filing.\n2. Pro forma Form 1120 with the \"Foreign-Owned U.S. DE\" stamp.\n3. Form 5472 with Parts I, II and III completed, Part IV and Part V as the year's transactions require, and the Part VII questions answered.\n4. Part V supporting statement, if the LLC had transactions with a foreign related party that are not already in Part IV.\n5. A schedule of the exchange rates used, for Part IV amounts.\n6. Reasonable Cause Statement (only if you are filing late and asking for penalty relief).\n\nLeaving out a required form or statement can trigger the $25,000 penalty, even if you've technically \"filed\". The IRS treats a substantially incomplete Form 5472 the same as a missing one under IRC § 6038A.",
       },
       {
         heading: "What goes on each part of Form 5472?",
-        body: "Form 5472 is split by role and transaction type. Part I identifies the LLC, and its line 3 marks a foreign-owned U.S. DE. Parts II and III identify the foreign owner and related party, Parts IV and V report payments, contributions and distributions, and Part VII asks additional yes-or-no questions.\n\nPart II — 25% Foreign Shareholder (lines 4a to 4e): you, the foreign owner. Name and address, US identifying number if any or a reference ID, FTIN, countries where business is conducted, country of citizenship, and countries where you file as a tax resident.\n\nPart III — Related Party (lines 8a to 8g): same as Part II for a single-owner LLC, since you are both the 25%+ shareholder and the related party. For multi-related-party scenarios, you list each one.\n\nPart IV — Monetary Transactions Between Reporting Corporation and Foreign Related Party: dollar amounts of sales, services, rents, royalties, interest, loans, and other payments in each direction.\n\nPart V — Reportable Transactions of a Reporting Corporation That Is a Foreign-Owned U.S. DE: this is where capital contributions, distributions, and most owner-to-LLC payments get reported. Must be backed by a supporting statement.\n\nPart VII — Additional Information: yes-or-no questions every filer answers, starting with whether the LLC imports goods from a foreign related party (line 37). A foreign-owned U.S. DE does not complete lines 43a and 43b. Foreign-owned DE status itself is the Part I, line 3 checkbox.",
+        body: "Form 5472 is split by role and transaction type. Part I identifies the LLC, and its line 3 marks a foreign-owned U.S. DE. Parts II and III identify the foreign owner and related party, Parts IV and V report payments, contributions and distributions, and Part VII asks additional yes-or-no questions.\n\nPart II — 25% Foreign Shareholder (lines 4a to 4e): you, the foreign owner. Name and address, US identifying number if any or a reference ID, FTIN, countries where business is conducted, country of citizenship, and countries where you file as a tax resident.\n\nPart III — Related Party (lines 8a to 8g): the related party the LLC had the reportable transactions with. That can be you, the owner, or another related party such as a company you also own. File a separate Form 5472 for each related party with reportable transactions.\n\nPart IV — Monetary Transactions Between Reporting Corporation and Foreign Related Party: dollar amounts of sales, services, rents, royalties, interest, loans, and other payments in each direction, in US dollars with a schedule showing the exchange rates used.\n\nPart V — Reportable Transactions of a Reporting Corporation That Is a Foreign-Owned U.S. DE: capital contributions, distributions and other transactions with a foreign related party that are not already in Part IV. If you have any, check the box and describe them on an attached statement.\n\nPart VII — Additional Information: yes-or-no questions every filer answers, starting with whether the LLC imports goods from a foreign related party (line 37). A foreign-owned U.S. DE does not complete lines 43a and 43b. Foreign-owned DE status itself is the Part I, line 3 checkbox.",
       },
       {
         heading: "Can Form 5472 be filed online or e-filed?",
@@ -139,7 +149,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "What does a real Form 5472 filing look like?",
-        body: "Mei is a Hong Kong resident who incorporated a Wyoming single-member LLC in 2023 to run a Shopify dropshipping business. The LLC had $84,000 in revenue in 2024, $0 in US-source income (all customers were European), and she paid herself $30,000 in distributions to her HK bank account.\n\nHer filing for tax year 2024:\n\n• Pro forma Form 1120: stamped \"Foreign-Owned U.S. DE\". Entity info filled in. No income or tax fields completed.\n• Form 5472 Part IV: blank, because she had no sales, loans, fees or other Part IV transactions with the LLC.\n• Form 5472 Part V: box checked for the $5,000 capital contribution she wired in at the start of the year to fund inventory and the $30,000 distribution she took.\n• Part V supporting statement: lists both transactions with dates and amounts.\n• Faxed to +1-855-887-7737 by April 15, 2025.\n\nHer total US federal tax owed: $0 (all income was foreign-source from a foreign-owned disregarded entity). Her filing obligation: still mandatory.",
+        body: "Mei is a Hong Kong resident who incorporated a Wyoming single-member LLC in 2023 to run a Shopify dropshipping business. The LLC had $84,000 in revenue in 2024 from European customers, and she paid herself $30,000 in distributions to her HK bank account.\n\nHer filing for tax year 2024:\n\n• Pro forma Form 1120: stamped \"Foreign-Owned U.S. DE\". Entity info filled in. No income or tax fields completed.\n• Form 5472 Part IV: blank, because she had no sales, loans, fees or other Part IV transactions with the LLC.\n• Form 5472 Part V: box checked for the $5,000 capital contribution she wired in at the start of the year to fund inventory and the $30,000 distribution she took.\n• Part V supporting statement: lists both transactions with dates and amounts.\n• Faxed to +1-855-887-7737 by April 15, 2025.\n\nThis package does not decide whether Mei owes US income tax. That depends on what the LLC does and where, not only on where its customers are. The Form 5472 filing is required either way, because the LLC had reportable transactions.",
       },
       {
         // Moz gap keyword "where to send form 5472?" (2026-11-04). The answer
@@ -156,7 +166,7 @@ export const LANDING_PAGES: LandingPage[] = [
         // Worded as the answer-engine prompt "how do i file form 5472 if i am
         // not a us resident?" (Moz, 2026-10-12).
         heading: "How do I file Form 5472 if I am not a US resident?",
-        body: `File it by fax or mail, because a foreign-owned LLC cannot e-file Form 5472. Complete Form 5472 and a pro forma Form 1120 marked "Foreign-owned U.S. DE" under the LLC's EIN, sign it, and fax it to ${IRS_OGDEN_FAX} or mail it to the IRS Ogden PIN Unit by the due date. Form5472 Prep prepares and faxes it for owners abroad.\n\nYou do not need an SSN or ITIN for Part II: the IRS instructions say a reference ID number is required only when no US identifying number is entered, and the LLC assigns that number itself, with no IRS application. Your foreign tax ID goes on the same part. The steps are the same from any country; see [how to file Form 5472 step by step](/file-form-5472#how-do-you-file-form-5472-step-by-step).`,
+        body: `File it by fax or mail, because a foreign-owned US disregarded entity cannot e-file Form 5472. Complete Form 5472 and a pro forma Form 1120 marked "Foreign-owned U.S. DE" under the LLC's EIN, sign it, and fax it to ${IRS_OGDEN_FAX} or mail it to the IRS Ogden PIN Unit by the due date. Form5472 Prep can do this for you.\n\nYou do not need an SSN or ITIN for Part II: the IRS instructions say a reference ID number is required only when no US identifying number is entered, and the LLC assigns that number itself, with no IRS application. Your foreign tax ID goes on the same part. The steps are the same from any country; see [how to file Form 5472 step by step](/file-form-5472#how-do-you-file-form-5472-step-by-step).`,
       },
       {
         // Worded as the answer-engine prompt "who can file form 5472 and the
@@ -166,11 +176,11 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "What are the most common Form 5472 mistakes?",
-        body: "• Filing only Form 5472 without the pro forma 1120 — the IRS will reject this and treat it as not filed.\n• Forgetting to stamp \"Foreign-Owned U.S. DE\" on the 1120.\n• Leaving Part V blank when capital contributions or distributions occurred.\n• Leaving the pro forma Form 1120 unsigned. With our service, the owner draws their signature once in the browser; we place it on the 1120 and never sign for them. Form 5472 has no taxpayer signature block.\n• Filing for the wrong tax year (the package is for the tax year that ended, not the current year).\n• Missing the Part V supporting statement — Part V references it but many DIY filers forget to attach the list.\n• Reporting amounts in a foreign currency — all dollar figures must be in USD using the appropriate exchange rate.\n• Sending to the wrong fax number — only +1-855-887-7737 is the IRS Ogden PIN Unit fax for these filings.",
+        body: "• Filing only Form 5472 without the pro forma 1120 — the instructions require Form 5472 to be attached to it.\n• Forgetting to stamp \"Foreign-Owned U.S. DE\" on the 1120.\n• Leaving Part V blank when capital contributions or distributions occurred.\n• Leaving the pro forma Form 1120 unsigned. With our service, the owner draws their signature once in the browser; we place it on the 1120 and never sign for them. Form 5472 has no taxpayer signature block.\n• Filing for the wrong tax year (the package is for the tax year that ended, not the current year).\n• Missing the Part V supporting statement — Part V references it but many DIY filers forget to attach the list.\n• Reporting amounts in a foreign currency — amounts must be in USD, with an attached schedule of the exchange rates used.\n• Sending to the wrong fax number — only +1-855-887-7737 is the IRS Ogden PIN Unit fax for these filings.",
       },
       {
         heading: "How much does it cost to file?",
-        body: `Three ways to do it:\n\n1. DIY with IRS forms: $0 in fees, but the IRS estimates 6 hr 34 min per Form 5472 (3 hr 4 min learning about the form plus 3 hr 30 min preparing and sending it, before recordkeeping), and any mistake risks the $25,000 penalty. You also need a fax service ($2-$5).\n\n2. Hire a US CPA: $400-$800 typical. Most CPAs are unfamiliar with Form 5472 for foreign-owned disregarded entities, so expect them to either decline the work or take 1-3 weeks while they research it.\n\n3. Use Form5472 Prep: ${PRICE_STD} Standard (ready in 5-7 business days) or ${PRICE_EXP} Express (ready to sign in under 3 days) — same filing either way. IRS fax delivery included. +${PRICE_ADDON} per additional past year.\n\nEvery package we prepare is reviewed by a tax accountant on our team who holds an IRS Preparer Tax Identification Number (PTIN) before we fax it to the IRS. 100% money-back guarantee if we fail to submit.`,
+        body: `Three ways to do it:\n\n1. DIY with IRS forms: $0 in fees, but the IRS estimates 6 hr 34 min per Form 5472 (3 hr 4 min learning about the form plus 3 hr 30 min preparing and sending it, before recordkeeping), and a substantially incomplete form risks the $25,000 penalty. You also need a fax service ($2-$5).\n\n2. Hire a US CPA: $400-$800 typical. Most CPAs are unfamiliar with Form 5472 for foreign-owned disregarded entities, so expect them to either decline the work or take 1-3 weeks while they research it.\n\n3. Use Form5472 Prep: ${PRICE_STD} Standard (ready in 5-7 business days) or ${PRICE_EXP} Express (ready to sign in under 3 days) — same filing either way. IRS fax delivery included. +${PRICE_ADDON} per additional past year.\n\nEvery package we prepare is reviewed by a tax accountant on our team who holds an IRS Preparer Tax Identification Number (PTIN) before we fax it to the IRS. 100% money-back guarantee if we fail to submit.`,
       },
       {
         heading: "What happens after you file Form 5472?",
@@ -184,11 +194,11 @@ export const LANDING_PAGES: LandingPage[] = [
     faqs: [
       {
         q: "What's the deadline to file Form 5472?",
-        a: "April 15 of the year following the tax year: April 15, 2026 for tax year 2025, and April 15, 2027 for tax year 2026. You get an automatic 6-month extension to October 15 (October 15, 2027 for tax year 2026) if you file Form 7004 by April 15. The extension shifts the Form 5472 deadline too, since 5472 is attached to the 1120.",
+        a: "For a calendar-year LLC, generally April 15 of the year following the tax year: April 15, 2026 for tax year 2025, and April 15, 2027 for tax year 2026. You get an automatic 6-month extension to October 15 (October 15, 2027 for tax year 2026) if you file Form 7004 by April 15. The extension shifts the Form 5472 deadline too, since 5472 is attached to the 1120.",
       },
       {
         q: "What happens if I file late?",
-        a: "The IRS can assess a $25,000 penalty per form, per year for a missing or substantially incomplete Form 5472, including systemically when a late return is processed. If the failure continues more than 90 days after the IRS mails a notice, another $25,000 applies for each 30-day period, or part of one, that it continues. You can request abatement under DIIRSP by attaching a Reasonable Cause Statement explaining why you missed the deadline.",
+        a: "The IRS can assess a $25,000 penalty per form, per year for a missing or substantially incomplete Form 5472, including systemically when a late return is processed. If the failure continues more than 90 days after the IRS mails a notice, another $25,000 applies per affected related party for each 30-day period, or part of one, that it continues. You can ask for relief by attaching a Reasonable Cause Statement explaining why you missed the deadline. The IRS delinquent return procedures (DIIRSP) apply only if you are not under IRS civil examination or criminal investigation and the IRS has not contacted you about that return. Penalties may still be assessed.",
       },
       {
         q: "Can a US CPA file Form 5472 for me?",
@@ -196,11 +206,11 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         q: "Do I need a US ITIN to file?",
-        a: "No. Form 5472 accepts either a US ITIN or a foreign tax ID (FTIN). If you don't have a FTIN either (some jurisdictions don't issue them), you can use a self-assigned Reference ID. Our questionnaire creates one for you if you leave the field blank.",
+        a: "No. If you have no SSN or ITIN, the form needs a reference ID that the LLC assigns to you. Our questionnaire creates one if you leave the field blank. Your foreign tax ID (FTIN) goes on its own line as well. Enter \"None\" only if you have no tax ID from any country.",
       },
       {
         q: "What if my LLC had no transactions at all?",
-        a: `A truly inactive LLC — no bank account, no money in or out — may not have a reportable transaction. But the bar is low: a single capital contribution to open the bank account counts. If you're unsure, file anyway. A ${PRICE_STD} filing is cheaper than even a small percentage risk of the $25,000 penalty.`,
+        a: `A truly inactive LLC — no bank account, no money in or out — may not have a reportable transaction. But the bar is low: a single capital contribution to open the bank account counts. If you're unsure, list every movement of money or property between the LLC and you, or another business you own, before deciding. One reportable transaction is enough to require the filing.`,
       },
       {
         q: "How do I file Form 5472 alongside my Form 1120?",
@@ -208,7 +218,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         q: "I own multiple LLCs. Do I file once for all of them?",
-        a: "No. Each LLC files its own separate Form 5472 + pro forma 1120. If you own three foreign-owned LLCs, you'll prepare three separate packages and fax three separate filings to the IRS.",
+        a: "No. Each LLC with a reportable transaction files its own Form 5472 + pro forma 1120. If three of your LLCs each had one, that is three separate packages and three separate faxes to the IRS.",
       },
       {
         q: "What about state tax filings?",
@@ -243,34 +253,34 @@ export const LANDING_PAGES: LandingPage[] = [
       { label: "IRC §6038A", url: "https://www.law.cornell.edu/uscode/text/26/6038A" },
     ],
     published: "2026-05-19",
-    updated: "2026-12-13",
+    updated: "2026-12-22",
     h1: "The Form 5472 $25,000 Penalty Explained",
     intro:
-      "Under IRC §6038A(d), a late or substantially incomplete Form 5472 carries a $25,000 penalty per form, per year, plus $25,000 per 30-day period or part of one when failure continues more than 90 days after the IRS mails notice. This guide covers how relief works: reasonable cause, first-time abatement and appeals.",
+      "Under IRC §6038A(d), a late or substantially incomplete Form 5472 carries a $25,000 penalty per form, per year, plus $25,000 per affected related party for each 30-day period or part of one when failure continues more than 90 days after IRS notice. This guide covers relief: reasonable cause, first-time abatement and appeals.",
     sections: [
       {
         // Worded as the GSC query "irs penalty for late filing of form 5472"
         // (2026-11-04); was the Moz prompt "what is the form 5472 penalty and
         // how can i avoid it?" (2026-10-12).
         heading: "What is the IRS penalty for filing Form 5472 late?",
-        body: "The Form 5472 penalty is $25,000 per form for each tax year under IRC §6038A(d), and a substantially incomplete form counts as not filed. To reduce that risk, file the complete return on time using the IRS filing instructions and keep the required records.\n\nIf the failure continues for more than 90 days after the IRS mails a notice, an additional $25,000 applies for each 30-day period, or part of one, that it continues. The IRS manual says this continuation penalty has no maximum and that the initial penalty is asserted once per related party per tax year (IRM 20.1.9.5.4). For tax years beginning before January 1, 2018, both amounts were $10,000.\n\nThe penalty is for the missing information, not for unpaid tax, so it can apply to an LLC that owes no US income tax. Estimate your own exposure with the [Form 5472 penalty calculator](/form-5472-penalty-calculator).",
+        body: "The Form 5472 penalty is $25,000 per form for each tax year under IRC §6038A(d), and a substantially incomplete form counts as not filed. To reduce that risk, file the complete return on time using the IRS filing instructions and keep the required records.\n\nIf the failure continues for more than 90 days after the IRS mails a notice, an additional $25,000 applies per affected related party for each 30-day period, or part of one, that it continues. The IRS manual says this continuation penalty has no maximum and that the initial penalty is asserted once per related party per tax year (IRM 20.1.9.5.4). For tax years beginning before January 1, 2018, both amounts were $10,000.\n\nThe penalty is for the missing information, not for unpaid tax, so it can apply to an LLC that owes no US income tax. Estimate your own exposure with the [Form 5472 penalty calculator](/form-5472-penalty-calculator).",
       },
       {
         heading: "How is the penalty calculated?",
-        body: "$25,000 per Form 5472, per tax year. If you missed 3 years of filing for one LLC, that's $75,000 in initial penalties. If you own multiple LLCs and missed all of them, multiply accordingly: 2 LLCs × 3 missed years = 6 forms × $25,000 = $150,000.\n\nAn LLC with more than one related party files one Form 5472 per related party, and the IRS manual says the initial penalty applies per related party per tax year.",
+        body: "$25,000 per Form 5472, per tax year. If you missed 3 required years for one LLC with one related party, that's $75,000 in initial penalties. If you own multiple LLCs and missed all of them, multiply accordingly: 2 LLCs × 3 missed years = 6 forms × $25,000 = $150,000.\n\nAn LLC with more than one related party files one Form 5472 per related party, and the IRS manual says the initial penalty applies per related party per tax year.",
         table: {
           caption: "Form 5472 penalty amounts and triggers",
           columns: ["Penalty", "Amount", "When it applies"],
           rows: [
             ["Initial penalty", "$25,000", "Per Form 5472, per tax year"],
-            ["Continuation penalty", "$25,000", "Each 30-day period (or part) beyond 90 days after IRS mails notice"],
+            ["Continuation penalty", "$25,000", "Per related party, per 30 days (or part) after 90-day notice"],
             ["Substantially incomplete return", "$25,000", "Substantially incomplete filings treated like not filed"],
           ],
         },
       },
       {
         heading: "What is the continuation penalty?",
-        body: "If the failure to file Form 5472 continues more than 90 days after the IRS mails a notice, an additional $25,000 penalty applies for each 30-day period, or part of one, that it continues. There is no statutory cap — penalties can stack indefinitely.\n\nExample timeline: Day 0, you miss the April 15 deadline. Day 270, the IRS assesses $25,000 (billed on a CP 215, Notice of Penalty Charge) and mails notice of the failure. Day 360, the 90-day period after that notice ends. From Day 361, each 30-day period or part of one adds $25,000. By Day 540 that is six periods: $25,000 + 6 × $25,000 = $175,000 for that single year if you keep ignoring the notices.\n\nCheck the date and tax year on any IRS notice. The [late-filing route checker](/form-5472-late-filing-checker) distinguishes missed returns from a penalty the IRS has already assessed.",
+        body: "If the failure to file Form 5472 continues more than 90 days after the IRS mails a notice, an additional $25,000 penalty applies per affected related party for each 30-day period, or part of one, that it continues. There is no statutory cap — penalties can stack indefinitely.\n\nExample timeline for one related party: Day 0, you miss the April 15 deadline. Day 270, the IRS assesses $25,000 (billed on a CP 215, Notice of Penalty Charge) and mails notice of the failure. Day 360, the 90-day period after that notice ends. From Day 361, with one related party affected, each 30-day period or part of one adds $25,000. By Day 540 that is six periods: $25,000 + 6 × $25,000 = $175,000 for that single year if you keep ignoring the notices.\n\nCheck the date and tax year on any IRS notice. The [late-filing route checker](/form-5472-late-filing-checker) distinguishes missed returns from a penalty the IRS has already assessed.",
       },
       {
         heading: "How can I reduce the risk of a Form 5472 penalty?",
@@ -341,7 +351,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         q: "If I file under DIIRSP, am I guaranteed the penalty is waived?",
-        a: "No. The IRS may assess penalties before considering a reasonable-cause statement. DIIRSP applies only if you are not under IRS examination or investigation and the IRS has not contacted you about the missing returns.",
+        a: "No. The IRS may assess penalties before considering a reasonable-cause statement. DIIRSP applies only if you are not under IRS civil examination or criminal investigation and the IRS has not contacted you about the missing returns.",
       },
       {
         q: "What's a CP 15 or CP 215 notice?",
@@ -378,10 +388,10 @@ export const LANDING_PAGES: LandingPage[] = [
       { label: "IRC §6038A", url: "https://www.law.cornell.edu/uscode/text/26/6038A" },
     ],
     published: "2026-05-19",
-    updated: "2026-10-05",
+    updated: "2026-12-22",
     h1: "DIIRSP: How to File a Late Form 5472 with a Reasonable-Cause Statement",
     intro:
-      "The IRS Delinquent International Information Return Submission Procedures (DIIRSP) are the IRS's published route for filing missed Form 5472 returns late. You file each late return with a reasonable-cause statement; the IRS may still assess the $25,000-per-form-per-year penalty during processing, and the statement is then the basis for your response.",
+      "The IRS Delinquent International Information Return Submission Procedures (DIIRSP) are the IRS's published route for eligible filers of missed Form 5472 returns. You file each late return with a reasonable-cause statement; the IRS may still assess the $25,000-per-form-per-year penalty during processing, and the statement is then the basis for your response.",
     howTo: {
       section: "How does DIIRSP work — step by step?",
       supplies: [
@@ -401,7 +411,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "How does DIIRSP work — step by step?",
-        body: "1. List the missed years that meet the IRS conditions above.\n2. Prepare a pro forma Form 1120 (marked \"Foreign-owned U.S. DE\"), Form 5472 and Part V supporting statement for each year.\n3. Prepare a reasonable-cause statement for each late return for which you request relief.\n4. Build one package containing all eligible years, with one cover letter.\n5. Fax the complete package to +1-855-887-7737 (IRS Ogden PIN Unit), or mail it to Internal Revenue Service, 1973 Rulon White Blvd, M/S 6112, Attn: PIN Unit, Ogden, UT 84201.\n6. Keep the fax transmission receipt with the exact package. It records the provider's transmission event.\n7. Keep your records and monitor IRS correspondence for any next steps.",
+        body: "1. List the missed years that meet the IRS conditions above.\n2. Prepare a pro forma Form 1120 (marked \"Foreign-owned U.S. DE\"), Form 5472 and any Part V supporting statement required for each year.\n3. Prepare a reasonable-cause statement for each late return for which you request relief.\n4. Build one package containing all eligible years, with one cover letter.\n5. Fax the complete package to +1-855-887-7737 (IRS Ogden PIN Unit), or mail it to Internal Revenue Service, 1973 Rulon White Blvd, M/S 6112, Attn: PIN Unit, Ogden, UT 84201.\n6. Keep the fax transmission receipt with the exact package. It records the provider's transmission event.\n7. Keep your records and monitor IRS correspondence for any next steps.",
         table: {
           caption: "DIIRSP filing requirements in the package",
           columns: ["Requirement", "What it means", "Where it goes"],
@@ -416,7 +426,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "What makes a good Reasonable Cause Statement?",
-        body: "The IRS evaluates whether you acted with \"ordinary business care and prudence.\" Strong statements include:\n\n• A clear timeline of when and how you became aware of the filing requirement.\n• Specific personal circumstances — first-time foreign LLC owner, language barrier, the LLC was formed as part of a Stripe Atlas / startup accelerator package and the filing wasn't part of the onboarding, etc.\n• If an adviser was involved, give the facts of that advice: what you asked, what information you gave them and what they told you. The IRS manual says relying on someone else to file is generally not reasonable cause, because the filing duty cannot be delegated (IRM 20.1.1.3.2.2.5), and reliance on a tax advisor's advice helps only in limited cases involving a technical or complicated substantive issue (IRM 20.1.1.3.3.4.3).\n• Evidence you took corrective action immediately upon learning (and how soon — \"I learned in March 2026 and am filing in April 2026\" is much stronger than \"I learned in 2024 and am filing now\").\n• Explicit confirmation that no US tax is owed and that this is purely an information-return delinquency.\n• A statement that you will comply going forward, ideally citing the system you've put in place (e.g. annual filing reminder, signed up for an annual filing service).\n• Concise — typically 1-2 pages.\n\nGeneric statements like \"I didn't know\" are weak. Specific, factual statements tied to your real circumstances work.\n\nFor a sample structure and what to include, see our [Form 5472 reasonable cause statement](/form-5472-reasonable-cause-statement) guide.",
+        body: "The IRS evaluates whether you acted with \"ordinary business care and prudence.\" Strong statements include:\n\n• A clear timeline of when and how you became aware of the filing requirement.\n• Specific personal circumstances — first-time foreign LLC owner, language barrier, the LLC was formed as part of a Stripe Atlas / startup accelerator package and the filing wasn't part of the onboarding, etc.\n• If an adviser was involved, give the facts of that advice: what you asked, what information you gave them and what they told you. The IRS manual says relying on someone else to file is generally not reasonable cause, because the filing duty cannot be delegated (IRM 20.1.1.3.2.2.5), and reliance on a tax advisor's advice helps only in limited cases involving a technical or complicated substantive issue (IRM 20.1.1.3.3.4.3).\n• Evidence you took corrective action immediately upon learning (and how soon — \"I learned in March 2026 and am filing in April 2026\" is much stronger than \"I learned in 2024 and am filing now\").\n• If you have confirmed it, a statement that no US tax is owed and that this is purely an information-return delinquency.\n• A statement that you will comply going forward, ideally citing the system you've put in place (e.g. annual filing reminder, signed up for an annual filing service).\n• Concise — typically 1-2 pages.\n\nGeneric statements like \"I didn't know\" are weak. Specific, factual statements tied to your real circumstances work.\n\nFor a sample structure and what to include, see our [Form 5472 reasonable cause statement](/form-5472-reasonable-cause-statement) guide.",
       },
       {
         heading: "What weakens a Reasonable Cause Statement?",
@@ -424,11 +434,11 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "How do you handle multi-year DIIRSP filings?",
-        body: `We include all missed tax years without an IRS penalty notice in one package. Each year has its own Form 5472, pro forma Form 1120, Part V supporting statement and reasonable-cause statement. A tax accountant who holds an IRS PTIN reviews it. After you check and sign, we fax the years together and send one receipt.\n\nExample catch-up prices:\n\n• 2 years: ${PRICE_STD_2Y} Standard / ${PRICE_EXP_2Y} Express (fax included)\n• 3 years: ${PRICE_STD_3Y} Standard / ${PRICE_EXP_3Y} Express (fax included)`,
+        body: `We include all missed tax years without an IRS penalty notice in one package. Each year has its own Form 5472, pro forma Form 1120, Part V supporting statement and reasonable-cause statement. A tax accountant who holds an IRS PTIN reviews it. After you check and sign, we fax the years together and send one receipt.\n\n${DIIRSP_CONDITIONS}\n\nExample catch-up prices:\n\n• 2 years: ${PRICE_STD_2Y} Standard / ${PRICE_EXP_2Y} Express (fax included)\n• 3 years: ${PRICE_STD_3Y} Standard / ${PRICE_EXP_3Y} Express (fax included)`,
       },
       {
         heading: "How do DIIRSP, Streamlined, and Quiet Disclosure differ?",
-        body: "Three commonly confused IRS catch-up paths:\n\n• DIIRSP — for delinquent international information returns such as Form 5472, when you are not under IRS examination or investigation and have not been contacted about the missing returns. A reasonable cause statement may be attached to each late return.\n\n• Streamlined Filing Compliance Procedures — for US persons (citizens, green-card holders) with delinquent FBAR or income-tax filings. Requires a Streamlined Certification and is more complex. Almost never the right path for a foreign-owned US LLC with $0 US tax.\n\n• Quiet disclosure — informal term for filing late without explanation. Strongly discouraged. The IRS often assesses penalties anyway and there's no documented good-faith effort to abate.\n\nFor a foreign-owned single-member LLC that the IRS has not yet contacted, DIIRSP is the usual route.",
+        body: "Three commonly confused IRS catch-up paths:\n\n• DIIRSP — for delinquent international information returns such as Form 5472, when you are not under IRS civil examination or criminal investigation and have not been contacted about the missing returns. A reasonable cause statement may be attached to each late return.\n\n• Streamlined Filing Compliance Procedures — for US persons (citizens, green-card holders) with delinquent FBAR or income-tax filings. Requires a Streamlined Certification and is more complex. Almost never the right path for a foreign-owned US LLC with $0 US tax.\n\n• Quiet disclosure — informal term for filing late without explanation. Strongly discouraged. The IRS often assesses penalties anyway and there's no documented good-faith effort to abate.\n\nFor a foreign-owned single-member LLC that is not under IRS civil examination or criminal investigation and has not been contacted about the missing returns, DIIRSP is the usual route.",
       },
       {
         heading: "What happens after you file under DIIRSP?",
@@ -482,7 +492,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         q: "If accepted, do I still need to file in future years?",
-        a: "Yes. DIIRSP only addresses past delinquencies. From the year of catch-up onward, you must file Form 5472 + pro forma 1120 every year by April 15. Most of our DIIRSP customers come back annually for their on-time filing.",
+        a: "Yes. DIIRSP only addresses past delinquencies. From then on, file Form 5472 + pro forma 1120 by April 15 for each calendar tax year in which the LLC has a reportable transaction.",
       },
     ],
     relatedSlugs: ["form-5472-penalty", "late-form-5472", "file-form-5472", "form-5472-reasonable-cause-statement", "form-5472-deadline"],
@@ -492,14 +502,14 @@ export const LANDING_PAGES: LandingPage[] = [
     keyword: "form 5472 instructions",
     title: "Form 5472 Instructions (2026) — Plain-English Walkthrough",
     metaDescription:
-      "Form 5472 instructions (revised December 2026) in plain English for foreign-owned US LLCs: step-by-step entries for each part, common mistakes, how to file.",
+      "Form 5472 instructions (revised December 2026) in plain English for foreign-owned US LLCs: entries for each part, common mistakes and how to file.",
     sources: [
       { label: "IRS: Instructions for Form 5472 (Rev. December 2026)", url: "https://www.irs.gov/instructions/i5472" },
       { label: "IRS: Form 5472 and applicable revisions", url: "https://www.irs.gov/forms-pubs/about-form-5472" },
       { label: "Treas. Reg. §1.6038A-2", url: "https://www.ecfr.gov/current/title-26/chapter-I/subchapter-A/part-1/subject-group-ECFRe4c8b1cb2ac9d43/section-1.6038A-2" },
     ],
     published: "2026-05-19",
-    updated: "2026-12-13",
+    updated: "2026-12-22",
     h1: "Form 5472 Instructions: Plain-English Walkthrough",
     howTo: { section: "How do you fill out Form 5472 step by step?" },
     intro:
@@ -507,7 +517,7 @@ export const LANDING_PAGES: LandingPage[] = [
     sections: [
       {
         heading: "How do you fill out Form 5472 step by step?",
-        body: `Fill out Form 5472 from the top down, then attach it to a pro forma Form 1120. These ten steps follow the IRS Instructions for Form 5472 (Rev. December 2026) for a foreign-owned US single-member LLC; the sections below explain each part, and the [Form 5472 example](/form-5472-example) shows every entry filled in.\n\n1. Enter the tax year at the top: the owner's US tax year or, if the owner has none, the calendar year, with all money in US dollars.\n2. Complete Part I for the LLC: name, address, EIN, total assets and principal business activity code, and check line 3 as a foreign-owned U.S. DE.\n3. Complete Part II for the foreign owner: a US identifying number if there is one, otherwise a self-assigned reference ID, plus the owner's FTIN or "None".\n4. Complete Part III for the related party: all filers complete it, even when the related party is the owner already named in Part II.\n5. Report Part IV monetary transactions: amounts paid to or received from the foreign related party, in US dollars, with a schedule of the exchange rates used.\n6. Check whether Part V applies. If the LLC had contributions, distributions or other reportable transactions with the foreign related party that you did not enter in Part IV, check the Part V box and describe those transactions in an attached statement.\n7. Answer the Part VII questions: every filer answers them, and a foreign-owned U.S. DE leaves lines 43a and 43b blank.\n8. Enter the Part I totals: line 1f for the amounts on this form, line 1g for the number of Forms 5472 filed, and line 1h for the total across all of them.\n9. Add the pro forma Form 1120 cover: write "Foreign-owned U.S. DE" across the top and complete only the name, address and items B and E.\n10. Send the package and keep proof: fax it at 300 DPI or higher to ${IRS_OGDEN_FAX} or mail it to the IRS Ogden PIN Unit by the Form 1120 due date, then keep a copy with the fax or mailing record. See [how to file Form 5472](/file-form-5472).`,
+        body: `Fill out Form 5472 from the top down, then attach it to a pro forma Form 1120. These ten steps follow the IRS Instructions for Form 5472 (Rev. December 2026) for a foreign-owned US single-member LLC; the sections below explain each part, and the [Form 5472 example](/form-5472-example) shows every entry filled in.\n\n1. Enter the tax year at the top: the owner's US tax year or, if the owner has none, the calendar year, with all money in US dollars.\n2. Complete Part I for the LLC: name, address, EIN, total assets and principal business activity code, and check line 3 as a foreign-owned U.S. DE.\n3. Complete Part II for the foreign owner: a US identifying number if there is one, otherwise a self-assigned reference ID, plus the owner's FTIN, or "None" if the owner has no tax ID from any country.\n4. Complete Part III for the related party: all filers complete it, even when the related party is the owner already named in Part II.\n5. Report Part IV monetary transactions: amounts paid to or received from the foreign related party, in US dollars, with a schedule of the exchange rates used.\n6. Check whether Part V applies. If the LLC had contributions, distributions or other reportable transactions with the foreign related party that you did not enter in Part IV, check the Part V box and describe those transactions in an attached statement.\n7. Answer the Part VII questions: every filer answers them, and a foreign-owned U.S. DE leaves lines 43a and 43b blank.\n8. Enter the Part I totals: line 1f for the amounts on this form, line 1g for the number of Forms 5472 filed, and line 1h for the total across all of them.\n9. Add the pro forma Form 1120 cover: write "Foreign-owned U.S. DE" across the top and complete only the name, address and items B and E.\n10. Send the package and keep proof: fax it at 300 DPI or higher to ${IRS_OGDEN_FAX} or mail it to the IRS Ogden PIN Unit by the Form 1120 due date, then keep a copy with the fax or mailing record. See [how to file Form 5472](/file-form-5472).`,
       },
       {
         heading: "Which Form 5472 instructions apply to tax year 2025?",
@@ -515,7 +525,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "What do you need to gather before you start?",
-        body: "You need your LLC CP-575, formation details, NAICS code, year-end assets, reportable transactions, FTIN or Reference ID, address, citizenship, and tax-residence countries before you start.\n\n• Your LLC's CP-575 EIN confirmation letter from the IRS (gives you the legal name, EIN, and address exactly as the IRS has them).\n• Your LLC's date of formation and state of formation.\n• A NAICS principal business activity code (look up at naics.com).\n• Total assets at year-end in USD.\n• A list of every reportable transaction during the year — capital contributions in, distributions out, payments to/from you, loans, anything between the LLC and you or any related party.\n• Your foreign tax ID (FTIN) from your country of residence, OR a self-assigned Reference ID if you don't have a FTIN.\n• Your residential address in your home country.\n• Country of citizenship and country of tax residence.\n\nIf you're missing the CP-575, look in your email — the IRS sends a digital copy with the EIN. If you applied via SS-4 fax, the CP-575 was the response document.",
+        body: "You need your LLC's EIN notice, formation details, NAICS code, year-end assets, reportable transactions, owner ID numbers, address, citizenship, and tax-residence countries before you start.\n\n• Your LLC's CP-575 EIN confirmation letter from the IRS (gives you the legal name, EIN, and address exactly as the IRS has them).\n• Your LLC's date of formation and state of formation.\n• A NAICS principal business activity code (look up at naics.com).\n• Total assets at year-end in USD.\n• A list of every reportable transaction during the year — capital contributions in, distributions out, payments to/from you, loans, anything between the LLC and you or any related party.\n• Your foreign tax ID (FTIN), or \"None\" if you have no tax ID from any country. If you have no SSN or ITIN, you also need a self-assigned reference ID.\n• Your residential address in your home country.\n• Country of citizenship and country of tax residence.\n\nIf you can't find the EIN notice, think about how you applied. Online applicants can save or print it, and fax applicants can receive the EIN by fax. Check your saved documents and postal mail.",
       },
       {
         heading: "What goes at the top of Form 5472?",
@@ -530,7 +540,7 @@ export const LANDING_PAGES: LandingPage[] = [
           rows: [
             ["Part I", "Reporting LLC, payment totals, FDE checkbox", "LLC details; check line 3"],
             ["Part II", "The 25% foreign shareholder", "You, the foreign owner"],
-            ["Part III", "The related party", "Usually mirrors Part II"],
+            ["Part III", "The related party", "You, or whoever the LLC transacted with"],
             ["Part IV", "Monetary transaction categories", "Often blank for small LLCs"],
             ["Part V", "Capital contributions and distributions", "Attach a supporting statement"],
             ["Part VII", "Additional information questions", "Answer each; skip lines 43a-43b"],
@@ -539,19 +549,19 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "What goes in Part II of Form 5472?",
-        body: "This is YOU — the foreign owner. For a single-member LLC owned by one individual, the foreign shareholder is yourself.\n\n• Line 4a: Your full legal name and your residential address abroad.\n• Line 4b(1): US identifying number if you have one (SSN or ITIN). Leave blank if you don't — most foreign owners don't.\n• Line 4b(2): Reference ID number — required only if line 4b(1) is blank. Self-assigned, alphanumeric with no spaces or special characters, at most 50 characters, and used consistently every year. The Form5472 Prep questionnaire creates one if you don't pick your own.\n• Line 4b(3): Foreign taxpayer identification number (FTIN) from your country of residence. A foreign-owned DE enters \"None\" or \"N/A\" if there is no FTIN.\n• Line 4c: Principal country or countries where you conduct business.\n• Line 4d: Country of citizenship (or, for an entity owner, organization or incorporation).\n• Line 4e: Country or countries where you file an income tax return as a resident.\n\nLines 5a to 7e cover a second direct owner and ultimate indirect owners; they stay blank when one individual owns the LLC directly.",
+        body: "This is YOU — the foreign owner. For a single-member LLC owned by one individual, the foreign shareholder is yourself.\n\n• Line 4a: Your full legal name and your residential address abroad.\n• Line 4b(1): US identifying number if you have one (SSN or ITIN). Leave blank if you don't — most foreign owners don't.\n• Line 4b(2): Reference ID number — required only if line 4b(1) is blank. Self-assigned, alphanumeric with no spaces or special characters, at most 50 characters, and used consistently every year. The Form5472 Prep questionnaire creates one if you don't pick your own.\n• Line 4b(3): Foreign taxpayer identification number (FTIN) from your country of residence. A foreign-owned DE enters \"None\" or \"N/A\" only if there is no FTIN from any country.\n• Line 4c: Principal country or countries where you conduct business.\n• Line 4d: Country of citizenship (or, for an entity owner, organization or incorporation).\n• Line 4e: Country or countries where you file an income tax return as a resident.\n\nLines 5a to 7e cover a second direct owner and ultimate indirect owners; they stay blank when one individual owns the LLC directly.",
       },
       {
         heading: "What goes in Part III of Form 5472?",
-        body: "Part III identifies WHO is on the other side of the transactions reported on Parts IV and V. For most single-member LLCs owned by one individual, Part III mirrors Part II — you're both the 25%+ shareholder AND the related party.\n\nFill it identically to Part II. If you have multiple related parties (e.g. you also own a foreign corporation that transacted with the LLC), you'd file a separate Form 5472 for each related party.",
+        body: "Part III identifies WHO is on the other side of the transactions reported on Parts IV and V. If the LLC transacted with you, Part III repeats your details from Part II, because you're both the 25%+ shareholder and the related party.\n\nIf it transacted with someone else, such as a company you also own, Part III describes that party instead. File a separate Form 5472 for each related party with reportable transactions.",
       },
       {
         heading: "What goes in Part IV of Form 5472?",
-        body: "Part IV reports dollar amounts of transactions between the LLC and the foreign related party (you). It splits them into amounts received and amounts paid.\n\n• Lines 9-21: amounts the LLC received from the related party, such as sales of inventory or other property, rents, royalties, intangible property, services, commissions, amounts borrowed (line 17) and interest.\n• Line 22: total received.\n• Lines 23-35: the same categories for amounts the LLC paid to the related party, including services (line 29), amounts loaned (line 31) and interest paid (line 32).\n• Line 36: total paid.\n\nFor most foreign-owned single-member LLCs, Part IV is blank or has just one or two lines filled in. Most owner-to-LLC money movement is capital contribution/distribution territory — which belongs on Part V, not Part IV.",
+        body: "Part IV reports dollar amounts of transactions between the LLC and the foreign related party named in Part III, often you. It splits them into amounts received and amounts paid. State them in US dollars and attach a schedule showing the exchange rates used.\n\n• Lines 9-21: amounts the LLC received from the related party, such as sales of inventory or other property, rents, royalties, intangible property, services, commissions, amounts borrowed (line 17) and interest.\n• Line 22: total received.\n• Lines 23-35: the same categories for amounts the LLC paid to the related party, including services (line 29), amounts loaned (line 31) and interest paid (line 32).\n• Line 36: total paid.\n\nFor most foreign-owned single-member LLCs, Part IV is blank or has just one or two lines filled in. Most owner-to-LLC money movement is capital contribution/distribution territory — which belongs on Part V, not Part IV.",
       },
       {
         heading: "What goes in Part V of Form 5472?",
-        body: "This is THE critical section for foreign-owned single-member LLCs. It's where you report:\n\n• Capital contributions you made to the LLC during the year (money you wired in).\n• Distributions the LLC made to you during the year (money you took out).\n• Other amounts paid or received between you and the LLC that aren't already on Part IV.\n\nFor each transaction:\n\n• Type: Contribution / Distribution / Other.\n• Date: actual date the transaction occurred.\n• Amount: USD value.\n\nCheck the Part V box and attach a statement listing each transaction. Part I line 1f includes the Part V total along with any Part IV and Part VI amounts, and line 1h totals line 1f across all Forms 5472 filed for the year.\n\nThis is the box where the IRS is mostly looking. If you skip Part V or leave it blank when you had contributions or distributions, the filing is substantially incomplete and can trigger the $25,000 penalty.",
+        body: "This is THE critical section for foreign-owned single-member LLCs. It's where you report:\n\n• Capital contributions you made to the LLC during the year (money you wired in).\n• Distributions the LLC made to you during the year (money you took out).\n• Other reportable transactions between the LLC and a foreign related party that aren't already on Part IV.\n\nFor each transaction:\n\n• Type: Contribution / Distribution / Other.\n• Date: actual date the transaction occurred.\n• Amount: USD value.\n\nCheck the Part V box and attach a statement listing each transaction. Part I line 1f includes the Part V total along with any Part IV and Part VI amounts, and line 1h totals line 1f across all Forms 5472 filed for the year.\n\nIf you skip Part V or leave it blank when you had contributions or distributions, the filing is substantially incomplete and can trigger the $25,000 penalty.",
       },
       {
         heading: "What goes in Part VII of Form 5472?",
@@ -573,7 +583,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         q: "What's an FTIN if my country doesn't issue tax IDs?",
-        a: "Enter \"None\" or \"N/A\" in the FTIN box (line 4b(3)), as the IRS instructions direct for a foreign-owned U.S. DE whose owner has no FTIN. If the owner also has no SSN or ITIN, enter a self-assigned reference ID on line 4b(2).",
+        a: "Enter \"None\" or \"N/A\" in the FTIN box (line 4b(3)), as the IRS instructions direct for a foreign-owned U.S. DE whose owner has no FTIN. If you hold a tax ID from another country, enter that instead. If the owner also has no SSN or ITIN, enter a self-assigned reference ID on line 4b(2).",
       },
       {
         q: "Do I need to attach financial statements?",
@@ -593,7 +603,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         q: "How do I report a loan from me to the LLC?",
-        a: "Capital contributions and loans look similar on Form 5472. If you formally documented the transaction as a loan with repayment terms, report the balance on Part IV line 17 (amounts borrowed) and any interest the LLC pays you on line 32. If undocumented or informal, report as a Part V capital contribution.",
+        a: "Capital contributions and loans look similar on Form 5472. If you formally documented the transaction as a loan with repayment terms, report the balance on Part IV line 17 (amounts borrowed) and any interest the LLC pays you on line 32. If there is no loan agreement or repayment term, ask a tax professional whether it is a loan or a capital contribution before you report it.",
       },
       {
         q: "What if I'm not sure which transactions are reportable?",
@@ -773,17 +783,17 @@ export const LANDING_PAGES: LandingPage[] = [
     keyword: "late form 5472",
     title: "Late Form 5472 — How to File Late and Avoid the Penalty",
     metaDescription:
-      "Late Form 5472 filers can use DIIRSP with a reasonable cause statement to catch up and request relief from the $25,000 penalty. Learn each step.",
+      "Missed Form 5472? See when DIIRSP applies, how a reasonable cause statement works and how to ask for relief from the $25,000 penalty.",
     sources: [
       { label: "IRS: Delinquent international information return procedures", url: "https://www.irs.gov/individuals/international-taxpayers/delinquent-international-information-return-submission-procedures" },
       { label: "IRS: Penalty relief for reasonable cause", url: "https://www.irs.gov/payments/penalty-relief-for-reasonable-cause" },
       { label: "IRS: Instructions for Form 5472", url: "https://www.irs.gov/instructions/i5472" },
     ],
     published: "2026-05-19",
-    updated: "2026-10-05",
+    updated: "2026-12-22",
     h1: "Filed Form 5472 Late? Here's What to Do Now",
     intro:
-      "If you missed the April 15 deadline for Form 5472, file as soon as possible. DIIRSP lets you submit late filings with a Reasonable Cause Statement requesting waiver of the $25,000 penalty, before the risk of a CP 215 penalty notice narrows your options.",
+      "If you missed the April 15 deadline for Form 5472, file as soon as possible. If you are not under IRS civil examination or criminal investigation and the IRS has not contacted you about the return, DIIRSP lets you file late with a Reasonable Cause Statement. The IRS may still assess the $25,000 penalty.",
     howTo: {
       section: "What should you do if you've missed one year?",
       supplies: [
@@ -797,27 +807,27 @@ export const LANDING_PAGES: LandingPage[] = [
     sections: [
       {
         heading: "How late can you actually file?",
-        body: "You can file Form 5472 late for any missed tax year, back to when your LLC was formed. There is no IRS cut-off for filing a late return, but the longer a return stays unfiled, the more likely an IRS penalty notice arrives first and DIIRSP no longer applies to that year.\n\nPractically:\n\n• Within a few months of the deadline: file now under DIIRSP with a reasonable-cause statement.\n• 1-2 years late: the same DIIRSP route, filing every missed year together.\n• 3+ years late: still file every missed year, but the IRS may have already issued a notice you didn't see, so check your mail first.\n• Already received a CP 215 notice: DIIRSP is no longer the right path for that year — you respond to the notice with an abatement request and appeal if denied.\n\nThe IRS does not publish DIIRSP outcome data, and its DIIRSP page says penalties may be assessed during processing without considering the attached reasonable-cause statement. A specific, documented statement is the strongest basis for responding if a penalty notice (such as CP 215) follows.\n\nA [Form 5472 extension (Form 7004)](/form-7004-extension) cannot help once the original due date has passed, because it must be filed by April 15 for a calendar-year LLC. Use it in future years if you need more time.",
+        body: "You can file Form 5472 late for any missed tax year, back to when your LLC was formed. There is no IRS cut-off for filing a late return, but the longer a return stays unfiled, the more likely an IRS penalty notice arrives first and DIIRSP no longer applies to that year.\n\nPractically:\n\n• Within a few months of the deadline: file now with a reasonable-cause statement. DIIRSP applies only if you are not under IRS civil examination or criminal investigation and the IRS has not contacted you about the return.\n• 1-2 years late: the same route and conditions, filing every missed year together.\n• 3+ years late: still file every missed year, but the IRS may have already issued a notice you didn't see, so check your mail first.\n• Already received a CP 215 notice: DIIRSP is no longer the right path for that year — you respond to the notice with an abatement request and appeal if denied.\n\nThe IRS does not publish DIIRSP outcome data, and its DIIRSP page says penalties may be assessed during processing without considering the attached reasonable-cause statement. A specific, documented statement is the strongest basis for responding if a penalty notice (such as CP 215) follows.\n\nA [Form 5472 extension (Form 7004)](/form-7004-extension) cannot help once the original due date has passed, because it must be filed by April 15 for a calendar-year LLC. Use it in future years if you need more time.",
       },
       {
         heading: "What happens if you miss the deadline entirely?",
-        body: "No IRS source gives a timeline for when a missed Form 5472 turns into a notice. When a late Form 5472 is attached to a late Form 1120, the IRS manual says the $25,000 penalty may be assessed systemically during processing; an unfiled return can be penalized whenever the IRS identifies the failure. Each assessment generates a CP 215 Notice of Penalty Charge. Once that notice arrives, your options narrow:\n\n• Pay the $25,000 (worst outcome for most owners).\n• Request abatement, for example with Form 843 and a written reasonable-cause statement, as the notice directs. The IRS does not publish outcome data, and a specific, documented statement is the strongest basis for that response.\n• Appeal through the IRS Office of Appeals (months of process).\n• Ignore the notice — the worst path. If the failure continues more than 90 days after the IRS mails notice of it, another $25,000 applies for each 30-day period or part of one, with no cap. Collection action can begin against the LLC's US-banked funds.\n\nIf the LLC's US address can't receive mail (e.g. a virtual mailbox that bounces IRS mail), you might not even see the CP 215 — but the penalty is still assessed and accruing.",
+        body: "No IRS source gives a timeline for when a missed Form 5472 turns into a notice. When a late Form 5472 is attached to a late Form 1120, the IRS manual says the $25,000 penalty may be assessed systemically during processing; an unfiled return can be penalized whenever the IRS identifies the failure. Each assessment generates a CP 215 Notice of Penalty Charge. Once that notice arrives, your options narrow:\n\n• Pay the $25,000 (worst outcome for most owners).\n• Request abatement, for example with Form 843 and a written reasonable-cause statement, as the notice directs. The IRS does not publish outcome data, and a specific, documented statement is the strongest basis for that response.\n• Appeal through the IRS Office of Appeals (months of process).\n• Ignore the notice — the worst path. If the failure continues more than 90 days after the IRS mails notice of it, another $25,000 applies per affected related party for each 30-day period or part of one, with no cap. Collection action can begin against the LLC's US-banked funds.\n\nIf the LLC's US address can't receive mail (e.g. a virtual mailbox that bounces IRS mail), you might not even see the CP 215 — but the penalty is still assessed and accruing.",
       },
       {
         heading: "What should you do if you've missed one year?",
-        body: "1. Check whether you have received a CP 215 notice. The IRS has not yet assessed the penalty if you haven't received one.\n2. Prepare the late return immediately. You need: cover letter, pro forma Form 1120, Form 5472, Part V supporting statement, AND a Reasonable Cause Statement at the front.\n3. Write the Reasonable Cause Statement (or use our service: we write it from the facts you give us, and you check it before you sign).\n4. File via DIIRSP — fax to +1-855-887-7737 (IRS Ogden PIN Unit), or mail certified to Internal Revenue Service, 1973 Rulon White Blvd, M/S 6112, Attn: PIN Unit, Ogden, UT 84201.\n5. Set up an annual reminder so you file on time going forward (or sign up for an annual filing service).\n6. Keep the fax transmission receipt as your timestamped transmission evidence.",
+        body: "1. Check for any IRS notice, other contact, civil examination or criminal investigation about the missing return. Any of these takes you out of DIIRSP.\n2. Prepare the late return immediately. You need: cover letter, pro forma Form 1120, Form 5472, a Part V supporting statement if you have Part V transactions, and a Reasonable Cause Statement if you want to ask for relief.\n3. Write the Reasonable Cause Statement (or use our service: we write it from the facts you give us, and you check it before you sign).\n4. Fax the package, if you meet the DIIRSP conditions, to +1-855-887-7737 (IRS Ogden PIN Unit), or mail certified to Internal Revenue Service, 1973 Rulon White Blvd, M/S 6112, Attn: PIN Unit, Ogden, UT 84201.\n5. Set up an annual reminder so you file on time going forward (or sign up for an annual filing service).\n6. Keep the fax transmission receipt as your timestamped transmission evidence.",
       },
       {
         heading: "What should you do if you've missed multiple years?",
-        body: `We prepare one package for all missed tax years without an IRS penalty notice. It includes one cover letter plus the Form 5472, pro forma Form 1120, Part V supporting statement and reasonable-cause statement for each year. We fax the years together to the IRS Ogden PIN Unit and send one timestamped receipt.\n\nExample catch-up prices:\n\n• 2-year catch-up: ${PRICE_STD_2Y} Standard / ${PRICE_EXP_2Y} Express (fax included)\n• 3-year catch-up: ${PRICE_STD_3Y} Standard / ${PRICE_EXP_3Y} Express (fax included)`,
+        body: `We prepare one package for all missed tax years without an IRS penalty notice. It includes one cover letter plus the Form 5472, pro forma Form 1120, Part V supporting statement and reasonable-cause statement for each year. We fax the years together to the IRS Ogden PIN Unit and send one timestamped receipt.\n\n${DIIRSP_CONDITIONS}\n\nExample catch-up prices:\n\n• 2-year catch-up: ${PRICE_STD_2Y} Standard / ${PRICE_EXP_2Y} Express (fax included)\n• 3-year catch-up: ${PRICE_STD_3Y} Standard / ${PRICE_EXP_3Y} Express (fax included)`,
       },
       {
         heading: "What should you include in your Reasonable Cause Statement?",
-        body: "The IRS looks for evidence you acted with \"ordinary business care and prudence.\" Strong statements include:\n\n• A clear timeline of when and how you became aware of the Form 5472 obligation.\n• Specific personal circumstances — first-time foreign owner, language barrier, LLC was set up by an accelerator/Stripe Atlas package that didn't include annual compliance.\n• If an adviser was involved, give the facts of that advice: what you asked, what information you gave them and what they told you. The IRS manual says relying on someone else to file is generally not reasonable cause, because the filing duty cannot be delegated (IRM 20.1.1.3.2.2.5), and reliance on a tax advisor's advice helps only in limited cases involving a technical or complicated substantive issue (IRM 20.1.1.3.3.4.3).\n• Evidence of prompt corrective action upon learning of the failure.\n• Explicit statement that no US tax is owed (this is true for almost all foreign-owned single-member LLCs).\n• Confirmation that you've taken steps to ensure future compliance — annual reminder, calendar entry, filing service subscription.\n• Concise — 1-2 pages.\n\nAvoid vague excuses, contradictions with the form data, or aggressive language. With our service, we write it from the facts you give us; a tax accountant who holds an IRS PTIN reviews it, and you check it before you sign.",
+        body: "The IRS looks for evidence you acted with \"ordinary business care and prudence.\" Strong statements include:\n\n• A clear timeline of when and how you became aware of the Form 5472 obligation.\n• Specific personal circumstances — first-time foreign owner, language barrier, LLC was set up by an accelerator/Stripe Atlas package that didn't include annual compliance.\n• If an adviser was involved, give the facts of that advice: what you asked, what information you gave them and what they told you. The IRS manual says relying on someone else to file is generally not reasonable cause, because the filing duty cannot be delegated (IRM 20.1.1.3.2.2.5), and reliance on a tax advisor's advice helps only in limited cases involving a technical or complicated substantive issue (IRM 20.1.1.3.3.4.3).\n• Evidence of prompt corrective action upon learning of the failure.\n• If you have confirmed it, a statement that no US tax is owed.\n• Confirmation that you've taken steps to ensure future compliance — annual reminder, calendar entry, filing service subscription.\n• Concise — 1-2 pages.\n\nAvoid vague excuses, contradictions with the form data, or aggressive language. With our service, we write it from the facts you give us; a tax accountant who holds an IRS PTIN reviews it, and you check it before you sign.",
       },
       {
         heading: "What should you do if you've already received a CP 215 notice?",
-        body: `DIIRSP is no longer the right path for that specific year — once the IRS has formally assessed a penalty, you're in the post-assessment abatement process. Steps:\n\n1. Respond by the date shown on the notice. Separately, if the failure is still not fixed 90 days after the IRS mailed its notice of the failure, another $25,000 applies for each 30-day period or part of one (IRC §6038A(d)(2)).\n2. File the late Form 5472 + pro forma 1120 separately if not already done.\n3. Submit Form 843 (Claim for Refund and Request for Abatement) with a strong reasonable cause explanation tied to your specific facts.\n4. If Form 843 is denied, appeal to the IRS Office of Appeals.\n5. Consider engaging a tax attorney or enrolled agent — post-assessment appeals are more complex than DIIRSP and a professional adds value.\n\n${PENALTY_NOTICE_SERVICE_SCOPE} For other penalty notices, contact an enrolled agent, CPA or attorney.\n\nThe IRS's delinquent return procedures apply if you are not under IRS civil examination or criminal investigation and the IRS has not contacted you about those delinquent returns.`,
+        body: `DIIRSP is no longer the right path for that specific year — once the IRS has formally assessed a penalty, you're in the post-assessment abatement process. Steps:\n\n1. Respond by the date shown on the notice. Separately, if the failure is still not fixed 90 days after the IRS mailed its notice of the failure, another $25,000 applies per affected related party for each 30-day period or part of one (IRC §6038A(d)(2)).\n2. File the late Form 5472 + pro forma 1120 separately if not already done.\n3. Submit Form 843 (Claim for Refund and Request for Abatement) with a strong reasonable cause explanation tied to your specific facts.\n4. If Form 843 is denied, appeal to the IRS Office of Appeals.\n5. Consider engaging a tax attorney or enrolled agent — post-assessment appeals are more complex than DIIRSP and a professional adds value.\n\n${PENALTY_NOTICE_SERVICE_SCOPE} For other penalty notices, contact an enrolled agent, CPA or attorney.\n\nThe IRS's delinquent return procedures apply if you are not under IRS civil examination or criminal investigation and the IRS has not contacted you about those delinquent returns.`,
       },
       {
         heading: "How long until you hear back from the IRS?",
@@ -830,7 +840,7 @@ export const LANDING_PAGES: LandingPage[] = [
           caption: "Late filing examples and relief routes",
           columns: ["Years late", "What you file", "Relief route"],
           rows: [
-            ["One month late", "Late return plus statement", "DIIRSP before CP 215"],
+            ["One month late", "Late return plus statement", "DIIRSP if its conditions are met"],
             ["Several years", "2022 through 2025 in one package", "A reasonable-cause statement for each year"],
             ["CP 215 ignored", "Actual return plus appeal", "Post-assessment penalty appeal"],
           ],
@@ -838,7 +848,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "Does the IRS notice if you do not file?",
-        body: "Yes, the IRS can notice if you do not file, even though it may not catch every non-filer in year 1. EIN cross-references, payment processor reports, bank account activity and CP 215 routines all make silence a risky basis for ignoring Form 5472.\n\nHow the IRS finds you:\n\n• EIN database cross-reference — every EIN issued to a foreign-owned entity is flagged for expected annual returns.\n• Stripe Atlas / Mercury / formation services occasionally share aggregate data with the IRS for compliance purposes.\n• Bank account openings (foreign-owned US LLC accounts trigger reporting under various AML / KYC frameworks).\n• Customer 1099-K reports — if your LLC received payment processing volume from US-based processors (Stripe, PayPal, Square), the IRS sees the LLC's EIN reported on those forms.\n\nThe IRS doesn't usually catch every non-filer in year 1, but the longer you wait the more likely they catch up. CP 215 notices are routine for foreign-owned LLCs that miss Form 5472. Don't bet on silence.",
+        body: "Yes, the IRS can notice if you do not file. The LLC's EIN application, payment-processor reports and any other return that names the LLC all give the IRS a record of it. The IRS does not publish how it finds missing Forms 5472, so silence is a risky basis for ignoring one.\n\nRecords that can point to your LLC:\n\n• The EIN application, which names the LLC and its responsible party.\n• Form 1099-K, when a payment processor has to report the LLC's payments.\n• A later Form 5472, whose line 1j asks whether it is the LLC's first year of filing.\n\nOnce the IRS contacts you about a missing return, DIIRSP is no longer open for it. Don't bet on silence.",
       },
       {
         heading: "Start with the late-filing questionnaire",
@@ -852,7 +862,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         q: "Is there a chance the IRS just won't notice?",
-        a: "Unlikely. The IRS automated system cross-references EIN holders, foreign-owned DEs have been a focus area since 2017, and CP 215 notices for missed Form 5472 are routine. The longer you wait the more likely the catch-up turns into a defensive penalty appeal.",
+        a: "Do not rely on it. The IRS does not publish how it finds missing Forms 5472, but it holds the LLC's EIN application and may receive payment reports that name the LLC. Once it contacts you about the return, DIIRSP is no longer open for it.",
       },
       {
         q: "Can I file under DIIRSP myself?",
@@ -860,7 +870,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         q: "Will I owe back taxes too?",
-        a: "Almost certainly not. Form 5472 is an informational filing — no tax liability is calculated on it. For most foreign-owned single-member LLCs, US federal income tax is $0 regardless of how late you file. DIIRSP is specifically for information-return delinquencies where no tax is owed.",
+        a: "Form 5472 is an information return, so no tax is calculated on it and filing it late does not create a tax bill. Whether you owe US income tax is a separate question that depends on what the LLC does and where. If you may owe tax for a missed year, get professional advice before you use DIIRSP.",
       },
       {
         q: "What if I only have records for some of the missed years?",
@@ -868,11 +878,11 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         q: "How do I know the fax actually delivered to the IRS?",
-        a: "Your fax service generates a transmission receipt with delivery confirmation and timestamp. That receipt is your fax-provider transmission evidence. If you use our service, we email you the receipt as a PDF, and a copy stays in your portal.",
+        a: "Your fax service generates a transmission receipt with a timestamp. That receipt is evidence of transmission. It does not show that the IRS accepted the filing or found it complete. If you use our service, we email you the receipt as a PDF, and a copy stays in your portal.",
       },
       {
         q: "Can I file under DIIRSP for years where the LLC was inactive?",
-        a: "If the LLC had at least one reportable transaction during the year (even a single capital contribution), yes — file under DIIRSP. If truly inactive (no bank account, no money in or out, no contracts), you may not have had a reportable transaction at all and no filing was required. The bar is low — most owners file regardless.",
+        a: "If the LLC had at least one reportable transaction during the year (even a single capital contribution), yes, if you also meet the DIIRSP conditions. If truly inactive (no bank account, no money in or out, no contracts), you may not have had a reportable transaction at all and no filing was required. The bar is low, so check for costs you paid for the LLC yourself.",
       },
       {
         q: "What if I get a CP 215 between filing under DIIRSP and the IRS responding?",
@@ -880,7 +890,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         q: "Should I file under DIIRSP if I'm planning to dissolve the LLC?",
-        a: "Yes. Dissolution doesn't erase past filing obligations. The IRS can still assess penalties for missed years after the LLC is dissolved — and it's much harder to defend a non-filing once the entity no longer exists. Catch up first, then dissolve.",
+        a: "Yes, if you missed a required year and meet the DIIRSP conditions. Dissolution doesn't erase past filing obligations. The IRS can still assess penalties for missed years after the LLC is dissolved — and it's much harder to defend a non-filing once the entity no longer exists. Catch up first, then dissolve.",
       },
       {
         q: "Does your service handle CP 215 abatement appeals?",
@@ -901,14 +911,14 @@ export const LANDING_PAGES: LandingPage[] = [
       { label: "IRS: Instructions for Form 5472", url: "https://www.irs.gov/instructions/i5472" },
     ],
     published: "2026-05-19",
-    updated: "2026-11-04",
+    updated: "2026-12-22",
     h1: "Form 5472 vs Form 1120 — What's the Difference?",
     intro:
-      "Form 5472 and Form 1120 are separate IRS forms that foreign-owned US LLCs file together as one package. Form 1120 is the US corporate income tax return, while Form 5472 reports related-party transactions, and most single-member LLCs file the 1120 \"pro forma\" with most boxes blank.",
+      "Form 5472 reports related-party transactions, while Form 1120 is the US corporate income tax return. A foreign-owned US disregarded LLC files both as one package for each year it has a reportable transaction, with the 1120 \"pro forma\" and most of its boxes blank.",
     sections: [
       {
         heading: "What is Form 1120?",
-        body: "Form 1120 (U.S. Corporation Income Tax Return) is the standard tax return that domestic corporations use to report income, deductions, and calculate corporate income tax. For a real C-corporation operating in the US, it's a substantive 6-page tax calculation: revenue, cost of goods sold, deductions, taxable income, tax owed.\n\nFor a foreign-owned US single-member LLC, your LLC is treated as a disregarded entity for tax purposes — meaning the LLC itself doesn't pay corporate income tax. Profits flow through to you, the owner, taxable in your home country.\n\nBut the IRS still wants the 1120 as the procedural \"envelope\" for Form 5472. So you file the form \"pro forma\" with only the identification fields completed and \"Foreign-Owned U.S. DE\" written across the top. Income, deductions, tax calculation — all blank.",
+        body: "Form 1120 (U.S. Corporation Income Tax Return) is the standard tax return that domestic corporations use to report income, deductions, and calculate corporate income tax. For a real C-corporation operating in the US, it's a substantive 6-page tax calculation: revenue, cost of goods sold, deductions, taxable income, tax owed.\n\nFor a foreign-owned US single-member LLC, your LLC is treated as a disregarded entity for tax purposes — meaning the LLC itself doesn't pay corporate income tax. Its profits are treated as yours. Whether the US taxes them depends on what the LLC does and where; your home country has its own rules.\n\nBut the IRS still wants the 1120 as the procedural \"envelope\" for Form 5472. So you file the form \"pro forma\" with only the identification fields completed and \"Foreign-Owned U.S. DE\" written across the top. Income, deductions, tax calculation — all blank.",
       },
       {
         heading: "What is Form 5472?",
@@ -920,40 +930,40 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "What's the side-by-side comparison of Form 1120 and Form 5472?",
-        body: "Form 1120 (pro forma version for foreign-owned DEs):\n• Purpose: corporate income tax return — used as procedural envelope here.\n• Pages: 6 standard, but most are blank for foreign-owned DEs.\n• What you fill in: name, address, item B (EIN), applicable item E boxes; signature workflow considered separately.\n• What's blank: income, deductions, COGS, tax calculation.\n• Special: \"Foreign-Owned U.S. DE\" stamped across the top of page 1.\n• Tax owed: $0 (because the LLC is disregarded).\n\nForm 5472:\n• Purpose: information return reporting related-party transactions.\n• Pages: 2 substantive pages.\n• What you fill in: Part I (reporting corporation = your LLC), Part II (25% foreign shareholder = you), Part III (related party = you again for single-member), Part IV (monetary transactions, usually blank), Part V (reportable transactions — capital in, distributions out), Part VII (additional-information questions).\n• Required attachments: Part V supporting statement listing each transaction.\n• Tax owed: $0 (informational only).\n\nFiled together as one package, faxed to +1-855-887-7737.",
+        body: "Form 1120 (pro forma version for foreign-owned DEs):\n• Purpose: corporate income tax return — used as procedural envelope here.\n• Pages: 6 standard, but most are blank for foreign-owned DEs.\n• What you fill in: name, address, item B (EIN), applicable item E boxes; signature workflow considered separately.\n• What's blank: income, deductions, COGS, tax calculation.\n• Special: \"Foreign-Owned U.S. DE\" stamped across the top of page 1.\n• Tax: none is calculated on the pro forma version.\n\nForm 5472:\n• Purpose: information return reporting related-party transactions.\n• Pages: 2 substantive pages.\n• What you fill in: Part I (reporting corporation = your LLC), Part II (25% foreign shareholder = you), Part III (the related party the LLC transacted with, which can be you), Part IV (monetary transactions with a foreign related party), Part V (other transactions with a foreign related party, such as capital in and distributions out), Part VII (additional-information questions).\n• Attachments: a statement describing any Part V transactions, and a schedule of the exchange rates used for Part IV amounts.\n• Tax: none is calculated (information return only).\n\nFiled together as one package, faxed to +1-855-887-7737 or mailed to the IRS Ogden PIN Unit.",
         table: {
           caption: "Form 1120 and Form 5472 compared",
           columns: ["Item", "Pro forma Form 1120", "Form 5472"],
           rows: [
             ["Purpose", "Corporate return used as envelope", "Information return for related transactions"],
             ["What you complete", "Name, address, EIN, item E", "Parts I, II, III, IV, V, VII"],
-            ["What stays blank", "Income, deductions, tax calculation", "Part IV usually blank"],
-            ["Tax owed", "$0 because LLC is disregarded", "$0 because informational only"],
-            ["Where it is filed", "One package faxed to Ogden", "One package faxed to Ogden"],
+            ["What stays blank", "Income, deductions, tax calculation", "Any part with nothing to report"],
+            ["Tax calculated", "None on the pro forma", "None, information return only"],
+            ["Where it is filed", "One package, fax or mail to Ogden", "One package, fax or mail to Ogden"],
           ],
         },
       },
       {
         heading: "What is not involved?",
-        body: "These forms come up in foreign-owner Google searches but are NOT what you file for a single-member, foreign-owned, disregarded LLC:\n\n• Form 1120-S — for S-corporations. LLCs can elect S-corp status but foreign persons cannot own S-corp stock, so this is not relevant.\n• Form 1120-F — for foreign corporations engaged in US trade or business. Your LLC is a US entity, not a foreign one, so 1120-F doesn't apply (unless your LLC is itself owned by a foreign corporation that needs to file).\n• Form 1065 — partnership return. Only applies if your LLC has 2+ members.\n• Form 1040-NR — personal return for non-resident individuals with US-source income. Only required if YOU personally have US-source income.\n• Form 8865 — for foreign partnerships. Not applicable to single-member LLCs.\n\nThe correct combo for the standard foreign-owned single-member LLC: pro forma Form 1120 + Form 5472 + Part V supporting statement + (if late) Reasonable Cause Statement.",
+        body: "These forms come up in foreign-owner Google searches but are NOT what you file for a single-member, foreign-owned, disregarded LLC:\n\n• Form 1120-S — for S-corporations. LLCs can elect S-corp status but foreign persons cannot own S-corp stock, so this is not relevant.\n• Form 1120-F — for foreign corporations engaged in US trade or business. Your LLC is a US entity, not a foreign one, so 1120-F doesn't apply (unless your LLC is itself owned by a foreign corporation that needs to file).\n• Form 1065 — partnership return. Only applies if your LLC has 2+ members.\n• Form 1040-NR — personal return for nonresident individuals, separate from this package. A nonresident individual engaged in a US trade or business generally must file it even without US-source income. Other filing triggers also apply.\n• Form 8865 — for foreign partnerships. Not applicable to single-member LLCs.\n\nThe correct combo for the standard foreign-owned single-member LLC: pro forma Form 1120 + Form 5472 + (if you have Part V transactions) a supporting statement + (if late) a Reasonable Cause Statement.",
       },
       {
         heading: "Does this trigger US corporate income tax?",
-        body: "No, filing pro forma Form 1120 does not make your LLC subject to U.S. corporate income tax. The LLC remains disregarded for tax purposes, and tax on LLC profits, if any, flows through to you personally rather than through the pro forma cover.\n\nYour LLC remains a disregarded entity for tax purposes. The 1120 is purely the procedural vehicle for filing Form 5472 — not a real income tax return for your LLC.\n\nTax on LLC profits (if any) flows through to you personally:\n• If your LLC has no US-source income that's effectively connected with a US trade or business: $0 US tax. Income is taxable in your home country only.\n• If your LLC has US-source effectively connected income: you'd file Form 1040-NR personally, separate from the pro forma 1120.\n\nMost foreign-owned single-member LLCs (ecommerce, SaaS, consulting, dropshipping with non-US customers) are in the first bucket. They file pro forma 1120 + Form 5472 as informational and owe no US tax.",
+        body: "No, filing pro forma Form 1120 does not make your LLC subject to U.S. corporate income tax. The LLC remains disregarded for tax purposes, and tax on LLC profits, if any, flows through to you personally rather than through the pro forma cover.\n\nYour LLC remains a disregarded entity for tax purposes. The 1120 is purely the procedural vehicle for filing Form 5472 — not a real income tax return for your LLC.\n\nWhether you personally owe US tax is a separate question. It depends on the activities performed, where they occur, what US agents do on your behalf, the source of the income and any treaty. Customer location alone does not settle it.\n\nForm 1040-NR, if you need it, is a separate personal return. A nonresident individual engaged in a US trade or business generally must file it even without US-source income. Other filing triggers also apply. See [does a foreign-owned LLC pay US tax](/blog/does-foreign-owned-llc-pay-us-tax).",
       },
       {
         heading: "What are common confusions about these forms?",
-        body: "\"If I file Form 1120, am I now treated as a corporation?\" — No. The 1120 you file is \"pro forma\" — explicitly marked as Foreign-Owned U.S. DE. The IRS recognizes it as a procedural vehicle for Form 5472, not as a real corporate tax return. Your LLC stays a disregarded entity.\n\n\"My CPA said I need a full 1120, not pro forma.\" — Get a second opinion. Most US CPAs see this filing once or twice in their career. A full 1120 (with income, deductions, tax calculation) would actually be wrong for a disregarded entity.\n\n\"I only filled out Form 5472, not the 1120 — should be fine?\" — No. The IRS will reject the standalone 5472 (or treat it as not filed and assess the $25,000 penalty). The pro forma 1120 envelope is mandatory.\n\n\"I forgot to write 'Foreign-Owned U.S. DE' on the 1120 — is that fatal?\" — Not fatal, but it can cause processing delays and routing errors at Ogden. The stamp tells the Ogden PIN Unit how to process the return. Always include it.",
+        body: "\"If I file Form 1120, am I now treated as a corporation?\" — No. The 1120 you file is \"pro forma\" — explicitly marked as Foreign-Owned U.S. DE. The IRS recognizes it as a procedural vehicle for Form 5472, not as a real corporate tax return. Your LLC stays a disregarded entity.\n\n\"My CPA said I need a full 1120, not pro forma.\" — Get a second opinion. Most US CPAs see this filing once or twice in their career. A full 1120 (with income, deductions, tax calculation) would actually be wrong for a disregarded entity.\n\n\"I only filled out Form 5472, not the 1120 — should be fine?\" — No. The IRS instructions require Form 5472 to be attached to the pro forma 1120, and a filing not made in the prescribed manner risks the $25,000 penalty.\n\n\"I forgot to write 'Foreign-Owned U.S. DE' on the 1120 — is that fatal?\" — Not fatal, but it can cause processing delays and routing errors at Ogden. The stamp tells the Ogden PIN Unit how to process the return. Always include it.",
       },
       {
         // GSC query "how do i handle form 5472 filing alongside my form 1120?"
         // (2026-11-04): the answer leads, the package order follows.
         heading: "How do I file Form 5472 together with Form 1120?",
-        body: "Form 5472 is attached behind the pro forma Form 1120 and the two go to the IRS Ogden PIN Unit as one package, by fax or mail, by the Form 1120 due date. You cannot file them at different times, and a fax gives you one transmission receipt for the whole package.\n\nPhysical / faxed order of the package:\n\n1. Cover letter (1 page)\n2. Pro forma Form 1120 (1-2 pages, stamped \"Foreign-Owned U.S. DE\")\n3. Form 5472 (3 pages)\n4. Part V supporting statement (1+ pages depending on transaction count)\n5. Reasonable Cause Statement (1-2 pages, only if filing late under DIIRSP)\n\nTotal package: typically 6-9 pages.\n\nFax destination: +1-855-887-7737 (IRS Ogden PIN Unit).\nOr mail: Internal Revenue Service, 1973 Rulon White Blvd, M/S 6112, Attn: PIN Unit, Ogden, UT 84201.\n\nThe whole package is one filing. You fax it together, you get one transmission receipt covering the entire package as transmission evidence.",
+        body: "Form 5472 is attached behind the pro forma Form 1120 and the two go to the IRS Ogden PIN Unit as one package, by fax or mail, by the Form 1120 due date. You cannot file them at different times, and a fax gives you one transmission receipt for the whole package.\n\nPhysical / faxed order of the package:\n\n1. Cover letter (1 page)\n2. Pro forma Form 1120 (1-2 pages, stamped \"Foreign-Owned U.S. DE\")\n3. Form 5472 (3 pages)\n4. Part V supporting statement, if you have Part V transactions (1+ pages depending on transaction count)\n5. Reasonable Cause Statement (1-2 pages, only if filing late under DIIRSP)\n\nTotal package: typically 6-9 pages.\n\nFax destination: +1-855-887-7737 (IRS Ogden PIN Unit).\nOr mail: Internal Revenue Service, 1973 Rulon White Blvd, M/S 6112, Attn: PIN Unit, Ogden, UT 84201.\n\nThe whole package is one filing. You fax it together, you get one transmission receipt covering the entire package as transmission evidence.",
       },
       {
         heading: "What does our service prepare?",
-        body: "When you complete our guided intake form, our team prepares the complete package from your answers:\n\n• Cover letter introducing the filing.\n• Pro forma Form 1120 with the \"Foreign-Owned U.S. DE\" stamp and your entity info.\n• Form 5472 fully filled in (Parts I, II, III, IV, V, VII as needed).\n• Part V supporting statement listing each reportable transaction.\n• Reasonable Cause Statement (only if the filing is late).\n\nA tax accountant on our team who holds an IRS Preparer Tax Identification Number (PTIN) reviews it, then you check it and sign once on screen. We fax to the IRS Ogden PIN Unit and email you the timestamped receipt as transmission evidence.",
+        body: "When you complete our guided intake form, our team prepares the complete package from your answers:\n\n• Cover letter introducing the filing.\n• Pro forma Form 1120 with the \"Foreign-Owned U.S. DE\" stamp and your entity info.\n• Form 5472 fully filled in (Parts I, II, III, IV, V, VII as needed).\n• Part V supporting statement, when the year has Part V transactions.\n• Reasonable Cause Statement (only if the filing is late).\n\nA tax accountant on our team who holds an IRS Preparer Tax Identification Number (PTIN) reviews it, then you check it and sign once on screen. We fax to the IRS Ogden PIN Unit and email you the timestamped receipt as transmission evidence.",
       },
       {
         heading: "Pricing",
@@ -971,7 +981,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         q: "Do I file Form 1040 too?",
-        a: "Only if you personally have US-source income requiring you to file 1040-NR. Most foreign LLC owners with no US trade or business don't need 1040-NR.",
+        a: "Possibly Form 1040-NR, which is a separate personal return. A nonresident individual engaged in a US trade or business generally must file it even without US-source income. Other filing triggers also apply. Form 5472 does not settle the question.",
       },
       {
         q: "Do I file two separate envelopes — one for each form?",
@@ -979,7 +989,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         q: "What if my LLC actually does owe corporate tax?",
-        a: "Then it's no longer pro forma — you'd file a full Form 1120 with income, deductions, and tax calculation. This typically happens if your LLC has US-source effectively connected income (US warehouse, US employees, US fixed place of business). Our service is for the standard disregarded-entity case; if you owe corporate tax you need a CPA, not us.",
+        a: "A disregarded LLC does not pay corporate tax itself. If your LLC elected to be taxed as a corporation, it files a full Form 1120 with income, deductions and tax calculation. If it is disregarded but has a US trade or business (a US warehouse or US employees, for example), the owner may need a US return, such as Form 1040-NR for an individual. Our service covers the disregarded-entity package only; for those returns you need a CPA.",
       },
       {
         q: "Does Form 5472 ask for income data?",
@@ -987,7 +997,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         q: "What's the deadline for both?",
-        a: "April 15 of the year following the tax year. Form 7004 extension extends both to October 15. Same deadline because they're filed as one package.",
+        a: "For a calendar-year LLC, generally April 15 of the year following the tax year. A timely Form 7004 extends both to October 15. Same deadline because they're filed as one package.",
       },
       {
         q: "Where do I get blank copies of these forms?",
@@ -995,11 +1005,11 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         q: "Is the package the same for every year?",
-        a: "Structurally yes — pro forma 1120 + Form 5472 + Part V supporting statement. Year-by-year the numbers change (capital contributions, distributions, total assets). Our intake form pre-fills from your prior year's filing if you come back.",
+        a: "Structurally yes: pro forma 1120 + Form 5472, plus a Part V statement in any year with Part V transactions. The numbers change each year (capital contributions, distributions, total assets). If you come back, our intake form reuses your LLC and owner details from your last paid filing.",
       },
       {
         q: "Can I file them at different times?",
-        a: "No. Form 5472 must be filed with the 1120 it's attached to. You can't file the 1120 in March and the 5472 in October. They're submitted together as one package on or before April 15 (or the extended due date).",
+        a: "No. Form 5472 must be filed with the 1120 it's attached to. You can't file the 1120 in March and the 5472 in October. They're submitted together as one package by the Form 1120 due date, generally April 15 for a calendar-year LLC (or the extended due date).",
       },
     ],
     relatedSlugs: ["pro-forma-1120", "file-form-5472", "form-5472-instructions", "form-1120-foreign-owned-llc", "irs-form-5472"],
@@ -1009,7 +1019,7 @@ export const LANDING_PAGES: LandingPage[] = [
     keyword: "Wyoming LLC form 5472",
     title: "Wyoming LLC Form 5472 — Foreign Owner Filing Guide",
     metaDescription:
-      "Wyoming LLC Form 5472 rules require eligible foreign-owned single-member LLCs to submit the form with pro forma Form 1120. Learn federal and state duties.",
+      "Wyoming LLC with one foreign owner? See when a reportable transaction means filing Form 5472 with pro forma Form 1120, plus the state duties.",
     sources: [
       { label: "IRS: Instructions for Form 5472", url: "https://www.irs.gov/instructions/i5472" },
       { label: "IRS: Instructions for Form 1120", url: "https://www.irs.gov/instructions/i1120" },
@@ -1017,10 +1027,10 @@ export const LANDING_PAGES: LandingPage[] = [
       { label: "IRS: About Form 1120", url: "https://www.irs.gov/forms-pubs/about-form-1120" },
     ],
     published: "2026-05-19",
-    updated: "2026-12-13",
+    updated: "2026-12-22",
     h1: "Wyoming LLC Form 5472 Filing Guide",
     intro:
-      "Every foreign-owned Wyoming LLC must file IRS Form 5472 with pro forma Form 1120 by April 15 each year. Wyoming's low fees, no state income tax, privacy laws, and registered agent market do not remove the federal filing or the $25,000 penalty risk if missed.",
+      "A Wyoming LLC wholly owned by one foreign person generally files IRS Form 5472 with a pro forma Form 1120 for each year it has a reportable transaction with its owner or another related party. Wyoming's low fees and lack of state income tax do not remove that federal filing or its $25,000 penalty.",
     howTo: {
       section: "How do you file Form 5472 for a Wyoming LLC?",
       supplies: [
@@ -1038,7 +1048,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "What is the Wyoming-specific tax timeline?",
-        body: "The Wyoming-specific timeline has one federal Form 5472 package due April 15, or October 15 with Form 7004, plus a separate Wyoming Annual Report due in the LLC's formation anniversary month. Standard foreign-owned Wyoming LLCs have no BOI report, state income tax return or franchise tax.\n\nAnnual Wyoming state:\n• First day of the LLC's formation anniversary month — Wyoming Annual Report due ($60 minimum, can be higher based on assets located in Wyoming). Filed online with the Wyoming Secretary of State.\n\nBOI (FinCEN) — not required:\n• On March 26, 2025, FinCEN exempted all US-formed entities, including Wyoming LLCs, from Beneficial Ownership Information reporting under the Corporate Transparency Act. A Wyoming LLC owned by a foreign person does not need to file a BOI report.\n\nThat's it for the standard foreign-owned Wyoming LLC. No state income tax return, no state franchise tax, no state-level information return.\n\nOptional / situational:\n• Sales tax registrations in any state where you cross economic nexus thresholds (typically $100K in sales).\n• Personal Form 1040-NR only if you have US-source income personally (rare).",
+        body: "For a year with a reportable transaction, a calendar-year Wyoming LLC generally files its federal Form 5472 package by April 15, or October 15 with a timely Form 7004. The Wyoming Annual Report is separate and due in the formation anniversary month. Wyoming has no state income tax return or franchise tax.\n\nAnnual Wyoming state:\n• First day of the LLC's formation anniversary month — Wyoming Annual Report due ($60 minimum, can be higher based on assets located in Wyoming). Filed online with the Wyoming Secretary of State.\n\nBOI (FinCEN) — not required:\n• On March 26, 2025, FinCEN exempted all US-formed entities, including Wyoming LLCs, from Beneficial Ownership Information reporting under the Corporate Transparency Act. A Wyoming LLC owned by a foreign person does not need to file a BOI report.\n\nThat's it for the standard foreign-owned Wyoming LLC. No state income tax return, no state franchise tax, no state-level information return.\n\nOptional / situational:\n• Sales tax registrations. Check both physical and economic nexus in each state, including states where inventory is stored.\n• Personal Form 1040-NR. A nonresident individual engaged in a US trade or business generally must file it even without US-source income. Other filing triggers also apply.",
         table: {
           caption: "Wyoming LLC filing timeline and costs",
           columns: ["Obligation", "Due", "Cost"],
@@ -1056,11 +1066,11 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "What are common Wyoming LLC scenarios?",
-        body: "1. Solo founder, no US activity (ecommerce, SaaS, consulting): file pro forma Form 1120 + Form 5472 only. LLC typically made no taxable US-source income. State filing: just the $60 annual report.\n\n2. Stripe Atlas LLC formed in Wyoming: same as above. Stripe Atlas's onboarding does NOT include annual Form 5472 filing — it's on you.\n\n3. Wyoming holding LLC with subsidiaries: file Form 5472 for each LLC where you're a 25%+ foreign owner. Each holding-subsidiary structure may have additional 5472 filings for inter-entity transactions.\n\n4. Wyoming LLC used for Amazon FBA: file Form 5472 + 1120. Additionally watch for state sales tax in every state where FBA stores your inventory — Amazon's reports show you the states. If you have inventory in the US you may also have US-source ECI triggering Form 1040-NR; consult a CPA.\n\n5. Wyoming LLC with US real estate: Form 5472 + 1120 plus Form 1040-NR personally for any rental income. US real estate income is always US-source — talk to a CPA.\n\n6. Dormant Wyoming LLC with no transactions: if truly $0 activity, no Form 5472 may be required, but most owners file anyway for safety since the bar is so low (one capital contribution triggers it).",
+        body: "Scenarios 1 to 5 assume the LLC had a reportable transaction that year.\n\n1. Solo founder working outside the US (ecommerce, SaaS, consulting): file pro forma Form 1120 + Form 5472. US tax exposure depends on the activities performed, where they occur and what US agents do on your behalf. Customer location alone does not settle it. State filing: just the $60 annual report.\n\n2. LLC formed in Delaware through Stripe Atlas and later moved to Wyoming: same as above. Atlas's published inclusions do not list Form 5472, so the filing is on you.\n\n3. Wyoming holding LLC with subsidiaries: check each LLC separately. Its tax classification and whether it had a reportable transaction that year decide what it files; ownership alone does not. Payments between the LLCs can be reportable, so get advice on the structure.\n\n4. Wyoming LLC used for Amazon FBA: file Form 5472 + 1120. Additionally watch for state sales tax in every state where FBA stores your inventory — Amazon's reports show you the states. If you have inventory in the US you may also have US-source ECI triggering Form 1040-NR; consult a CPA.\n\n5. Wyoming LLC with US real estate: Form 5472 + 1120 plus Form 1040-NR personally for any rental income. US real estate income is always US-source — talk to a CPA.\n\n6. Dormant Wyoming LLC with no transactions: a year with no reportable transaction does not by itself require Form 5472. Check carefully, because one capital contribution or one LLC cost paid by the owner is enough.",
       },
       {
         heading: "How do you file Form 5472 for a Wyoming LLC?",
-        body: `1. Gather the items in the previous section (LLC info, owner info, year-end financials).\n2. Fill in the pro forma Form 1120: name, address, item B (EIN) and applicable item E boxes; stamp \"Foreign-Owned U.S. DE\" across the top.\n3. Fill in Form 5472: Part I (your LLC), Part II (you as foreign shareholder), Part III (you again as related party), Part IV (usually blank for foreign-owned DEs), Part V (capital contributions + distributions, with supporting statement), Part VII (additional-information questions).\n4. Sign once in the browser by drawing your signature, and we place it on the pro forma Form 1120. Form 5472 has no taxpayer signature block; we never sign for the owner.\n5. Fax the complete package (cover letter + 1120 + 5472 + Part V supporting statement) to +1-855-887-7737 (IRS Ogden PIN Unit).\n6. Save the fax transmission receipt as transmission evidence.\n\nOr use our service: Standard ${PRICE_STD} covers the entire package including IRS fax delivery, ready in 5-7 business days (Express is the same package, ready for you to sign in under 3 days, for ${PRICE_EXP}), and every filing is reviewed by a tax accountant on our team who holds an IRS Preparer Tax Identification Number (PTIN) before submission.`,
+        body: `1. Gather the items in the previous section (LLC info, owner info, year-end financials).\n2. Fill in the pro forma Form 1120: name, address, item B (EIN) and applicable item E boxes; stamp \"Foreign-Owned U.S. DE\" across the top.\n3. Fill in Form 5472: Part I (your LLC), Part II (you as foreign shareholder), Part III (the related party the LLC transacted with, which can be you), Part IV (monetary transactions with a foreign related party, with an exchange-rate schedule), Part V (other transactions with a foreign related party such as capital contributions and distributions, with a statement), Part VII (additional-information questions).\n4. Sign once in the browser by drawing your signature, and we place it on the pro forma Form 1120. Form 5472 has no taxpayer signature block; we never sign for the owner.\n5. Fax the complete package (cover letter + 1120 + 5472 + any statements) to +1-855-887-7737 (IRS Ogden PIN Unit).\n6. Save the fax transmission receipt as transmission evidence.\n\nOr use our service: Standard ${PRICE_STD} covers the entire package including IRS fax delivery, ready in 5-7 business days (Express is the same package, ready for you to sign in under 3 days, for ${PRICE_EXP}), and every filing is reviewed by a tax accountant on our team who holds an IRS Preparer Tax Identification Number (PTIN) before submission.`,
       },
       {
         heading: "What Wyoming registered agent address do you use?",
@@ -1068,25 +1078,25 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "How does the Wyoming Annual Report differ from Form 5472?",
-        body: "Don't confuse the Wyoming Annual Report (state filing) with Form 5472 (federal filing). They are completely separate:\n\n• Wyoming Annual Report: filed with Wyoming Secretary of State, due on the first day of your LLC's formation anniversary month, $60 minimum. Online at wyobiz.wyo.gov.\n• Form 5472 + pro forma 1120: filed with the IRS Ogden PIN Unit, due April 15. Faxed to +1-855-887-7737.\n\nMissing the Wyoming Annual Report can result in your LLC being administratively dissolved by Wyoming — not the $25,000 IRS penalty. Missing Form 5472 triggers the IRS penalty regardless of Wyoming compliance.\n\nMost foreign owners need to handle both. We handle the federal Form 5472 + 1120; the Wyoming Annual Report is a simple 10-minute online form you do directly with the state.",
+        body: "Don't confuse the Wyoming Annual Report (state filing) with Form 5472 (federal filing). They are completely separate:\n\n• Wyoming Annual Report: filed with Wyoming Secretary of State, due on the first day of your LLC's formation anniversary month, $60 minimum. Online at wyobiz.wyo.gov.\n• Form 5472 + pro forma 1120: filed with the IRS Ogden PIN Unit for each year with a reportable transaction, generally due April 15 for a calendar-year LLC. Faxed to +1-855-887-7737 or mailed.\n\nMissing the Wyoming Annual Report can result in your LLC being administratively dissolved by Wyoming — not the $25,000 IRS penalty. Missing a required Form 5472 risks the IRS penalty regardless of Wyoming compliance.\n\nMost foreign owners need to handle both. We handle the federal Form 5472 + 1120; the Wyoming Annual Report is a simple 10-minute online form you do directly with the state.",
       },
       {
         heading: "How do you handle multi-year catch-up for a Wyoming LLC?",
-        body: `If you formed your Wyoming LLC in 2022 and just learned about Form 5472, you may have 2-3 unfiled years (2022, 2023, 2024). The IRS provides DIIRSP (Delinquent International Information Return Submission Procedure) as the standard catch-up path:\n\n• File all missed years together as one package.\n• Include a Reasonable Cause Statement for each late year.\n• Submit via fax to +1-855-887-7737.\n• Penalties may still be assessed; the IRS decides reasonable cause based on your facts.\n\nOur multi-year DIIRSP packages cover missed tax years without an IRS penalty notice:\n• 2-year catch-up: ${PRICE_STD_2Y} Standard / ${PRICE_EXP_2Y} Express (fax included).\n• 3-year catch-up: ${PRICE_STD_3Y} Standard / ${PRICE_EXP_3Y} Express (fax included).\n\nWe write the reasonable cause statement from the facts you give us, and you check it before you sign. Every package is reviewed by a tax accountant on our team who holds an IRS PTIN before we fax it.`,
+        body: `If you formed your Wyoming LLC in 2022 and just learned about Form 5472, up to four completed years (2022 through 2025) may be overdue. If all four required filing, Standard costs ${PRICE_STD_4Y}. Tax year 2026 is generally due April 15, 2027.\n\nThe IRS publishes delinquent international information return submission procedures for late forms. ${DIIRSP_CONDITIONS}\n\nFor eligible years:\n\n• File all missed years together as one package.\n• Include a Reasonable Cause Statement for each late year.\n• Submit via fax to +1-855-887-7737.\n• Penalties may still be assessed; the IRS decides reasonable cause based on your facts.\n\nOur multi-year DIIRSP packages cover missed tax years without an IRS penalty notice:\n• 2-year catch-up: ${PRICE_STD_2Y} Standard / ${PRICE_EXP_2Y} Express (fax included).\n• 3-year catch-up: ${PRICE_STD_3Y} Standard / ${PRICE_EXP_3Y} Express (fax included).\n\nWe write the reasonable cause statement from the facts you give us, and you check it before you sign. Every package is reviewed by a tax accountant on our team who holds an IRS PTIN before we fax it.`,
       },
       {
         heading: "What does our service do for Wyoming LLC owners?",
-        body: `Our guided intake form is pre-tuned for the foreign-owned single-member LLC profile — which is overwhelmingly Wyoming and Delaware. Wyoming-specific touches:\n\n• Pre-populated state code (WY) on the 1120 entity info.\n• Default NAICS suggestions for the most common Wyoming foreign-owner business types (ecommerce, SaaS, consulting, marketing).\n• If you tell us the LLC address you entered is only its registered agent's address, we use the owner's address on the forms.\n• No state-specific add-ons needed — Wyoming has no state filing we'd add to the package.\n\nPricing identical to any other state:\n• 1 year: ${PRICE_STD} Standard / ${PRICE_EXP} Express (fax included)\n• 2 years: ${PRICE_STD_2Y} Standard / ${PRICE_EXP_2Y} Express (fax included)\n• 3 years: ${PRICE_STD_3Y} Standard / ${PRICE_EXP_3Y} Express (fax included)`,
+        body: `Our guided intake form is built for the foreign-owned single-member LLC. For a Wyoming LLC:\n\n• Enter WY as your formation state. Returning customers can reuse details from a previous paid filing.\n• Pick your business type from a list (ecommerce, SaaS, consulting, marketing and more) and we fill in the matching IRS activity code.\n• If you tell us the LLC address you entered is only its registered agent's address, we use the owner's address on the forms.\n• No state-specific add-ons needed — Wyoming has no state filing we'd add to the package.\n\nPricing identical to any other state:\n• 1 year: ${PRICE_STD} Standard / ${PRICE_EXP} Express (fax included)\n• 2 years: ${PRICE_STD_2Y} Standard / ${PRICE_EXP_2Y} Express (fax included)\n• 3 years: ${PRICE_STD_3Y} Standard / ${PRICE_EXP_3Y} Express (fax included)`,
       },
       {
         heading: "What is the bottom line for Wyoming LLC owners?",
-        body: "The bottom line for Wyoming LLC owners is that state advantages do not replace the federal Form 5472 package due every April 15. Wyoming's $60 annual report is minor beside the $25,000-per-year-per-form federal penalty, so Form 5472 is the filing to get right.\n\nThe $25,000-per-year-per-form federal penalty is the largest compliance risk for your LLC. Wyoming state filings are a minor annual $60 task; federal Form 5472 is the one you have to get right.\n\nOur service handles the federal piece in 15 minutes, accountant-reviewed, with a money-back guarantee if we fail to submit. The state piece (Wyoming Annual Report) is a 10-minute self-serve task on the state website.",
+        body: "The bottom line for Wyoming LLC owners is that state advantages do not replace the federal Form 5472 package, due for each year with a reportable transaction. Wyoming's $60 annual report is minor beside the $25,000-per-year-per-form federal penalty, so Form 5472 is the filing to get right.\n\nThe $25,000-per-year-per-form federal penalty is the largest compliance risk for your LLC. Wyoming state filings are a minor annual $60 task; federal Form 5472 is the one you have to get right.\n\nOur service handles the federal piece in 15 minutes, accountant-reviewed, with a money-back guarantee if we fail to submit. The state piece (Wyoming Annual Report) is a 10-minute self-serve task on the state website.",
       },
     ],
     faqs: [
       {
         q: "Does Wyoming notify the IRS about my LLC?",
-        a: "Wyoming reports your LLC's existence to the IRS when you get your EIN (the EIN database links Wyoming-issued entity numbers to IRS records). After that, federal filings are your responsibility — Wyoming doesn't track Form 5472 compliance.",
+        a: "Do not rely on the state. The IRS has a record of the LLC from its EIN application, and federal filings are the LLC's own responsibility. The Wyoming Annual Report does not cover Form 5472.",
       },
       {
         q: "Do I need a Wyoming registered agent address on Form 5472?",
@@ -1094,11 +1104,11 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         q: "I dissolved my Wyoming LLC last year. Do I still file Form 5472?",
-        a: "Yes. For the partial year the LLC was active before dissolution, you still need to file a final Form 5472 + 1120 covering that period. The deadline is generally the 15th day of the 4th month after the LLC's final month (the 3rd month if the final year ended in June and began before 2026).",
+        a: "Yes, if the LLC had a reportable transaction in its final period. Amounts paid or received in connection with dissolving the LLC count, including a final distribution to you. File a final Form 5472 + 1120 covering that period. The deadline is generally the 15th day of the 4th month after the LLC's final month (the 3rd month if the final year ended in June and began before 2026).",
       },
       {
         q: "Wyoming has no state income tax — does that mean no IRS filing too?",
-        a: "No. Wyoming's lack of state tax has nothing to do with federal IRS obligations. Every foreign-owned Wyoming LLC files Form 5472 + pro forma 1120 with the IRS regardless of state-level taxes.",
+        a: "No. Wyoming's lack of state tax has nothing to do with federal IRS obligations. A foreign-owned US disregarded LLC generally files Form 5472 with a pro forma Form 1120 for each year it has a reportable transaction with its owner or another related party.",
       },
       {
         q: "Can the IRS access my Wyoming LLC's owner info even with Wyoming privacy?",
@@ -1114,7 +1124,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         q: "My Wyoming LLC made no money — do I still file?",
-        a: "Yes, almost certainly. If you had even one capital contribution (e.g. wiring money in to fund the bank account), that's a reportable transaction. Most Wyoming LLCs file every year regardless of revenue.",
+        a: "Yes, if it had a reportable transaction that year. Revenue does not decide it. Even one capital contribution, such as wiring money in to fund the bank account, counts.",
       },
       {
         q: "Can I use a Wyoming PO Box as my address?",
@@ -1122,7 +1132,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         q: "What if my Wyoming LLC has multiple foreign owners?",
-        a: "Then it's a multi-member LLC and our service doesn't apply — multi-member LLCs file Form 1065 (partnership return) instead of Form 5472. You'd need a CPA familiar with foreign partnerships. Single-member, foreign-owned, disregarded LLCs are our specialty.",
+        a: "Then it's a multi-member LLC and our service doesn't apply. Unless it elected corporate treatment, a multi-member LLC generally files Form 1065 (partnership return) instead. You'd need a CPA familiar with foreign partnerships. Single-member, foreign-owned, disregarded LLCs are our specialty.",
       },
     ],
     relatedSlugs: ["foreign-owned-llc-tax", "delaware-llc-form-5472", "file-form-5472", "single-member-llc-foreign-owner", "form-5472-deadline"],
@@ -1132,7 +1142,7 @@ export const LANDING_PAGES: LandingPage[] = [
     keyword: "Delaware LLC form 5472",
     title: "Delaware LLC Form 5472 — Foreign Owner Filing Guide",
     metaDescription:
-      "Delaware LLC Form 5472 rules require eligible foreign-owned single-member LLCs to file with pro forma Form 1120. Learn the federal and state obligations.",
+      "Delaware LLC with one foreign owner? See when a reportable transaction means filing Form 5472 with pro forma Form 1120, plus the $400 state tax.",
     sources: [
       { label: "IRS: Instructions for Form 5472", url: "https://www.irs.gov/instructions/i5472" },
       { label: "IRS: Instructions for Form 1120", url: "https://www.irs.gov/instructions/i1120" },
@@ -1140,10 +1150,10 @@ export const LANDING_PAGES: LandingPage[] = [
       { label: "IRS: About Form 1120", url: "https://www.irs.gov/forms-pubs/about-form-1120" },
     ],
     published: "2026-05-19",
-    updated: "2026-12-13",
+    updated: "2026-12-22",
     h1: "Delaware LLC Form 5472 Filing Guide",
     intro:
-      "Foreign-owned Delaware LLCs must file IRS Form 5472 with pro forma Form 1120 every year, even with zero revenue. Delaware is the #2 state after Wyoming for these LLCs, common for Stripe Atlas founders, and the annual filing sits alongside the $400 Delaware franchise tax.",
+      "A Delaware LLC wholly owned by one foreign person generally files IRS Form 5472 with a pro forma Form 1120 for each year it has a reportable transaction with its owner or another related party, even with zero revenue. That federal filing is separate from Delaware's $400 annual LLC tax.",
     howTo: {
       section: "How do you file Form 5472 for a Delaware LLC?",
       supplies: [
@@ -1161,7 +1171,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "What is the Delaware-specific tax timeline?",
-        body: "The Delaware-specific timeline has federal Form 5472 plus pro forma Form 1120 due April 15, or October 15 with Form 7004, and Delaware franchise tax due June 1. Most foreign-owned single-member LLCs owe a flat $400 state franchise tax annually.\n\nAnnual Delaware state:\n• June 1 — Delaware Annual LLC Franchise Tax due. $400/year flat for most foreign-owned single-member LLCs. Filed with the Delaware Division of Corporations at corp.delaware.gov.\n\nBOI (FinCEN) — not required:\n• On March 26, 2025, FinCEN exempted all US-formed entities, including Delaware LLCs, from Beneficial Ownership Information reporting under the Corporate Transparency Act. A Delaware LLC owned by a foreign person does not need to file a BOI report.\n\nDelaware has NO state income tax on LLCs that don't conduct business in Delaware itself. Almost all foreign-owned Delaware LLCs serve non-Delaware customers and qualify for the exemption — their state obligation is just the $400 franchise tax.",
+        body: "For a year with a reportable transaction, a calendar-year Delaware LLC generally files Form 5472 with pro forma Form 1120 by April 15, or October 15 with a timely Form 7004. Delaware's flat $400 annual LLC tax is separate, due June 1 whether or not there was a transaction.\n\nAnnual Delaware state:\n• June 1 — Delaware Annual LLC Franchise Tax due. $400/year flat for most foreign-owned single-member LLCs. Filed with the Delaware Division of Corporations at corp.delaware.gov.\n\nBOI (FinCEN) — not required:\n• On March 26, 2025, FinCEN exempted all US-formed entities, including Delaware LLCs, from Beneficial Ownership Information reporting under the Corporate Transparency Act. A Delaware LLC owned by a foreign person does not need to file a BOI report.\n\nIf the LLC has an office, staff, property or other business activity in Delaware, check with the state whether income or gross receipts taxes also apply. The $400 annual tax is due either way.",
         table: {
           caption: "Delaware LLC filing timeline and costs",
           columns: ["Obligation", "Due", "Cost"],
@@ -1175,11 +1185,11 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "How do Stripe Atlas LLCs interact with Form 5472?",
-        body: `Stripe Atlas LLCs still need their own Form 5472 filings because Atlas forms the Delaware LLC, gets the EIN, helps with Mercury and provides templates, but does not cover annual federal tax filings. Most customers discover this in spring of year 2.\n\nWhat Stripe Atlas explicitly does NOT cover:\n• Annual federal tax filings including Form 5472.\n• Delaware franchise tax (they remind you but don't pay it).\n• Ongoing tax compliance.\n\nNote: BOI (Beneficial Ownership Information) reporting isn't on this list because it no longer applies to Stripe Atlas LLCs. Since March 26, 2025, FinCEN has exempted all US-formed entities, including Delaware LLCs, from BOI reporting.\n\nStripe's own documentation states Atlas is a formation product, not an ongoing tax service. The $5K-equivalent value at formation does not include any year-2-onward filing.\n\nWe handle the federal Form 5472 + pro forma 1120 specifically for foreign-owned Stripe Atlas LLCs. ${PRICE_STD} Standard (5-7 business days) or ${PRICE_EXP} Express (ready to sign in under 3 days), IRS fax delivery included, same 15-minute filing process. Most Stripe Atlas customers come to us in spring of year 2 once they realize Form 5472 is on them.`,
+        body: `A foreign-owned Stripe Atlas LLC still needs its own Form 5472 filing for each year with a reportable transaction. Atlas forms the Delaware LLC, obtains the EIN and provides legal templates, but its published inclusions do not list annual federal tax filings. Check who will handle your first one.\n\nWhat Stripe Atlas's published inclusions do not list:\n• Annual federal tax filings, including Form 5472.\n• Payment of the Delaware annual LLC tax.\n\nNote: BOI (Beneficial Ownership Information) reporting isn't on this list because it no longer applies to Stripe Atlas LLCs. Since March 26, 2025, FinCEN has exempted all US-formed entities, including Delaware LLCs, from BOI reporting.\n\nStripe's Atlas page says founders are \"responsible for applicable federal and state tax filings\", and its business-taxes documentation points them to partner tax and accounting services (checked December 22, 2026).\n\nWe handle the federal Form 5472 + pro forma 1120 specifically for foreign-owned Stripe Atlas LLCs. ${PRICE_STD} Standard (5-7 business days) or ${PRICE_EXP} Express (ready to sign in under 3 days), IRS fax delivery included, same 15-minute filing process.`,
       },
       {
         heading: "How do you file Form 5472 for a Delaware LLC?",
-        body: "Identical to filing for any other state:\n\n1. Gather LLC info: legal name (exactly as on CP-575), EIN, address of the principal office or place of business, date of formation, state (DE), NAICS code, total assets at year-end. The address can be abroad. Spell out the country name and use an address that can receive IRS mail. The IRS Form 1120 instructions rule out the Delaware registered agent's address.\n2. Gather your owner info: full legal name as on passport, FTIN or self-assigned Reference ID, residential address in your home country, country of citizenship, country of tax residence.\n3. Add up year-end financials: capital contributions in, distributions out, any related-party payments.\n4. Fill in pro forma Form 1120: entity identification fields only, stamp \"Foreign-Owned U.S. DE\" across the top.\n5. Fill in Form 5472: Parts I, II, III, IV, V, VII.\n6. Attach a statement if you had Part V transactions such as contributions or distributions.\n7. Sign once in the browser by drawing your signature, and we place it on the pro forma Form 1120. Form 5472 has no taxpayer signature block; we never sign for the owner.\n8. Fax the complete package to +1-855-887-7737 (IRS Ogden PIN Unit). Save the transmission receipt.\n\nDelaware doesn't change the federal process at all. Same forms, same fax number, same deadline.",
+        body: "Identical to filing for any other state:\n\n1. Gather LLC info: legal name (exactly as on CP-575), EIN, address of the principal office or place of business, date of formation, state (DE), NAICS code, total assets at year-end. The address can be abroad. Spell out the country name and use an address that can receive IRS mail. The IRS Form 1120 instructions rule out the Delaware registered agent's address.\n2. Gather your owner info: full legal name as on passport, FTIN (or \"None\" if you have no tax ID from any country), a self-assigned reference ID if you have no SSN or ITIN, residential address in your home country, country of citizenship, country of tax residence.\n3. Add up year-end financials in USD: capital contributions in, distributions out, any related-party payments. Keep the exchange rates you used, because Part IV needs a schedule of them.\n4. Fill in pro forma Form 1120: entity identification fields only, stamp \"Foreign-Owned U.S. DE\" across the top.\n5. Fill in Form 5472: Parts I, II, III, IV, V, VII.\n6. Attach a statement if you had Part V transactions such as contributions or distributions.\n7. Sign once in the browser by drawing your signature, and we place it on the pro forma Form 1120. Form 5472 has no taxpayer signature block; we never sign for the owner.\n8. Fax the complete package to +1-855-887-7737 (IRS Ogden PIN Unit). Save the transmission receipt.\n\nDelaware doesn't change the federal process at all. Same forms, same fax number, same deadline.",
       },
       {
         heading: "How does Delaware franchise tax differ from Form 5472?",
@@ -1187,15 +1197,15 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "What is the Stripe Atlas, Mercury, and Form 5472 stack?",
-        body: `The Stripe Atlas, Mercury and Form 5472 stack is a common Delaware setup: Atlas forms the LLC, Mercury handles banking, Stripe handles payment processing, and Form 5472 plus pro forma 1120 remains an annual federal filing. Missing it carries the $25,000 penalty risk.\n\nWhat this triggers annually:\n• Federal Form 5472 + pro forma 1120 — yes, every year, $25,000 penalty if missed. Our service: ${PRICE_STD} Standard (ready in 5-7 business days) or ${PRICE_EXP} Express (ready to sign in under 3 days) — same filing either way. IRS fax delivery included. +${PRICE_ADDON} per additional past year.\n• Delaware franchise tax — $400/year, due June 1. Self-serve at corp.delaware.gov.\n• Stripe Atlas annual fees — if you subscribed to Atlas's ongoing service ($100/month or similar), they handle some of this. The base $500 formation product does NOT include annual filing.\n• BOI report — one-time at formation (FinCEN). Free.\n• Sales tax — only if you cross economic nexus thresholds in specific states (typically not for SaaS or non-US-only ecommerce).\n\nAt the federal level, the largest penalty risk by far is Form 5472. The $400 franchise tax late penalty is small money; the $25,000 IRS penalty is real money.`,
+        body: `The Stripe Atlas, Mercury and Form 5472 stack is a common Delaware setup: Atlas forms the LLC, Mercury handles banking, Stripe handles payment processing, and Form 5472 plus pro forma 1120 is due for each year with a reportable transaction. Missing it carries the $25,000 penalty risk.\n\nWhat to check each year:\n• Federal Form 5472 + pro forma 1120 — for each year with a reportable transaction, $25,000 penalty if missed. Our service: ${PRICE_STD} Standard (ready in 5-7 business days) or ${PRICE_EXP} Express (ready to sign in under 3 days) — same filing either way. IRS fax delivery included. +${PRICE_ADDON} per additional past year.\n• Delaware franchise tax — $400/year, due June 1. Self-serve at corp.delaware.gov.\n• Stripe Atlas registered agent: US$100 a year after the first year. Atlas's published US$500 setup inclusions do not list annual tax filing.\n• BOI report — not required. FinCEN exempts entities formed in the US.\n• Sales tax — depends on the state and what you sell. Check both physical and economic nexus in each state, including states where inventory is stored.\n\nAt the federal level, the largest penalty risk by far is Form 5472. Delaware's annual LLC tax is $400, and late payment adds a $200 penalty plus 1.5% monthly interest on the tax and penalty. The IRS penalty starts at $25,000.`,
       },
       {
         heading: "What are common Delaware LLC scenarios?",
-        body: `1. Stripe Atlas SaaS founder, foreign, no US customers: file pro forma 1120 + Form 5472. No US tax. Delaware franchise tax $400. Annual total: ${PRICE_STD_PLUS_DE_TAX} (${PRICE_STD} for our federal Standard filing + Delaware's $400). IRS fax delivery included.\n\n2. Delaware LLC for ecommerce serving global customers: file Form 5472 + 1120. Sales tax only in states where economic nexus crossed. Total annual federal compliance: ${PRICE_STD} with us on Standard, ${PRICE_EXP} on Express.\n\n3. Delaware LLC with US-based contractors / freelancers: same federal filing, plus possible 1099-NEC for the contractors (separate filing). No US trade or business if contractors are independent and you have no fixed US place of business.\n\n4. Delaware LLC with US-based employees or US warehouse: significantly more complex — likely US trade or business, ECI income, payroll taxes. Consult a CPA, not our service.\n\n5. Multi-year catch-up: a Delaware LLC formed in 2022 with no Form 5472 filed: a 3-year DIIRSP catch-up is ${PRICE_STD_3Y} on Standard with fax delivery included, covering 2022, 2023, 2024.\n\n6. Delaware LLC dissolved last year: file a final Form 5472 + 1120 for the partial year ending at dissolution. Still required.`,
+        body: `Each scenario assumes the LLC had a reportable transaction that year.\n\n1. Stripe Atlas SaaS founder, foreign, no US customers: file pro forma 1120 + Form 5472. US tax exposure depends on the activities performed, where they occur and what US agents do on your behalf. Customer location alone does not settle it. Delaware franchise tax $400. Annual total: ${PRICE_STD_PLUS_DE_TAX} (${PRICE_STD} for our federal Standard filing + Delaware's $400). IRS fax delivery included.\n\n2. Delaware LLC for ecommerce serving global customers: file Form 5472 + 1120. For sales tax, check both physical and economic nexus in each state, including states where inventory is stored. The Form 5472 package costs ${PRICE_STD} with us on Standard, ${PRICE_EXP} on Express.\n\n3. Delaware LLC with US-based contractors / freelancers: same federal filing, plus possible 1099-NEC for the contractors (separate filing). Contractor independence alone does not settle whether the LLC has a US trade or business. It depends on what they do on your behalf and where, so get advice.\n\n4. Delaware LLC with US-based employees or US warehouse: significantly more complex — likely US trade or business, ECI income, payroll taxes. Consult a CPA, not our service.\n\n5. Multi-year catch-up: a Delaware LLC formed in 2022 with no Form 5472 filed may have four overdue years, 2022 through 2025. If all four required filing, Standard costs ${PRICE_STD_4Y} with fax delivery included. Tax year 2026 is generally due April 15, 2027.\n\n6. Delaware LLC dissolved last year: file a final Form 5472 + 1120 for the partial year ending at dissolution. A final distribution to you counts as a reportable transaction.`,
       },
       {
         heading: "How do you handle multi-year catch-up under DIIRSP?",
-        body: `Many Stripe Atlas founders discover Form 5472 a year or two after forming their Delaware LLC. The IRS provides DIIRSP (Delinquent International Information Return Submission Procedure) as the standard catch-up:\n\n• File all missed years together as one package.\n• Include a Reasonable Cause Statement for each late year.\n• Submit via fax to +1-855-887-7737.\n\nOur multi-year DIIRSP packages cover missed tax years without an IRS penalty notice:\n• 2-year catch-up: ${PRICE_STD_2Y} Standard / ${PRICE_EXP_2Y} Express (fax included).\n• 3-year catch-up: ${PRICE_STD_3Y} Standard / ${PRICE_EXP_3Y} Express (fax included).\n\nWe write the Reasonable Cause Statement from the facts you give us, and you check it before you sign. Every package is reviewed by a tax accountant on our team who holds an IRS Preparer Tax Identification Number (PTIN) before we fax it.`,
+        body: `If your Delaware LLC missed one or more years, the IRS publishes delinquent international information return submission procedures for late forms. ${DIIRSP_CONDITIONS}\n\nFor eligible years:\n\n• File all missed years together as one package.\n• Include a Reasonable Cause Statement for each late year.\n• Submit via fax to +1-855-887-7737.\n\nOur multi-year DIIRSP packages cover missed tax years without an IRS penalty notice:\n• 2-year catch-up: ${PRICE_STD_2Y} Standard / ${PRICE_EXP_2Y} Express (fax included).\n• 3-year catch-up: ${PRICE_STD_3Y} Standard / ${PRICE_EXP_3Y} Express (fax included).\n\nWe write the Reasonable Cause Statement from the facts you give us, and you check it before you sign. Every package is reviewed by a tax accountant on our team who holds an IRS Preparer Tax Identification Number (PTIN) before we fax it.`,
       },
       {
         heading: "How do you switch from Delaware to Wyoming?",
@@ -1203,13 +1213,13 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "What is the bottom line for Delaware LLC owners?",
-        body: `If you have a foreign-owned Delaware LLC:\n• File federal Form 5472 + pro forma 1120 every year by April 15. $25,000 penalty if missed.\n• Pay Delaware franchise tax $400 by June 1. State-level — separate from IRS.\n• No BOI report — since March 26, 2025, FinCEN has exempted US-formed entities (including Delaware LLCs) from Beneficial Ownership Information reporting.\n• Watch for state sales tax obligations as you scale.\n\nOur service handles the federal Form 5472 + 1120 from ${PRICE_STD}, with IRS fax delivery included. +${PRICE_ADDON} per additional past year. Every filing is reviewed by a PTIN-holding tax accountant before it is submitted. 100% money-back guarantee if we fail to submit.`,
+        body: `If you have a foreign-owned Delaware LLC:\n• File federal Form 5472 + pro forma 1120 by April 15 for each calendar tax year with a reportable transaction. $25,000 penalty if missed.\n• Pay Delaware franchise tax $400 by June 1. State-level — separate from IRS.\n• No BOI report — since March 26, 2025, FinCEN has exempted US-formed entities (including Delaware LLCs) from Beneficial Ownership Information reporting.\n• Watch for state sales tax obligations as you scale.\n\nOur service handles the federal Form 5472 + 1120 from ${PRICE_STD}, with IRS fax delivery included. +${PRICE_ADDON} per additional past year. Every filing is reviewed by a PTIN-holding tax accountant before it is submitted. 100% money-back guarantee if we fail to submit.`,
       },
     ],
     faqs: [
       {
         q: "Does Delaware notify the IRS about my LLC?",
-        a: "Delaware reports the LLC at formation when you got your EIN — that linked Delaware's entity number to your IRS records. Annual federal filings (including Form 5472) are your responsibility going forward; Delaware doesn't track them.",
+        a: "Do not rely on the state. The IRS has a record of the LLC from its EIN application, and federal filings, including Form 5472, are the LLC's own responsibility. Paying Delaware's annual tax does not cover them.",
       },
       {
         q: "Is the Delaware franchise tax separate from Form 5472?",
@@ -1221,7 +1231,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         q: "I used Stripe Atlas — doesn't that include Form 5472?",
-        a: "No. Stripe Atlas is a formation product. Their docs explicitly state they don't handle annual federal tax filings including Form 5472. Their optional ongoing services may include some help, but the standard Atlas formation product is one-time.",
+        a: "Not according to Atlas's published inclusions, which do not list Form 5472. Stripe's Atlas page says you are \"responsible for applicable federal and state tax filings\", and its business-taxes documentation points founders to partner tax and accounting services (checked December 22, 2026).",
       },
       {
         q: "What if I miss the Delaware franchise tax?",
@@ -1233,19 +1243,19 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         q: "Does Delaware have its own equivalent of Form 5472?",
-        a: "No. Delaware doesn't impose a state-level analog of Form 5472. Your state filings are just the $400 franchise tax and any sales tax if you cross nexus thresholds.",
+        a: "No. Delaware doesn't impose a state-level analog of Form 5472. In Delaware you pay the $400 annual LLC tax. Sales tax elsewhere depends on physical or economic nexus in each state.",
       },
       {
         q: "My Delaware LLC made no money in year 1 — do I still file Form 5472?",
-        a: "Yes, almost certainly. If you had even one capital contribution (e.g. wiring money to fund the Mercury account or pay the Stripe Atlas fee), that's a reportable transaction. Most Delaware LLCs file every year regardless of revenue.",
+        a: "Yes, if it had a reportable transaction that year. Revenue does not decide it. Even one capital contribution, such as wiring money to fund the Mercury account or paying the Stripe Atlas fee yourself, counts.",
       },
       {
         q: "Can I file Form 5472 before I file the Delaware franchise tax?",
-        a: "Yes — they're independent. Form 5472 federal deadline is April 15; Delaware franchise tax deadline is June 1. File each on its own timeline.",
+        a: "Yes — they're independent. The Form 5472 deadline is generally April 15 for a calendar-year LLC; the Delaware franchise tax deadline is June 1. File each on its own timeline.",
       },
       {
         q: "What's the cheapest year-1 federal compliance for a Stripe Atlas Delaware LLC?",
-        a: `Federal: ${PRICE_STD} with our service on Standard (5-7 business days) or ${PRICE_EXP} on Express (ready to sign in under 3 days), fax delivery included. Add the $400 Delaware franchise tax = $599 total annual compliance. Add Stripe Atlas's one-time $500 formation cost (year 1 only) for full year-1 picture.`,
+        a: `Federal: ${PRICE_STD} with our service on Standard (5-7 business days) or ${PRICE_EXP} on Express (ready to sign in under 3 days), fax delivery included. With Delaware's $400 annual LLC tax, that is ${PRICE_STD_PLUS_DE_TAX} on Standard or ${PRICE_EXP_PLUS_DE_TAX} on Express. Including Stripe Atlas's one-time $500 setup fee, the totals are ${PRICE_STD_PLUS_DE_TAX_ATLAS} and ${PRICE_EXP_PLUS_DE_TAX_ATLAS}.`,
       },
     ],
     relatedSlugs: ["wyoming-llc-form-5472", "foreign-owned-llc-tax", "file-form-5472", "stripe-atlas-form-5472", "single-member-llc-foreign-owner"],
@@ -1255,7 +1265,7 @@ export const LANDING_PAGES: LandingPage[] = [
     keyword: "Form 5472 for German LLC owner",
     title: "Form 5472 for German Owners of US LLCs — Complete Guide",
     metaDescription:
-      "Form 5472 for German owners of US LLCs covers the annual filing package, the FTIN field, common ownership scenarios, deadlines, and late-filing options.",
+      "Form 5472 for German owners of US LLCs covers the filing package, the FTIN field, common ownership scenarios, deadlines, and late-filing options.",
     sources: [
       { label: "IRS: Instructions for Form 5472", url: "https://www.irs.gov/instructions/i5472" },
       { label: "IRS: Instructions for Form 1120", url: "https://www.irs.gov/instructions/i1120" },
@@ -1263,10 +1273,10 @@ export const LANDING_PAGES: LandingPage[] = [
       { label: "IRC §6038A", url: "https://www.law.cornell.edu/uscode/text/26/6038A" },
     ],
     published: "2026-07-03",
-    updated: "2026-12-13",
+    updated: "2026-12-22",
     h1: "Form 5472 for German-Resident Owners of US LLCs",
     intro:
-      "German tax residents who own a single-member US LLC must file IRS Form 5472 with an attached pro forma Form 1120 every year, even if the LLC had zero US tax due. For the German tax ID field, use your Steuerliche Identifikationsnummer (Steuer-ID), not your Steuernummer or VAT ID.",
+      "German tax residents who own a single-member US LLC file IRS Form 5472 with a pro forma Form 1120 for each year the LLC has a reportable transaction, even with zero US tax due. For the foreign tax ID field, use your Steuerliche Identifikationsnummer (Steuer-ID), not your Steuernummer or VAT ID.",
     howTo: {
       section: "How do you file Form 5472 as a German founder?",
       supplies: [
@@ -1284,7 +1294,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "What is your FTIN as a German founder?",
-        body: "Germany actually has three different numbers that get confused for each other:\n\n• Steuerliche Identifikationsnummer (Steuer-ID / IdNr) — an 11-digit personal number issued once, for life, by the Bundeszentralamt für Steuern (BZSt) when you register your address in Germany. This is your personal tax identifier and the one that best matches what Form 5472 Part II is asking for as your foreign tax identifying number (FTIN).\n• Steuernummer — a 10-11 digit number issued by your local Finanzamt, used for your German income tax filings. This is not the FTIN Form 5472 is asking about.\n• USt-IdNr (VAT ID) — a \"DE\" + 9-digit number for VAT purposes, tied to a business, not you personally. Also not the FTIN field.\n\nOn Form 5472 Part II, enter your Steuer-ID as the foreign tax identifying number. If you've never registered a German address (e.g., you're a German citizen living abroad), you may not have a Steuer-ID — in that case use a self-assigned reference ID or \"NA\", consistent with the IRS instructions for shareholders without a foreign tax ID.",
+        body: "Germany actually has three different numbers that get confused for each other:\n\n• Steuerliche Identifikationsnummer (Steuer-ID / IdNr) — an 11-digit personal number issued once, for life, by the Bundeszentralamt für Steuern (BZSt) when you register your address in Germany. This is your personal tax identifier and the one that best matches what Form 5472 Part II is asking for as your foreign tax identifying number (FTIN).\n• Steuernummer — a 10-11 digit number issued by your local Finanzamt, used for your German income tax filings. This is not the FTIN Form 5472 is asking about.\n• USt-IdNr (VAT ID) — a \"DE\" + 9-digit number for VAT purposes, tied to a business, not you personally. Also not the FTIN field.\n\nOn Form 5472 Part II, enter your Steuer-ID as the foreign tax identifying number. If you've never registered a German address (e.g., you're a German citizen living abroad), you may not have a Steuer-ID. If you have no foreign tax ID at all, enter \"None\" or \"N/A\" there. Separately, if you have no SSN or ITIN, the form also needs a self-assigned reference ID, whether or not you have a Steuer-ID.",
       },
       {
         heading: "What does the Germany-US tax treaty cover?",
@@ -1292,23 +1302,23 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "What are common scenarios for German LLC owners?",
-        body: "1. Amazon FBA seller with a Wyoming LLC: files Form 5472 + 1120 annually. Watch state sales tax nexus in states where Amazon stores inventory (Amazon's reports show you which states).\n\n2. SaaS founder with a Stripe Atlas Delaware LLC: files Form 5472 + 1120. Delaware also requires the separate $400/year franchise tax (state-level, unrelated to the IRS filing).\n\n3. Consultant or agency owner billing international clients through a US LLC: files Form 5472 + 1120. If you also have a German GmbH or sole proprietorship, that's a separate German filing — mention the US LLC relationship to your Steuerberater in case of related-party considerations.\n\n4. German owner who moved abroad and no longer has a German address: may not have a current Steuer-ID. Use a self-assigned reference ID on Form 5472 instead.\n\n5. Dormant US LLC with no transactions: if genuinely $0 activity all year, Form 5472 may not be required — but most owners file anyway since even a single capital contribution counts as a reportable transaction.",
+        body: "Each LLC below files Form 5472 + pro forma 1120 for each year with a reportable transaction.\n\n1. Amazon FBA seller with a Wyoming LLC: watch state sales tax nexus in states where Amazon stores inventory (Amazon's reports show you which states).\n\n2. SaaS founder with a Stripe Atlas Delaware LLC: Delaware also requires the separate $400/year franchise tax (state-level, unrelated to the IRS filing).\n\n3. Consultant or agency owner billing international clients through a US LLC: if you also have a German GmbH, it can be a related party. Payments between it and the LLC go on a separate Form 5472. Tell your Steuerberater about the US LLC too.\n\n4. German owner who moved abroad and no longer has a German address: may not have a current Steuer-ID. Enter the foreign tax ID you do have from any country, or \"None\" if you have none at all. An owner with no SSN or ITIN also needs a self-assigned reference ID.\n\n5. Dormant US LLC with no transactions: a year with no reportable transaction does not by itself require Form 5472, but even a single capital contribution counts as one.",
       },
       {
         heading: "How do you file Form 5472 as a German founder?",
-        body: "1. Gather your LLC info: legal name (exactly as on your CP-575 EIN letter), EIN, address of the principal office or place of business, state and date of formation, NAICS code.\n2. Gather your owner info: full legal name as on your passport, Steuer-ID (or self-assigned reference ID if you don't have one), German residential address, country of citizenship, country of tax residence (Germany).\n3. Add up year-end financials in USD: capital contributions in, distributions out, total assets at year-end, any related-party payments.\n4. Fill in pro forma Form 1120: entity identification only, stamp \"Foreign-Owned U.S. DE\" across the top.\n5. Fill in Form 5472: Parts I, II, III, IV, V, VII — your Steuer-ID goes in Part II's foreign tax ID field.\n6. Attach a statement if you had Part V transactions such as contributions or distributions.\n7. Sign once in the browser by drawing your signature, and we place it on the pro forma Form 1120. Form 5472 has no taxpayer signature block; we never sign for the owner.\n8. Fax the complete package to +1-855-887-7737 (IRS Ogden PIN Unit). Keep the confirmation receipt as transmission evidence.",
+        body: "1. Gather your LLC info: legal name (exactly as on your CP-575 EIN letter), EIN, address of the principal office or place of business, state and date of formation, NAICS code.\n2. Gather your owner info: full legal name as on your passport, Steuer-ID (or \"None\" if you have no foreign tax ID), a self-assigned reference ID if you have no SSN or ITIN, German residential address, country of citizenship, country of tax residence (Germany).\n3. Add up year-end financials in USD: capital contributions in, distributions out, total assets at year-end, any related-party payments. Keep the exchange rates you used, because Part IV needs a schedule of them.\n4. Fill in pro forma Form 1120: entity identification only, stamp \"Foreign-Owned U.S. DE\" across the top.\n5. Fill in Form 5472: Parts I, II, III, IV, V, VII — your Steuer-ID goes in Part II's foreign tax ID field.\n6. Attach a statement if you had Part V transactions such as contributions or distributions.\n7. Sign once in the browser by drawing your signature, and we place it on the pro forma Form 1120. Form 5472 has no taxpayer signature block; we never sign for the owner.\n8. Fax the complete package to +1-855-887-7737 (IRS Ogden PIN Unit). Keep the confirmation receipt as transmission evidence.",
       },
       {
         heading: "What does Form5472 Prep do for German owners?",
-        body: `Our guided intake form accepts the German Steuer-ID format directly in the foreign tax ID field, and flags it clearly as separate from a Steuernummer or VAT ID so you don't enter the wrong one. Beyond that, the process is identical to any other country:\n\n• 12-question guided intake form, 15 minutes.\n• Full package prepared by our team from your answers: cover letter, pro forma 1120, Form 5472, Part V supporting statement, reasonable cause statement if filing late.\n• In-portal canvas signature — no printing, scanning, or uploading needed.\n• Review by a tax accountant who holds an IRS PTIN before you sign, then we fax to the IRS Ogden PIN Unit.\n• Timestamped fax confirmation receipt emailed back to you as transmission evidence.\n\nPricing: ${PRICE_STD} Standard (ready in 5-7 business days) or ${PRICE_EXP} Express (ready to sign in under 3 days) — identical filing, IRS fax delivery included on every plan. +${PRICE_ADDON} per additional past year.`,
+        body: `Our guided intake form has one foreign tax ID field. Enter your Steuer-ID there, not your Steuernummer or VAT ID. Beyond that, the process is identical to any other country:\n\n• 12-question guided intake form, 15 minutes.\n• Full package prepared by our team from your answers: cover letter, pro forma 1120, Form 5472, Part V supporting statement, reasonable cause statement if filing late.\n• In-portal canvas signature — no printing, scanning, or uploading needed.\n• Review by a tax accountant who holds an IRS PTIN before you sign, then we fax to the IRS Ogden PIN Unit.\n• Timestamped fax confirmation receipt emailed back to you as transmission evidence.\n\nPricing: ${PRICE_STD} Standard (ready in 5-7 business days) or ${PRICE_EXP} Express (ready to sign in under 3 days) — identical filing, IRS fax delivery included on every plan. +${PRICE_ADDON} per additional past year.`,
       },
       {
         heading: "How do you handle multi-year catch-up as a German owner?",
-        body: `The DIIRSP catch-up path is to file all missed years together with a Reasonable Cause Statement for each late year, describing the relevant facts.\n\n• 2-year DIIRSP catch-up: ${PRICE_STD_2Y} Standard / ${PRICE_EXP_2Y} Express (fax included).\n• 3-year DIIRSP catch-up: ${PRICE_STD_3Y} Standard / ${PRICE_EXP_3Y} Express (fax included).\n\nWe write the reasonable cause statement from the facts you give us, and you check it before you sign. A tax accountant on our team who holds an IRS Preparer Tax Identification Number (PTIN) reviews every package before it's faxed to the IRS.`,
+        body: `The IRS delinquent return procedures let you file eligible missed years together, with a Reasonable Cause Statement for each late year describing the relevant facts. ${DIIRSP_CONDITIONS}\n\n• 2-year DIIRSP catch-up: ${PRICE_STD_2Y} Standard / ${PRICE_EXP_2Y} Express (fax included).\n• 3-year DIIRSP catch-up: ${PRICE_STD_3Y} Standard / ${PRICE_EXP_3Y} Express (fax included).\n\nWe write the reasonable cause statement from the facts you give us, and you check it before you sign. A tax accountant on our team who holds an IRS Preparer Tax Identification Number (PTIN) reviews every package before it's faxed to the IRS.`,
       },
       {
         heading: "What is the bottom line for German-resident LLC owners?",
-        body: "German-resident LLC owners have two compliance tracks: the US federal Form 5472 + pro forma 1120 (our job), and German-side reporting of the LLC's income on their own tax return (your Steuerberater's job). Missing the US filing risks a $25,000 penalty per year, regardless of how much — or how little — US tax is actually owed.\n\nOur service handles the federal piece in about 15 minutes, accountant-reviewed, with a money-back guarantee if we fail to submit — and if the IRS ever assesses a penalty because of an error in our preparation, we handle the response with the IRS at no charge.\n\nFor a longer walkthrough with German-specific examples, read [Form 5472 for Germany residents](/blog/form-5472-germany-residents-us-llc).",
+        body: "German-resident LLC owners have two compliance tracks: the US federal Form 5472 + pro forma 1120 (our job), and German-side reporting of the LLC's income on their own tax return (your Steuerberater's job). Missing a required US filing risks a $25,000 penalty per form, per year, regardless of how much — or how little — US tax is actually owed.\n\nOur service handles the federal piece in about 15 minutes, accountant-reviewed, with a money-back guarantee if we fail to submit — and if the IRS ever assesses a penalty because of an error in our preparation, we handle the response with the IRS at no charge.\n\nFor a longer walkthrough with German-specific examples, read [Form 5472 for Germany residents](/blog/form-5472-germany-residents-us-llc).",
       },
     ],
     faqs: [
@@ -1318,7 +1328,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         q: "I don't have a Steuer-ID — what do I do?",
-        a: "If you've never registered a German address (for example, you're a German citizen living abroad), you may not have one. In that case, use a self-assigned reference ID number on Form 5472, consistent with the IRS instructions for shareholders without a foreign tax ID.",
+        a: "If you've never registered a German address (for example, you're a German citizen living abroad), you may not have one. If you have no foreign tax ID at all, enter \"None\" or \"N/A\" on that line, as the IRS instructions direct. An owner with no SSN or ITIN also needs a self-assigned reference ID on its own line.",
       },
       {
         q: "Does the Germany-US tax treaty mean I don't have to file Form 5472?",
@@ -1330,11 +1340,11 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         q: "My US LLC pays me in EUR to a German bank account — does that change the filing?",
-        a: "No. All amounts on Form 5472 are reported in USD using the appropriate exchange rate for the transaction date, regardless of which currency or bank account the money actually moved through.",
+        a: "No, but convert the amounts. Report Part IV amounts in US dollars and attach a schedule showing the exchange rates used. The same applies whichever currency or bank account the money moved through.",
       },
       {
         q: "I have both a German GmbH and a US LLC — does that complicate things?",
-        a: "Potentially, if there are transactions between the two entities (related-party payments, shared services, etc.) — those need to be reported on Form 5472 Part IV. Mention the relationship to your accountant when filing so it's captured correctly.",
+        a: "Potentially, if there are transactions between the two entities (related-party payments, shared services, etc.) — the GmbH is then a related party with its own separate Form 5472. Mention the relationship to your accountant when filing so it's captured correctly.",
       },
       {
         q: "Can I file Form 5472 from Germany without a US address?",
@@ -1342,7 +1352,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         q: "My US LLC made no money last year — do I still need to file?",
-        a: "Almost certainly yes. Even a single capital contribution (e.g., wiring money to fund the LLC's bank account) counts as a reportable transaction, which triggers the filing requirement regardless of revenue.",
+        a: "Yes, if it had a reportable transaction that year. Revenue does not decide it. Even one capital contribution, such as wiring money to fund the LLC's bank account, counts.",
       },
     ],
     relatedSlugs: ["foreign-owned-llc-tax", "single-member-llc-foreign-owner", "wyoming-llc-form-5472", "delaware-llc-form-5472", "diirsp"],
@@ -1352,7 +1362,7 @@ export const LANDING_PAGES: LandingPage[] = [
     keyword: "Form 5472 UAE resident US LLC",
     title: "Form 5472 for UAE Owners of US LLCs — Filing Guide",
     metaDescription:
-      "Form 5472 for UAE owners of US LLCs covers the annual filing package, identification fields, common scenarios, deadlines, and multi-year catch-up filings.",
+      "Form 5472 for UAE owners of US LLCs covers the filing package, identification fields, common scenarios, deadlines, and multi-year catch-up filings.",
     sources: [
       { label: "IRS: Instructions for Form 5472", url: "https://www.irs.gov/instructions/i5472" },
       { label: "IRS: Instructions for Form 1120", url: "https://www.irs.gov/instructions/i1120" },
@@ -1360,10 +1370,10 @@ export const LANDING_PAGES: LandingPage[] = [
       { label: "IRC §6038A", url: "https://www.law.cornell.edu/uscode/text/26/6038A" },
     ],
     published: "2026-07-03",
-    updated: "2026-12-13",
+    updated: "2026-12-22",
     h1: "Form 5472 for UAE Residents Who Own a US LLC",
     intro:
-      "Dubai and Abu Dhabi-based founders who run a US LLC must file IRS Form 5472 with an attached pro forma Form 1120 every year. The UAE has no personal income tax and, for most individuals, no personal tax ID, so the filing needs the right substitute identification approach.",
+      "Dubai and Abu Dhabi-based founders who run a US LLC file IRS Form 5472 with a pro forma Form 1120 for each year the LLC has a reportable transaction. The UAE has no personal income tax and many individuals have no tax ID there, so the owner's identification lines need care.",
     howTo: {
       section: "How do you file Form 5472 as a UAE founder?",
       supplies: [
@@ -1381,37 +1391,37 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "What should you enter if you don't have a foreign tax ID?",
-        body: "The UAE has no personal income tax, so most individuals never receive a personal tax identification number. The UAE Tax Registration Number (TRN), issued by the Federal Tax Authority (FTA), is for VAT and Corporate Tax and is tied to a registered business unless you personally cross the VAT (AED 375,000 turnover) or Corporate Tax (AED 1,000,000 turnover) registration thresholds.\n\nIf you don't have a TRN or any other UAE tax identifying number, Form 5472 Part II lets you enter a self-assigned reference ID number instead of a foreign tax ID — you don't need to apply to any government agency for this. Just reuse the same reference ID every year for consistency. Your Emirates ID is a residency/identity document, not a tax identifier, and doesn't go in this field.",
+        body: "The UAE has no personal income tax, so most individuals never receive a personal tax identification number. The UAE Tax Registration Number (TRN), issued by the Federal Tax Authority (FTA), is for VAT and Corporate Tax and is tied to a registered business unless you personally cross the VAT (AED 375,000 turnover) or Corporate Tax (AED 1,000,000 turnover) registration thresholds.\n\nForm 5472 Part II asks for two separate numbers. On the foreign tax ID line, enter \"None\" or \"N/A\" only if you have no TRN and no foreign tax ID from any other country. If you have no SSN or ITIN, the reference ID line is also required: the LLC assigns that number itself, with no application, and uses the same one every year. Your Emirates ID is a residency/identity document, not a tax identifier, and doesn't go in this field.",
       },
       {
         heading: "How is UAE Corporate Tax separate from Form 5472?",
-        body: "UAE Corporate Tax is separate from Form 5472. The UAE tax question depends on where the LLC's management and activity happen, whether you have a separate UAE business, and other jurisdiction-specific rules. Form 5472 is the US federal information return for the US LLC's activity.\n\nWhat we can say clearly: Form 5472 is a US federal information return, entirely separate from UAE Corporate Tax. You file it based on your US LLC's activity regardless of your UAE tax position. For the UAE side, talk to a UAE-licensed tax professional.",
+        body: "UAE Corporate Tax is separate from Form 5472. The UAE tax question depends on where the LLC's management and activity happen, whether you have a separate UAE business, and other jurisdiction-specific rules. Form 5472 is the US federal information return for the US LLC's activity.\n\nWhat we can say clearly: Form 5472 is a US federal information return, entirely separate from UAE Corporate Tax. You file it when your US LLC has a reportable transaction, regardless of your UAE tax position. For the UAE side, talk to a UAE-licensed tax professional.",
       },
       {
         heading: "What are common scenarios for UAE-based owners?",
-        body: "1. Dubai-based dropshipping or Amazon FBA store owner with a Wyoming LLC: files Form 5472 + 1120 annually. Watch US state sales tax nexus in states where inventory is stored.\n\n2. Abu Dhabi-based consultant or agency owner billing international clients through a Delaware LLC: files Form 5472 + 1120. Delaware also has a separate $400/year state franchise tax.\n\n3. UAE free zone company owner who also holds a separate US LLC: the US LLC filing is independent of the free zone company's UAE compliance, but mention the relationship to your accountant in case of related-party transactions between the two.\n\n4. SaaS founder with global (non-US) customers and a Stripe Atlas Delaware LLC: files Form 5472 + 1120 even though $0 US-source income is typical for this profile.\n\n5. Dormant US LLC with no activity all year: if truly zero transactions, filing may not be required — but most owners file anyway since a single capital contribution already counts.",
+        body: "Each US LLC below files Form 5472 + pro forma 1120 for each year with a reportable transaction.\n\n1. Dubai-based dropshipping or Amazon FBA store owner with a Wyoming LLC: watch US state sales tax nexus in states where inventory is stored.\n\n2. Abu Dhabi-based consultant or agency owner billing international clients through a Delaware LLC: Delaware also has a separate $400/year state franchise tax.\n\n3. UAE free zone company owner who also holds a separate US LLC: the US LLC filing is independent of the free zone company's UAE compliance, but mention the relationship to your accountant in case of related-party transactions between the two.\n\n4. SaaS founder with global (non-US) customers and a Stripe Atlas Delaware LLC: customer location alone does not settle whether US tax is due. That depends on the activities performed, where they occur and what US agents do on your behalf.\n\n5. Dormant US LLC with no activity all year: a year with no reportable transaction does not by itself require Form 5472, but a single capital contribution counts as one.",
       },
       {
         heading: "How do you file Form 5472 as a UAE founder?",
-        body: "1. Gather your LLC info: legal name (as on your CP-575 EIN letter), EIN, address of the principal office or place of business, state and date of formation, NAICS code.\n2. Gather your owner info: full legal name as on your passport, UAE tax ID if you have one (otherwise a self-assigned reference ID), UAE residential address, country of citizenship, country of tax residence.\n3. Add up year-end financials in USD: capital contributions in, distributions out, total assets at year-end, related-party payments.\n4. Fill in pro forma Form 1120: entity identification only, stamp \"Foreign-Owned U.S. DE\" across the top.\n5. Fill in Form 5472: Parts I, II, III, IV, V, VII.\n6. Attach a statement if you had Part V transactions such as contributions or distributions.\n7. Sign once in the browser by drawing your signature, and we place it on the pro forma Form 1120. Form 5472 has no taxpayer signature block; we never sign for the owner.\n8. Fax the complete package to +1-855-887-7737 (IRS Ogden PIN Unit). Keep the confirmation receipt as transmission evidence.",
+        body: "1. Gather your LLC info: legal name (as on your CP-575 EIN letter), EIN, address of the principal office or place of business, state and date of formation, NAICS code.\n2. Gather your owner info: full legal name as on your passport, foreign tax ID if you have one from any country (otherwise \"None\"), a self-assigned reference ID if you have no SSN or ITIN, UAE residential address, country of citizenship, country of tax residence.\n3. Add up year-end financials in USD: capital contributions in, distributions out, total assets at year-end, related-party payments. Keep the exchange rates you used, because Part IV needs a schedule of them.\n4. Fill in pro forma Form 1120: entity identification only, stamp \"Foreign-Owned U.S. DE\" across the top.\n5. Fill in Form 5472: Parts I, II, III, IV, V, VII.\n6. Attach a statement if you had Part V transactions such as contributions or distributions.\n7. Sign once in the browser by drawing your signature, and we place it on the pro forma Form 1120. Form 5472 has no taxpayer signature block; we never sign for the owner.\n8. Fax the complete package to +1-855-887-7737 (IRS Ogden PIN Unit). Keep the confirmation receipt as transmission evidence.",
       },
       {
         heading: "What does Form5472 Prep do for UAE owners?",
-        body: `Our guided intake form handles the \"no foreign tax ID\" case cleanly — if you don't have a UAE TRN or other tax number, it walks you through the self-assigned reference ID option instead of leaving you stuck. Beyond that, the process is the same as anywhere else:\n\n• 12-question guided intake form, 15 minutes, accessible any time of day (no need to align with US business hours).\n• Full package prepared by our team from your answers: cover letter, pro forma 1120, Form 5472, Part V supporting statement, reasonable cause statement if filing late.\n• In-portal canvas signature — no printing, scanning, or uploading needed.\n• Review by a tax accountant who holds an IRS PTIN before you sign, then we fax to the IRS Ogden PIN Unit.\n• Email support is included on every filing — useful across the UAE's time zone gap with US business hours.\n\nPricing: ${PRICE_STD} Standard (ready in 5-7 business days) or ${PRICE_EXP} Express (ready to sign in under 3 days) — identical filing, IRS fax delivery included on every plan. +${PRICE_ADDON} per additional past year.`,
+        body: `Our guided intake form handles the \"no foreign tax ID\" case cleanly — if you don't have a UAE TRN or other tax number, it covers both the foreign tax ID line and the self-assigned reference ID. Beyond that, the process is the same as anywhere else:\n\n• 12-question guided intake form, 15 minutes, accessible any time of day (no need to align with US business hours).\n• Full package prepared by our team from your answers: cover letter, pro forma 1120, Form 5472, Part V supporting statement, reasonable cause statement if filing late.\n• In-portal canvas signature — no printing, scanning, or uploading needed.\n• Review by a tax accountant who holds an IRS PTIN before you sign, then we fax to the IRS Ogden PIN Unit.\n• Email support is included on every filing — useful across the UAE's time zone gap with US business hours.\n\nPricing: ${PRICE_STD} Standard (ready in 5-7 business days) or ${PRICE_EXP} Express (ready to sign in under 3 days) — identical filing, IRS fax delivery included on every plan. +${PRICE_ADDON} per additional past year.`,
       },
       {
         heading: "How do you handle multi-year catch-up as a UAE owner?",
-        body: `The DIIRSP catch-up path is to file all missed years together with a Reasonable Cause Statement for each late year, describing the relevant facts.\n\n• 2-year DIIRSP catch-up: ${PRICE_STD_2Y} Standard / ${PRICE_EXP_2Y} Express (fax included).\n• 3-year DIIRSP catch-up: ${PRICE_STD_3Y} Standard / ${PRICE_EXP_3Y} Express (fax included).\n\nWe write the reasonable cause statement from the facts you give us, and you check it before you sign. A tax accountant on our team who holds an IRS Preparer Tax Identification Number (PTIN) reviews every package before it's faxed to the IRS.`,
+        body: `The IRS delinquent return procedures let you file eligible missed years together, with a Reasonable Cause Statement for each late year describing the relevant facts. ${DIIRSP_CONDITIONS}\n\n• 2-year DIIRSP catch-up: ${PRICE_STD_2Y} Standard / ${PRICE_EXP_2Y} Express (fax included).\n• 3-year DIIRSP catch-up: ${PRICE_STD_3Y} Standard / ${PRICE_EXP_3Y} Express (fax included).\n\nWe write the reasonable cause statement from the facts you give us, and you check it before you sign. A tax accountant on our team who holds an IRS Preparer Tax Identification Number (PTIN) reviews every package before it's faxed to the IRS.`,
       },
       {
         heading: "What is the bottom line for UAE-resident LLC owners?",
-        body: "Owning a US LLC from the UAE means filing Form 5472 + pro forma 1120 every year regardless of the UAE's 0% personal income tax — the two systems don't offset each other. Most UAE-resident owners won't have a personal foreign tax ID to enter, and that's fine: a self-assigned reference ID is the correct, IRS-sanctioned workaround.\n\nOur service handles the federal filing in about 15 minutes, accountant-reviewed, with a money-back guarantee if we fail to submit — and if the IRS ever assesses a penalty because of an error in our preparation, we handle the response with the IRS at no charge.\n\nFor a longer walkthrough with UAE-specific examples, read [Form 5472 for UAE residents](/blog/form-5472-uae-dubai-residents-us-llc).",
+        body: "Owning a US LLC from the UAE means filing Form 5472 + pro forma 1120 for each year with a reportable transaction, whatever the UAE's personal income tax rate. An owner with no foreign tax ID from any country enters \"None\" on that line, and an owner with no SSN or ITIN also uses a self-assigned reference ID.\n\nOur service handles the federal filing in about 15 minutes, accountant-reviewed, with a money-back guarantee if we fail to submit — and if the IRS ever assesses a penalty because of an error in our preparation, we handle the response with the IRS at no charge.\n\nFor a longer walkthrough with UAE-specific examples, read [Form 5472 for UAE residents](/blog/form-5472-uae-dubai-residents-us-llc).",
       },
     ],
     faqs: [
       {
         q: "I don't have a personal tax ID in the UAE — what do I put on Form 5472?",
-        a: "Use a self-assigned reference ID number in place of a foreign tax ID. You don't need to apply anywhere for this — just pick a consistent identifier and reuse it every year. The IRS instructions specifically allow this when a shareholder has no foreign tax identifying number.",
+        a: "If you have a tax ID from another country, enter that. Use \"None\" or \"N/A\" only if you have no foreign tax ID from any country. If you also have no SSN or ITIN, the form needs a self-assigned reference ID on its own line. You don't apply anywhere for it; the LLC picks one and reuses it every year.",
       },
       {
         q: "Is my Emirates ID my tax ID for this form?",
@@ -1419,7 +1429,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         q: "Does the UAE's 0% personal income tax mean I owe nothing in the US either?",
-        a: "Usually yes on actual tax owed, but that's separate from the filing requirement. Form 5472 is an information return — the $25,000 penalty applies for a missing or substantially incomplete filing even when zero US tax is actually due.",
+        a: "No. US tax has its own rules. It depends on the activities performed, where they occur and what US agents do on your behalf, not on the UAE rate. The filing requirement is separate again. Form 5472 is an information return — the $25,000 penalty applies for a missing or substantially incomplete filing even when zero US tax is actually due.",
       },
       {
         q: "Does UAE Corporate Tax affect my Form 5472 filing?",
@@ -1427,7 +1437,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         q: "I have a UAE free zone company and a separate US LLC — does that complicate the filing?",
-        a: "Only if there are transactions between the two entities, which would need to be reported on Form 5472 Part IV as related-party transactions. Mention the relationship when you file so it's captured correctly.",
+        a: "Only if there are transactions between the two entities. The free zone company is then a related party with its own separate Form 5472. Mention the relationship when you file so it's captured correctly.",
       },
       {
         q: "Can I file Form 5472 from the UAE without being in the US?",
@@ -1435,11 +1445,11 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         q: "My US LLC made no money last year — do I still need to file?",
-        a: "Almost certainly yes. Even a single capital contribution, like wiring money to open the LLC's US bank account, counts as a reportable transaction and triggers the filing requirement.",
+        a: "Yes, if it had a reportable transaction that year. Revenue does not decide it. Even one capital contribution, like wiring money to open the LLC's US bank account, counts.",
       },
       {
         q: "Is there a time-zone issue getting this filed from the UAE?",
-        a: "No — our intake form, portal, and email support are available any time. Email support is included on every filing, and most UAE customers find written correspondence easier across the time difference than phone calls during US business hours.",
+        a: "No — our intake form, portal, and email support are available any time. Email support is included on every filing.",
       },
     ],
     relatedSlugs: ["foreign-owned-llc-tax", "single-member-llc-foreign-owner", "wyoming-llc-form-5472", "delaware-llc-form-5472", "diirsp"],
@@ -1449,17 +1459,17 @@ export const LANDING_PAGES: LandingPage[] = [
     keyword: "pro forma 1120",
     title: "Pro Forma Form 1120 — What It Is and How to Fill It Out",
     metaDescription:
-      "Pro forma Form 1120 accompanies Form 5472 for foreign-owned US disregarded LLCs. Learn which identifying fields to complete, what stays blank, and how to file.",
+      "Pro forma Form 1120 accompanies Form 5472 for foreign-owned US disregarded LLCs. Learn which fields to complete, what stays blank, and how to file.",
     sources: [
       { label: "IRS: Instructions for Form 5472", url: "https://www.irs.gov/instructions/i5472" },
       { label: "IRS: About Form 1120", url: "https://www.irs.gov/forms-pubs/about-form-1120" },
       { label: "IRS: Instructions for Form 1120", url: "https://www.irs.gov/instructions/i1120" },
     ],
     published: "2026-05-19",
-    updated: "2026-12-13",
+    updated: "2026-12-22",
     h1: "Pro Forma Form 1120 — Plain-English Guide",
     intro:
-      "Foreign-owned US single-member LLCs file pro forma Form 1120 as the procedural envelope for Form 5472 in the full IRS package. In this context, \"pro forma\" means most of Form 1120 stays blank, with entity identification fields completed and \"Foreign-Owned U.S. DE\" stamped at the top.",
+      "Foreign-owned US disregarded LLCs file pro forma Form 1120 as the envelope for Form 5472 in each year with a reportable transaction. In this context, \"pro forma\" means most of Form 1120 stays blank, with entity identification fields completed and \"Foreign-Owned U.S. DE\" stamped at the top.",
     sections: [
       {
         heading: "What does 'pro forma' mean here?",
@@ -1483,7 +1493,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "How do you file the complete package?",
-        body: "Once your pro forma 1120 is filled and stamped, the full package order is:\n\n1. Cover letter (1 page) identifying the filing.\n2. Pro forma Form 1120 (1-2 pages, with the \"Foreign-Owned U.S. DE\" stamp).\n3. Form 5472 (3 pages).\n4. Part V supporting statement (1+ pages).\n5. Reasonable Cause Statement (only if filing late under DIIRSP).\n\nWith our service, the owner draws their signature once in the browser, and we place it on the pro forma Form 1120. Form 5472 has no taxpayer signature block; we never sign for the owner. Use the [1120 pro forma instructions](/1120-pro-forma-instructions) as a final field-by-field check, then fax the entire package to the IRS Ogden PIN Unit at +1-855-887-7737. Save the fax transmission receipt as transmission evidence.\n\nOur team prepares the entire correctly-formatted package from your guided intake form answers. A tax accountant on our team who holds an IRS Preparer Tax Identification Number (PTIN) reviews it, you check it and sign one PDF on screen (the signature embeds into every required signature box), and we fax it to the IRS. IRS fax delivery is included in every plan — no separate fee.\n\nOur [pro forma 1120 filing service](/services/pro-forma-1120-filing-service) prepares the pro forma cover and the attached Form 5472 together.",
+        body: "Once your pro forma 1120 is filled and stamped, the full package order is:\n\n1. Cover letter (1 page) identifying the filing.\n2. Pro forma Form 1120 (1-2 pages, with the \"Foreign-Owned U.S. DE\" stamp).\n3. Form 5472 (3 pages).\n4. Part V supporting statement, if you have Part V transactions (1+ pages).\n5. Reasonable Cause Statement (only if filing late under DIIRSP).\n\nWith our service, the owner draws their signature once in the browser, and we place it on the pro forma Form 1120. Form 5472 has no taxpayer signature block; we never sign for the owner. Use the [1120 pro forma instructions](/1120-pro-forma-instructions) as a final field-by-field check, then fax the entire package to the IRS Ogden PIN Unit at +1-855-887-7737. Save the fax transmission receipt as transmission evidence.\n\nOur team prepares the entire correctly-formatted package from your guided intake form answers. A tax accountant on our team who holds an IRS Preparer Tax Identification Number (PTIN) reviews it, you check it and sign one PDF on screen (the signature embeds into every required signature box), and we fax it to the IRS. IRS fax delivery is included in every plan — no separate fee.\n\nOur [pro forma 1120 filing service](/services/pro-forma-1120-filing-service) prepares the pro forma cover and the attached Form 5472 together.",
       },
       {
         heading: "What are common mistakes on pro forma 1120?",
@@ -1532,7 +1542,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         q: "Do I file pro forma 1120 if my LLC owes US tax?",
-        a: "No. If your LLC actually has US-source effectively connected income and owes corporate tax, you'd file a full Form 1120 (not pro forma) with all income and tax calculations. This is rare for foreign-owned single-member LLCs but happens with US warehouse/employee setups. Consult a CPA.",
+        a: "It depends on who owes it. A disregarded LLC still files the pro forma 1120, and the owner reports any US tax on a separate return, such as Form 1040-NR for an individual. If the LLC elected to be taxed as a corporation, it files a full Form 1120 instead. Consult a CPA about either tax return.",
       },
       {
         q: "Should I fill in 'foreign-owned' on item A?",
@@ -1562,7 +1572,7 @@ export const LANDING_PAGES: LandingPage[] = [
     keyword: "form 1120 foreign owned LLC",
     title: "Form 1120 for Foreign-Owned LLC — Pro Forma Filing Guide",
     metaDescription:
-      "Form 1120 for a foreign-owned LLC is filed pro forma with Form 5472. Learn what to complete, what to leave blank, and how to assemble and submit the package.",
+      "Form 1120 for a foreign-owned LLC is filed pro forma with Form 5472. Learn what to complete, what to leave blank, and how to submit the package.",
     sources: [
       { label: "IRS: About Form 1120", url: "https://www.irs.gov/forms-pubs/about-form-1120" },
       { label: "IRS: Instructions for Form 5472", url: "https://www.irs.gov/instructions/i5472" },
@@ -1570,10 +1580,10 @@ export const LANDING_PAGES: LandingPage[] = [
       { label: "IRS: Single-member LLCs", url: "https://www.irs.gov/businesses/small-businesses-self-employed/single-member-limited-liability-companies" },
     ],
     published: "2026-05-19",
-    updated: "2026-12-13",
+    updated: "2026-12-22",
     h1: "Form 1120 for Foreign-Owned LLCs",
     intro:
-      "Non-US owners of US single-member LLCs must file Form 1120 in a special \"pro forma\" version where almost every field stays blank. The 1120 acts as the envelope for Form 5472, and filing it does not by itself subject the LLC to US corporate income tax.",
+      "A foreign-owned US disregarded LLC files Form 1120 in a special \"pro forma\" version, almost all blank, for each year it has a reportable transaction. The 1120 acts as the envelope for Form 5472, and filing it does not by itself subject the LLC to US corporate income tax.",
     sections: [
       {
         heading: "Why does a foreign-owned LLC file 1120 at all?",
@@ -1597,7 +1607,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "How do you file the complete package?",
-        body: "1. Cover letter (1 page) identifying the filing.\n2. Pro forma Form 1120 (signed, stamped \"Foreign-Owned U.S. DE\").\n3. Form 5472 attached behind the 1120.\n4. Part V supporting statement listing each reportable transaction.\n5. Reasonable Cause Statement (only if late under DIIRSP).\n\nUse the [1120 pro forma instructions](/1120-pro-forma-instructions) to check the page-one fields, then fax the complete package to the IRS Ogden PIN Unit at +1-855-887-7737. Save the transmission receipt as your transmission evidence.\n\nDo NOT mail or fax Form 1120 to the regular IRS processing center. The Ogden PIN Unit is the only correct destination for foreign-owned DE filings — sending it elsewhere will cause routing problems and may not satisfy your filing obligation.\n\nMail alternative: Internal Revenue Service, 1973 Rulon White Blvd, M/S 6112, Attn: PIN Unit, Ogden, UT 84201. Use certified mail with return receipt as transmission evidence.",
+        body: "1. Cover letter (1 page) identifying the filing.\n2. Pro forma Form 1120 (signed, stamped \"Foreign-Owned U.S. DE\").\n3. Form 5472 attached behind the 1120.\n4. Part V supporting statement, if you have Part V transactions.\n5. Reasonable Cause Statement (only if late under DIIRSP).\n\nUse the [1120 pro forma instructions](/1120-pro-forma-instructions) to check the page-one fields, then fax the complete package to the IRS Ogden PIN Unit at +1-855-887-7737. Save the transmission receipt as your transmission evidence.\n\nDo NOT mail or fax Form 1120 to the regular IRS processing center. The Ogden PIN Unit is the only correct destination for foreign-owned DE filings — sending it elsewhere will cause routing problems and may not satisfy your filing obligation.\n\nMail alternative: Internal Revenue Service, 1973 Rulon White Blvd, M/S 6112, Attn: PIN Unit, Ogden, UT 84201. Use certified mail with return receipt as transmission evidence.",
       },
       {
         heading: "What are common mistakes specific to pro forma 1120?",
@@ -1605,14 +1615,14 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "How are foreign-owned multi-member LLCs different?",
-        body: "Foreign-owned multi-member LLCs are different because they are partnerships for tax purposes, not disregarded entities. They file Form 1065 instead of Form 1120, may need Form 8865 and Schedule K-1 for each partner, and require more complex international partnership compliance.\n\nWith foreign partners, the multi-member LLC may also need Form 8865 (Information Return of US Persons With Respect to Certain Foreign Partnerships) and Schedule K-1 for each partner. The compliance is significantly more complex than the single-member case.\n\nOur service is built specifically for single-member, foreign-owned, disregarded LLCs. Multi-member LLCs need a CPA familiar with international partnerships.",
+        body: "Foreign-owned multi-member LLCs are different because they are partnerships for tax purposes, not disregarded entities. They file Form 1065 instead of Form 1120, need a Schedule K-1 for each partner, may need Forms 8804 and 8805, and require more complex international partnership compliance.\n\nWith foreign partners, a multi-member LLC must also generally pay section 1446 withholding tax on effectively connected taxable income allocable to those partners. The LLC reports it on Forms 8804 and 8805. The compliance is significantly more complex than the single-member case.\n\nOur service is built specifically for single-member, foreign-owned, disregarded LLCs. Multi-member LLCs need a CPA familiar with international partnerships.",
         table: {
           caption: "Entity type and federal filing path",
           columns: ["Entity", "Federal return", "Form 5472?"],
           rows: [
             ["Single-member foreign-owned LLC", "Pro forma Form 1120", "Attached to the 1120"],
             ["Multi-member foreign-owned LLC", "Form 1065", "Not covered by our service"],
-            ["Foreign partners", "May need Form 8865", "CPA review needed"],
+            ["LLC with foreign partners", "May need Forms 8804 and 8805", "CPA review needed"],
           ],
         },
       },
@@ -1652,7 +1662,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         q: "Do I file pro forma 1120 if my LLC is dormant?",
-        a: "If your LLC had any reportable transaction (even one capital contribution), yes. If truly $0 activity for the year, you may have an argument that no filing is required — but most owners file regardless to avoid the $25,000 penalty risk.",
+        a: "If your LLC had any reportable transaction (even one capital contribution), yes. A year with no reportable transaction does not by itself require Form 5472, so check for owner-paid costs before you rely on that.",
       },
       {
         q: "What address do I put on the 1120?",
@@ -1664,7 +1674,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         q: "What if I owe US tax — should I still file pro forma?",
-        a: "No. If your LLC genuinely owes US corporate income tax (rare for foreign-owned single-member LLCs but possible with US warehouse/employees/real estate), file a full Form 1120 with income, deductions, and tax. Consult a CPA familiar with foreign owners — our service doesn't handle the full-1120 case.",
+        a: "Yes, if the LLC is disregarded and had a reportable transaction. The owner then reports any US tax on a separate return, such as Form 1040-NR for an individual. An LLC that elected to be taxed as a corporation files a full Form 1120 instead. Consult a CPA familiar with foreign owners; our service covers neither tax return.",
       },
     ],
     relatedSlugs: ["pro-forma-1120", "form-5472-vs-1120", "file-form-5472", "form-1120-disregarded-entity", "1120-pro-forma-instructions"],
@@ -1681,10 +1691,10 @@ export const LANDING_PAGES: LandingPage[] = [
       { label: "IRS: About Form 1120", url: "https://www.irs.gov/forms-pubs/about-form-1120" },
     ],
     published: "2026-05-19",
-    updated: "2026-09-11",
+    updated: "2026-12-22",
     h1: "Form 1120 for a Disregarded Entity (Foreign Owner)",
     intro:
-      "A US LLC owned by a single non-US person is a \"disregarded entity,\" but it still files Form 1120 because Form 5472 must attach to a tax return. Treasury Regulation § 1.6038A-1 uses pro forma Form 1120 as the IRS-specified attachment vehicle for that filing.",
+      "A US LLC owned by a single non-US person is a \"disregarded entity,\" but it still files Form 1120 for each year with a reportable transaction, because Form 5472 must attach to a tax return. Treasury Regulation § 1.6038A-1 uses pro forma Form 1120 as the IRS-specified attachment vehicle for that filing.",
     sections: [
       {
         heading: "What is a disregarded entity?",
@@ -1696,7 +1706,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "What is the regulatory history of Form 5472?",
-        body: "Before 2017, foreign-owned single-member US LLCs weren't required to file Form 5472. The IRS treated them purely as disregarded entities with no federal filing obligation. As a result, foreign owners could form a US LLC, move large amounts of money through it, and never disclose anything to the US government.\n\nThis became a known transparency loophole — non-US persons could use US LLCs to obscure beneficial ownership for tax avoidance, money laundering, or sanctions evasion.\n\nIn December 2016, the IRS issued final regulations under § 1.6038A-1 extending §6038A reporting to foreign-owned domestic disregarded entities, effective for tax years beginning January 1, 2017. The regulation specifically created the \"pro forma 1120 as attachment vehicle\" approach because there was no existing form for disclosure-only filings.\n\nSince then, every foreign-owned single-member US LLC has had to file Form 5472 + pro forma 1120 annually. Penalty: $25,000 per missed form per year under IRC § 6038A(d).",
+        body: "Before 2017, foreign-owned single-member US LLCs weren't required to file Form 5472. The IRS treated them purely as disregarded entities with no federal filing obligation. As a result, foreign owners could form a US LLC, move large amounts of money through it, and never disclose anything to the US government.\n\nThis became a known transparency loophole — non-US persons could use US LLCs to obscure beneficial ownership for tax avoidance, money laundering, or sanctions evasion.\n\nIn December 2016, the IRS issued final regulations under § 1.6038A-1 extending §6038A reporting to foreign-owned domestic disregarded entities, effective for tax years beginning January 1, 2017. The regulation specifically created the \"pro forma 1120 as attachment vehicle\" approach because there was no existing form for disclosure-only filings.\n\nSince then, a foreign-owned US disregarded entity has had to file Form 5472 + pro forma 1120 for each year it has a reportable transaction. Penalty: $25,000 per missed form per year under IRC § 6038A(d).",
       },
       {
         heading: "What does the pro forma 1120 look like?",
@@ -1720,11 +1730,11 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "What are common confusions about these forms?",
-        body: "Common confusion starts with assuming disregarded means no filings, but foreign-owned DEs still file Form 5472 plus pro forma 1120 annually. The pro forma 1120 is only a procedural vehicle, and a full 1120 is wrong unless the LLC elected C-corp status.\n\n\"If I file Form 1120, am I a corporation now?\" — No. Pro forma 1120 is a procedural vehicle. Your LLC stays disregarded.\n\n\"My CPA says I need a real Form 1120 with income.\" — Get a second opinion. Most CPAs see foreign-owned DE filings once or twice in their career. A full 1120 is wrong unless you've elected C-corp via Form 8832.\n\n\"Can I just file Form 5472 by itself?\" — No. The IRS requires it to be attached to a tax return. Pro forma 1120 is that attachment.\n\n\"My LLC had no transactions — am I still disregarded?\" — Yes, the disregarded status is independent of activity. Whether you file Form 5472 depends on whether you had reportable transactions, but the entity classification doesn't change.",
+        body: "Common confusion starts with assuming disregarded means no filings, but a foreign-owned DE still files Form 5472 plus a pro forma 1120 for each year with a reportable transaction. The pro forma 1120 is only a procedural vehicle, and a full 1120 is wrong unless the LLC elected C-corp status.\n\n\"If I file Form 1120, am I a corporation now?\" — No. Pro forma 1120 is a procedural vehicle. Your LLC stays disregarded.\n\n\"My CPA says I need a real Form 1120 with income.\" — Get a second opinion. Most CPAs see foreign-owned DE filings once or twice in their career. A full 1120 is wrong unless you've elected C-corp via Form 8832.\n\n\"Can I just file Form 5472 by itself?\" — No. The IRS requires it to be attached to a tax return. Pro forma 1120 is that attachment.\n\n\"My LLC had no transactions — am I still disregarded?\" — Yes, the disregarded status is independent of activity. Whether you file Form 5472 depends on whether you had reportable transactions, but the entity classification doesn't change.",
       },
       {
         heading: "Skip the paperwork — 15-minute filing",
-        body: `Form5472 Prep's team prepares the complete disregarded entity filing package from your answers:\n\n• Cover letter.\n• Pro forma Form 1120 with \"Foreign-Owned U.S. DE\" stamp, entity info, signature line.\n• Form 5472 (Parts I, II, III, IV, V, VII).\n• Part V supporting statement listing each reportable transaction.\n• Reasonable Cause Statement for each late year (if filing late under DIIRSP), which we write from the facts you give us.\n\nYou answer 12 questions in the guided intake form, a tax accountant on our team who holds an IRS Preparer Tax Identification Number (PTIN) reviews everything, you check it and sign once on screen (the signature embeds into every required signature box), and we fax to the IRS Ogden PIN Unit. You get the timestamped receipt as transmission evidence.\n\n• 1 year: ${PRICE_STD} Standard / ${PRICE_EXP} Express (fax included)\n• 2 years (DIIRSP): ${PRICE_STD_2Y} Standard / ${PRICE_EXP_2Y} Express (fax included)\n• 3 years (DIIRSP): ${PRICE_STD_3Y} Standard / ${PRICE_EXP_3Y} Express (fax included)\n\n100% money-back guarantee if we fail to submit.`,
+        body: `Form5472 Prep's team prepares the complete disregarded entity filing package from your answers:\n\n• Cover letter.\n• Pro forma Form 1120 with \"Foreign-Owned U.S. DE\" stamp, entity info, signature line.\n• Form 5472 (Parts I, II, III, IV, V, VII).\n• Part V supporting statement, when the year has Part V transactions.\n• Reasonable Cause Statement for each late year (if filing late under DIIRSP), which we write from the facts you give us.\n\nYou answer 12 questions in the guided intake form, a tax accountant on our team who holds an IRS Preparer Tax Identification Number (PTIN) reviews everything, you check it and sign once on screen (the signature embeds into every required signature box), and we fax to the IRS Ogden PIN Unit. You get the timestamped receipt as transmission evidence.\n\n• 1 year: ${PRICE_STD} Standard / ${PRICE_EXP} Express (fax included)\n• 2 years (DIIRSP): ${PRICE_STD_2Y} Standard / ${PRICE_EXP_2Y} Express (fax included)\n• 3 years (DIIRSP): ${PRICE_STD_3Y} Standard / ${PRICE_EXP_3Y} Express (fax included)\n\n100% money-back guarantee if we fail to submit.`,
       },
     ],
     faqs: [
@@ -1766,7 +1776,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         q: "If I'm disregarded, can I just put my LLC's income on my personal return?",
-        a: "For US owners, yes — they'd file Schedule C on Form 1040. For non-US owners, the LLC's income flows to you, but you don't file a US personal return unless you have US-source income personally. Most foreign owners don't, and the only US filing they make is the pro forma 1120 + Form 5472 for the LLC.",
+        a: "For US owners, yes — they'd file Schedule C on Form 1040. For non-US owners, the LLC's income is treated as yours, and Form 1040-NR is a separate personal return. A nonresident individual engaged in a US trade or business generally must file it even without US-source income. Other filing triggers also apply. The pro forma 1120 + Form 5472 does not replace it.",
       },
     ],
     relatedSlugs: ["pro-forma-1120", "form-1120-foreign-owned-llc", "form-5472-vs-1120", "single-member-llc-foreign-owner", "foreign-owned-llc-tax"],
@@ -1776,14 +1786,14 @@ export const LANDING_PAGES: LandingPage[] = [
     keyword: "1120 pro forma instructions",
     title: "1120 Pro Forma Instructions for Foreign-Owned LLCs",
     metaDescription:
-      "1120 pro forma instructions show foreign-owned US LLCs what to complete, what to leave blank, how to sign, and how to assemble the Form 5472 filing package.",
+      "1120 pro forma instructions show foreign-owned US LLCs what to complete, what to leave blank, how to sign, and how to assemble the Form 5472 package.",
     sources: [
       { label: "IRS: Instructions for Form 5472", url: "https://www.irs.gov/instructions/i5472" },
       { label: "IRS: Instructions for Form 1120", url: "https://www.irs.gov/instructions/i1120" },
       { label: "IRS: About Form 1120", url: "https://www.irs.gov/forms-pubs/about-form-1120" },
     ],
     published: "2026-05-19",
-    updated: "2026-12-13",
+    updated: "2026-12-22",
     h1: "1120 Pro Forma Instructions (Foreign-Owned LLCs)",
     intro:
       "Filling out a pro forma Form 1120 is different from a real corporate tax return because you complete fewer than 10 fields total. The key task is knowing what to fill in, what to leave blank, which schedules to ignore, and how to sign without making it look like a real return.",
@@ -1818,11 +1828,11 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "What mistakes on pro forma 1120 trigger IRS notices?",
-        body: "• Writing zeros in the income section — IRS may process it as a real (zero-income) tax return and ask follow-up questions about why income is zero.\n• Forgetting the \"Foreign-Owned U.S. DE\" stamp at the top of page 1 — the most common routing error.\n• Treating Schedule L as required: it is outside the special pro forma required-fields instruction.\n• Assuming electronic signing and IRS e-filing are the same; permission depends on the specific document and route.\n• Mailing to the wrong IRS address — must go to Ogden PIN Unit, not the regular 1120 processing center.\n• Forgetting to attach Form 5472 + Part V supporting statement (the whole point of the pro forma 1120).\n• Using a prior-year version of Form 1120 — always use the current tax year's blank form.\n• Wrong EIN (typo) — must match CP-575 exactly.\n• Wrong tax year on the form header — must be the tax year that ENDED, not the year you're filing in.\n• Reporting amounts in non-USD — always convert to USD.\n• Filing without an attached cover letter — not strictly required by the IRS instructions but recommended for clean routing.",
+        body: "• Writing zeros in the income section — IRS may process it as a real (zero-income) tax return and ask follow-up questions about why income is zero.\n• Forgetting the \"Foreign-Owned U.S. DE\" stamp at the top of page 1 — the most common routing error.\n• Treating Schedule L as required: it is outside the special pro forma required-fields instruction.\n• Assuming electronic signing and IRS e-filing are the same; permission depends on the specific document and route.\n• Mailing to the wrong IRS address — must go to Ogden PIN Unit, not the regular 1120 processing center.\n• Forgetting to attach Form 5472 and any Part V supporting statement (the whole point of the pro forma 1120).\n• Using a prior-year version of Form 1120 — always use the current tax year's blank form.\n• Wrong EIN (typo) — must match CP-575 exactly.\n• Wrong tax year on the form header — must be the tax year that ENDED, not the year you're filing in.\n• Reporting Form 5472 amounts in another currency — convert to USD and attach a schedule of the exchange rates used for Part IV.\n• Filing without an attached cover letter — not strictly required by the IRS instructions but recommended for clean routing.",
       },
       {
         heading: "What is the correct assembly order for the filing package?",
-        body: "1. Cover letter (1 page) — identifies the filing, lists the LLC, EIN, tax year, and forms included.\n2. Pro forma Form 1120 (signed, stamped \"Foreign-Owned U.S. DE\") — the procedural envelope.\n3. Form 5472 (3 pages) — Parts I, II, III, IV, V, VII.\n4. Part V supporting statement (1+ pages) — list of reportable transactions.\n5. Reasonable Cause Statement (only if filing late under DIIRSP).\n\nFax destination: +1-855-887-7737 (IRS Ogden PIN Unit).\nMail destination: Internal Revenue Service, 1973 Rulon White Blvd, M/S 6112, Attn: PIN Unit, Ogden, UT 84201 (certified mail recommended).\n\nKeep your fax transmission receipt as transmission evidence. Its timestamp records the provider’s transmission event; it does not alone establish IRS acceptance or the legal filing date.",
+        body: "1. Cover letter (1 page) — identifies the filing, lists the LLC, EIN, tax year, and forms included.\n2. Pro forma Form 1120 (signed, stamped \"Foreign-Owned U.S. DE\") — the procedural envelope.\n3. Form 5472 (3 pages) — Parts I, II, III, IV, V, VII.\n4. Part V supporting statement, if you have Part V transactions (1+ pages).\n5. Reasonable Cause Statement (only if filing late under DIIRSP).\n\nFax destination: +1-855-887-7737 (IRS Ogden PIN Unit).\nMail destination: Internal Revenue Service, 1973 Rulon White Blvd, M/S 6112, Attn: PIN Unit, Ogden, UT 84201 (certified mail recommended).\n\nKeep your fax transmission receipt as transmission evidence. Its timestamp records the provider’s transmission event; it does not alone establish IRS acceptance or the legal filing date.",
       },
       {
         heading: "Use our pre-filled pro forma 1120",
@@ -1864,7 +1874,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         q: "What if Schedule K asks about foreign accounts and my LLC has a non-US bank account?",
-        a: "Most foreign-owned DEs bank with US-based services (Mercury, Wise USD, Relay). If your LLC has a non-US financial account, you may need to answer the Schedule K foreign-account questions and potentially file FBAR for the LLC. Talk to a tax professional if this applies — our standard package assumes US-based banking.",
+        a: "Schedule K is not part of the special pro forma instruction, but FBAR is a separate check. Look at where each account is maintained, not at the provider's name or the currency. A US LLC generally must file an FBAR if its reportable foreign accounts exceed $10,000 in aggregate at any time during the calendar year. Our package does not include it.",
       },
       {
         q: "Where can I see what a completed pro forma 1120 looks like?",
@@ -1886,7 +1896,7 @@ export const LANDING_PAGES: LandingPage[] = [
       { label: "IRC §6038A", url: "https://www.law.cornell.edu/uscode/text/26/6038A" },
     ],
     published: "2026-05-22",
-    updated: "2026-12-12",
+    updated: "2026-12-22",
     h1: "IRS Form 5472 — the complete guide for foreign-owned LLCs",
     intro:
       "Foreign-owned US single-member LLCs treated as disregarded entities generally file Form 5472 with a pro forma Form 1120 for each tax year with a reportable related-party transaction. A missed filing can trigger a $25,000 penalty per form, per year. A tax accountant who holds an IRS PTIN reviews every package we prepare.",
@@ -1910,15 +1920,15 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "What's the penalty for not filing?",
-        body: "$25,000 per year, per form. Another $25,000 applies per 30-day period or part of one if failure continues more than 90 days after the IRS mails notice. No IRS warning is required before the initial penalty is assessed, and it applies even if your LLC made no money and owes zero US tax.\n\nExample: own 2 foreign LLCs, missed 3 years on each. 6 forms × $25,000 = $150,000 in potential penalty exposure.\n\nThe penalty is for failure to file the disclosure return, NOT for unpaid tax. Most foreign-owned single-member LLCs owe $0 in US federal income tax — the penalty applies regardless.\n\nIf you've missed prior years, you can catch up under DIIRSP (Delinquent International Information Return Submission Procedure) by filing all missed years with a reasonable cause statement requesting penalty abatement. No outcome is guaranteed: the IRS publishes no outcome data, and penalties may still be assessed during processing.",
+        body: "$25,000 per year, per form. Another $25,000 applies per affected related party for each 30-day period or part of one if failure continues more than 90 days after the IRS mails notice. No IRS warning is required before the initial penalty is assessed, and it applies even if your LLC made no money and owes zero US tax.\n\nExample: you own 2 US LLCs, each with one related party, and missed 3 required years on each. 6 forms × $25,000 = $150,000 in potential penalty exposure.\n\nThe penalty is for failure to file the disclosure return, NOT for unpaid tax. It can apply whether or not any US income tax is due.\n\nIf you've missed prior years, the IRS delinquent international information return submission procedures (DIIRSP) let you file them with a reasonable cause statement. They apply only if you are not under IRS civil examination or criminal investigation and the IRS has not contacted you about those returns. No outcome is guaranteed: the IRS publishes no outcome data, and penalties may still be assessed during processing.",
       },
       {
         heading: "What is in the Form 5472 filing package?",
-        body: "The complete Form 5472 filing package contains five parts.\n\n1. Cover letter (1 page) identifying the filing — LLC name, EIN, tax year, forms included.\n2. Pro forma Form 1120 (1-2 pages) — entity identification fields only, with \"Foreign-Owned U.S. DE\" stamped across the top. Income, deductions, and tax sections all blank.\n3. Form 5472 (3 pages) — Parts I (reporting corporation), II (25% foreign shareholder), III (related party), IV (monetary transactions, often blank), V (reportable transactions — capital contributions and distributions), VII (FDE confirmation).\n4. Part V supporting statement (1+ pages) — list of each reportable transaction with date, amount, and description.\n5. Reasonable Cause Statement (only if filing late under DIIRSP).\n\nTotal package: typically 6-9 pages. Faxed as one document to the IRS Ogden PIN Unit at +1-855-887-7737, or mailed certified to Internal Revenue Service, 1973 Rulon White Blvd, M/S 6112, Attn: PIN Unit, Ogden, UT 84201.",
+        body: "The complete Form 5472 filing package contains up to five parts, plus a schedule of the exchange rates used for any Part IV amounts.\n\n1. Cover letter (1 page) identifying the filing — LLC name, EIN, tax year, forms included.\n2. Pro forma Form 1120 (1-2 pages) — entity identification fields only, with \"Foreign-Owned U.S. DE\" stamped across the top. Income, deductions, and tax sections all blank.\n3. Form 5472 (3 pages) — Parts I (reporting corporation), II (25% foreign shareholder), III (the related party involved), IV (monetary transactions with a foreign related party), V (other transactions with a foreign related party, such as capital contributions and distributions), VII (additional information every reporting corporation completes). Part I, line 3 identifies the foreign-owned US disregarded entity.\n4. Part V supporting statement (1+ pages) — only for reportable transactions with a foreign related party that are not already in Part IV, with date, amount, and description.\n5. Reasonable Cause Statement (only if filing late under DIIRSP).\n\nTotal package: typically 6-9 pages. Faxed as one document to the IRS Ogden PIN Unit at +1-855-887-7737, or mailed certified to Internal Revenue Service, 1973 Rulon White Blvd, M/S 6112, Attn: PIN Unit, Ogden, UT 84201.",
       },
       {
         heading: "When is Form 5472 due?",
-        body: "For a calendar-year LLC, Form 5472 is due April 15 of the year following the tax year. A Form 7004 extension filed by April 15 moves the package to October 15, and fiscal-year LLCs follow the 15th day of the 4th month after fiscal year-end.\n\nExtensions: file a [Form 5472 extension (Form 7004)](/form-7004-extension) by April 15 for an automatic 6-month extension to October 15. Since Form 5472 is attached to the 1120, the extension covers both forms.\n\nFiscal-year LLCs: 15th day of the 4th month after fiscal year-end.\n\nFiling evidence: retain the exact package and transmission or mailing records. A fax timestamp records the provider’s event, not an IRS acceptance or a statutory postmark. Send early and check the rules for your chosen mailing method; do not assume a deadline-day attempt alone establishes timely filing. See the receipt and follow-up guide.\n\nMissed the deadline? Don't panic. File under DIIRSP immediately with a reasonable cause statement — the longer you wait, the higher the risk of a CP 215 penalty notice.",
+        body: "For a calendar-year LLC, Form 5472 is due April 15 of the year following the tax year. A Form 7004 extension filed by April 15 moves the package to October 15, and fiscal-year LLCs follow the 15th day of the 4th month after fiscal year-end.\n\nExtensions: file a [Form 5472 extension (Form 7004)](/form-7004-extension) by April 15 for an automatic 6-month extension to October 15. Since Form 5472 is attached to the 1120, the extension covers both forms.\n\nFiscal-year LLCs: 15th day of the 4th month after fiscal year-end.\n\nFiling evidence: retain the exact package and transmission or mailing records. A fax timestamp records the provider’s event, not an IRS acceptance or a statutory postmark. Send early and check the rules for your chosen mailing method; do not assume a deadline-day attempt alone establishes timely filing. See the receipt and follow-up guide.\n\nMissed the deadline? Don't panic. If the IRS has not contacted you about the return and you are not under IRS civil examination or criminal investigation, file it promptly with a reasonable cause statement under DIIRSP. Penalties may still be assessed.",
       },
       {
         heading: "How do you file IRS Form 5472?",
@@ -1926,7 +1936,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "What is the difference between Form 5472 and Form 1120?",
-        body: "Form 5472 reports related-party transactions; Form 1120 is the corporate income tax return. For a foreign-owned single-member LLC, the 1120 is only a pro forma procedural envelope with most fields blank, because Form 5472 must be attached to a tax return and filed as one package.\n\nFor a real US C-corporation, Form 1120 is a substantive tax filing — income, deductions, tax computation. For a foreign-owned single-member LLC, Form 1120 is pro forma — most fields blank, used only as a procedural envelope for Form 5472.\n\nForm 5472 by itself is not a valid IRS submission. The IRS requires it to be attached to a tax return. For foreign-owned disregarded entities, the IRS chose Form 1120 as that attachment.\n\nSo you file both, together, as one package: pro forma 1120 in front, Form 5472 + Part V supporting statement attached behind, faxed as one document. The 1120 is the envelope, the 5472 is the letter. Our [pro forma 1120 filing service](/services/pro-forma-1120-filing-service) prepares the two together.",
+        body: "Form 5472 reports related-party transactions; Form 1120 is the corporate income tax return. For a foreign-owned single-member LLC, the 1120 is only a pro forma procedural envelope with most fields blank, because Form 5472 must be attached to a tax return and filed as one package.\n\nFor a real US C-corporation, Form 1120 is a substantive tax filing — income, deductions, tax computation. For a foreign-owned single-member LLC, Form 1120 is pro forma — most fields blank, used only as a procedural envelope for Form 5472.\n\nForm 5472 by itself is not a valid IRS submission. The IRS requires it to be attached to a tax return. For foreign-owned disregarded entities, the IRS chose Form 1120 as that attachment.\n\nSo you file both, together, as one package: pro forma 1120 in front, Form 5472 and any supporting statements attached behind, faxed as one document. The 1120 is the envelope, the 5472 is the letter. Our [pro forma 1120 filing service](/services/pro-forma-1120-filing-service) prepares the two together.",
         table: {
           caption: "Form 1120 versus Form 5472 on this page",
           columns: ["Item", "Pro forma Form 1120", "Form 5472"],
@@ -1940,7 +1950,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "How do you catch up with DIIRSP after missed years?",
-        body: `To catch up under the IRS's delinquent return procedures, assemble one package covering all eligible years.\n\n1. Prepare Form 5472, pro forma Form 1120 and the Part V supporting statement for each eligible year.\n2. Attach a reasonable-cause statement to each return for which you request relief.\n3. Build one package with one cover letter and all the eligible years.\n4. Fax the package to the IRS Ogden PIN Unit at +1-855-887-7737.\n5. Keep the fax transmission receipt — it's your timestamped transmission evidence.\n\nThe IRS does not publish DIIRSP outcome data, and its DIIRSP page says penalties may be assessed during processing without considering the attached reasonable-cause statement. A specific, documented statement is the strongest basis for responding if a penalty notice (such as CP 215) follows.\n\nOur multi-year DIIRSP packages cover missed tax years without an IRS penalty notice: 2 years ${PRICE_STD_2Y} Standard / ${PRICE_EXP_2Y} Express, 3 years ${PRICE_STD_3Y} Standard / ${PRICE_EXP_3Y} Express (fax included). We write the Reasonable Cause Statement from the facts you give us; a tax accountant who holds an IRS PTIN reviews it, and you check it before you sign.`,
+        body: `To catch up under the IRS's delinquent return procedures, assemble one package covering all eligible years. They apply only if you are not under IRS civil examination or criminal investigation and the IRS has not contacted you about those returns.\n\n1. Prepare Form 5472, pro forma Form 1120 and any Part V supporting statement required for each eligible year.\n2. Attach a reasonable-cause statement to each return for which you request relief.\n3. Build one package with one cover letter and all the eligible years.\n4. Fax the package to the IRS Ogden PIN Unit at +1-855-887-7737.\n5. Keep the fax transmission receipt — it's your timestamped transmission evidence.\n\nThe IRS does not publish DIIRSP outcome data, and its DIIRSP page says penalties may be assessed during processing without considering the attached reasonable-cause statement. A specific, documented statement is the strongest basis for responding if a penalty notice (such as CP 215) follows.\n\nOur multi-year DIIRSP packages cover missed tax years without an IRS penalty notice: 2 years ${PRICE_STD_2Y} Standard / ${PRICE_EXP_2Y} Express, 3 years ${PRICE_STD_3Y} Standard / ${PRICE_EXP_3Y} Express (fax included). We write the Reasonable Cause Statement from the facts you give us; a tax accountant who holds an IRS PTIN reviews it, and you check it before you sign.`,
       },
       {
         // GSC query "foreign-owned single member us llc form 5472 filing service
@@ -1950,7 +1960,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "Why use Form5472 Prep instead of a CPA or DIY?",
-        body: `Form5472 Prep is a done-for-you service for the standard foreign-owned single-member LLC filing, not a broad CPA engagement or a blank IRS-form DIY process. Our team prepares the package from your guided intake form answers, following current IRS instructions; a tax accountant who holds an IRS PTIN reviews it before you check and sign, and IRS fax delivery is included.\n\nDIY with IRS forms ($0 fees; the IRS estimates 6 hr 34 min per Form 5472 to learn about and prepare it, before recordkeeping): you download blank 1120 and 5472 PDFs from irs.gov, fill them by hand, sign, and fax. Risk: any mistake (missing stamp, blank Part V, wrong signature method) can trigger the $25,000 penalty. Many DIY filings fail compliance review.\n\nUS CPA ($400-$800, 1-2 weeks): most CPAs see foreign-owned DE filings once or twice in their career. They'll typically research the requirements from scratch each time, which makes the turnaround long and the cost high. Some will decline the work entirely.\n\nForm5472 Prep (${PRICE_STD} Standard or ${PRICE_EXP} Express, plus ${PRICE_ADDON} per additional past year, 15 minutes): purpose-built for this exact filing. You answer a 12-question guided intake form; our team prepares the package from your answers, following current IRS instructions. Every package is reviewed by a tax accountant who holds an IRS PTIN before you check and sign it. IRS fax delivery included. Money-back guarantee if we fail to submit. For late filings, we write the reasonable cause statement from the facts you give us, and you check it before you sign.\n\nFor the standard foreign-owned single-member LLC profile, our service is dramatically faster and lower-cost than CPA, and dramatically lower risk than DIY.`,
+        body: `Form5472 Prep is a done-for-you service for the standard foreign-owned single-member LLC filing, not a broad CPA engagement or a blank IRS-form DIY process. Our team prepares the package from your guided intake form answers, following current IRS instructions; a tax accountant who holds an IRS PTIN reviews it before you check and sign, and IRS fax delivery is included.\n\nDIY with IRS forms ($0 fees; the IRS estimates 6 hr 34 min per Form 5472 to learn about and prepare it, before recordkeeping): you download blank 1120 and 5472 PDFs from irs.gov, fill them by hand, sign, and fax. Risk: a substantially incomplete form (a blank Part V when there were contributions, for example) can trigger the $25,000 penalty.\n\nUS CPA ($400-$800, 1-2 weeks): most CPAs see foreign-owned DE filings once or twice in their career. They'll typically research the requirements from scratch each time, which makes the turnaround long and the cost high. Some will decline the work entirely.\n\nForm5472 Prep (${PRICE_STD} Standard or ${PRICE_EXP} Express, plus ${PRICE_ADDON} per additional past year, 15 minutes): purpose-built for this exact filing. You answer a 12-question guided intake form; our team prepares the package from your answers, following current IRS instructions. Every package is reviewed by a tax accountant who holds an IRS PTIN before you check and sign it. IRS fax delivery included. Money-back guarantee if we fail to submit. For late filings, we write the reasonable cause statement from the facts you give us, and you check it before you sign.\n\nFor the standard foreign-owned single-member LLC profile, our fixed prices sit below the CPA range above, and an accountant's review is included that DIY does not give you.`,
       },
     ],
     faqs: [
@@ -1972,7 +1982,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         q: "Do I owe US tax just because I file Form 5472?",
-        a: "No. Form 5472 is an information return, not a tax return. Most foreign-owned single-member LLCs owe $0 in US federal income tax regardless of whether they file Form 5472. A required Form 5472 does not itself create an income tax liability.",
+        a: "No. Form 5472 is an information return, not a tax return, and it does not itself create an income tax liability. Whether you owe US tax is a separate question that depends on the activities performed, where they occur and what US agents do on your behalf.",
       },
       {
         q: "Can I e-file Form 5472?",
@@ -2010,10 +2020,10 @@ export const LANDING_PAGES: LandingPage[] = [
       { label: "IRS: About Form 5472", url: "https://www.irs.gov/forms-pubs/about-form-5472" },
     ],
     published: "2026-05-22",
-    updated: "2026-11-04",
+    updated: "2026-12-22",
     h1: "Form 5472 deadline — when it's due, and what to do if you've missed it",
     intro:
-      "Form 5472 is due April 15 of the year following the tax year. Filing Form 7004 by April 15 gives an automatic 6-month extension to October 15, while missing the deadline can trigger a $25,000-per-form penalty that may still be addressed through DIIRSP catch-up filing.",
+      "For a calendar-year LLC with a reportable transaction, Form 5472 is generally due April 15 of the following year. Filing Form 7004 by then gives an automatic 6-month extension to October 15. Missing the deadline can trigger a $25,000-per-form penalty, and the IRS catch-up route has conditions.",
     howTo: {
       section: "How do you file before the deadline?",
       tools: ["Form5472 Prep questionnaire"],
@@ -2030,7 +2040,7 @@ export const LANDING_PAGES: LandingPage[] = [
         // Worded as the answer-engine prompt "what is the form 5472 deadline for
         // a foreign-owned single-member llc?" (Moz, 2026-10-12).
         heading: "What is the Form 5472 deadline for a foreign-owned single-member LLC?",
-        body: "A calendar-year foreign-owned single-member LLC files Form 5472 with its pro forma Form 1120 by April 15 of the next year, the Form 1120 due date. Filing Form 7004 by then extends it to October 15. A fiscal-year LLC generally files by the 15th day of the 4th month after year-end. Form5472 Prep's deadline calculator works out your date.\n\nForm 5472 follows the corporate (Form 1120) calendar:\n\n• Calendar-year LLC (Jan 1 - Dec 31 tax year): Form 5472 + pro forma Form 1120 due April 15 of the next year. For tax year 2025, that was April 15, 2026; for tax year 2026, it is April 15, 2027 (October 15, 2027 with Form 7004).\n• Fiscal-year LLC: due the 15th day of the 4th month after fiscal year-end. Example: fiscal year ending March 31 → return due July 15. Exception: for a tax year that began before January 1, 2026, a June 30 fiscal year end is due the 15th day of the 3rd month (September 15); later June 30 years follow the 4th-month rule.\n• Extension: file Form 7004 by the original due date for an automatic 6-month extension to October 15 (calendar-year LLC) or the equivalent for fiscal-year.\n\nThe extension shifts the filing deadline only — not any tax liability (most foreign-owned disregarded entities owe no US income tax, so this rarely matters).\n\nWeekend / holiday rule: if April 15 falls on a Saturday, Sunday, or federal holiday, the deadline moves to the next business day. (2026: April 15 is a Wednesday, and 2027: April 15 is a Thursday — normal deadline both years.)\n\nFor the 2026 dates explained in more detail, read our [Form 5472 deadline](/blog/form-5472-deadline-2026) guide. To work out the due date for your own tax year, extension and weekend rules included, use the [Form 5472 deadline calculator](/form-5472-deadline-calculator).",
+        body: "A calendar-year foreign-owned single-member LLC files Form 5472 with its pro forma Form 1120 by April 15 of the next year, the Form 1120 due date. Filing Form 7004 by then extends it to October 15. A fiscal-year LLC generally files by the 15th day of the 4th month after year-end. Form5472 Prep's deadline calculator works out your date.\n\nForm 5472 follows the corporate (Form 1120) calendar:\n\n• Calendar-year LLC (Jan 1 - Dec 31 tax year): Form 5472 + pro forma Form 1120 due April 15 of the next year. For tax year 2025, that was April 15, 2026; for tax year 2026, it is April 15, 2027 (October 15, 2027 with Form 7004).\n• Fiscal-year LLC: due the 15th day of the 4th month after fiscal year-end. Example: fiscal year ending March 31 → return due July 15. Exception: for a tax year that began before January 1, 2026, a June 30 fiscal year end is due the 15th day of the 3rd month (September 15); later June 30 years follow the 4th-month rule.\n• Extension: file Form 7004 by the original due date for an automatic 6-month extension to October 15 (calendar-year LLC) or the equivalent for fiscal-year.\n\nThe extension shifts the filing deadline only. It does not extend the time to pay any tax you owe on another return.\n\nWeekend / holiday rule: if April 15 falls on a Saturday, Sunday, or federal holiday, the deadline moves to the next business day. (2026: April 15 is a Wednesday, and 2027: April 15 is a Thursday — normal deadline both years.)\n\nFor the 2026 dates explained in more detail, read our [Form 5472 deadline](/blog/form-5472-deadline-2026) guide. To work out the due date for your own tax year, extension and weekend rules included, use the [Form 5472 deadline calculator](/form-5472-deadline-calculator).",
         table: {
           caption: "Form 5472 due dates from the deadline guide",
           columns: ["Situation", "Due date", "Note"],
@@ -2045,11 +2055,11 @@ export const LANDING_PAGES: LandingPage[] = [
       {
         // Moz gap keyword "form 5472 due date 2026" (2026-11-04).
         heading: "When is Form 5472 due in 2026?",
-        body: "For tax year 2025, Form 5472 and its pro forma Form 1120 were due April 15, 2026, a Wednesday, so the normal deadline applied. Filing Form 7004 by April 15, 2026 extended the deadline to October 15, 2026. A fiscal-year LLC files by the 15th day of the 4th month after its year ends.\n\nBoth 2026 dates have now passed, so a tax year 2025 return that has not been filed is late: file it as soon as possible, with a reasonable cause statement under DIIRSP if the IRS has not contacted you. A [Form 5472 extension (Form 7004)](/form-7004-extension) only helps when it is filed by the original due date.\n\nThe next deadline is for tax year 2026: Form 5472 and the pro forma Form 1120 are due April 15, 2027, or October 15, 2027 with a Form 7004 filed by April 15, 2027.",
+        body: "For tax year 2025, Form 5472 and its pro forma Form 1120 were due April 15, 2026, a Wednesday, so the normal deadline applied. Filing Form 7004 by April 15, 2026 extended the deadline to October 15, 2026. A fiscal-year LLC files by the 15th day of the 4th month after its year ends.\n\nBoth 2026 dates have now passed, so a tax year 2025 return that has not been filed is late: file it as soon as possible, with a reasonable cause statement. DIIRSP covers it only if you are not under IRS civil examination or criminal investigation and the IRS has not contacted you about it. A [Form 5472 extension (Form 7004)](/form-7004-extension) only helps when it is filed by the original due date.\n\nThe next deadline is for tax year 2026: Form 5472 and the pro forma Form 1120 are due April 15, 2027, or October 15, 2027 with a Form 7004 filed by April 15, 2027.",
       },
       {
         heading: "How do you file Form 7004 for an extension?",
-        body: `File Form 7004 by the original due date to request the automatic 6-month extension for the Form 5472 package. For calendar-year LLCs, that means April 15; use Form 1120 code 12, the same LLC identification details, and $0 estimated tax for foreign-owned DEs with no tax liability.\n\nWhat to put on Form 7004:\n• Part I: select form code \"12\" (Form 1120).\n• Identification: LLC name, EIN, address — same as on the eventual 1120.\n• Estimated tax: $0 for foreign-owned DEs (no tax liability).\n\nSubmit Form 7004 by:\n• Fax to ${IRS_OGDEN_FAX} (the same IRS fax number as the return).\n• Mail to ${IRS_OGDEN_MAIL_ADDRESS}.\n\nThe extension is automatic — the IRS doesn't send a confirmation. Just keep transmission evidence of the 7004 (fax receipt or certified mail receipt). Your Form 5472 + pro forma 1120 is then due by October 15.\n\nDon't file Form 7004 if you're already past April 15 — at that point file the actual Form 5472 + 1120 directly with a DIIRSP reasonable cause statement.`,
+        body: `File Form 7004 by the original due date to request the automatic 6-month extension for the Form 5472 package. For calendar-year LLCs, that means April 15; use Form 1120 code 12, the same LLC identification details, and $0 estimated tax for foreign-owned DEs with no tax liability.\n\nWhat to put on Form 7004:\n• Part I: select form code \"12\" (Form 1120).\n• Identification: LLC name, EIN, address — same as on the eventual 1120.\n• Estimated tax: $0 for foreign-owned DEs (no tax liability).\n\nSubmit Form 7004 by:\n• Fax to ${IRS_OGDEN_FAX} (the same IRS fax number as the return).\n• Mail to ${IRS_OGDEN_MAIL_ADDRESS}.\n\nThe extension is automatic — the IRS doesn't send a confirmation. Just keep transmission evidence of the 7004 (fax receipt or certified mail receipt). Your Form 5472 + pro forma 1120 is then due by October 15.\n\nDon't file Form 7004 if you're already past April 15 — at that point file the actual Form 5472 + 1120 directly with a reasonable cause statement. ${DIIRSP_CONDITIONS}`,
       },
       {
         heading: "What counts as \"on time\"?",
@@ -2057,27 +2067,27 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "What happens if you do nothing after the deadline?",
-        body: "If you do nothing after the deadline, the filing obligation does not go away, and the $25,000 penalty can be assessed whenever the IRS identifies the failure. The IRS publishes no timeline for that. What the law and the IRS manual do set out:\n\n• Initial penalty: $25,000 per Form 5472, per tax year (IRC §6038A(d)(1)).\n• Late filing: when a late Form 5472 is attached to a late Form 1120, the penalty may be assessed systemically during processing (IRM 20.1.9.5.3).\n• Notice: once a penalty is assessed, the IRS sends a CP 215 Notice of Penalty Charge (IRM 20.1.9.5.2).\n• Continuation penalty: if the failure continues more than 90 days after the IRS mails notice of it, another $25,000 applies for each 30-day period or part of one (IRC §6038A(d)(2)).\n• No cap: continuation penalties can keep accruing until the failure is cured.\n\nThis is why catching up quickly under DIIRSP — even multiple years late — is critical. Once continuation penalties begin, the math escalates fast.\n\nIf the LLC's US address can't receive mail (some virtual mailboxes return-to-sender IRS notices), you might not even see the CP 215. The penalty is still assessed and the 90-day period still runs from the date the notice was mailed.",
+        body: "If you do nothing after the deadline, the filing obligation does not go away, and the $25,000 penalty can be assessed whenever the IRS identifies the failure. The IRS publishes no timeline for that. What the law and the IRS manual do set out:\n\n• Initial penalty: $25,000 per Form 5472, per tax year (IRC §6038A(d)(1)).\n• Late filing: when a late Form 5472 is attached to a late Form 1120, the penalty may be assessed systemically during processing (IRM 20.1.9.5.3).\n• Notice: once a penalty is assessed, the IRS sends a CP 215 Notice of Penalty Charge (IRM 20.1.9.5.2).\n• Continuation penalty: if the failure continues more than 90 days after the IRS mails notice of it, another $25,000 applies per affected related party for each 30-day period or part of one (IRC §6038A(d)(2)).\n• No cap: continuation penalties can keep accruing until the failure is cured.\n\nThis is why catching up quickly under DIIRSP — even multiple years late — is critical. Once continuation penalties begin, the math escalates fast.\n\nIf the LLC's US address can't receive mail (some virtual mailboxes return-to-sender IRS notices), you might not even see the CP 215. The penalty is still assessed and the 90-day period still runs from the date the notice was mailed.",
       },
       {
         heading: "How do you use DIIRSP after missing the deadline?",
-        body: `You use DIIRSP after missing the deadline by filing late with a Reasonable Cause Statement requesting penalty abatement. The IRS provides a relief path called DIIRSP — Delinquent International Information Return Submission Procedure — that lets you file late with a Reasonable Cause Statement requesting penalty abatement.\n\nDIIRSP is available as long as:\n• The IRS has NOT yet contacted you about the specific delinquency.\n• You're not under IRS examination or criminal investigation.\n\nThose are the only two conditions on the IRS's DIIRSP page. Owners who find the missed filing themselves, before any IRS contact, generally meet both.\n\nThere's no guarantee the IRS will waive the penalty. The IRS does not publish DIIRSP outcome data, and its DIIRSP page says penalties may be assessed during processing without considering the attached reasonable-cause statement. A specific, documented statement is the strongest basis for responding if a penalty notice (such as CP 215) follows.\n\nFor late filings, our staff write the Reasonable Cause Statement from the facts you give us, and you check it before you sign. Multi-year catch-up packages on Standard: ${PRICE_STD_2Y} for 2 years, ${PRICE_STD_3Y} for 3 years. Every package is reviewed by a tax accountant on our team who holds an IRS Preparer Tax Identification Number (PTIN) before we fax it.`,
+        body: `You use DIIRSP after missing the deadline by filing late with a Reasonable Cause Statement requesting penalty abatement. The IRS provides a relief path called DIIRSP — Delinquent International Information Return Submission Procedure — that lets you file late with a Reasonable Cause Statement requesting penalty abatement.\n\nDIIRSP is available as long as:\n• The IRS has NOT yet contacted you about the specific delinquency.\n• You're not under IRS civil examination or criminal investigation.\n\nThose are the only two conditions on the IRS's DIIRSP page. Owners who find the missed filing themselves, before any IRS contact, generally meet both.\n\nThere's no guarantee the IRS will waive the penalty. The IRS does not publish DIIRSP outcome data, and its DIIRSP page says penalties may be assessed during processing without considering the attached reasonable-cause statement. A specific, documented statement is the strongest basis for responding if a penalty notice (such as CP 215) follows.\n\nFor late filings, our staff write the Reasonable Cause Statement from the facts you give us, and you check it before you sign. Multi-year catch-up packages on Standard: ${PRICE_STD_2Y} for 2 years, ${PRICE_STD_3Y} for 3 years. Every package is reviewed by a tax accountant on our team who holds an IRS Preparer Tax Identification Number (PTIN) before we fax it.`,
       },
       {
         heading: "What is the late-filing penalty in detail?",
-        body: "The penalty for missing the Form 5472 deadline:\n\n• Base penalty: $25,000 per Form 5472 not filed, per tax year.\n• Continuation penalty: additional $25,000 for each 30-day period, or part of one, that the failure continues more than 90 days after the IRS mails notice.\n• No cap.\n\nIt's per form, per year — so missing 3 years on one LLC = $75,000 base. Missing 3 years on each of 2 LLCs = $150,000 base.\n\nNo IRS warning is required before the initial penalty. When a late Form 5472 is attached to a late Form 1120, the IRS manual says the penalty may be assessed systemically during processing, and a CP 215 Notice of Penalty Charge follows the assessment. The IRS publishes no timeline for when that notice arrives.\n\nMost foreign-owned single-member LLCs owe zero US income tax even when they file the form. The $25,000 is purely an information-return penalty for failing to disclose, not a tax bill.\n\nIf you're already in penalty territory: file under DIIRSP (if not yet contacted) or respond to the CP 215 with a Form 843 abatement request (if already assessed). The earlier you act, the better.",
+        body: "The penalty for missing the Form 5472 deadline:\n\n• Base penalty: $25,000 per Form 5472 not filed, per tax year.\n• Continuation penalty: additional $25,000 per affected related party for each 30-day period, or part of one, that the failure continues more than 90 days after the IRS mails notice.\n• No cap.\n\nIt's per form, per year. With one related party per LLC, missing 3 required years on one LLC = $75,000 base, and missing 3 required years on each of 2 LLCs = $150,000 base.\n\nNo IRS warning is required before the initial penalty. When a late Form 5472 is attached to a late Form 1120, the IRS manual says the penalty may be assessed systemically during processing, and a CP 215 Notice of Penalty Charge follows the assessment. The IRS publishes no timeline for when that notice arrives.\n\nThe $25,000 is purely an information-return penalty for failing to disclose, not a tax bill.\n\nIf you're already in penalty territory: file under DIIRSP (only if you are not under IRS civil examination or criminal investigation and the IRS has not contacted you about the return) or respond to the CP 215 with a Form 843 abatement request (if already assessed). The earlier you act, the better.",
       },
       {
         heading: "What are real-world deadline scenarios?",
-        body: "Scenario A — on-time filing: Carlos files his Wyoming LLC's tax year 2024 Form 5472 on April 10, 2025 through our service. We fax to the IRS Ogden PIN Unit. Fax receipt timestamps the filing at April 10 — well before April 15. No penalty risk.\n\nScenario B — extension: Mei is traveling in April and won't have her year-end financials ready until summer. On April 14, 2026 she faxes Form 7004 to +1-855-887-7737, requesting the 6-month extension. New deadline: October 15, 2026. She files Form 5472 + 1120 on September 30, 2026 — on time.\n\nScenario C — DIIRSP catch-up: Ahmed forgot about Form 5472 for tax year 2023. He learns about it in June 2025 (14 months late). He files under DIIRSP immediately with a reasonable cause statement explaining first-time foreign-owner unawareness. The IRS hasn't sent a CP 215 yet, so DIIRSP is the right path. No outcome is guaranteed: if a penalty is assessed during processing, his statement is the basis for responding.\n\nScenario D — CP 215 already received: Lin missed tax year 2022 and received a $25,000 CP 215 in November 2024. DIIRSP is no longer available for that year. She responds with a Form 843 abatement request plus the late return, a post-assessment path where her documented reasonable-cause statement is the basis for the response. She also files under DIIRSP for 2023 and 2024 (where she hasn't been contacted yet).\n\nTakeaway: act before the IRS contacts you. DIIRSP is dramatically easier than post-assessment appeal.",
+        body: "Scenario A — on-time filing: Carlos files his Wyoming LLC's tax year 2024 Form 5472 on April 10, 2025 through our service. We fax to the IRS Ogden PIN Unit. The April 10 fax receipt records transmission before the deadline. It does not establish IRS acceptance, completeness or timely filing.\n\nScenario B — extension: Mei is traveling in April and won't have her year-end financials ready until summer. On April 14, 2026 she faxes Form 7004 to +1-855-887-7737, requesting the 6-month extension. New deadline: October 15, 2026. She sends Form 5472 + 1120 on September 30, 2026, within the extended deadline, and keeps the records.\n\nScenario C — DIIRSP catch-up: Ahmed forgot about Form 5472 for tax year 2023. He learns about it in June 2025 (14 months late). He files under DIIRSP immediately with a reasonable cause statement explaining first-time foreign-owner unawareness. He is not under IRS civil examination or criminal investigation and the IRS has not contacted him about the return, so DIIRSP is open to him. No outcome is guaranteed: if a penalty is assessed during processing, his statement is the basis for responding.\n\nScenario D — CP 215 already received: Lin missed tax year 2022 and received a $25,000 CP 215 in November 2024. DIIRSP is no longer available for that year. She responds with a Form 843 abatement request plus the late return, a post-assessment path where her documented reasonable-cause statement is the basis for the response. She also files under DIIRSP for 2023 and 2024, because she is not under IRS civil examination or criminal investigation and has not been contacted about those years.\n\nTakeaway: act before the IRS contacts you. DIIRSP is not open for a year once the IRS has contacted you about it.",
       },
       {
         heading: "How do you file before the deadline?",
-        body: `You file before the deadline by gathering the facts, having the package prepared and reviewed, signing once, and saving the fax receipt.\n\n1. Gather your LLC info (EIN, address, formation date, NAICS code) and your foreign owner info (legal name, FTIN or self-assigned Reference ID, residential address, country of citizenship).\n2. Add up year-end totals: capital contributions in, distributions out, total assets at year-end in USD, list of any other reportable transactions.\n3. Use the Form5472 Prep questionnaire (about 15 minutes) to prepare the full package: cover letter, pro forma 1120 with the \"Foreign-Owned U.S. DE\" stamp, Form 5472 (all parts), Part V supporting statement, Reasonable Cause Statement (only if late).\n4. Have a tax accountant on our team who holds an IRS PTIN review the package end-to-end.\n5. Check the reviewed package and sign once on screen — the signature embeds into every required signature box.\n6. Get the package faxed to the IRS Ogden PIN Unit at +1-855-887-7737 and get the timestamped receipt emailed to you as transmission evidence.\n\nPricing: ${PRICE_STD} Standard (ready in 5-7 business days) or ${PRICE_EXP} Express (ready to sign in under 3 days) — identical filing, IRS fax delivery included. +${PRICE_ADDON} per additional past year. 100% money-back guarantee if we fail to submit.`,
+        body: `You file before the deadline by gathering the facts, having the package prepared and reviewed, signing once, and saving the fax receipt.\n\n1. Gather your LLC info (EIN, address, formation date, NAICS code) and your foreign owner info (legal name, FTIN if any, a self-assigned reference ID if you have no SSN or ITIN, residential address, country of citizenship).\n2. Add up year-end totals: capital contributions in, distributions out, total assets at year-end in USD, list of any other reportable transactions.\n3. Use the Form5472 Prep questionnaire (about 15 minutes) to prepare the full package: cover letter, pro forma 1120 with the \"Foreign-Owned U.S. DE\" stamp, Form 5472 (all parts), Part V supporting statement, Reasonable Cause Statement (only if late).\n4. Have a tax accountant on our team who holds an IRS PTIN review the package end-to-end.\n5. Check the reviewed package and sign once on screen — the signature embeds into every required signature box.\n6. Get the package faxed to the IRS Ogden PIN Unit at +1-855-887-7737 and get the timestamped receipt emailed to you as transmission evidence.\n\nPricing: ${PRICE_STD} Standard (ready in 5-7 business days) or ${PRICE_EXP} Express (ready to sign in under 3 days) — identical filing, IRS fax delivery included. +${PRICE_ADDON} per additional past year. 100% money-back guarantee if we fail to submit.`,
       },
       {
         heading: "Should you file early?",
-        body: "Yes, ideally. There's no penalty or downside for filing Form 5472 early. Benefits of filing in January-February rather than waiting until April:\n\n• Avoid last-minute scramble if you discover missing information.\n• Less stress.\n• Buffer against any intake or fax delivery issues.\n• Faster IRS processing.\n• Get the obligation off your to-do list.\n\nOur returning customers typically file in January or February each year — pre-filled from their prior year's filing, takes 5-10 minutes total.\n\nFiling earlier than your tax year ends doesn't work — the IRS won't process a return for a tax year that hasn't completed yet. So January 1 is the earliest practical filing date for the prior calendar year.",
+        body: "Yes, ideally. There's no penalty or downside for filing Form 5472 early. Benefits of filing in January-February rather than waiting until April:\n\n• Avoid last-minute scramble if you discover missing information.\n• Less stress.\n• Buffer against any intake or fax delivery issues.\n• Faster IRS processing.\n• Get the obligation off your to-do list.\n\nFiling earlier than your tax year ends doesn't work — the IRS won't process a return for a tax year that hasn't completed yet. So January 1 is the earliest practical filing date for the prior calendar year.",
       },
       {
         heading: "What is the annual reminder system?",
@@ -2091,11 +2101,11 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         q: "Can I file Form 5472 early?",
-        a: "Yes, any time after the tax year ends. There's no penalty for filing early, and it removes the obligation from your to-do list. Most of our returning customers file in January or February.",
+        a: "Yes, any time after the tax year ends. There's no penalty for filing early, and it removes the obligation from your to-do list.",
       },
       {
         q: "What if I miss the extended October 15 deadline?",
-        a: "Same as missing April 15 without an extension — you'll need to file under DIIRSP with a reasonable cause statement. The earlier you catch up, the better the chance of penalty abatement.",
+        a: "Same as missing April 15 without an extension — file the late return with a reasonable cause statement. DIIRSP covers it only if you are not under IRS civil examination or criminal investigation and the IRS has not contacted you about it. Penalties may still be assessed.",
       },
       {
         q: "I'm filing for last year — can I still use your service?",
@@ -2103,11 +2113,11 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         q: "What's the deadline for tax year 2024?",
-        a: "April 15, 2025 (or October 15, 2025 with Form 7004 extension). If you missed it, file under DIIRSP immediately.",
+        a: "April 15, 2025 for a calendar-year LLC (or October 15, 2025 with Form 7004 extension). If you missed it, file as soon as possible. DIIRSP is open only if you are not under IRS civil examination or criminal investigation and the IRS has not contacted you about that return.",
       },
       {
         q: "What's the deadline for tax year 2025?",
-        a: "April 15, 2026 (or October 15, 2026 with Form 7004 extension).",
+        a: "April 15, 2026 for a calendar-year LLC (or October 15, 2026 with Form 7004 extension).",
       },
       {
         q: "What's the deadline for tax year 2026?",
@@ -2119,7 +2129,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         q: "Can I file Form 7004 after April 15?",
-        a: "No. Form 7004 must be filed BY the original due date. If you missed April 15 without filing 7004, you're now in late territory — file the actual return under DIIRSP with a reasonable cause statement.",
+        a: "No. Form 7004 must be filed BY the original due date. If you missed April 15 without filing 7004, you're now in late territory — file the actual return with a reasonable cause statement. DIIRSP covers it only if you are not under IRS civil examination or criminal investigation and the IRS has not contacted you about it.",
       },
       {
         q: "Does the deadline change in a leap year?",
@@ -2143,7 +2153,7 @@ export const LANDING_PAGES: LandingPage[] = [
       { label: "IRS: About Form 5472", url: "https://www.irs.gov/forms-pubs/about-form-5472" },
     ],
     published: "2026-05-22",
-    updated: "2026-12-12",
+    updated: "2026-12-22",
     h1: "Where to File Form 5472: Fax Number and Mailing Address",
     intro:
       `Where to file Form 5472 depends on who files it. A foreign-owned US disregarded entity faxes Form 5472 and its pro forma Form 1120 to the IRS at ${IRS_OGDEN_FAX} or mails them to the IRS Ogden PIN Unit. The IRS says these filers cannot e-file and must not use the ordinary Form 1120 addresses.`,
@@ -2175,11 +2185,11 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "What do you need to send to the IRS?",
-        body: "The fax must contain, in this order:\n\n1. Cover sheet (1 page) — your name, the LLC name, EIN, tax year, page count, and \"Form 5472 + Pro Forma 1120 — Foreign-Owned U.S. DE\".\n2. Pro forma Form 1120 — entity identification fields filled in, signed by the owner (drawn once in the browser with our service), with \"Foreign-Owned U.S. DE\" stamped across the top. Income, deductions, and tax sections blank.\n3. Form 5472 — fully filled in (Parts I, II, III, IV, V, VII at minimum).\n4. Part V supporting statement — lists every reportable transaction (capital contributions in, distributions out, etc.) with date, amount, and related party.\n5. Reasonable Cause Statement — only if you're filing late under DIIRSP.\n\nTotal pages: typically 5-8 depending on transaction count.\n\nForm 1120 page 1 has the taxpayer signature block; Form 5472 does not. With our service, the owner draws their signature once in the browser, and we place it on the pro forma Form 1120. Form 5472 has no taxpayer signature block; we never sign for the owner. See [signatures and submission routes](/blog/form-5472-pro-forma-1120-signature).",
+        body: "The fax must contain, in this order:\n\n1. Cover sheet (1 page) — your name, the LLC name, EIN, tax year, page count, and \"Form 5472 + Pro Forma 1120 — Foreign-Owned U.S. DE\".\n2. Pro forma Form 1120 — entity identification fields filled in, signed by the owner (drawn once in the browser with our service), with \"Foreign-Owned U.S. DE\" stamped across the top. Income, deductions, and tax sections blank.\n3. Form 5472 — fully filled in (Parts I, II, III and VII, plus IV and V as the year's transactions require). Attach a schedule of the exchange rates used for Part IV amounts.\n4. Part V supporting statement — only if you had transactions with a foreign related party that are not already in Part IV (capital contributions in, distributions out, etc.), with date, amount, and related party.\n5. Reasonable Cause Statement — only if you're filing late under DIIRSP.\n\nTotal pages: typically 5-8 depending on transaction count.\n\nForm 1120 page 1 has the taxpayer signature block; Form 5472 does not. With our service, the owner draws their signature once in the browser, and we place it on the pro forma Form 1120. Form 5472 has no taxpayer signature block; we never sign for the owner. See [signatures and submission routes](/blog/form-5472-pro-forma-1120-signature).",
       },
       {
         heading: "Which fax services work?",
-        body: `Any fax service that can send to a US toll-free number works. Common choices:\n\n• eFax (~$17/month with several free outbound pages monthly).\n• MyFax (~$10/month).\n• FaxZero (free for up to 5 pages with ads, or paid tier for ad-free).\n• Pamfax (pay-per-page, no subscription).\n• HelloFax / Dropbox Sign (~$10/month).\n• Google Voice with Workspace + HelloFax integration.\n• A physical fax machine if you have access.\n• Our service (IRS fax delivery included in every plan — from ${PRICE_STD}).\n\nFor a one-time fax of a 5-8 page document, FaxZero (free) or Pamfax (pay-per-page) are low-cost DIY options if you prefer to self-file. For ongoing use, monthly subscriptions become economical.\n\nKeep the transmission receipt the service generates — it shows the fax was successfully delivered, with a timestamp. Retain that provider-reported transmission evidence with the exact package. Keep the exact submitted package and any IRS account information or correspondence as well; a provider receipt does not guarantee penalty relief.`,
+        body: `Any fax service that can send to a US toll-free number works. Common choices:\n\n• eFax (~$17/month with several free outbound pages monthly).\n• MyFax (~$10/month).\n• FaxZero (free for up to 5 pages with ads, or paid tier for ad-free).\n• Pamfax (pay-per-page, no subscription).\n• HelloFax / Dropbox Sign (~$10/month).\n• Google Voice with Workspace + HelloFax integration.\n• A physical fax machine if you have access.\n• Our service (IRS fax delivery included in every plan — from ${PRICE_STD}).\n\nFor a one-time fax of a 5-8 page document, FaxZero (free) or Pamfax (pay-per-page) are low-cost DIY options if you prefer to self-file. For ongoing use, monthly subscriptions become economical.\n\nKeep the transmission receipt the service generates — it shows the provider sent the fax, with a timestamp. It does not show that the IRS accepted the filing. Retain that provider-reported transmission evidence with the exact package. Keep the exact submitted package and any IRS account information or correspondence as well; a provider receipt does not guarantee penalty relief.`,
       },
       {
         heading: "How do you actually send a fax in 2026?",
@@ -2197,7 +2207,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "What common fax mistakes should you avoid?",
-        body: "Avoid faxing an incomplete package, using the wrong number, leaving signing questions unresolved, or failing to save the receipt.\n\n• Faxing only Form 5472 without the pro forma 1120 — the IRS will reject and treat as not filed. Always send the complete package.\n• Faxing to the wrong number — must be +1-855-887-7737 (Ogden PIN Unit). Other IRS fax numbers are for different filings.\n• Leaving signing questions unresolved — with our service, the owner draws their signature once in the browser, and we place it on the pro forma Form 1120; we never sign for them.\n• Confusing a cover letter with the pro forma 1120 signature block; review each actual form and any separately required declaration.\n• Faxing pages out of order — the IRS Ogden team handles thousands of these; well-ordered packages are processed faster.\n• Forgetting to save the transmission receipt — without it, you have no transmission evidence.\n• Leaving filing until the deadline — transmit early and do not assume an unverified local-time cutoff or failed attempt preserves timeliness.\n• Sending color or low-resolution scans — the IRS specifies 300 DPI or higher for this fax route.",
+        body: "Avoid faxing an incomplete package, using the wrong number, leaving signing questions unresolved, or failing to save the receipt.\n\n• Faxing only Form 5472 without the pro forma 1120 — the instructions require Form 5472 to be attached to it. Always send the complete package.\n• Faxing to the wrong number — must be +1-855-887-7737 (Ogden PIN Unit). Other IRS fax numbers are for different filings.\n• Leaving signing questions unresolved — with our service, the owner draws their signature once in the browser, and we place it on the pro forma Form 1120; we never sign for them.\n• Confusing a cover letter with the pro forma 1120 signature block; review each actual form and any separately required declaration.\n• Faxing pages out of order — the IRS Ogden team handles thousands of these; well-ordered packages are processed faster.\n• Forgetting to save the transmission receipt — without it, you have no transmission evidence.\n• Leaving filing until the deadline — transmit early and do not assume an unverified local-time cutoff or failed attempt preserves timeliness.\n• Sending color or low-resolution scans — the IRS specifies 300 DPI or higher for this fax route.",
       },
       {
         heading: "What proof of filing should you save?",
@@ -2274,28 +2284,28 @@ export const LANDING_PAGES: LandingPage[] = [
       { label: "IRC §6038A", url: "https://www.law.cornell.edu/uscode/text/26/6038A" },
     ],
     published: "2026-05-22",
-    updated: "2026-11-04",
+    updated: "2026-12-22",
     h1: "Single-member LLC with a foreign owner — what you actually have to file",
     intro:
-      "Non-US owners of single-member US LLCs, whether in Wyoming, Delaware, New Mexico, Florida, Nevada, or any state, have one critical annual federal filing the IRS imposes: Form 5472 attached to pro forma Form 1120. Missing it can trigger a $25,000 penalty per year, per form.",
+      "A single-member US LLC with a foreign owner, in Wyoming, Delaware or any other state, generally files Form 5472 with a pro forma Form 1120 for each year it has a reportable transaction with its owner or another related party. Missing it can trigger a $25,000 penalty per year, per form.",
     sections: [
       {
         heading: "Why does the IRS single out foreign-owned LLCs?",
-        body: "The IRS singles out foreign-owned single-member LLCs because the 2017 rule added annual related-party disclosure while preserving disregarded income-tax treatment. Before that change, those entities were also disregarded for reporting, leaving the IRS without visibility into related-party transactions, beneficial ownership, or fund flows involving non-US owners.\n\nSince 2017, Treasury Regulation § 1.6038A-1 reclassifies foreign-owned disregarded entities as corporations specifically for Section 6038A reporting. That triggers an annual obligation to file Form 5472 to track every related-party transaction between the foreign owner and the LLC. The substantive tax treatment didn't change — the LLC is still disregarded for income tax. Only the disclosure obligation was added.",
+        body: "The IRS singles out foreign-owned single-member LLCs because the 2017 rule added related-party disclosure while preserving disregarded income-tax treatment. Before that change, those entities were also disregarded for reporting, leaving the IRS without visibility into related-party transactions, beneficial ownership, or fund flows involving non-US owners.\n\nSince 2017, Treasury Regulation § 1.6038A-1 reclassifies foreign-owned disregarded entities as corporations specifically for Section 6038A reporting. That means filing Form 5472 for each year with a reportable transaction between the LLC and its owner or another related party. The substantive tax treatment didn't change — the LLC is still disregarded for income tax. Only the disclosure obligation was added.",
       },
       {
         heading: "Do you actually have to file?",
-        body: "Almost certainly yes, if you meet all three:\n\n1. You own (100%) a single-member US LLC. Multi-member LLCs file Form 1065 instead and aren't covered by this guide.\n2. You are NOT a US person — not a US citizen, not a green card holder, not a US tax resident (substantial presence test, etc.).\n3. Your LLC had at least one reportable transaction in the year — capital contributions in, distributions out, loans, payments to or from you, or any related-party transaction.\n\nA reportable transaction is interpreted broadly. The list of things that count:\n• Wiring USD into the LLC's bank account to fund operations.\n• Paying yourself a distribution.\n• Loan from you to the LLC (or LLC to you).\n• Renting your home office to the LLC.\n• Payments between the LLC and any other entity you control (a foreign company, another US LLC).\n• Sales of property between you and the LLC.\n\nIn practice every active foreign-owned LLC files every year. The only realistic exception: an LLC that's truly dormant (no bank account opened, no money moved, no contracts) for the entire year.",
+        body: "Yes, if you meet all three:\n\n1. You own (100%) a single-member US LLC. Multi-member LLCs file Form 1065 instead and aren't covered by this guide.\n2. You are NOT a US person — not a US citizen, not a green card holder, not a US tax resident (substantial presence test, etc.).\n3. Your LLC had at least one reportable transaction in the year — capital contributions in, distributions out, loans, payments to or from you, or any related-party transaction.\n\nA reportable transaction is interpreted broadly. The list of things that count:\n• Wiring USD into the LLC's bank account to fund operations.\n• Paying yourself a distribution.\n• Loan from you to the LLC (or LLC to you).\n• Renting your home office to the LLC.\n• Payments between the LLC and any other entity you control (a foreign company, another US LLC).\n• Sales of property between you and the LLC.\n\nCheck each tax year separately. A year with no reportable transaction, for example one with no money moved and no LLC costs paid by you, does not by itself require Form 5472.",
       },
       {
         heading: "What do you owe, and what do you file?",
-        body: "You usually owe no tax on the Form 5472 package, but you file Form 5472 with a pro forma Form 1120 every year. The federal information return discloses related-party transactions, calculates no tax liability on those forms, carries a $25,000 missed-form penalty, and is due April 15 or October 15 with extension.\n\nForm 5472 + pro forma Form 1120 (always required):\n• Annual federal information return.\n• Discloses related-party transactions.\n• No tax liability calculated on these forms.\n• $25,000 penalty per missed form per year.\n• Due April 15 (October 15 with extension).\n\nUS federal income tax (usually $0):\n• Foreign-owned single-member LLCs are disregarded for tax.\n• If income is foreign-source and you have no US trade or business: $0 US federal income tax.\n• If income is US-source effectively connected with a US trade or business: file Form 1040-NR personally; may owe US tax.\n• Most ecommerce / SaaS / consulting LLCs serving non-US customers owe nothing.\n\nState tax (depends on state):\n• Wyoming, Delaware (out-of-state), Nevada, Florida, Texas, New Mexico: no state income tax on LLCs.\n• California, New York, others: state-level tax may apply.\n• Annual report fee: varies $60-$400/year by state.\n\nMost foreign-owned single-member LLCs that sell internationally owe $0 in US federal tax but still must file Form 5472 + pro forma 1120 every year just to stay compliant.",
+        body: "The Form 5472 package calculates no tax, but you file it with a pro forma Form 1120 for each year with a reportable transaction. It discloses related-party transactions, carries a $25,000 missed-form penalty, and for a calendar-year LLC is generally due April 15, or October 15 with an extension.\n\nForm 5472 + pro forma Form 1120 (each year with a reportable transaction):\n• Federal information return.\n• Discloses related-party transactions.\n• No tax liability calculated on these forms.\n• $25,000 penalty per missed form per year.\n• Due April 15 (October 15 with extension).\n\nUS federal income tax (a separate question):\n• A foreign-owned single-member LLC is disregarded by default, so any US income tax is the owner's.\n• US tax exposure depends on the activities performed, where they occur and what US agents do on your behalf. Customer location alone does not settle it.\n• Form 1040-NR is a separate personal return. A nonresident individual engaged in a US trade or business generally must file it even without US-source income. Other filing triggers also apply.\n\nState tax (depends on state):\n• Wyoming, Delaware (out-of-state), Nevada, Florida, Texas, New Mexico: no state income tax on LLCs.\n• California, New York, others: state-level tax may apply.\n• Annual report fee: varies $60-$400/year by state.\n\nSelling only to customers outside the US does not remove the Form 5472 filing in a year with a reportable transaction, and does not by itself settle the income tax question.",
         table: {
           caption: "Tax owed and filing required",
           columns: ["Item", "Do you owe it?", "Do you file it?"],
           rows: [
-            ["Federal income tax", "Usually $0", "Form 1040-NR if US-source ECI"],
-            ["Form 5472", "No tax calculated", "Yes, every year"],
+            ["Federal income tax", "Depends on activity and where it occurs", "Possibly Form 1040-NR"],
+            ["Form 5472", "No tax calculated", "Yes, for each year with a reportable transaction"],
             ["Pro forma Form 1120", "No tax calculated", "Filed with Form 5472"],
             ["State filings", "Depends on state", "Annual reports vary by state"],
           ],
@@ -2303,27 +2313,27 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "What is the $25,000 penalty in detail?",
-        body: "The IRS penalty for not filing Form 5472:\n• Base: $25,000 per form, per year. Per LLC.\n• Continuation: another $25,000 for each 30-day period, or part of one, that the failure continues more than 90 days after the IRS mails notice.\n• No statutory cap.\n• May be assessed systemically during processing when a late Form 5472 is attached to a late Form 1120 (IRM 20.1.9.5.3).\n\nMath examples:\n• 1 LLC, 1 missed year: $25,000.\n• 1 LLC, 3 missed years: $75,000.\n• 2 LLCs, 3 missed years each: $150,000.\n• 1 LLC, 1 missed year, still unfiled 12 months after the IRS notice: $25,000 + 10 × $25,000 = $275,000 (nothing extra for the first 90 days, then $25,000 for each 30-day period or part of one).\n\nThis is the single largest compliance risk most foreign LLC owners are unaware of. The penalty is for failing to FILE the disclosure return, not for failing to pay tax. Most foreign LLC owners owe zero US tax — the penalty applies anyway.\n\nIf you've missed prior years, file under DIIRSP (Delinquent International Information Return Submission Procedure) immediately. No outcome is guaranteed: the IRS may still assess a penalty during processing, and the reasonable-cause statement is then the basis for responding.",
+        body: "The IRS penalty for not filing Form 5472:\n• Base: $25,000 per form, per year. Each related party with reportable transactions needs its own form.\n• Continuation: another $25,000 per affected related party for each 30-day period, or part of one, that the failure continues more than 90 days after the IRS mails notice.\n• No statutory cap.\n• May be assessed systemically during processing when a late Form 5472 is attached to a late Form 1120 (IRM 20.1.9.5.3).\n\nMath examples, with one related party per LLC:\n• 1 LLC, 1 missed year: $25,000.\n• 1 LLC, 3 missed years: $75,000.\n• 2 LLCs, 3 missed years each: $150,000.\n• 1 LLC, 1 missed year, still unfiled 12 months after the IRS notice: $25,000 + 10 × $25,000 = $275,000 (nothing extra for the first 90 days, then $25,000 for each 30-day period or part of one).\n\nThis is the single largest compliance risk most foreign LLC owners are unaware of. The penalty is for failing to FILE the disclosure return, not for failing to pay tax. It can apply whether or not any US tax is due.\n\nIf you've missed prior years, the IRS delinquent international information return submission procedures (DIIRSP) may be open to you. They apply only if you are not under IRS civil examination or criminal investigation and the IRS has not contacted you about those returns. No outcome is guaranteed: the IRS may still assess a penalty during processing, and the reasonable-cause statement is then the basis for responding.",
       },
       {
         heading: "What are typical foreign-owner LLC profiles?",
-        body: `Profile 1: SaaS founder.\n• Delaware LLC formed via Stripe Atlas.\n• Owner abroad (e.g. UK, Singapore, Hong Kong).\n• Selling SaaS via Stripe to global customers.\n• Revenue $50K-$2M.\n• US federal tax: $0 (no US trade or business, foreign-source services).\n• Required filings: Form 5472 + pro forma 1120 federal, Delaware franchise tax $400. No BOI report — US-formed LLCs have been exempt from FinCEN BOI reporting since March 26, 2025. Total federal compliance with us: ${PRICE_STD}/year.\n\nProfile 2: Ecommerce / dropshipping.\n• Wyoming LLC.\n• Owner in Vietnam, Mexico, etc.\n• Shopify store with worldwide customers (no US warehouse).\n• Revenue $20K-$500K.\n• US federal tax: $0 (no US-source income).\n• Required filings: Form 5472 + pro forma 1120 federal, Wyoming annual report $60, sales tax if nexus crossed. Total federal compliance with us: ${PRICE_STD}/year.\n\nProfile 3: Consulting / agency.\n• Wyoming or Delaware LLC.\n• Owner in EU, India, Brazil.\n• Consulting clients in US and abroad.\n• Revenue $30K-$300K.\n• US federal tax: $0 if consulting performed outside the US.\n• Required filings: Form 5472 + pro forma 1120 federal, state annual report. With us: ${PRICE_STD}/year.\n\nProfile 4: Stripe Atlas Delaware LLC, no revenue.\n• Just formed.\n• Funded $5K-$10K to open Mercury bank account.\n• No customers yet.\n• Required filings: Form 5472 + pro forma 1120 federal (the capital contribution counts as a reportable transaction). With us: ${PRICE_STD}/year.`,
+        body: `Each profile assumes a reportable transaction in the year, such as money you put in or took out. US income tax is a separate question for all four. It depends on the activities performed, where they occur and what US agents do on your behalf. Customer location alone does not settle it.\n\nProfile 1: SaaS founder.\n• Delaware LLC formed via Stripe Atlas.\n• Owner abroad (e.g. UK, Singapore, Hong Kong).\n• Selling SaaS via Stripe to global customers.\n• Revenue $50K-$2M.\n• Required filings: Form 5472 + pro forma 1120 federal, Delaware franchise tax $400. No BOI report — US-formed LLCs have been exempt from FinCEN BOI reporting since March 26, 2025. Total federal compliance with us: ${PRICE_STD}/year.\n\nProfile 2: Ecommerce / dropshipping.\n• Wyoming LLC.\n• Owner in Vietnam, Mexico, etc.\n• Shopify store with worldwide customers (no US warehouse).\n• Revenue $20K-$500K.\n• Required filings: Form 5472 + pro forma 1120 federal, Wyoming annual report $60, and sales tax where the LLC has physical or economic nexus. Total federal compliance with us: ${PRICE_STD}/year.\n\nProfile 3: Consulting / agency.\n• Wyoming or Delaware LLC.\n• Owner in EU, India, Brazil.\n• Consulting clients in US and abroad.\n• Revenue $30K-$300K.\n• US federal tax: where the consulting is performed matters, so check any days worked in the US.\n• Required filings: Form 5472 + pro forma 1120 federal, state annual report. With us: ${PRICE_STD}/year.\n\nProfile 4: Stripe Atlas Delaware LLC, no revenue.\n• Just formed.\n• Funded $5K-$10K to open Mercury bank account.\n• No customers yet.\n• Required filings: Form 5472 + pro forma 1120 federal (the capital contribution counts as a reportable transaction). With us: ${PRICE_STD}/year.`,
       },
       {
         heading: "What is in the federal filing package?",
-        body: "The federal filing package includes one cover letter and the applicable forms and statements for each selected year.\n\n1. Cover letter (1 page) identifying the filing.\n2. Pro forma Form 1120 with entity info and \"Foreign-Owned U.S. DE\" stamp.\n3. Form 5472 (Parts I, II, III, IV, V, VII).\n4. Part V supporting statement listing each reportable transaction.\n5. Reasonable Cause Statement (only if filing late under DIIRSP).\n\nA single-year package typically runs 6–9 pages. All selected years are faxed as one package to the IRS Ogden PIN Unit at +1-855-887-7737.\n\nNo income tax calculation, no Schedule C / 1040, no payroll forms (unless you have US employees, which most foreign-owned LLCs don't).",
+        body: "The federal filing package includes one cover letter and the applicable forms and statements for each selected year.\n\n1. Cover letter (1 page) identifying the filing.\n2. Pro forma Form 1120 with entity info and \"Foreign-Owned U.S. DE\" stamp.\n3. Form 5472 (Parts I, II, III, IV, V, VII).\n4. Part V supporting statement, only for transactions with a foreign related party that are not already in Part IV.\n5. Reasonable Cause Statement (only if filing late under DIIRSP).\n\nAdd a schedule of the exchange rates used for any Part IV amounts. A single-year package typically runs 6–9 pages. All selected years are faxed as one package to the IRS Ogden PIN Unit at +1-855-887-7737.\n\nNo income tax calculation, no Schedule C / 1040, no payroll forms (those are separate if you have US employees).",
       },
       {
         heading: "When and how do you file?",
-        body: `File by April 15, or by October 15 with Form 7004, and send the package by fax or mail to the IRS Ogden PIN Unit. The section lists fax as the preferred route for a timestamped transmission receipt, mail as backup, and e-file as unavailable for foreign-owned DE filings.\n\nWhen: April 15 of the year following the tax year. October 15 with Form 7004 extension.\n\nHow:\n• Fax to +1-855-887-7737 (IRS Ogden PIN Unit) — preferred. Get a timestamped transmission receipt as transmission evidence.\n• Mail to Internal Revenue Service, 1973 Rulon White Blvd, M/S 6112, Attn: PIN Unit, Ogden, UT 84201 — backup. Use certified mail with return receipt.\n• E-file: NOT available for foreign-owned DE filings.\n\nWho:\n• With our service, the owner draws their signature once in the browser, and we place it on the pro forma Form 1120. Form 5472 has no taxpayer signature block; we never sign for the owner.\n\nWith us:\n• Guided intake form (12 questions) → package prepared by our team → review by a tax accountant who holds an IRS PTIN → you check and sign once on screen → fax to IRS → timestamped receipt. ~15 minutes of your time. ${PRICE_STD} Standard (ready in 5-7 business days) or ${PRICE_EXP} Express (ready to sign in under 3 days) — same filing either way. IRS fax delivery included. +${PRICE_ADDON} per additional past year.`,
+        body: `For a calendar-year LLC, generally file by April 15, or by October 15 with Form 7004, and send the package by fax or mail to the IRS Ogden PIN Unit. The section lists fax as the preferred route for a timestamped transmission receipt, mail as backup, and e-file as unavailable for foreign-owned DE filings.\n\nWhen: April 15 of the year following the tax year. October 15 with Form 7004 extension.\n\nHow:\n• Fax to +1-855-887-7737 (IRS Ogden PIN Unit) — preferred. Get a timestamped transmission receipt as transmission evidence.\n• Mail to Internal Revenue Service, 1973 Rulon White Blvd, M/S 6112, Attn: PIN Unit, Ogden, UT 84201 — backup. Use certified mail with return receipt.\n• E-file: NOT available for foreign-owned DE filings.\n\nWho:\n• With our service, the owner draws their signature once in the browser, and we place it on the pro forma Form 1120. Form 5472 has no taxpayer signature block; we never sign for the owner.\n\nWith us:\n• Guided intake form (12 questions) → package prepared by our team → review by a tax accountant who holds an IRS PTIN → you check and sign once on screen → fax to IRS → timestamped receipt. ~15 minutes of your time. ${PRICE_STD} Standard (ready in 5-7 business days) or ${PRICE_EXP} Express (ready to sign in under 3 days) — same filing either way. IRS fax delivery included. +${PRICE_ADDON} per additional past year.`,
       },
       {
         heading: "What do you do if you've missed prior years?",
-        body: `Many foreign owners discover Form 5472 a year or more after forming their LLC. The IRS provides DIIRSP — Delinquent International Information Return Submission Procedure — as the standard catch-up:\n\n• File all missed years together as one package.\n• Include a Reasonable Cause Statement.\n• Fax to +1-855-887-7737.\n• Expect no guaranteed outcome: the IRS may still assess a penalty during processing, and the statement is then the basis for responding.\n\nOur DIIRSP packages:\n• 2-year catch-up: ${PRICE_STD_2Y} Standard / ${PRICE_EXP_2Y} Express (fax included).\n• 3-year catch-up: ${PRICE_STD_3Y} Standard / ${PRICE_EXP_3Y} Express (fax included).\n• Reasonable cause statement written by us from the facts you give us, reviewed by a tax accountant who holds an IRS PTIN, and checked by you before you sign.\n\nDon't wait. Once the IRS issues a CP 215 notice for a missed year, DIIRSP is no longer available for that year and you're stuck with a much harder post-assessment appeal.`,
+        body: `If the LLC missed one or more years, the IRS publishes delinquent international information return submission procedures for late forms. ${DIIRSP_CONDITIONS}\n\nFor eligible years:\n\n• File all missed years together as one package.\n• Include a Reasonable Cause Statement.\n• Fax to +1-855-887-7737.\n• Expect no guaranteed outcome: the IRS may still assess a penalty during processing, and the statement is then the basis for responding.\n\nOur DIIRSP packages:\n• 2-year catch-up: ${PRICE_STD_2Y} Standard / ${PRICE_EXP_2Y} Express (fax included).\n• 3-year catch-up: ${PRICE_STD_3Y} Standard / ${PRICE_EXP_3Y} Express (fax included).\n• Reasonable cause statement written by us from the facts you give us, reviewed by a tax accountant who holds an IRS PTIN, and checked by you before you sign.\n\nDon't wait. Once the IRS issues a CP 215 notice for a missed year, DIIRSP is no longer available for that year and you're stuck with a much harder post-assessment appeal.`,
       },
       {
         heading: "What common scenarios don't we cover?",
-        body: "We do not cover cases outside single-member, foreign-owned, disregarded LLCs with no US tax liability — those need a CPA.\n\n• Multi-member LLCs (need Form 1065, not 1120).\n• LLCs that elected C-corp taxation via Form 8832 (need full Form 1120 with income/tax).\n• LLCs with US-source effectively connected income (need Form 1040-NR personally, possibly more complex 1120 filing).\n• LLCs with US employees (need payroll tax filings — Form 941, W-2, etc.).\n• LLCs that own US real estate generating rental income (need 1040-NR and 8288 withholding).\n• LLCs with Amazon FBA inventory in US warehouses (may be US trade or business; talk to a foreign-seller CPA).\n• LLCs with complex international structures (foreign parents, multiple jurisdictions, cost-sharing agreements).\n\nFor the standard profile — solo foreign founder, US LLC, customers worldwide, $0 US tax — our service is the right fit. Anything outside that: get a CPA familiar with foreign owners.",
+        body: "We prepare the Form 5472 package for single-member, foreign-owned, disregarded LLCs. We do not prepare other US returns — those need a CPA.\n\n• Multi-member LLCs (need Form 1065, not 1120).\n• LLCs that elected C-corp taxation via Form 8832 (need full Form 1120 with income/tax).\n• Owners engaged in a US trade or business (generally need Form 1040-NR personally).\n• LLCs with US employees (need payroll tax filings — Form 941, W-2, etc.).\n• LLCs that own US real estate generating rental income (need 1040-NR and 8288 withholding).\n• LLCs with Amazon FBA inventory in US warehouses (may be US trade or business; talk to a foreign-seller CPA).\n• LLCs with complex international structures (foreign parents, multiple jurisdictions, cost-sharing agreements).\n\nFor the standard profile — solo foreign founder, disregarded US LLC, Form 5472 package only — our service is the right fit. Anything outside that: get a CPA familiar with foreign owners.",
       },
       {
         // GSC query "foreign-owned single member us llc form 5472 filing service
@@ -2335,7 +2345,7 @@ export const LANDING_PAGES: LandingPage[] = [
     faqs: [
       {
         q: "I just formed my LLC and haven't done anything with it yet. Do I file?",
-        a: "If your LLC had ANY transactions in the year — including the capital contribution to fund the bank account — yes, file Form 5472. If it had genuinely zero activity (no bank account opened, no money in or out), you can argue no reportable transaction occurred. Most owners file anyway for safety.",
+        a: "A foreign-owned US disregarded LLC generally files Form 5472 with a pro forma Form 1120 for each year it has a reportable transaction with its owner or another related party. The capital contribution that funds the bank account counts. If it had genuinely zero activity (no bank account opened, no money in or out), there may be no reportable transaction to file for. Costs you paid for the LLC yourself also count, so check those first.",
       },
       {
         q: "Can my US CPA file this for me?",
@@ -2343,15 +2353,15 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         q: "What if I have multiple foreign-owned LLCs?",
-        a: "Each one needs its own Form 5472 + pro forma 1120 — separate filing per LLC. You'd start a separate filing in our portal for each LLC.",
+        a: "Each one with a reportable transaction needs its own Form 5472 + pro forma 1120 — separate filing per LLC. You'd start a separate filing in our portal for each LLC.",
       },
       {
         q: "Do I need a US ITIN or just my foreign tax ID?",
-        a: "You don't need a US ITIN. Form 5472 accepts your foreign tax ID (FTIN) or a self-assigned Reference ID. If you leave the Reference ID blank in our intake form, we create one based on your name (e.g. SMITHJA7B2 — letters and numbers only, no special characters, per IRS rules).",
+        a: "You don't need a US ITIN. With no SSN or ITIN, you use a self-assigned reference ID, and your foreign tax ID (FTIN), if any, goes on its own line. If you leave the Reference ID blank in our intake form, we create one based on your name (e.g. SMITHJA7B2 — letters and numbers only, no special characters, per IRS rules).",
       },
       {
         q: "Does filing Form 5472 mean I owe US tax?",
-        a: "No. Form 5472 is an information return — disclosure only. Most foreign-owned single-member LLCs owe $0 US federal income tax regardless of whether they file Form 5472. The form doesn't itself trigger any tax liability.",
+        a: "No. Form 5472 is an information return — disclosure only. The form doesn't itself trigger any tax liability. Whether you owe US tax is a separate question that depends on the activities performed, where they occur and what US agents do on your behalf.",
       },
       {
         q: "What's the easiest US state for a foreign-owned LLC?",
@@ -2359,19 +2369,19 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         q: "What if my LLC is dormant — no revenue all year?",
-        a: "If you had even one capital contribution (e.g. wiring $1,000 to fund the bank account), that's a reportable transaction and you file. If truly dormant (no bank account, no activity), you may not have a filing obligation — but most owners file regardless to avoid the $25,000 penalty risk.",
+        a: "If you had even one capital contribution (e.g. wiring $1,000 to fund the bank account), that's a reportable transaction and you file. If truly dormant (no bank account, no activity), you may not have a filing obligation for that year. Costs you paid for the LLC yourself count as transactions, so check those first.",
       },
       {
         q: "How do I know if my LLC has US-source income?",
-        a: "If your customers are outside the US and you have no fixed US place of business or US employees, your income is foreign-source. If you have a US warehouse (e.g. Amazon FBA), US employees, or US real estate, you may have US-source effectively connected income. Talk to a CPA for the borderline cases.",
+        a: "It depends on the type of income. Pay for services is generally sourced where the work is performed, and other income has its own rules. Customer location alone does not settle it. A US warehouse (e.g. Amazon FBA), US employees, US agents or US real estate all need a closer look. Talk to a CPA about your facts.",
       },
       {
         q: "Do I file BOI report too?",
-        a: "No. Since March 26, 2025, FinCEN has exempted all US-formed entities, including single-member LLCs owned by non-US persons, from Beneficial Ownership Information (BOI) reporting under the Corporate Transparency Act. Only foreign-formed entities registering to do business in a US state still file BOI. This is separate from Form 5472, which remains fully required.",
+        a: "No. Since March 26, 2025, FinCEN has exempted all US-formed entities, including single-member LLCs owned by non-US persons, from Beneficial Ownership Information (BOI) reporting under the Corporate Transparency Act. Only foreign-formed entities registering to do business in a US state still file BOI. This is separate from Form 5472, which still applies for each year with a reportable transaction.",
       },
       {
         q: "What's the worst case if I just never file?",
-        a: "The IRS may assess $25,000 per missed year per form and issue a CP 215 penalty notice. If the failure continues more than 90 days after the IRS mails notice, another $25,000 applies for each 30-day period, or part of one, that it continues. A single LLC with 1 missed year could become $100,000+ in penalties within 18 months of ignored notices. Don't let it get there — file under DIIRSP now while it's still available.",
+        a: "The IRS may assess $25,000 per missed year per form and issue a CP 215 penalty notice. If the failure continues more than 90 days after the IRS mails notice, another $25,000 applies per affected related party for each 30-day period, or part of one, that it continues. A single LLC with 1 missed year could become $100,000+ in penalties within 18 months of ignored notices. If the IRS has not contacted you and you are not under IRS civil examination or criminal investigation, DIIRSP may still be open to you.",
       },
     ],
     relatedSlugs: ["form-5472-vs-1120", "foreign-owned-llc-tax", "form-5472-germany", "form-5472-uae", "wyoming-llc-form-5472", "delaware-llc-form-5472"],
@@ -2381,7 +2391,7 @@ export const LANDING_PAGES: LandingPage[] = [
     keyword: "stripe atlas form 5472",
     title: "Stripe Atlas LLC + Form 5472 — What You Must File",
     metaDescription:
-      "Stripe Atlas Form 5472 rules require eligible foreign-owned single-member LLCs to file annually. Learn what Atlas covers and how to submit the IRS package.",
+      "Stripe Atlas and Form 5472: when a foreign-owned LLC must file, what Atlas's published inclusions cover and how to send the package to the IRS.",
     sources: [
       { label: "IRS: Instructions for Form 5472", url: "https://www.irs.gov/instructions/i5472" },
       { label: "IRS: About Form 5472", url: "https://www.irs.gov/forms-pubs/about-form-5472" },
@@ -2392,10 +2402,10 @@ export const LANDING_PAGES: LandingPage[] = [
       { label: "Stripe: How to open an LLC in the USA as a nonresident", url: "https://stripe.com/resources/more/how-to-open-an-llc-in-the-usa-for-nonresidents" },
     ],
     published: "2026-05-22",
-    updated: "2026-10-05",
+    updated: "2026-12-22",
     h1: "Stripe Atlas LLC owners — Form 5472 is on you, not Stripe",
     intro:
-      "Stripe Atlas incorporates Delaware LLCs and C corps, but Atlas's published inclusions do not list the annual Form 5472 plus pro forma Form 1120 filing. For a foreign-owned single-member LLC that package stays with the owner, and missing it can trigger a $25,000 penalty per form, per year.",
+      "Stripe Atlas incorporates Delaware LLCs and C corps, but Atlas's published inclusions do not list Form 5472 with pro forma Form 1120. A foreign-owned single-member LLC files that package for each year with a reportable transaction, the obligation stays with the LLC, and missing it can trigger a $25,000 penalty per form, per year.",
     sections: [
       {
         heading: "Can a Stripe Atlas customer file Form 5472 another way?",
@@ -2407,7 +2417,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "What does Stripe Atlas cover and not cover?",
-        body: "Stripe Atlas's pricing section (checked October 5, 2026) lists a US$500 one-time fee covering Delaware incorporation, a company tax ID, founder equity, an 83(b) election filing, document templates and the first year of registered agent service. Form 5472 is not on that list.\n\nListed in Atlas's US$500 setup fee:\n\n• Company incorporation in Delaware, including expedited processing and state filing fees.\n• Company tax ID (EIN).\n• Founder equity issuance and share purchase.\n• 83(b) election filing.\n• Document templates created with Cooley LLP.\n• First year of registered agent service (then US$100 a year).\n\nNot in Atlas's published inclusions (its business-taxes docs point founders to partner tax and accounting services):\n\n• Annual federal tax filings, including Form 5472.\n• Pro forma Form 1120 (the attachment to Form 5472).\n• Delaware annual LLC tax ($400/year, due June 1).\n• State annual reports outside Delaware.\n• Personal Form 1040-NR (if you have US-source income).\n• Sales tax registrations.\n• Bookkeeping or accounting.\n\nNote: BOI (Beneficial Ownership Information) reporting isn't on this list because it no longer applies. Since March 26, 2025, FinCEN has exempted US-formed entities like your Delaware LLC from BOI reporting entirely.\n\nIf you formed your LLC through Stripe Atlas and you're a non-US person, Form 5472 is yours to file — every year, by April 15. Atlas's published ongoing service is registered agent renewal, not the annual IRS filing.",
+        body: "Stripe Atlas's pricing section (checked October 5, 2026) lists a US$500 one-time fee covering Delaware incorporation, a company tax ID, founder equity, document templates and the first year of registered agent service. Form 5472 is not on that published list.\n\nListed in Atlas's US$500 setup fee:\n\n• Company incorporation in Delaware, including expedited processing and state filing fees.\n• Company tax ID (EIN).\n• Founder equity issuance and share purchase.\n• 83(b) election filing, for C-corporation founders only. Atlas LLC founders do not need this election because their equity does not vest (checked December 22, 2026).\n• Document templates created with Cooley LLP.\n• First year of registered agent service (then US$100 a year).\n\nNot in Atlas's published inclusions (its business-taxes docs point founders to partner tax and accounting services):\n\n• Annual federal tax filings, including Form 5472.\n• Pro forma Form 1120 (the attachment to Form 5472).\n• Delaware annual LLC tax ($400/year, due June 1).\n• State annual reports outside Delaware.\n• Personal Form 1040-NR (if you need one).\n• Sales tax registrations.\n• Bookkeeping or accounting.\n\nNote: BOI (Beneficial Ownership Information) reporting isn't on this list because it no longer applies. Since March 26, 2025, FinCEN has exempted US-formed entities like your Delaware LLC from BOI reporting entirely.\n\nIf you formed your LLC through Stripe Atlas and you're a non-US person, Form 5472 is yours to file by April 15 for each calendar tax year with a reportable transaction. Atlas's published ongoing service is registered agent renewal, not the annual IRS filing.",
 
         table: {
           caption: "Stripe Atlas and Form5472 Prep task split",
@@ -2422,49 +2432,49 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "Why does this catch Stripe Atlas founders off guard?",
-        body: "This catches Stripe Atlas founders off guard because the IRS still requires Form 5472 even when the LLC owes zero US federal tax or only has startup funding. Their LLC has clear revenue, runs through Stripe and Mercury, and from their perspective the US side \"just works\".\n\nThe disconnect: the IRS requires Form 5472 even when:\n• Your LLC owes zero US federal tax (most do).\n• Your LLC's customers are 100% outside the US.\n• Your LLC's only activity is one wire from you to fund operations.\n\nThat wire is itself a reportable transaction. So almost every Stripe Atlas LLC owes Form 5472 every year.\n\nThe second disconnect: there's no IRS reminder. The IRS doesn't email you in March saying \"hey, Form 5472 is due in 30 days.\" You're expected to know. Most founders learn about Form 5472 from a Reddit thread, a Stripe Atlas community post, or — worst case — a CP 215 penalty notice in the mail two years after they should have filed.",
+        body: "This catches Stripe Atlas founders off guard because a reportable transaction means Form 5472 is due even when the LLC has no US tax to pay or only has startup funding. Their LLC has clear revenue, runs through Stripe and Mercury, and from their perspective the US side \"just works\".\n\nThe disconnect: in a year with a reportable transaction, the IRS requires Form 5472 even when:\n• No US federal income tax is due.\n• Your LLC's customers are 100% outside the US.\n• Your LLC's only activity is one wire from you to fund operations.\n\nThat wire is itself a reportable transaction, so the LLC files Form 5472 for that year.\n\nThe second disconnect: there's no IRS reminder. The IRS doesn't email you in March saying \"hey, Form 5472 is due in 30 days.\" You're expected to know, and the first letter you receive could be a CP 215 penalty notice.",
       },
       {
         heading: "What is the typical Stripe Atlas compliance stack?",
-        body: `The typical Stripe Atlas compliance stack includes federal Form 5472, Delaware franchise tax, and situational filings. The federal piece is Form 5472 plus pro forma Form 1120 due April 15; Delaware's annual LLC franchise tax is separate and due June 1; personal, sales, or payroll filings depend on facts.\n\nFederal (us):\n• Form 5472 + pro forma Form 1120 due April 15. $25,000 penalty if missed. Our service: ${PRICE_STD} Standard (ready in 5-7 business days) or ${PRICE_EXP} Express (ready to sign in under 3 days) — identical filing, IRS fax delivery included.\n• BOI report to FinCEN — NOT required. Since March 26, 2025, FinCEN has exempted US-formed entities, including Delaware LLCs, from BOI reporting under the Corporate Transparency Act.\n\nState (Delaware, self-serve):\n• Delaware Annual LLC Franchise Tax: $400, due June 1. Self-serve at corp.delaware.gov.\n\nSituational:\n• Personal Form 1040-NR — only if you have US-source income personally (rare for most Stripe Atlas LLCs).\n• Sales tax registrations — only if you cross economic nexus thresholds in specific states (rare for SaaS, more common for physical-goods ecommerce).\n• Payroll taxes — only if you have US employees (rare).\n\nBeyond formation:\n• Atlas's published ongoing service is registered agent renewal (US$100 a year after year one). Its business-taxes docs point founders to partner tax and accounting services that offer discounts to Atlas users.\n\nTotal annual federal compliance with us: Standard ${PRICE_STD} (fax delivery included). Plus $400 Delaware state. Total year 2+: ${PRICE_STD_PLUS_DE_TAX}/year.`,
+        body: `The typical Stripe Atlas compliance stack includes federal Form 5472, Delaware franchise tax, and situational filings. The federal piece is Form 5472 plus pro forma Form 1120, for each year with a reportable transaction; Delaware's annual LLC franchise tax is separate and due June 1; personal, sales, or payroll filings depend on facts.\n\nFederal (us):\n• Form 5472 + pro forma Form 1120 for each year with a reportable transaction, generally due April 15 for a calendar-year LLC. $25,000 penalty if missed. Our service: ${PRICE_STD} Standard (ready in 5-7 business days) or ${PRICE_EXP} Express (ready to sign in under 3 days) — identical filing, IRS fax delivery included.\n• BOI report to FinCEN — NOT required. Since March 26, 2025, FinCEN has exempted US-formed entities, including Delaware LLCs, from BOI reporting under the Corporate Transparency Act.\n\nState (Delaware, self-serve):\n• Delaware Annual LLC Franchise Tax: $400, due June 1. Self-serve at corp.delaware.gov.\n\nSituational:\n• Personal Form 1040-NR. A nonresident individual engaged in a US trade or business generally must file it even without US-source income. Other filing triggers also apply.\n• Sales tax registrations — check both physical and economic nexus in each state, including states where inventory is stored.\n• Payroll taxes — only if you have US employees.\n\nBeyond formation:\n• Atlas's published ongoing service is registered agent renewal (US$100 a year after year one). Its business-taxes docs point founders to partner tax and accounting services that offer discounts to Atlas users.\n\nOur Standard filing (${PRICE_STD}, fax delivery included) and Delaware's $400 tax total ${PRICE_STD_PLUS_DE_TAX} a year. Including Atlas's $100 registered-agent renewal, the total from year two is ${PRICE_STD_PLUS_DE_TAX_AGENT}.`,
       },
       {
         heading: "What do you actually file for Form 5472?",
-        body: `You file a cover letter, pro forma Form 1120, Form 5472, Part V supporting statement, and reasonable cause statement when filing late.\n\n1. Cover letter identifying the filing.\n2. Pro forma Form 1120 — entity info only, stamped \"Foreign-Owned U.S. DE\" at the top. Income, deductions, tax sections all blank.\n3. Form 5472 — Parts I (your LLC), II (you as foreign shareholder), III (you again as related party), IV (monetary transactions, often blank), V (reportable transactions — capital contributions, distributions), VII (FDE confirmation).\n4. Part V supporting statement — list of each reportable transaction.\n5. Reasonable Cause Statement — only if filing late under DIIRSP.\n\nAll faxed to the IRS Ogden PIN Unit at +1-855-887-7737. The fax transmission receipt is your transmission evidence.\n\nTotal pages: 5-8. Total time to file with us: ~15 minutes. Total cost with us: Standard ${PRICE_STD} (IRS fax delivery included).`,
+        body: `You file a cover letter, pro forma Form 1120 and Form 5472, with a Part V statement and exchange-rate schedule where they apply, and a reasonable cause statement when filing late.\n\n1. Cover letter identifying the filing.\n2. Pro forma Form 1120 — entity info only, stamped \"Foreign-Owned U.S. DE\" at the top. Income, deductions, tax sections all blank.\n3. Form 5472 — Parts I (your LLC), II (you as foreign shareholder), III (the related party involved, which can be you), IV (monetary transactions with a foreign related party), V (other transactions with a foreign related party, such as capital contributions and distributions), VII (additional information every reporting corporation completes). Part I, line 3 identifies the foreign-owned US disregarded entity. File a separate Form 5472 for each related party with reportable transactions.\n4. Part V supporting statement — only for reportable transactions with a foreign related party that are not already entered in Part IV.\n5. Reasonable Cause Statement — only if filing late under DIIRSP.\n\nAll faxed to the IRS Ogden PIN Unit at +1-855-887-7737. The fax transmission receipt is your transmission evidence.\n\nTotal pages: 5-8. Total time to file with us: ~15 minutes. Total cost with us: Standard ${PRICE_STD} (IRS fax delivery included).`,
       },
       {
         heading: "What are common Stripe Atlas LLC scenarios?",
-        body: `Common Stripe Atlas LLC scenarios include year-one funding, growing SaaS activity, late discovery, and multiple LLCs. The examples cover a no-revenue first year with a capital contribution, a second-year SaaS business with distributions, DIIRSP catch-up after missed years, and separate annual filings for separate LLCs.\n\nScenario A — Year 1, no revenue yet: Lucia formed her Stripe Atlas LLC in June 2024. By December 2024 the only activity was: $5K capital contribution to open Mercury account + $500 spent on Stripe Atlas formation fee. Required for tax year 2024: Form 5472 + pro forma 1120. Part V reports the $5K capital contribution. Files by April 15, 2025 with our service for Standard ${PRICE_STD} (fax included).\n\nScenario B — Year 2, growing SaaS: Mei has been running her Stripe Atlas Delaware LLC for 2 years selling SaaS to EU customers. Year 2 revenue: $180K, $0 US tax owed. She files Form 5472 + 1120 reporting capital contributions and distributions to/from her HK bank account. Standard ${PRICE_STD} (fax included) with our service.\n\nScenario C — Discovered Form 5472 late: Carlos formed his Stripe Atlas LLC in 2022. Three years later (2025) he discovers Form 5472 obligation. He files 2022, 2023, 2024 together under DIIRSP using our 3-year catch-up (Standard ${PRICE_STD_3Y}, fax included). We write his reasonable cause statement from the facts he gives us (a first-time foreign owner who was unaware of the obligation), and he checks it before he signs. No outcome is guaranteed: if a penalty is assessed during processing, the statement is the basis for responding.\n\nScenario D — Multiple Stripe Atlas LLCs: Mei has 3 separate Stripe Atlas LLCs for 3 different product lines. Each one needs its own Form 5472 + pro forma 1120 every year — 3 separate filings, Standard ${PRICE_STD} each with us = ${PRICE_STD_X3}/year just for federal compliance.`,
+        body: `Common Stripe Atlas LLC scenarios include year-one funding, growing SaaS activity, late discovery, and multiple LLCs. The examples cover a no-revenue first year with a capital contribution, a second-year SaaS business with distributions, DIIRSP catch-up after missed years, and separate annual filings for separate LLCs.\n\nScenario A — Year 1, no revenue yet: Lucia formed her Stripe Atlas LLC in June 2024. By December 2024 the only activity was: $5K capital contribution to open Mercury account + $500 spent on Stripe Atlas formation fee. Required for tax year 2024: Form 5472 + pro forma 1120. Part V reports the $5K capital contribution. Files by April 15, 2025 with our service for Standard ${PRICE_STD} (fax included).\n\nScenario B — Year 2, growing SaaS: Mei has been running her Stripe Atlas Delaware LLC for 2 years selling SaaS to EU customers. Year 2 revenue: $180K. Whether she owes US tax is a separate question that EU customers alone do not settle. She files Form 5472 + 1120 reporting capital contributions and distributions to/from her HK bank account. Standard ${PRICE_STD} (fax included) with our service.\n\nScenario C — Discovered Form 5472 late: Carlos formed his Stripe Atlas LLC in 2022. Three years later (2025) he discovers Form 5472 obligation. He is not under IRS civil examination or criminal investigation and the IRS has not contacted him about those returns, so he files 2022, 2023, 2024 together under DIIRSP using our 3-year catch-up (Standard ${PRICE_STD_3Y}, fax included). We write his reasonable cause statement from the facts he gives us (a first-time foreign owner who was unaware of the obligation), and he checks it before he signs. No outcome is guaranteed: if a penalty is assessed during processing, the statement is the basis for responding.\n\nScenario D — Multiple Stripe Atlas LLCs: Mei has 3 separate Stripe Atlas LLCs for 3 different product lines. Each one needs its own Form 5472 + pro forma 1120 for each year with a reportable transaction — 3 separate filings, Standard ${PRICE_STD} each with us = ${PRICE_STD_X3}/year just for federal compliance.`,
       },
       {
         heading: "How do we handle Stripe Atlas Form 5472 filings?",
-        body: `We handle Stripe Atlas Form 5472 filings with a guided intake form pre-tuned for the Stripe Atlas, Mercury, and non-US-founder profile. The intake form is set up for this exact case:\n\n• 12-question guided intake form. Pre-filled state (Delaware), common NAICS suggestions for SaaS / ecommerce / consulting.\n• In-portal canvas signature — no printing, scanning, or uploading needed.\n• Review of every package before submission by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN).\n• IRS fax delivery + timestamped receipt as transmission evidence.\n• Pre-fills the next year from your prior filing — year 2 onward takes 5 minutes.\n• Optional annual reminder emails so you don't miss the April 15 deadline.\n\nPricing:\n• 1 tax year: ${PRICE_STD} Standard / ${PRICE_EXP} Express (fax included)\n• 2 tax years (DIIRSP catch-up): ${PRICE_STD_2Y} Standard / ${PRICE_EXP_2Y} Express (fax included)\n• 3 tax years (DIIRSP catch-up): ${PRICE_STD_3Y} Standard / ${PRICE_EXP_3Y} Express (fax included)\n• +${PRICE_ADDON} per additional past year\n\n100% money-back guarantee if we fail to submit your filing to the IRS.`,
+        body: `We handle Stripe Atlas Form 5472 filings with a guided intake form built for foreign-owned single-member LLCs, whichever service formed them. What you get:\n\n• 12-question guided intake form. Enter Delaware as your formation state and pick your business type (SaaS, ecommerce, consulting and more) to fill in the IRS activity code.\n• In-portal canvas signature — no printing, scanning, or uploading needed.\n• Review of every package before submission by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN).\n• IRS fax delivery + timestamped receipt as transmission evidence.\n• Returning customers can reuse details from a previous paid filing.\n• Optional annual reminder emails so you don't miss the April 15 deadline.\n\nPricing:\n• 1 tax year: ${PRICE_STD} Standard / ${PRICE_EXP} Express (fax included)\n• 2 tax years (DIIRSP catch-up): ${PRICE_STD_2Y} Standard / ${PRICE_EXP_2Y} Express (fax included)\n• 3 tax years (DIIRSP catch-up): ${PRICE_STD_3Y} Standard / ${PRICE_EXP_3Y} Express (fax included)\n• +${PRICE_ADDON} per additional past year\n\n100% money-back guarantee if we fail to submit your filing to the IRS.`,
       },
       {
         heading: "What do you do if you've missed prior years as a Stripe Atlas user?",
-        body: `Many Stripe Atlas founders discover Form 5472 a year or two after forming their LLC. The IRS provides DIIRSP — Delinquent International Information Return Submission Procedure — as the standard catch-up:\n\n• File all missed years together as one package.\n• Include a Reasonable Cause Statement explaining first-time foreign-owner unawareness.\n• Fax to +1-855-887-7737 (IRS Ogden PIN Unit).\n• Expect no guaranteed outcome: the IRS may still assess a penalty during processing, and the statement is then the basis for responding.\n\nThe IRS's delinquent return procedures apply if you are not under IRS civil examination or criminal investigation and the IRS has not contacted you about those delinquent returns.\n\nOur multi-year packages:\n• 2-year catch-up: ${PRICE_STD_2Y} Standard / ${PRICE_EXP_2Y} Express (fax included).\n• 3-year catch-up: ${PRICE_STD_3Y} Standard / ${PRICE_EXP_3Y} Express (fax included).\n\nDon't wait. Once the IRS issues a CP 215, that year's DIIRSP eligibility ends and you're in the harder post-assessment appeal process.`,
+        body: `If your Stripe Atlas LLC missed one or more years, the IRS publishes delinquent international information return submission procedures (DIIRSP) for late forms. For eligible years:\n\n• File all missed years together as one package.\n• Include a Reasonable Cause Statement for each late year, setting out your own facts.\n• Fax to +1-855-887-7737 (IRS Ogden PIN Unit).\n• Expect no guaranteed outcome: the IRS may still assess a penalty during processing, and the statement is then the basis for responding.\n\nThe IRS's delinquent return procedures apply if you are not under IRS civil examination or criminal investigation and the IRS has not contacted you about those delinquent returns.\n\nOur multi-year packages:\n• 2-year catch-up: ${PRICE_STD_2Y} Standard / ${PRICE_EXP_2Y} Express (fax included).\n• 3-year catch-up: ${PRICE_STD_3Y} Standard / ${PRICE_EXP_3Y} Express (fax included).\n\nDon't wait. Once the IRS issues a CP 215, that year's DIIRSP eligibility ends and you're in the harder post-assessment appeal process.`,
       },
       {
         heading: "The Stripe Atlas + Mercury banking dimension",
-        body: "If your Stripe Atlas LLC banks with Mercury, a US-based fintech, the LLC's main bank account is considered US — no FBAR (foreign bank account report) is required just for the Mercury account.\n\nIf you supplement Mercury with Wise USD, Brex, Relay, or other US-based business banking — also fine, no FBAR.\n\nFBAR enters the picture only if your LLC opens accounts OUTSIDE the US (e.g. Wise EUR account, Revolut Business EU). In those cases the LLC itself may need to file FBAR, separate from Form 5472. Talk to a tax professional if your LLC has non-US accounts.\n\nFor the standard Stripe Atlas + Mercury / Wise USD / Brex profile, Form 5472 + Delaware franchise tax is the complete compliance picture — BOI reporting doesn't apply since FinCEN exempted US-formed entities on March 26, 2025. No FBAR needed.",
+        body: "Check where each account is maintained, including Wise accounts. A US LLC generally must file an FBAR if its reportable foreign accounts exceed $10,000 in aggregate at any time during the calendar year.\n\nThe provider's name and the account currency do not settle it. Your account agreement or the provider can tell you which institution holds the account and where. An account maintained in the US is not a foreign account.\n\nFBAR is separate from Form 5472 and is not part of our package. Our [LLC FBAR guide](/blog/foreign-owned-us-llc-fbar) covers what to check. Talk to a tax professional if an account may be outside the US.\n\nBOI reporting does not apply, because FinCEN exempted US-formed entities on March 26, 2025.",
       },
       {
         heading: "What are common Stripe Atlas + Form 5472 mistakes?",
-        body: "Common mistakes include assuming Atlas handles annual filings, starting too late, following outdated BOI advice, and filing without the pro forma 1120.\n\n• Assuming Stripe Atlas \"handles everything\" — Atlas's published inclusions do not list Form 5472 or other annual federal filings.\n\n• Waiting until April 14 to start — gather records earlier. Year 1 you'll need: Mercury statements, Stripe payout reports, any wires you made to/from the LLC.\n\n• Believing you still owe a BOI report — outdated advice. Since March 26, 2025, FinCEN has exempted US-formed entities, including Delaware LLCs, from Beneficial Ownership Information reporting. Don't pay anyone to file one for you.\n\n• Forgetting Delaware franchise tax — $400/year due June 1. Different deadline from Form 5472. Pay directly at corp.delaware.gov.\n\n• Assuming your CPA back home (in your country) knows about Form 5472 — they almost certainly don't. This is US-specific.\n\n• Filing only Form 5472 without the pro forma 1120 — invalid filing, triggers $25,000 penalty.\n\n• Planning to e-file the package — the IRS Form 5472 instructions send a foreign-owned DE's Form 5472 and pro forma 1120 by fax or mail.",
+        body: "Common mistakes include assuming Atlas handles annual filings, starting too late, following outdated BOI advice, and filing without the pro forma 1120.\n\n• Assuming Stripe Atlas \"handles everything\" — Atlas's published inclusions do not list Form 5472 or other annual federal filings.\n\n• Waiting until April 14 to start — gather records earlier. Year 1 you'll need: Mercury statements, Stripe payout reports, any wires you made to/from the LLC.\n\n• Believing you still owe a BOI report — outdated advice. Since March 26, 2025, FinCEN has exempted US-formed entities, including Delaware LLCs, from Beneficial Ownership Information reporting. Don't pay anyone to file one for you.\n\n• Forgetting Delaware franchise tax — $400/year due June 1. Different deadline from Form 5472. Pay directly at corp.delaware.gov.\n\n• Assuming your CPA back home (in your country) knows about Form 5472 — ask before you rely on it. This is US-specific.\n\n• Filing only Form 5472 without the pro forma 1120 — incomplete filing that risks the $25,000 penalty.\n\n• Planning to e-file the package — the IRS Form 5472 instructions send a foreign-owned DE's Form 5472 and pro forma 1120 by fax or mail.",
       },
       {
         heading: "Bottom line for Stripe Atlas LLC owners",
-        body: `Stripe Atlas got you the LLC, the tax ID, and the first year of registered agent service. Its published inclusions stop short of the annual IRS filing. From year 1 onward, Form 5472 + pro forma 1120 is on you, due April 15 each year, with a $25,000 penalty per year if missed.\n\nOur service is built for this profile — fixed pricing, accountant-reviewed, with a money-back guarantee if we fail to submit. ${PRICE_STD} Standard (ready in 5-7 business days) or ${PRICE_EXP} Express (ready to sign in under 3 days) — identical filing, IRS fax delivery included. Most of our customers come from Stripe Atlas, Mercury, and similar foreign-founder onboarding paths.\n\nFile early, file every year, keep the fax receipt for your records. The $25,000 penalty is the single largest compliance risk for your LLC — bigger than every other federal/state obligation combined.`,
+        body: `Stripe Atlas got you the LLC, the tax ID, and the first year of registered agent service. Its published inclusions stop short of the annual IRS filing. From year 1 onward, Form 5472 + pro forma 1120 is on you for each year with a reportable transaction, due April 15, with a $25,000 penalty per year if missed.\n\nOur service is built for this profile — fixed pricing, accountant-reviewed, with a money-back guarantee if we fail to submit. ${PRICE_STD} Standard (ready in 5-7 business days) or ${PRICE_EXP} Express (ready to sign in under 3 days) — identical filing, IRS fax delivery included.\n\nFile early, check every year for reportable transactions, and keep the fax receipt for your records.`,
       },
     ],
     faqs: [
       {
         q: "Does Stripe Atlas file Form 5472 for me?",
-        a: "Not according to Atlas's published inclusions (checked October 5, 2026): the US$500 fee covers incorporation, tax ID, equity, 83(b) filing, templates and first-year registered agent. Atlas's business-taxes docs point to partner tax and accounting services. Plan to file Form 5472 yourself or through a filing service.",
+        a: "Not according to Atlas's published inclusions (checked October 5, 2026): the US$500 fee covers incorporation, tax ID, equity, templates and first-year registered agent. Its 83(b) filing is for C-corporation founders only. Atlas's business-taxes docs point to partner tax and accounting services. Plan to file Form 5472 yourself or through a filing service.",
       },
       {
         q: "I just got my Stripe Atlas LLC this year — do I file Form 5472 already?",
-        a: "If your LLC had any reportable transaction in its first year (including the initial capital contribution to fund the Mercury account or pay the Stripe Atlas formation fee), yes. The filing is due April 15 of the following year.",
+        a: "If your LLC had any reportable transaction in its first year (including the initial capital contribution to fund the Mercury account or pay the Stripe Atlas formation fee), yes. For a calendar-year LLC the filing is generally due April 15 of the following year.",
       },
       {
         q: "Do I also need Delaware franchise tax compliance?",
@@ -2472,11 +2482,11 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         q: "What's the cheapest option if I have one year to file?",
-        a: `Standard ${PRICE_STD} (fax delivery included). IRS fax delivery is included in every plan — no separate fee.`,
+        a: `Our lowest-priced reviewed filing is Standard at ${PRICE_STD}, with IRS fax delivery included. Our sister service Snapfile costs ${SNAPFILE_FACTS.aiTier} with automatic checks only and no accountant review (checked ${SNAPFILE_FACTS.checkedOn}).`,
       },
       {
         q: "I have 3 Stripe Atlas LLCs — do I file 3 separate Form 5472s?",
-        a: `Yes. Each LLC files its own Form 5472 + pro forma 1120 separately. Three LLCs = three filings = ${PRICE_STD_X3}/year at our Standard rate (3 × ${PRICE_STD}, fax included). Each gets its own fax receipt.`,
+        a: `Yes, if each had a reportable transaction that year. Each LLC files its own Form 5472 + pro forma 1120 separately. Three LLCs = three filings = ${PRICE_STD_X3}/year at our Standard rate (3 × ${PRICE_STD}, fax included). Each gets its own fax receipt.`,
       },
       {
         q: "My Stripe Atlas LLC owes no US income tax — why file Form 5472?",
@@ -2492,11 +2502,11 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         q: "I missed Stripe's note about Form 5472. Is it really my responsibility?",
-        a: "Yes. Once you formed a US LLC as a foreign person, the Form 5472 obligation is yours. If you missed prior years and the IRS has not contacted you, DIIRSP lets you file the late returns with a reasonable cause statement; no outcome is guaranteed.",
+        a: "Yes, the responsibility stays with your LLC, not with Stripe. A foreign-owned US disregarded LLC generally files Form 5472 with a pro forma Form 1120 for each year it has a reportable transaction with its owner or another related party. If you missed prior years, are not under IRS civil examination or criminal investigation and have not been contacted about those returns, DIIRSP lets you file them with a reasonable cause statement; no outcome is guaranteed.",
       },
       {
         q: "Does your service work for Stripe Atlas LLCs specifically?",
-        a: "Yes — most of our customers are Stripe Atlas Delaware LLC owners. Our guided intake form is pre-tuned for this profile (defaults to Delaware, common NAICS for SaaS / ecommerce / consulting, Mercury-style banking assumptions). 15 minutes for year 1, even faster for year 2+.",
+        a: "Yes. Enter Delaware as your formation state. The guided intake form takes about 15 minutes. Returning customers can reuse details from a previous paid filing.",
       },
     ],
     relatedSlugs: ["delaware-llc-form-5472", "foreign-owned-llc-tax", "single-member-llc-foreign-owner", "form-5472-deadline", "irs-form-5472"],
@@ -2506,7 +2516,7 @@ export const LANDING_PAGES: LandingPage[] = [
     keyword: "form 5472 reasonable cause statement",
     title: "Form 5472 Reasonable Cause Statement (DIIRSP Template Guide)",
     metaDescription:
-      "Form 5472 reasonable cause statements support late filings under DIIRSP. Learn the required elements, what weakens a request, and what happens after submission.",
+      "Form 5472 reasonable cause statements support late filings under DIIRSP. Learn the required elements, what weakens a request, and what happens next.",
     sources: [
       { label: "IRS: Delinquent international information return procedures", url: "https://www.irs.gov/individuals/international-taxpayers/delinquent-international-information-return-submission-procedures" },
       { label: "IRS: Penalty relief for reasonable cause", url: "https://www.irs.gov/payments/penalty-relief-for-reasonable-cause" },
@@ -2514,7 +2524,7 @@ export const LANDING_PAGES: LandingPage[] = [
       { label: "IRC §6038A", url: "https://www.law.cornell.edu/uscode/text/26/6038A" },
     ],
     published: "2026-05-22",
-    updated: "2026-10-15",
+    updated: "2026-12-22",
     h1: "Reasonable cause statement for Form 5472 — what to include",
     intro:
       "Late Form 5472 filings under DIIRSP need a Reasonable Cause Statement for each late return to request abatement of the $25,000-per-form-per-year penalty. Done well, it can prevent major penalties; done poorly or skipped, the IRS can assess the penalty systemically during processing, so the request needs careful structure before fax submission.",
@@ -2532,7 +2542,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "What should you include in your Reasonable Cause Statement?",
-        body: "A complete reasonable cause statement for Form 5472 includes:\n\n1. Taxpayer identification:\n• LLC legal name, EIN, address.\n• Foreign owner name, FTIN or Reference ID, country of citizenship and tax residence.\n• Tax year(s) being filed late.\n\n2. Description of the failure:\n• Which years were not filed.\n• When and how you became aware of the Form 5472 obligation.\n• What triggered the discovery (Google search, advisor, online community, IRS reference materials).\n• Explicit acknowledgment that the form should have been filed timely.\n\n3. Reasonable cause narrative:\n• Specific circumstances that prevented timely filing.\n• Common bases: first-time foreign LLC owner unaware of US filing requirements; LLC formed via Stripe Atlas / formation service that didn't include annual compliance; language barrier; complex international circumstances.\n• If an adviser was involved, give the facts of that advice: what you asked, what information you gave them and what they told you. The IRS manual says relying on someone else to file is generally not reasonable cause, because the filing duty cannot be delegated (IRM 20.1.1.3.2.2.5), and reliance on a tax advisor's advice helps only in limited cases involving a technical or complicated substantive issue (IRM 20.1.1.3.3.4.3).\n• Concrete dates and facts, not vague generalizations.\n\n4. Corrective action:\n• Explicit statement that you are filing all delinquent returns concurrently in this DIIRSP submission.\n• Steps taken to ensure future compliance (annual reminder, calendar entry, filing service subscription, professional advisor relationship).\n• Confirmation that no US tax is owed for the years in question (most foreign-owned single-member LLCs owe $0 US tax).\n\n5. Request:\n• Clear request that penalties be abated under DIIRSP.\n• Reference to IRS published DIIRSP procedure.\n\nTotal length: 1-2 pages. Concise and factual is more persuasive than long and discursive.",
+        body: "A complete reasonable cause statement for Form 5472 includes:\n\n1. Taxpayer identification:\n• LLC legal name, EIN, address.\n• Foreign owner name, FTIN if any, reference ID if used, country of citizenship and tax residence.\n• Tax year(s) being filed late.\n\n2. Description of the failure:\n• Which years were not filed.\n• When and how you became aware of the Form 5472 obligation.\n• What triggered the discovery (Google search, advisor, online community, IRS reference materials).\n• Explicit acknowledgment that the form should have been filed timely.\n\n3. Reasonable cause narrative:\n• Specific circumstances that prevented timely filing.\n• Common bases: first-time foreign LLC owner unaware of US filing requirements; LLC formed via Stripe Atlas / formation service that didn't include annual compliance; language barrier; complex international circumstances.\n• If an adviser was involved, give the facts of that advice: what you asked, what information you gave them and what they told you. The IRS manual says relying on someone else to file is generally not reasonable cause, because the filing duty cannot be delegated (IRM 20.1.1.3.2.2.5), and reliance on a tax advisor's advice helps only in limited cases involving a technical or complicated substantive issue (IRM 20.1.1.3.3.4.3).\n• Concrete dates and facts, not vague generalizations.\n\n4. Corrective action:\n• Explicit statement that you are filing all delinquent returns concurrently in this DIIRSP submission.\n• Steps taken to ensure future compliance (annual reminder, calendar entry, filing service subscription, professional advisor relationship).\n• If you have confirmed it, a statement that no US tax is owed for the years in question.\n\n5. Request:\n• Clear request that penalties be abated under DIIRSP.\n• Reference to IRS published DIIRSP procedure.\n\nTotal length: 1-2 pages. Concise and factual is more persuasive than long and discursive.",
       },
       {
         heading: "What should you not put in it?",
@@ -2544,7 +2554,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "What reasonable cause narratives work?",
-        body: "Reasonable cause narratives work when they are supported by your actual facts.\n\n• First-time foreign LLC owner unaware of Form 5472: \"I formed [LLC] in [year] through [Stripe Atlas / IncFile / etc.] as my first US business entity. As a [country] resident with no prior US tax filing experience, I was unaware of the specific IRC § 6038A reporting requirement for foreign-owned single-member LLCs introduced in 2017. I learned of the obligation in [month/year] through [source] and immediately began preparing this catch-up filing.\"\n\n• Reliance on formation service: \"I formed [LLC] through [Stripe Atlas / similar], whose service materials emphasized that they did not provide ongoing tax services. As a foreign-resident first-time US LLC owner, I assumed the annual federal compliance obligations were communicated by the IRS directly if applicable. I learned of the Form 5472 obligation in [month/year] and am filing all missed returns concurrently.\"\n\n• Pre-2017 LLC owner: \"My LLC was formed in [year before 2017] and prior to the §6038A rule extension in 2017, no Form 5472 filing was required for foreign-owned single-member LLCs. I was unaware that the 2017 regulatory change applied retroactively to entities formed before its effective date. Upon learning of the obligation in [month/year], I am filing all post-2017 missed returns concurrently.\"\n\n• Prior adviser, stated as facts: \"For tax years [years], I retained [Name / Firm] in [country] for my international tax matters. I gave them [information provided] and asked [question]; they advised [advice given] and did not identify a Form 5472 requirement. I learned of the obligation in [month/year] from [source] and am now filing under DIIRSP.\" The IRS manual says relying on someone else to file is generally not reasonable cause on its own (IRM 20.1.1.3.2.2.5), so the adviser's involvement supports the facts rather than replacing them.\n\nIn all of these, the structure is: specific circumstances + how you discovered the obligation + prompt corrective action.",
+        body: "Reasonable cause narratives work when they are supported by your actual facts.\n\n• First-time foreign LLC owner unaware of Form 5472: \"I formed [LLC] in [year] through [Stripe Atlas / IncFile / etc.] as my first US business entity. As a [country] resident with no prior US tax filing experience, I was unaware of the specific IRC § 6038A reporting requirement for foreign-owned single-member LLCs introduced in 2017. I learned of the obligation in [month/year] through [source] and immediately began preparing this catch-up filing.\"\n\n• Reliance on formation service: \"I formed [LLC] through [Stripe Atlas / similar], whose service materials emphasized that they did not provide ongoing tax services. As a foreign-resident first-time US LLC owner, I assumed the annual federal compliance obligations were communicated by the IRS directly if applicable. I learned of the Form 5472 obligation in [month/year] and am filing all missed returns concurrently.\"\n\n• Pre-2017 LLC owner: \"My LLC was formed in [year before 2017] and prior to the §6038A rule extension in 2017, no Form 5472 filing was required for foreign-owned single-member LLCs. I was unaware that the 2017 regulatory change also applied to entities formed before it. Upon learning of the obligation in [month/year], I am filing all post-2017 missed returns concurrently.\"\n\n• Prior adviser, stated as facts: \"For tax years [years], I retained [Name / Firm] in [country] for my international tax matters. I gave them [information provided] and asked [question]; they advised [advice given] and did not identify a Form 5472 requirement. I learned of the obligation in [month/year] from [source] and am now filing under DIIRSP.\" The IRS manual says relying on someone else to file is generally not reasonable cause on its own (IRM 20.1.1.3.2.2.5), so the adviser's involvement supports the facts rather than replacing them.\n\nIn all of these, the structure is: specific circumstances + how you discovered the obligation + prompt corrective action.",
       },
       {
         heading: "How does our team handle this?",
@@ -2564,7 +2574,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "Bottom line",
-        body: `A Reasonable Cause Statement is the single most important document in a DIIRSP catch-up filing. Done well, it can save you tens of thousands of dollars in penalties. Penalties ($25,000 per form per year) may still be assessed during processing, regardless of the attached statement, in which case you respond to the IRS notice.\n\nThe winning formula: specific facts, clear timeline, prompt corrective action, concise length, no vague excuses or boilerplate.\n\nOur DIIRSP packages include a reasonable-cause statement for each missed tax year that is not covered by an IRS penalty notice: we write it from the facts you give us; a tax accountant who holds an IRS PTIN reviews it, and you check it before you sign.\n\n• 2-year DIIRSP catch-up: ${PRICE_STD_2Y} Standard / ${PRICE_EXP_2Y} Express (fax included)\n• 3-year DIIRSP catch-up: ${PRICE_STD_3Y} Standard / ${PRICE_EXP_3Y} Express (fax included)\n\n100% money-back guarantee if we fail to submit your filing to the IRS.`,
+        body: `A Reasonable Cause Statement is the single most important document in a DIIRSP catch-up filing. Done well, it gives the IRS the specific facts it needs to consider your request. Penalties ($25,000 per form per year) may still be assessed during processing, regardless of the attached statement, in which case you respond to the IRS notice.\n\nThe winning formula: specific facts, clear timeline, prompt corrective action, concise length, no vague excuses or boilerplate.\n\nOur DIIRSP packages include a reasonable-cause statement for each missed tax year that is not covered by an IRS penalty notice: we write it from the facts you give us; a tax accountant who holds an IRS PTIN reviews it, and you check it before you sign.\n\n• 2-year DIIRSP catch-up: ${PRICE_STD_2Y} Standard / ${PRICE_EXP_2Y} Express (fax included)\n• 3-year DIIRSP catch-up: ${PRICE_STD_3Y} Standard / ${PRICE_EXP_3Y} Express (fax included)\n\n100% money-back guarantee if we fail to submit your filing to the IRS.`,
       },
     ],
     faqs: [
@@ -2628,7 +2638,7 @@ export const LANDING_PAGES: LandingPage[] = [
       { label: "IRC §6038A", url: "https://www.law.cornell.edu/uscode/text/26/6038A" },
     ],
     published: "2026-05-22",
-    updated: "2026-12-12",
+    updated: "2026-12-22",
     h1: `Form 5472, filed properly — from ${PRICE_STD}, everything included.`,
     intro:
       `Answer 12 questions in 15 minutes and get a Form 5472 plus pro forma Form 1120 package reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN) before fax submission to the IRS Ogden PIN Unit. Standard is ${PRICE_STD} and ready in 5-7 business days; Express is ${PRICE_EXP} and ready to sign in under 3 days.`,
@@ -2658,11 +2668,11 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "Why should you get this $25,000 filing right?",
-        body: "This filing matters because a late, missing or substantially incomplete Form 5472 can trigger $25,000 per form, per year under IRC §6038A(d). LLCs with no revenue have no exception. If failure continues more than 90 days after the IRS mails notice, another $25,000 applies for each 30-day period or part of one.\n\nThe three ways owners get caught:\n\n1. Never filed — the LLC exists, money moved in and out, and Form 5472 never came up at formation.\n2. Filed Form 5472 on its own — without the pro forma Form 1120 it attaches to, the IRS treats the return as never filed.\n3. Filed, but substantially incomplete — a blank Part V, a missing supporting statement, or a missing owner identifier is scored the same as a missing return.\n\nEvery one of those is avoidable paperwork. That is exactly what the filing fee buys: a complete package, checked by an accountant who files these all year, delivered with dated fax-provider transmission evidence.",
+        body: "This filing matters because a late, missing or substantially incomplete Form 5472 can trigger $25,000 per form, per year under IRC §6038A(d). LLCs with no revenue have no exception. If failure continues more than 90 days after the IRS mails notice, another $25,000 applies per affected related party for each 30-day period or part of one.\n\nThe three ways owners get caught:\n\n1. Never filed — the LLC exists, money moved in and out, and Form 5472 never came up at formation.\n2. Filed Form 5472 on its own — without the pro forma Form 1120 the instructions require it to be attached to.\n3. Filed, but substantially incomplete — the instructions count that as a failure to file. A blank Part V in a year with owner contributions is an example.\n\nEvery one of those is avoidable paperwork. That is exactly what the filing fee buys: a complete package, checked by an accountant who files these all year, delivered with dated fax-provider transmission evidence.",
       },
       {
         heading: "How does your filing reach the IRS?",
-        body: "Your filing reaches the IRS by intake form completion, accountant review, your check and signature, fax delivery, and receipt return.\n\n1. Complete the 12-question guided intake form — about 15 minutes the first year, about 5 minutes for returning customers.\n2. Have a tax accountant who holds an IRS PTIN review the full package and email you if anything needs clarifying.\n3. Check the reviewed package and sign once on screen. The canvas signature is embedded into every required signature box on the forms. On Standard the package is ready for you to check and sign in 5-7 business days; on Express in under 3 days from the order, 7 days a week.\n4. Get the signed package faxed to the IRS Ogden PIN Unit at +1-855-887-7737 once you sign.\n5. Receive the timestamped IRS fax transmission receipt by email, with a copy kept in your portal.\n\nYou can't e-file Form 5472. The IRS only accepts it by mail or fax to Ogden, and fax is the route that produces a dated transmission receipt — which is why we use it. In the rare event the Ogden fax line is down for an extended period, we fall back to certified mail with return receipt and send you the tracking details.",
+        body: "Your filing reaches the IRS by intake form completion, accountant review, your check and signature, fax delivery, and receipt return.\n\n1. Complete the 12-question guided intake form — about 15 minutes the first year, about 5 minutes for returning customers.\n2. Have a tax accountant who holds an IRS PTIN review the full package and email you if anything needs clarifying.\n3. Check the reviewed package and sign once on screen. The canvas signature is embedded into every required signature box on the forms. On Standard the package is ready for you to check and sign in 5-7 business days; on Express in under 3 days from the order, 7 days a week.\n4. Get the signed package faxed to the IRS Ogden PIN Unit at +1-855-887-7737 once you sign.\n5. Receive the timestamped fax transmission receipt by email, with a copy kept in your portal.\n\nYou can't e-file Form 5472. The IRS only accepts it by mail or fax to Ogden, and fax is the route that produces a dated transmission receipt — which is why we use it. In the rare event the Ogden fax line is down for an extended period, we fall back to certified mail with return receipt and send you the tracking details.",
       },
       {
         heading: "Pricing",
@@ -2670,7 +2680,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "What happens if the IRS still assesses a penalty?",
-        body: `DIIRSP (Delinquent International Information Return Submission Procedure) is the IRS-published path for catch-up filings with reasonable cause requests. There's no IRS guarantee: the IRS does not publish DIIRSP outcome data, and its DIIRSP page says penalties may be assessed during processing without considering the attached reasonable-cause statement.\n\n${PENALTY_NOTICE_SERVICE_SCOPE} For other penalty notices, contact an enrolled agent, CPA or attorney.\n\nOur 100% money-back guarantee covers only failure to submit your filing to the IRS. No service can guarantee an IRS outcome on a correctly filed return — that discretion sits with the IRS.`,
+        body: `DIIRSP (Delinquent International Information Return Submission Procedure) is the IRS-published path for catch-up filings with reasonable cause requests. There's no IRS guarantee: the IRS does not publish DIIRSP outcome data, and its DIIRSP page says penalties may be assessed during processing without considering the attached reasonable-cause statement.\n\nDIIRSP applies only if you are not under IRS civil examination or criminal investigation and the IRS has not contacted you about those returns.\n\n${PENALTY_NOTICE_SERVICE_SCOPE} For other penalty notices, contact an enrolled agent, CPA or attorney.\n\nOur 100% money-back guarantee covers only failure to submit your filing to the IRS. No service can guarantee an IRS outcome on a correctly filed return — that discretion sits with the IRS.`,
       },
       {
         heading: "How are confidentiality and data handled?",
@@ -2712,7 +2722,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         q: "Why fax instead of e-filing?",
-        a: "Foreign-owned US disregarded entities can't e-file Form 5472 or the attached pro forma Form 1120 — the IRS only accepts them by mail or fax to the Ogden PIN Unit. Fax is faster than mail and produces a timestamped transmission receipt, which is the cleanest evidence of when you filed.",
+        a: "Foreign-owned US disregarded entities can't e-file Form 5472 or the attached pro forma Form 1120 — the IRS only accepts them by mail or fax to the Ogden PIN Unit. Fax is faster than mail and produces a timestamped transmission receipt, which is dated evidence of when it was sent.",
       },
       {
         q: "What if I want to ask a question before paying?",
@@ -2734,20 +2744,19 @@ export const LANDING_PAGES: LandingPage[] = [
     sources: [
       { label: "doola: Pricing", url: "https://www.doola.com/pricing/" },
       { label: "doola Help Center: Subscription and add-on service pricing", url: "https://help.doola.com/subscription-and-add-on-service-pricing" },
-      { label: "doola Help Center: Standalone Tax Filing-only service", url: "https://ask.doola.com/article/8a192242-doola-standalone-tax-filing-only-service-pricing-and-service-details" },
+      { label: "doola Help Center: What does standalone tax filing cover?", url: "https://ask.doola.com/article/8a192242-doola-standalone-tax-filing-only-service-pricing-and-service-details" },
       { label: "doola Help Center: Does Tax and Compliance cover Form 5472?", url: "https://ask.doola.com/article/bcf02a47-does-tax-and-compliance-cover-form-5472-and-1120-pro-forma-for-foreign-owned-single-member-llcs" },
-      { label: "doola Help Center: What is the Tax and Compliance plan?", url: "https://ask.doola.com/article/5fae8a5f-what-is-the-doola-tax-and-compliance-plan" },
       { label: "doola: Form 5472 for Foreign-Owned LLCs", url: "https://www.doola.com/blog/learn-how-to-file-form-5472-foreign-owned-llcs/" },
       { label: "doola: Wyoming or Delaware guide", url: "https://help.doola.com/should-i-form-in-wyoming-or-delaware-doola-help-center" },
       { label: "IRS: About Form 5472", url: "https://www.irs.gov/forms-pubs/about-form-5472" },
       { label: "IRS: Instructions for Form 5472", url: "https://www.irs.gov/instructions/i5472" },
     ],
     published: "2026-08-31",
-    updated: "2026-10-15",
+    updated: "2026-12-22",
     startSrc: "doola-form-5472",
     h1: "Formed your LLC with doola? Check what is actually included.",
     intro:
-      "doola forms US LLCs and C corps for founders worldwide and sells bookkeeping, analytics, banking help and tax plans. If doola formed your foreign-owned single-member LLC, check whether your plan covers the annual Form 5472 + pro forma Form 1120 filing; doola's own pages describe that coverage in more than one way.",
+      "doola forms US LLCs and C corps for founders worldwide and sells bookkeeping, analytics, banking help and tax plans. If doola formed your foreign-owned single-member LLC, check whether you hold a doola service that covers the Form 5472 + pro forma Form 1120 filing; doola says its Tax and Compliance plan includes both forms.",
     sections: [
       {
         heading: "Can a doola customer file Form 5472 another way?",
@@ -2755,7 +2764,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "What does this filing cost and exclude?",
-        body: `Price for the Form 5472 + pro forma 1120 package: ${PRICE_STD} on the Standard track or ${PRICE_EXP} on Express, nothing recurring. A doola customer has the company formed and may hold a tax plan; what remains is the filing itself, unless doola confirms in writing that your plan covers it. Left out: bookkeeping, state returns, tax advice and IRS representation.`,
+        body: `Price for the Form 5472 + pro forma 1120 package: ${PRICE_STD} on the Standard track or ${PRICE_EXP} on Express, nothing recurring. doola says its Tax and Compliance plan includes these two forms, so if you hold it you may not need us. Left out: bookkeeping, state returns, tax advice and IRS representation.`,
       },
       {
         heading: "What does doola do for you?",
@@ -2763,13 +2772,13 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "What does doola leave with you?",
-        body: "Whoever formed the LLC, a foreign-owned single-member US LLC with reportable transactions owes the annual federal Form 5472 + pro forma Form 1120 filing. It is separate from state formation, registered agent service, state annual reports, bookkeeping and payment setup, so confirm which service, if any, covers it.\n\ndoola's help center says its $199 Annual State Filing service covers the state annual report only and does not include any federal tax filings.",
+        body: `Whoever formed the LLC, a foreign-owned single-member US LLC owes the federal Form 5472 + pro forma Form 1120 filing for each year with a reportable transaction. It is separate from state formation, registered agent service, state annual reports, bookkeeping and payment setup, so confirm which service, if any, covers it.\n\ndoola's help center lists State Annual Filing at ${usd(199)} a year plus the state fee (checked December 22, 2026). Federal tax filing is separate.`,
         table: {
           caption: "doola and Form5472 Prep task split",
           columns: ["Task", "doola", "Form5472 Prep"],
           rows: [
             ["LLC formation", "Forms LLCs and C corps", "Filing-only alternative"],
-            ["Form 5472 package", "$1,500/yr Tax Filing-only service", `${PRICE_STD} Standard filing`],
+            ["Form 5472 package", "$1,500/yr Annual IRS Tax Filing, or included in Tax and Compliance", `${PRICE_STD} Standard filing`],
             ["IRS filing method", "Help center: mail or fax", "Ogden fax delivery"],
             ["Catch-up for missed years", "Extra-year price not published", `+${PRICE_ADDON} per additional past year`],
           ],
@@ -2777,7 +2786,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "What do doola's pages say about Form 5472 price and coverage?",
-        body: `doola's help center (checked October 15, 2026) lists a standalone Tax Filing-only service at $1,500 per year covering federal filings \"including Form 5472 and the accompanying pro forma Form 1120 when they apply\". Its pricing page lists Tax and Compliance at $1,999/yr plus state fees: Starter plus federal and state tax filing and a 1:1 tax consultation.\n\ndoola's pages differ on whether Tax and Compliance always includes Form 5472. Its Form 5472 blog article and one help article say it does (the help article says \"in most cases\"), while another help article lists Form 5472 among optional add-ons that \"may carry an extra fee\". Check your plan dashboard or ask doola in writing.\n\nIf you only need the federal Form 5472 + pro forma 1120 package filed, Form5472 Prep is a flat-fee alternative: ${PRICE_STD} Standard (ready in 5-7 business days) or ${PRICE_EXP} Express (ready to sign in under 3 days) — identical filing, IRS fax delivery included.`,
+        body: `doola's help center price list shows Annual IRS Tax Filing at $1,500 a year (checked December 22, 2026). A separate help article says doola's standalone tax filing covers \"Form 5472 and a pro forma Form 1120, when required\" for foreign-owned single-member LLCs treated as disregarded entities.\n\nIts pricing page lists Tax and Compliance at $1,999/yr plus state fees: Starter plus federal and state tax filing and a 1:1 tax consultation. doola's help center says both forms are \"included in the Tax and Compliance plan for foreign-owned single-member LLCs\", and tells customers to check their plan dashboard for their coverage details.\n\nIf you only need the federal Form 5472 + pro forma 1120 package filed, Form5472 Prep is a flat-fee alternative: ${PRICE_STD} Standard (ready in 5-7 business days) or ${PRICE_EXP} Express (ready to sign in under 3 days) — identical filing, IRS fax delivery included.`,
       },
       {
         // Worded as the answer-engine prompt "alternatives to doola for form
@@ -2795,17 +2804,17 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "How do you catch up on multiple missed years?",
-        body: "If your doola-formed LLC is more than one year old and prior Form 5472 filings were missed, the IRS DIIRSP process can be used to file late international information returns with a reasonable cause statement. The cleaner path is to file all missed years together before the IRS contacts you.\n\nForm5472 Prep is an independent service and is not affiliated with, endorsed by, or connected to doola.",
+        body: "If your doola-formed LLC missed earlier Form 5472 filings, check each year. The IRS delinquent return procedures (DIIRSP) let you file them late with a reasonable cause statement. They apply only if you are not under IRS civil examination or criminal investigation and the IRS has not contacted you about those returns.\n\nPenalties may be assessed during processing before your statement is considered.\n\nForm5472 Prep is an independent service and is not affiliated with, endorsed by, or connected to doola.",
       },
     ],
     faqs: [
       {
         q: "Does doola's Tax and Compliance plan include Form 5472?",
-        a: "doola's pages differ. Its blog and one help article say Tax and Compliance covers Form 5472 and pro forma 1120 (\"in most cases\"); another help article lists Form 5472 as an optional add-on that may cost extra. Check your plan dashboard or ask doola in writing.",
+        a: "Yes, according to doola's help center (checked December 22, 2026): Form 5472 and the pro forma Form 1120 are \"included in the Tax and Compliance plan for foreign-owned single-member LLCs\". You supply the transaction details, and doola says to check your plan dashboard for your coverage.",
       },
       {
         q: "I used doola Starter or another formation-only package. Am I covered?",
-        a: "Check your plan and invoice. doola's pricing page describes Starter as formation, an EIN and a US business address; federal tax filing is listed under Tax and Compliance, and doola's help center lists a $1,500/yr Tax Filing-only service separately.",
+        a: "Check your plan and invoice. doola's pricing page describes Starter as formation, an EIN and a US business address; federal tax filing is listed under Tax and Compliance, and doola's help center lists Annual IRS Tax Filing separately at $1,500/yr.",
       },
       {
         q: "doola got my EIN. Does that change the Form 5472 deadline?",
@@ -2813,7 +2822,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         q: "Can doola's Form 5472 package be e-filed?",
-        a: "doola's help center says these forms \"cannot be filed electronically\" and go by mail or fax, matching the IRS Form 5472 instructions for foreign-owned disregarded entities. One passage of doola's blog article mentions e-filing, so ask doola how your filing will be sent. We deliver by IRS fax.",
+        a: "doola's help center says these forms \"cannot be filed electronically\" and go by mail or fax, matching the IRS Form 5472 instructions for foreign-owned disregarded entities. doola's blog article also mentions e-filing in places, so ask doola how your filing will be sent. We deliver by IRS fax.",
       },
     ],
     relatedSlugs: ["wyoming-llc-form-5472", "delaware-llc-form-5472"],
@@ -2832,7 +2841,7 @@ export const LANDING_PAGES: LandingPage[] = [
       { label: "IRS: Instructions for Form 5472", url: "https://www.irs.gov/instructions/i5472" },
     ],
     published: "2026-08-31",
-    updated: "2026-10-05",
+    updated: "2026-12-22",
     startSrc: "firstbase-form-5472",
     h1: "Using Firstbase for your US company? Put Form 5472 in context.",
     intro:
@@ -2878,7 +2887,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "How do you catch up on multiple missed years?",
-        body: "For a Firstbase-formed LLC with missed years, DIIRSP is the usual catch-up path if you are not under IRS examination or investigation and the IRS has not contacted you about those returns. We fax the eligible years together in one package, with the forms and a reasonable-cause statement for each year.\n\nForm5472 Prep is an independent service and is not affiliated with, endorsed by, or connected to Firstbase.",
+        body: "For a Firstbase-formed LLC with missed years, DIIRSP is the usual catch-up path only if you are not under IRS civil examination or criminal investigation and the IRS has not contacted you about those returns. Penalties may be assessed during processing before your statement is considered.\n\nWe fax the eligible years together in one package, with the forms and a reasonable-cause statement for each year.\n\nForm5472 Prep is an independent service and is not affiliated with, endorsed by, or connected to Firstbase.",
       },
     ],
     faqs: [
@@ -2916,7 +2925,7 @@ export const LANDING_PAGES: LandingPage[] = [
       { label: "IRS: Instructions for Form 5472", url: "https://www.irs.gov/instructions/i5472" },
     ],
     published: "2026-08-31",
-    updated: "2026-10-05",
+    updated: "2026-12-22",
     startSrc: "clemta-form-5472",
     h1: "Clemta customer? Get written clarity on Form 5472.",
     intro:
@@ -2963,7 +2972,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "How do you catch up on multiple missed years?",
-        body: "If your Clemta-formed LLC is more than one year old and prior 5472 coverage is unclear, review each year separately. When filings were missed and the IRS has not contacted you, DIIRSP catch-up filing with a reasonable cause statement is the standard route.\n\nForm5472 Prep is an independent service and is not affiliated with, endorsed by, or connected to Clemta.",
+        body: "If your Clemta-formed LLC may have missed earlier Form 5472 filings, check each year. The IRS delinquent return procedures (DIIRSP) let you file them late with a reasonable cause statement. They apply only if you are not under IRS civil examination or criminal investigation and the IRS has not contacted you about those returns.\n\nPenalties may be assessed during processing before your statement is considered.\n\nForm5472 Prep is an independent service and is not affiliated with, endorsed by, or connected to Clemta.",
       },
     ],
     faqs: [
@@ -2991,7 +3000,7 @@ export const LANDING_PAGES: LandingPage[] = [
     keyword: "startglobal form 5472",
     title: "StartGlobal Form 5472 — Check the Filing Scope",
     metaDescription:
-      "StartGlobal sells Federal Tax Filing, but its pricing and federal tax pages do not name Form 5472. See what to verify and how filing-only help works.",
+      "StartGlobal includes Form 5472 in its monthly Managed LLC plan but publishes no standalone price. See what to verify and how filing-only help works.",
     sources: [
       { label: "StartGlobal: Pricing", url: "https://startglobal.co/pricing/" },
       { label: "StartGlobal: Federal tax filing", url: "https://startglobal.co/llc-management/federal-tax-filing/" },
@@ -3001,19 +3010,19 @@ export const LANDING_PAGES: LandingPage[] = [
       { label: "IRS: Instructions for Form 5472", url: "https://www.irs.gov/instructions/i5472" },
     ],
     published: "2026-08-31",
-    updated: "2026-10-05",
+    updated: "2026-12-22",
     startSrc: "startglobal-form-5472",
     h1: "StartGlobal formed the LLC. Now confirm the 5472 filing.",
     intro:
-      "StartGlobal sells LLC formation, registered agent service, EIN/business tax number support, remote US bank account setup, virtual mailing address, US phone number, invoicing, bookkeeping, Federal Tax Filing, and state annual reports to non-US founders. If you used StartGlobal, the key next step is confirming whether its Federal Tax Filing line specifically covers Form 5472 + pro forma Form 1120.",
+      "StartGlobal sells LLC formation, registered agent service, EIN/business tax number support, remote US bank account setup, virtual mailing address, US phone number, invoicing, bookkeeping, Federal Tax Filing, and state annual reports to non-US founders. StartGlobal says its Federal Tax Filing service prepares and files Form 5472 + pro forma Form 1120, so first check whether you bought it.",
     sections: [
       {
         heading: "Can a StartGlobal customer file Form 5472 another way?",
-        body: `Yes, in five steps:\n\n1. Complete the guided intake form.\n2. Our team prepares the package.\n3. A tax accountant who holds an IRS PTIN reviews it.\n4. You check and sign.\n5. We fax it to the IRS.\n\nExpress (${PRICE_EXP}) is ready to sign in ${EXPRESS_TURNAROUND}; Standard (${PRICE_STD}), ${STANDARD_TURNAROUND}; no subscription. Not covered: state returns, bookkeeping, tax advice, IRS representation. DIY may suffice.`,
+        body: `Yes, in five steps:\n\n1. Complete the guided intake form.\n2. Our team prepares the package.\n3. A tax accountant who holds an IRS PTIN reviews it.\n4. You check and sign.\n5. We fax it to the IRS.\n\nExpress (${PRICE_EXP}) is ready to sign in ${EXPRESS_TURNAROUND}; Standard (${PRICE_STD}), ${STANDARD_TURNAROUND}; no subscription. Not covered: state returns, bookkeeping, tax advice, IRS representation. StartGlobal's own filing service may suffice.`,
       },
       {
         heading: "What does this filing cost and exclude?",
-        body: `${PRICE_STD} buys Standard and ${PRICE_EXP} buys Express, billed one time. StartGlobal's Federal Tax Filing line may already cover this package, so ask it for written confirmation first; if it does not, we fill that gap. If you can prepare and send everything yourself, DIY works too. We skip tax advice, IRS representation, state returns and bookkeeping.`,
+        body: `${PRICE_STD} buys Standard and ${PRICE_EXP} buys Express, billed one time. StartGlobal says its Federal Tax Filing service covers these two forms, so if you hold it, or the Managed LLC plan, you may not need us. If you can prepare and send everything yourself, DIY works too. We skip tax advice, IRS representation, state returns and bookkeeping.`,
       },
       {
         heading: "What does StartGlobal do for you?",
@@ -3021,7 +3030,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "What does StartGlobal leave with you?",
-        body: "Every foreign-owned single-member US LLC with a reportable transaction must file Form 5472 with a pro forma Form 1120 each year. That annual IRS information return is required regardless of who formed the LLC or provides registered agent, address, bank-account, phone, bookkeeping, or state-report support.\n\nThe federal filing is separate from state formation and state annual compliance. It is also separate from generic tax-filing language unless the provider confirms the specific forms covered.",
+        body: "Every foreign-owned single-member US LLC with a reportable transaction must file Form 5472 with a pro forma Form 1120 for that year. That IRS information return is required regardless of who formed the LLC or provides registered agent, address, bank-account, phone, bookkeeping, or state-report support.\n\nThe federal filing is separate from state formation and state annual compliance. StartGlobal sells it as Federal Tax Filing, a la carte or inside the Managed LLC plan; its $399 formation is a separate purchase.",
         table: {
           caption: "StartGlobal and Form5472 Prep task split",
           columns: ["Task", "StartGlobal", "Form5472 Prep"],
@@ -3029,15 +3038,15 @@ export const LANDING_PAGES: LandingPage[] = [
             ["LLC formation", "$399 formation, state fees included", "Complete Form 5472 package"],
             ["Registered agent", "Registered agent service", "Federal filing only"],
             ["EIN", "Business tax number support", "Collects owner information"],
-            ["Form 5472 package", "Not named on pricing page", "Form 5472-specific service"],
-            ["IRS fax filing", "Method for 5472 not published", "Ogden fax submission"],
-            ["Catch-up for missed years", "Confirm each filed year", "DIIRSP reasonable cause"],
+            ["Form 5472 package", "Federal Tax Filing: prepared and filed, priced by revenue", `${PRICE_STD} Standard filing`],
+            ["IRS fax filing", "Files with the IRS; method not stated", "Ogden fax submission"],
+            ["Catch-up for missed years", "Listed on its tax page; price not published", "DIIRSP reasonable cause"],
           ],
         },
       },
       {
         heading: "Does StartGlobal name Form 5472?",
-        body: "Not as a service on the pages we checked. StartGlobal's pricing page prices Federal Tax Filing \"by your revenue\" a la carte and includes it in the $149-per-month Managed LLC plan; its federal tax filing page names Form 1065 and K-1s, not Form 5472 (checked October 5, 2026).\n\nStartGlobal's home page says it handles annual federal tax filing for single-member and multi-member LLCs, \"including the forms non-resident owners need\", without naming them. Ask StartGlobal to confirm in writing whether your plan includes Form 5472 + pro forma Form 1120; if it does not itemize those forms, a Form 5472-specific filing service fills the gap.",
+        body: "Yes. StartGlobal's federal tax filing page lists \"Form 5472 and a pro forma 1120 for one owner outside the US\" and says \"we prepare and file it for you\" (checked December 22, 2026). It says a tax preparer builds the return, you sign it online, and proof of filing is saved to your documents.\n\nA la carte, Federal Tax Filing is priced by your LLC's revenue, and the page says you see the price in your dashboard before you pay; no figure is published. The $149-per-month Managed LLC plan includes it at any revenue, along with bookkeeping, registered agent service and the state annual report. If you hold neither, Form5472 Prep is a filing-only alternative at a published flat price.",
       },
       {
         heading: "What is your first-year filing timeline?",
@@ -3049,17 +3058,17 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "How do you catch up on multiple missed years?",
-        body: "If your StartGlobal LLC is older and you cannot confirm that Form 5472 + pro forma Form 1120 was filed for each year, identify the missed years before an IRS notice arrives. DIIRSP lets late international information returns be submitted with a reasonable cause statement requesting penalty relief.\n\nForm5472 Prep is an independent service and is not affiliated with, endorsed by, or connected to StartGlobal.",
+        body: "If your StartGlobal LLC may have missed earlier Form 5472 filings, check each year. The IRS delinquent return procedures (DIIRSP) let you file them late with a reasonable cause statement. They apply only if you are not under IRS civil examination or criminal investigation and the IRS has not contacted you about those returns.\n\nPenalties may be assessed during processing before your statement is considered.\n\nForm5472 Prep is an independent service and is not affiliated with, endorsed by, or connected to StartGlobal.",
       },
     ],
     faqs: [
       {
         q: "Does StartGlobal's Managed LLC plan clearly list Form 5472?",
-        a: "No. StartGlobal's pricing page lists federal tax filing in the $149-per-month Managed LLC plan \"at any revenue\", but does not name Form 5472 or pro forma Form 1120. Ask StartGlobal for written confirmation tied to your plan and tax year.",
+        a: "The pricing page says only federal tax filing, but StartGlobal's federal tax filing page names Form 5472 with the pro forma Form 1120 and says the service is included in the $149-per-month Managed LLC plan at any revenue (checked December 22, 2026). Confirm which tax years your plan covers.",
       },
       {
         q: "StartGlobal charges for Federal Tax Filing by revenue. Is that the same thing?",
-        a: "Not necessarily. A la carte, StartGlobal prices Federal Tax Filing \"by your revenue\" without a published figure, and its federal tax filing page describes Form 1065 and K-1s. Confirm the specific forms, Form 5472 + pro forma 1120, not just the category name.",
+        a: "Yes, for an LLC with one owner outside the US: StartGlobal's federal tax filing page says that return is Form 5472 with a pro forma Form 1120. An LLC with two or more members gets Form 1065 and K-1s instead. The a la carte price depends on your revenue and is not published.",
       },
       {
         q: "Does StartGlobal's bank-account setup create the filing by itself?",
@@ -3086,11 +3095,11 @@ export const LANDING_PAGES: LandingPage[] = [
       { label: "IRS: Instructions for Form 5472", url: "https://www.irs.gov/instructions/i5472" },
     ],
     published: "2026-08-31",
-    updated: "2026-10-05",
+    updated: "2026-12-22",
     startSrc: "zenind-form-5472",
     h1: "Zenind explains Form 5472. Filing it is the next step.",
     intro:
-      "Zenind offers online US company formation, registered agent service in all 50 states and DC, EIN application preparation, compliance tracking and annual report filing, notary, foreign qualification and accounting services. Its Form 5472 guide explains the rule, but a foreign-owned single-member LLC still needs the annual IRS package prepared and filed.",
+      "Zenind offers online US company formation, registered agent service in all 50 states and DC, EIN application preparation, compliance tracking and annual report filing, notary, foreign qualification and accounting services. Its Form 5472 guide explains the rule, but a foreign-owned single-member LLC still needs the IRS package filed for each year with a reportable transaction.",
     sections: [
       {
         heading: "Can a Zenind customer file Form 5472 another way?",
@@ -3134,7 +3143,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "How do you catch up on multiple missed years?",
-        body: "If you read Zenind's guide after missing one or more prior years, we prepare each eligible year's Form 5472, pro forma Form 1120 and reasonable-cause statement. After you check and sign, we fax all eligible years together in one package.\n\nForm5472 Prep is an independent service and is not affiliated with, endorsed by, or connected to Zenind.",
+        body: "If you read Zenind's guide after missing one or more prior years, we prepare each eligible year's Form 5472, pro forma Form 1120 and reasonable-cause statement. After you check and sign, we fax all eligible years together in one package.\n\nThe IRS delinquent return procedures (DIIRSP) apply only if you are not under IRS civil examination or criminal investigation and the IRS has not contacted you about those returns. Penalties may be assessed during processing before your statement is considered.\n\nForm5472 Prep is an independent service and is not affiliated with, endorsed by, or connected to Zenind.",
       },
     ],
     faqs: [
@@ -3169,11 +3178,11 @@ export const LANDING_PAGES: LandingPage[] = [
       { label: "IRS: Delinquent international information return procedures", url: "https://www.irs.gov/individuals/international-taxpayers/delinquent-international-information-return-submission-procedures" },
     ],
     published: "2026-08-31",
-    updated: "2026-10-05",
+    updated: "2026-12-22",
     startSrc: "northwest-registered-agent-form-5472",
     h1: "Used Northwest Registered Agent? Form 5472 is a separate federal filing.",
     intro:
-      "A registered agent receives legal papers and official state notices for your LLC; it does not by itself file federal information returns. If Northwest Registered Agent formed or serves your foreign-owned single-member LLC, Form 5472 + pro forma Form 1120 is a separate annual IRS package, so confirm in writing whether any service you bought covers it.",
+      "A registered agent receives legal papers and official state notices for your LLC; it does not by itself file federal information returns. If Northwest Registered Agent serves your foreign-owned single-member LLC, Form 5472 + pro forma Form 1120 is a separate IRS package for each year with a reportable transaction, so confirm in writing whether any service covers it.",
     sections: [
       {
         heading: "Can a Northwest Registered Agent customer file Form 5472 another way?",
@@ -3215,7 +3224,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "How do you catch up on multiple missed years?",
-        body: "For an LLC with missed years, DIIRSP is the usual catch-up route if you are not under IRS examination or investigation and the IRS has not contacted you about those returns. We prepare and fax all eligible years together in one package, with forms and a reasonable-cause statement requesting relief for each year.\n\nForm5472 Prep is an independent service and is not affiliated with, endorsed by, or connected to Northwest Registered Agent.",
+        body: "For an LLC with missed years, DIIRSP is the usual catch-up route only if you are not under IRS civil examination or criminal investigation and the IRS has not contacted you about those returns. Penalties may be assessed during processing before your statement is considered.\n\nWe prepare and fax all eligible years together in one package, with forms and a reasonable-cause statement requesting relief for each year.\n\nForm5472 Prep is an independent service and is not affiliated with, endorsed by, or connected to Northwest Registered Agent.",
       },
     ],
     faqs: [
@@ -3225,11 +3234,11 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         q: "Is a registered agent responsible for my federal Form 5472?",
-        a: "No. Registered agent service receives legal and state correspondence; it does not automatically prepare federal information returns. The foreign-owned LLC owner remains responsible for Form 5472 when required.",
+        a: "No. Registered agent service receives legal and state correspondence; it does not automatically prepare federal information returns. The foreign-owned LLC remains responsible for Form 5472 when required.",
       },
       {
         q: "My registered agent got my EIN. Is that different from Form 5472?",
-        a: "Yes. EIN service obtains the LLC's IRS identification number. Form 5472 + pro forma Form 1120 is the annual federal package that reports related-party transactions.",
+        a: "Yes. EIN service obtains the LLC's IRS identification number. Form 5472 + pro forma Form 1120 is the federal package that reports related-party transactions for each year that has them.",
       },
       {
         q: "Where does the Form 5472 package go if I file it myself?",
@@ -3252,7 +3261,7 @@ export const LANDING_PAGES: LandingPage[] = [
       { label: "IRS: Instructions for Form 1120 (business activity codes)", url: "https://www.irs.gov/instructions/i1120" },
     ],
     published: "2026-10-07",
-    updated: "2026-12-13",
+    updated: "2026-12-22",
     h1: "Form 5472 Example: A Completed Sample With the Pro Forma 1120",
     howTo: { section: "How do you fill out Form 5472, using this example?" },
     intro:
@@ -3335,7 +3344,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "What goes in Part II for a single foreign owner?",
-        body: "Part II names the 25% foreign shareholder, and for a foreign-owned disregarded entity the instructions say to report the foreign owner there. A reference ID is required only when no US identifying number is entered, and a DE must enter the owner's FTIN, or \"None\" or \"N/A\" if there is none.\n\nReference IDs are self-assigned: alphanumeric, no spaces or special characters, at most 50 characters, and used consistently every year. The sample's SAMPLEOWNER01 follows those rules, and the FTIN is a placeholder. Lines 5a to 7e stay blank because there is one direct owner and no indirect owner.",
+        body: "Part II names the 25% foreign shareholder, and for a foreign-owned disregarded entity the instructions say to report the foreign owner there. A reference ID is required only when no US identifying number is entered, and a DE must enter the owner's FTIN, or \"None\" or \"N/A\" if no country has issued one.\n\nReference IDs are self-assigned: alphanumeric, no spaces or special characters, at most 50 characters, and used consistently every year. The sample's SAMPLEOWNER01 follows those rules, and the FTIN is a placeholder. Lines 5a to 7e stay blank because there is one direct owner and no indirect owner.",
         table: {
           caption: "Form 5472 Part II for one foreign individual, sample entries",
           columns: ["Line", "What it asks", "Sample entry"],
@@ -3370,11 +3379,11 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "Why is Part IV mostly blank in this example?",
-        body: "Part IV lists monetary transactions by category, such as sales, rents, royalties, services, loans and interest, and must be completed when the related party is a foreign person. The sample owner sold nothing to the LLC, lent nothing and charged no fees, so lines 22 and 36 show zero.\n\nIf the owner had lent money to the LLC, the balance would go on line 17 (amounts borrowed) and any interest on line 32. A payment by the LLC for the owner's services would go on line 29. Amounts are stated in US dollars with a schedule of the exchange rates used, and an amount of $50,000 or less may be reported as \"$50,000 or less\".",
+        body: "Part IV lists monetary transactions by category, such as sales, rents, royalties, services, loans and interest, and must be completed when the related party is a foreign person. The sample owner sold nothing to the LLC, lent nothing and charged no fees, so lines 22 and 36 show zero.\n\nThe form has its own lines for amounts borrowed (line 17), service payments (line 29) and interest paid (line 32). Amounts are stated in US dollars with a schedule of the exchange rates used, and an amount of $50,000 or less may be reported as \"$50,000 or less\".",
       },
       {
         heading: "What goes in Part V and its attached statement?",
-        body: "Part V is the part written for foreign-owned DEs. Check its box and attach a statement describing other transactions under Treas. Reg. §1.482-1(i)(7), including amounts paid or received on formation, dissolution, acquisition and disposition, and contributions to and distributions from the entity.\n\nThe sample statement lists each transaction with its date, description and US-dollar amount, and its total ties to line 1f. A longer worked version with more transaction types is in the [Part V statement example](/blog/form-5472-part-v-statement-example).",
+        body: "Part V is the part written for foreign-owned DEs. Check its box and attach a statement describing other transactions under Treas. Reg. §1.482-1(i)(7) that are not already entered in Part IV, including amounts paid or received on formation, dissolution, acquisition and disposition, and contributions to and distributions from the entity.\n\nThe sample statement lists each transaction with its date, description and US-dollar amount, and its total ties to line 1f. A longer worked version with more transaction types is in the [Part V statement example](/blog/form-5472-part-v-statement-example).",
         table: {
           caption: "Part V supporting statement in the sample",
           columns: ["Date", "Transaction", "Amount (USD)"],
@@ -3434,7 +3443,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         q: "Do I have to fill in every line of Form 5472?",
-        a: "No. A foreign-owned LLC completes Part I, Part II for its foreign owner, Part III, the Part IV totals when the related party is foreign, Part V when it had reportable transactions, and the Part VII questions. Parts VI, VIII and IX apply only when those transactions exist.",
+        a: "No. A foreign-owned LLC completes Part I, Part II for its foreign owner, Part III, the Part IV totals when the related party is foreign, Part V when it had other transactions not already in Part IV, and the Part VII questions. Parts VI, VIII and IX apply only when those transactions exist.",
       },
       {
         q: "Does an LLC with no transactions need a Form 5472 example?",
@@ -3468,14 +3477,14 @@ export const LANDING_PAGES: LandingPage[] = [
       { label: "IRS: Instructions for Form 1120-F", url: "https://www.irs.gov/instructions/i1120f" },
     ],
     published: "2026-10-07",
-    updated: "2026-10-07",
+    updated: "2026-12-22",
     h1: "Can a Foreigner Own a US LLC?",
     intro:
       "Yes. The IRS notes that most states do not restrict LLC ownership, so members may include individuals, corporations, other LLCs and foreign entities. What foreign ownership changes is the federal filing: one foreign owner means a pro forma Form 1120 with Form 5472 in reportable years, while two or more members default to partnership filing.",
     sections: [
       {
         heading: "Can a non-resident alien own a US LLC?",
-        body: "Yes. The IRS notes that most states do not restrict LLC ownership, and the federal default classification rules turn on the number of members, not where they live. Formation is a state filing; the federal question for a non-resident owner is which return the LLC files each year.\n\nWith one non-resident owner and no election, the LLC is disregarded for income tax. Because that owner is a foreign person, Treas. Reg. §301.7701-2(c)(2)(vi) treats the LLC as a corporation for section 6038A reporting only, which is why it files [Form 5472](/blog/what-is-form-5472) in any year it has a reportable transaction with its owner.",
+        body: "Yes. The IRS notes that most states do not restrict LLC ownership, and the federal default classification rules turn on the number of members, not where they live. Formation is a state filing; the federal question for a non-resident owner is which return the LLC files each year.\n\nWith one non-resident owner and no election, the LLC is disregarded for income tax. Because that owner is a foreign person, Treas. Reg. §301.7701-2(c)(2)(vi) treats the LLC as a corporation for section 6038A reporting only, which is why it files [Form 5472](/blog/what-is-form-5472) in any year it has a reportable transaction with its owner or another related party.",
       },
       {
         heading: "Can a foreign company own a US LLC?",
@@ -3492,8 +3501,8 @@ export const LANDING_PAGES: LandingPage[] = [
           caption: "Annual federal filings by foreign ownership setup",
           columns: ["Owner setup", "Default federal treatment", "Annual federal filing"],
           rows: [
-            ["One non-resident individual", "Disregarded; a corporation for section 6038A only", "Pro forma Form 1120 with Form 5472"],
-            ["One foreign company", "Disregarded; a corporation for section 6038A only", "Pro forma Form 1120 with Form 5472"],
+            ["One non-resident individual", "Disregarded; a corporation for section 6038A only", "Pro forma Form 1120 with Form 5472, if there are reportable transactions"],
+            ["One foreign company", "Disregarded; a corporation for section 6038A only", "Pro forma Form 1120 with Form 5472, if there are reportable transactions"],
             ["Two or more members, any of them foreign", "Partnership", "Form 1065; section 1446 forms if effectively connected income"],
             ["Any LLC that elects corporate status", "Corporation", "Form 1120, with Form 5472 if 25% foreign-owned"],
           ],
@@ -3505,7 +3514,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "What happens if a foreign-owned LLC skips Form 5472?",
-        body: "The IRS instructions set a $25,000 penalty for failing to file Form 5472 when due and in the manner prescribed, and a substantially incomplete form counts as a failure to file. If the failure continues more than 90 days after the IRS mails a notice, a further $25,000 applies for each 30-day period, or part of one, that it continues.\n\nOwners who missed earlier years can start with the [late Form 5472 guide](/late-form-5472).",
+        body: "The IRS instructions set a $25,000 penalty for failing to file Form 5472 when due and in the manner prescribed, and a substantially incomplete form counts as a failure to file. If the failure continues over 90 days after IRS notice, a further $25,000 applies per affected related party for each 30-day period, or part.\n\nOwners who missed earlier years can start with the [late Form 5472 guide](/late-form-5472).",
       },
       {
         heading: "Can we handle the annual filing for a foreign-owned LLC?",
@@ -3527,7 +3536,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         q: "Does a foreign owner need an ITIN for Form 5472?",
-        a: "No. Part II accepts a self-assigned reference ID when the owner has no US identifying number, and a foreign-owned DE enters the owner's FTIN or \"None\". An ITIN may still be needed for other purposes, such as the owner's own US tax return.",
+        a: "No. Part II accepts a self-assigned reference ID when the owner has no US identifying number, and a foreign-owned DE enters the owner's FTIN, or \"None\" if no country has issued one. An ITIN may still be needed for other purposes, such as the owner's own US tax return.",
       },
       {
         q: "Can a foreign company and an individual co-own one US LLC?",
@@ -3551,7 +3560,7 @@ export const LANDING_PAGES: LandingPage[] = [
       { label: "IRS: Instructions for Form 5472", url: "https://www.irs.gov/instructions/i5472" },
     ],
     published: "2026-10-07",
-    updated: "2026-10-07",
+    updated: "2026-12-22",
     h1: "What Is a Disregarded Entity?",
     intro:
       "A disregarded entity is a business entity with one owner that federal income tax treats as part of that owner, not as a separate taxpayer. Under Treas. Reg. §301.7701-3, a US single-member LLC is disregarded by default. If one foreign person owns it, it is still treated as a corporation for Form 5472 reporting.",
@@ -3582,7 +3591,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "What does a foreign-owned disregarded entity file each year?",
-        body: "A foreign-owned US disregarded entity has no income tax return filing requirement of its own, but it must file a pro forma Form 1120 with Form 5472 attached by the 1120's due date, including extensions. Only the name, address and items B and E on page 1 are completed.\n\nIt cannot file Form 5472 electronically. The package goes by fax to the IRS at 855-887-7737 or by mail to the Ogden PIN Unit, and Form 7004 extends the deadline. The cover return is explained in the [pro forma 1120](/pro-forma-1120) guide, and a filled-in sample is in the [Form 5472 example](/form-5472-example).",
+        body: "A foreign-owned US disregarded entity has no income tax return filing requirement of its own. For each year with a reportable transaction, it must file a pro forma Form 1120 with Form 5472 attached by the 1120's due date, including extensions. Only the name, address and items B and E on page 1 are completed.\n\nIt cannot file Form 5472 electronically. The package goes by fax to the IRS at 855-887-7737 or by mail to the Ogden PIN Unit, and Form 7004 extends the deadline. The cover return is explained in the [pro forma 1120](/pro-forma-1120) guide, and a filled-in sample is in the [Form 5472 example](/form-5472-example).",
       },
       {
         heading: "Does a disregarded entity with no transactions file Form 5472?",
@@ -3590,7 +3599,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "Is a disregarded entity the same as a sole proprietorship?",
-        body: "Not legally. A disregarded LLC remains a separate legal entity under state law; the regulation only treats its activities for federal income tax in the same manner as a sole proprietorship, branch or division of its owner. For employment taxes and certain excise taxes it is treated as separate.\n\nFor a US individual owner, the IRS says the LLC's activities are generally reported on the owner's own return. For a foreign owner, the LLC still files Form 5472 under the section 6038A rule.",
+        body: "Not legally. A disregarded LLC remains a separate legal entity under state law; the regulation only treats its activities for federal income tax in the same manner as a sole proprietorship, branch or division of its owner. For employment taxes and certain excise taxes it is treated as separate.\n\nFor a US individual owner, the IRS says the LLC's activities are generally reported on the owner's own return. For a foreign owner, the LLC still files Form 5472 for each year with a reportable transaction.",
       },
       {
         heading: "How does a disregarded entity change its classification?",
@@ -3598,7 +3607,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "Can Form5472 Prep file for a foreign-owned disregarded entity?",
-        body: "Yes. We prepare the pro forma Form 1120, Form 5472 and Part V statement that a foreign-owned US disregarded entity files each year, and fax the package to the IRS Ogden PIN Unit. Every filing is reviewed by a PTIN-holding tax accountant before it is submitted. We do not prepare partnership or full corporate returns.",
+        body: "Yes. We prepare the pro forma Form 1120 and Form 5472 for each year with a reportable transaction, add a Part V statement when required, and fax the package to the IRS Ogden PIN Unit. A PTIN-holding tax accountant reviews every filing first. We do not prepare partnership or full corporate returns.",
       },
     ],
     faqs: [
@@ -3608,7 +3617,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         q: "Is a disregarded entity taxed?",
-        a: "Not as a separate income taxpayer. Its activities are reflected on its owner's federal return. It can still owe employment taxes and certain excise taxes in its own name, and a foreign-owned one still files Form 5472.",
+        a: "Not as a separate income taxpayer. Its activities are reflected on its owner's federal return. It can still owe employment taxes and certain excise taxes in its own name, and a foreign-owned one still files Form 5472 when it has reportable transactions.",
       },
       {
         q: "Does a disregarded entity need its own EIN?",

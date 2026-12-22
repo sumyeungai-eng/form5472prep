@@ -2,7 +2,7 @@
 title: "LLC vs C Corp for Non-Resident Founders"
 description: "An LLC is simpler for many bootstrapped non-US founders; a C corp often fits US venture funding. Compare tax, filings, dividends and exits."
 date: 2026-08-28
-updated: 2026-12-07
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "non-resident-founder", "c-corporation", "foreign-owned-llc", "entity-choice"]
 draft: false
@@ -12,7 +12,7 @@ draft: false
 
 The legal wrapper and the federal tax classification are related but not identical. A single-member LLC is usually disregarded for federal income tax unless it elects corporate treatment. A C corporation is a separate taxpayer. That difference changes the return, the way profits reach the founder, and the work needed after formation.
 
-The reporting risk exists on both paths. The [IRS Instructions for Form 5472](https://www.irs.gov/instructions/i5472) impose a **$25,000 penalty per form, per year** when a required Form 5472 is not filed on time and in the prescribed manner. If the entity choice is already made and the foreign-owned business had related-party transactions, [start the information-return filing](/start) while an adviser reviews the wider structure.
+The reporting risk exists on both paths. The [IRS Instructions for Form 5472](https://www.irs.gov/instructions/i5472) impose a **$25,000 penalty per form, per year** when a required Form 5472 is not filed on time and in the prescribed manner. If your foreign-owned single-member LLC is still disregarded and had reportable transactions, you can [start the information-return filing](/start) while an adviser reviews the wider structure. A C corporation needs a preparer who handles corporate returns.
 
 ## What is the main LLC vs C corp difference for a non-resident founder?
 
@@ -73,7 +73,7 @@ A non-US consultant performs services outside the United States, has no US team,
 
 ### Scenario 2: SaaS team preparing a US venture round
 
-Two foreign founders expect to issue equity, add employees, and approach US venture funds. A Delaware C corporation may fit the financing plan better. The corporation files a real Form 1120 and may need Form 5472 for transactions with 25% foreign shareholders or other foreign related parties.
+Two foreign founders expect to issue equity, add employees, and approach US venture funds. A Delaware C corporation may fit the financing plan better. The corporation files a real Form 1120 and may need Form 5472 for transactions with a 25% foreign shareholder or another related party, foreign or domestic.
 
 ### Scenario 3: Ecommerce founder reinvesting profits
 
@@ -85,15 +85,15 @@ A corporation earns profit and plans a dividend to its foreign shareholder. The 
 
 ## Does Form 5472 apply to both structures?
 
-Yes, Form 5472 can apply to both, but the filing package differs. A foreign-owned US disregarded LLC generally files when it had any Part IV, Part V, or Part VI reportable transaction with its foreign owner or another related party. Formation funding, contributions, distributions, loans, reimbursements, and specified related-party payments can count under Treasury Regulation §1.6038A-2.
+Yes, Form 5472 can apply to both, but the filing package differs. A foreign-owned US disregarded LLC generally files when it had a reportable transaction with its foreign owner or another related party. Formation funding, contributions, distributions, loans, reimbursements, and specified related-party payments can count under Treasury Regulation §1.6038A-2.
 
-A domestic C corporation generally tests Form 5472 when it is at least 25% foreign-owned and had a reportable transaction with a foreign related party. Ordinary unrelated customer revenue is not transformed into a related-party transaction merely because the shareholder is foreign. The [difference between Form 5471 and Form 5472](/blog/form-5472-vs-form-5471) matters when comparing a U.S. company with foreign owners to a foreign company with U.S. owners.
+A domestic C corporation generally tests Form 5472 when it is at least 25% foreign-owned and had a reportable transaction with a foreign or domestic related party. Ordinary unrelated customer revenue is not transformed into a related-party transaction merely because the shareholder is foreign. The [difference between Form 5471 and Form 5472](/blog/form-5472-vs-form-5471) matters when comparing a U.S. company with foreign owners to a foreign company with U.S. owners.
 
-For a calendar-year **2025 tax year**, the due date was **15 April 2026**, or **15 October 2026** with a timely Form 7004 extension. A disregarded LLC writes “Foreign-owned U.S. DE” across its pro forma Form 1120 and cannot e-file the package. It faxes at **300 DPI or higher** to **855-887-7737**, or mails the Ogden PIN Unit at the address in the Form 5472 instructions. A corporation follows its Form 1120 filing method. For the fax number and address, see [where to file Form 5472](/form-5472-fax-number).
+For the calendar-year **2026 tax year**, the due date is generally **15 April 2027**, or **15 October 2027** with a timely Form 7004 extension. A disregarded LLC writes “Foreign-owned U.S. DE” across its pro forma Form 1120 and cannot e-file the package. It faxes at **300 DPI or higher** to **855-887-7737**, or mails the Ogden PIN Unit at the address in the Form 5472 instructions. A corporation follows its Form 1120 filing method. For the fax number and address, see [where to file Form 5472](/form-5472-fax-number).
 
-If the foreign owner has no US identifying number, the required Part II reference ID must be used consistently each year. The FTIN field takes the owner’s foreign tax number or “None” or “N/A” when none exists. Leaving both identity paths unexplained can make the return incomplete.
+If the foreign owner has no US identifying number, the required Part II reference ID must be used consistently each year. The FTIN field takes the owner’s foreign tax number as well. If the owner has no FTIN from any country, a disregarded LLC enters “None” or “N/A”, while a corporation leaves the field blank. Leaving both identity paths unexplained can make the return incomplete.
 
-A substantially incomplete Form 5472 counts as a failure to file. After the IRS sends notice and the failure continues beyond 90 days, IRC §6038A(d)(2) adds **$25,000 for each 30-day period or fraction** that the failure continues. The entity decision does not reduce that exposure.
+A substantially incomplete Form 5472 counts as a failure to file. After the IRS sends notice and the failure continues beyond 90 days, IRC §6038A(d)(2) adds **$25,000 per related party for each 30-day period or fraction** that the failure continues. The entity decision does not reduce that exposure.
 
 ## Can an LLC become taxed as a corporation later?
 
@@ -103,9 +103,9 @@ Read the [Form 8832 election guide](/blog/form-8832-election-foreign-owned-llc) 
 
 ## How can Form5472 Prep handle the information return?
 
-Form5472 Prep can prepare the Form 5472 information return for either structure. For a disregarded LLC, the standard package includes Form 5472, the pro forma Form 1120, and the Part V statement, reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN) and faxed to the IRS Ogden PIN Unit with a timestamped receipt. A C corporation also needs its full Form 1120 prepared as an income-tax return by the appropriate adviser.
+Form5472 Prep prepares the package for a foreign-owned single-member disregarded LLC, not for a corporation. It includes Form 5472, the pro forma Form 1120, and the Part V statement where needed, reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN) and faxed to the IRS Ogden PIN Unit with a timestamped receipt. A C corporation needs an adviser who can prepare its full Form 1120 and any Form 5472 that goes with it.
 
-Standard is **{{price.standard}}** and ready in **5-7 business days**. Express is **{{price.express}}** and ready for you to check and sign in **under 3 days**. Each additional past tax year is **+{{price.additionalYear}}**, and fax delivery is included. EIN service is **{{price.ein}}** at [/ein](/ein).
+Standard is **{{price.standard}}** and ready in **5-7 business days**. Express is **{{price.express}}** and ready for you to check and sign in **under 3 days**, 7 days a week. Each additional past tax year is **+{{price.additionalYear}}**, and fax delivery is included. EIN service is **{{price.ein}}** at [/ein](/ein).
 
 We are not a CPA firm and do not give tax advice. LLC-versus-corporation selection, treaty analysis, income-tax returns, financing documents, and exit modelling require qualified advisers. We prepare and submit the information-return component once the structure and transactions are clear.
 
@@ -121,7 +121,7 @@ Yes. Foreign ownership does not by itself prevent C corporation ownership. The c
 
 ### Does a foreign-owned C corp file Form 5472?
 
-It generally files Form 5472 when it is at least 25% foreign-owned and had a reportable transaction with a foreign related party. Ownership alone is not the complete transaction test.
+It generally files Form 5472 when it is at least 25% foreign-owned and had a reportable transaction with a foreign or domestic related party. Ownership alone is not the complete transaction test.
 
 ### Does a foreign-owned LLC pay 21% corporate tax?
 

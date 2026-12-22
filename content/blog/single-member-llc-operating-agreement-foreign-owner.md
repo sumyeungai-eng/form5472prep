@@ -2,7 +2,7 @@
 title: "Operating Agreement for a Foreign-Owned Single-Member LLC"
 description: "No US state makes you file an operating agreement, but banks and Form 5472 records often need one. What it should cover and what it doesn't change."
 date: 2026-09-17
-updated: 2026-09-17
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["foreign-owned-llc", "form-5472", "operating-agreement"]
 draft: false
@@ -30,7 +30,7 @@ For a foreign-owned single-member LLC, the document does three jobs at once: it 
 
 ## How does an operating agreement connect to Form 5472?
 
-It connects through the transactions it describes, not through the form itself — no line on Form 5472 asks whether an operating agreement exists. The [Form 5472 instructions](https://www.irs.gov/instructions/i5472) require a foreign-owned disregarded entity to report transactions with its foreign owner, including capital contributions and distributions, on Part IV and the Part V attached statement. An operating agreement that states the contribution amount, the date, and how distributions are to be handled gives you a paper trail that matches what you put on that statement — the same contribution a bank asked about when opening the account is the one your preparer needs when it comes to filing.
+It connects through the transactions it describes, not through the form itself — no line on Form 5472 asks whether an operating agreement exists. The [Form 5472 instructions](https://www.irs.gov/instructions/i5472) generally require a foreign-owned disregarded entity to file when it had a reportable transaction with its foreign owner or another related party. For the foreign owner and other foreign related parties, monetary loans and payments for services belong in Part IV, and capital contributions and distributions are described on the Part V attached statement. An operating agreement that states the contribution amount, the date, and how distributions are to be handled gives you a paper trail that matches what you put on that statement — the same contribution a bank asked about when opening the account is the one your preparer needs when it comes to filing.
 
 | Clause | Why a bank or processor asks | What it evidences for Form 5472 |
 |---|---|---|
@@ -69,7 +69,7 @@ If your formation state's LLC act, or your bank, tells you one is needed, this i
 
 ## What we do and don't do
 
-Form5472 Prep prepares and faxes the annual Form 5472 and pro forma Form 1120 from your related-party records — Standard is {{price.standard}} (5–7 business days), Express is {{price.express}} (ready to sign in under 3 days), and each additional past tax year is +{{price.additionalYear}}. EIN service is {{price.ein}} at [/ein](/ein), ITIN service is {{price.itin}} at [/itin](/itin). We do not draft, review or store operating agreements, form LLCs, or act as your registered agent. We are not a law firm or a CPA firm, and nothing here is legal or tax advice — for the agreement itself, use a local attorney familiar with your formation state's LLC act.
+Form5472 Prep prepares and faxes the annual Form 5472 and pro forma Form 1120 from your related-party records — Standard is {{price.standard}} (5–7 business days), Express is {{price.express}} (ready for you to check and sign in under 3 days, 7 days a week), and each additional past tax year is +{{price.additionalYear}}. EIN service is {{price.ein}} at [/ein](/ein), ITIN service is {{price.itin}} at [/itin](/itin). We do not draft, review or store operating agreements, form LLCs, or act as your registered agent. We are not a law firm or a CPA firm, and nothing here is legal or tax advice — for the agreement itself, use a local attorney familiar with your formation state's LLC act.
 
 ## Frequently asked questions
 

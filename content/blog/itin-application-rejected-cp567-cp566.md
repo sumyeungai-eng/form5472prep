@@ -2,7 +2,7 @@
 title: "ITIN Application Rejected? Fix CP567 or CP566"
 description: "CP566 asks for more information; CP567 rejects an ITIN application. Diagnose the notice, repair the package, and respond or reapply correctly."
 date: 2026-09-05
-updated: 2026-09-05
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["itin", "cp567", "cp566", "form-w-7", "itin-rejection"]
 draft: false
@@ -114,7 +114,7 @@ A CAA cannot turn an expired passport into current evidence, create a treaty ent
 
 Form5472 Prep’s ITIN service costs **{{price.itin}}** for a new application or renewal. We diagnose the notice against the submitted record, prepare a complete W-7, assemble the supporting return or valid exception evidence, submit the package, and track the case toward CP565.
 
-As an IRS-authorised CAA, we verify permitted identity documents and return them immediately, so you never mail an original passport to the IRS. The IRS instructions state a status-notice estimate of about **7 weeks**, or **9–11 weeks** during January 15 through April 30 or for overseas applications. A reapplication can involve additional IRS review, so no outcome or timing is guaranteed.
+We forward eligible applications to an IRS-authorised CAA, who verifies permitted identity documents and returns them immediately after review, so you never mail an original passport to the IRS. The IRS instructions state a status-notice estimate of about **7 weeks**, or **9–11 weeks** during January 15 through April 30 or for overseas applications. A reapplication can involve additional IRS review, so no outcome or timing is guaranteed.
 
 We are not a CPA firm and do not give tax advice. If eligibility depends on whether income is US-taxable, whether Form 1040-NR is required, or whether treaty relief applies, obtain advice before selecting the new W-7 reason.
 
@@ -150,4 +150,4 @@ No. A CAA can verify permitted identity documents and improve package consistenc
 
 ---
 
-CP566 calls for a timely, targeted response; CP567 calls for a complete new application after the root cause is fixed. [Have our IRS-authorised CAA rebuild and submit the ITIN package for {{price.itin}}](/itin), or check [whether an LLC owner genuinely needs an ITIN](/blog/itin-required-form-5472) before reapplying.
+CP566 calls for a timely, targeted response; CP567 calls for a complete new application after the root cause is fixed. [Have Form5472 Prep rebuild and submit the ITIN package for {{price.itin}}](/itin), with eligible identity documents certified through an IRS-authorised CAA, or check [whether an LLC owner genuinely needs an ITIN](/blog/itin-required-form-5472) before reapplying.

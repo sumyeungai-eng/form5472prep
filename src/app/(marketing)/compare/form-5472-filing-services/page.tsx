@@ -34,12 +34,13 @@ import {
   pageMeta,
 } from "@/lib/seo";
 import { seoTitle } from "@/lib/seo-title";
+import { SNAPFILE_FACTS } from "@/lib/faq";
 import { MULTI_YEAR_ADDON_CENTS, TIERS } from "@/lib/pricing";
 import { EXPRESS_TURNAROUND, STANDARD_TURNAROUND } from "@/lib/pricing";
 
 // /compare/form-5472-filing-services: sourced price comparison. Every
 // competitor number comes from src/lib/provider-prices.ts, which copies the
-// survey in docs/seo/form5472-price-survey-2026-10-15.md; our own prices come
+// survey named in PRICE_SURVEY_FILE there; our own prices come
 // from src/lib/pricing.ts through that file. Do not type a price into this
 // page. Tone rules: neutral, no superlatives, nothing about a competitor
 // beyond what its own page says, and we are never described as a CPA,
@@ -66,7 +67,7 @@ const DESCRIPTION = `Published one-year prices for Form 5472 + pro forma 1120 fi
 
 // Brand-attributed capsule: answer engines quoted this page without naming
 // the source (Moz AI Visibility 2026-10-12), so the survey carries our name.
-const CAPSULE = `${SITE_NAME}'s survey of providers' own pages, checked ${PRICES_CHECKED_ON_LABEL}: published prices for one year of Form 5472 with the pro forma Form 1120 run from ${usd(ONE_YEAR.min)} to ${usd(ONE_YEAR.max)} across ${ONE_YEAR.count} filing services and software tools. Formation providers' annual packages that include Form 5472 list ${usd(BUNDLES.min)} to ${usd(BUNDLES.max)} a year.`;
+const CAPSULE = `${SITE_NAME}'s survey of providers' own pages, checked ${PRICES_CHECKED_ON_LABEL}: published prices for one year of Form 5472 with the pro forma Form 1120 run from ${usd(ONE_YEAR.min)} to ${usd(ONE_YEAR.max)} across ${ONE_YEAR.count} filing services and software tools. Formation providers' annual tax-filing packages list ${usd(BUNDLES.min)} to ${usd(BUNDLES.max)} a year; plans that bundle more services can cost more.`;
 
 const STD = usd(TIERS.standard.priceCents / 100);
 const EXP = usd(TIERS.express.priceCents / 100);
@@ -88,7 +89,7 @@ const QUICK_ANSWERS: Array<{ id: string; q: string; a: string }> = [
   {
     id: "lowest-cost",
     q: "What is the cheapest way to file Form 5472 online?",
-    a: `Preparing the free IRS forms yourself and faxing them is the lowest-cost route; a foreign-owned LLC cannot e-file Form 5472. Among paid options checked ${PRICES_CHECKED_ON_LABEL}, the lowest published one-year price is ${LOWEST.name} at ${usd(LOWEST.oneYearPriceUsd)}${LOWEST.priceFromLabel ? ` from ${LOWEST.priceFromLabel}` : ""}, ${LOWEST.kind}. ${SITE_NAME} charges ${STD}, with a PTIN-holding tax accountant's review and IRS fax delivery included.`,
+    a: `Preparing the free IRS forms yourself and faxing them is the lowest-cost route; a foreign-owned US disregarded entity cannot e-file Form 5472. Among the paid options in this table, checked ${PRICES_CHECKED_ON_LABEL}, the lowest published one-year price is ${LOWEST.name} at ${usd(LOWEST.oneYearPriceUsd)}${LOWEST.priceFromLabel ? ` from ${LOWEST.priceFromLabel}` : ""}, ${LOWEST.kind}. Snapfile, our own software with automatic checks only, costs ${SNAPFILE_FACTS.aiTier} and is left out of the table. ${SITE_NAME} charges ${STD}, with a PTIN-holding tax accountant's review and IRS fax delivery included.`,
   },
   {
     id: "hire-someone",
@@ -116,7 +117,7 @@ const KIND_GROUPS: Array<{ kind: ProviderKind; label: string; text: string }> = 
   {
     kind: "CPA firm",
     label: "CPA firm",
-    text: "An accounting firm prepares the return with CPA review. The firm in this table fixes its fee after a 30-minute call.",
+    text: "An accounting firm prepares the return with CPA review. The firm in this table publishes a fee per year and confirms scope and fee within two business days; a call is optional.",
   },
   {
     kind: "formation-provider annual bundle",
@@ -155,7 +156,7 @@ const FAQS = [
   },
   {
     q: "Is sending the return to the IRS included in the price?",
-    a: `It varies. Edetax, form5472.tax, Laramie Ledger Tax and ${SITE_NAME} include fax or mail delivery in the listed price. 5472Direct and Form5472.online charge $49 for IRS fax delivery, Simple5472 charges more for its fax bundle than for mailing it yourself, and form5472.io lists fax under its $197 plan. Several others do not publish their delivery method.`,
+    a: `It varies. Edetax, form5472.tax, Laramie Ledger Tax and ${SITE_NAME} include fax or mail delivery in the listed price. 5472Direct, which accepts tax years 2023 to 2025 for now, includes fax delivery at ${priceOf("5472direct")} and charges less if you send the return yourself. Form5472.online charges $49 for IRS fax delivery, form5472.io lists a $7.99 fax add-on on its one-LLC plan, and Simple5472 charges more for its fax bundle than for mailing it yourself. Several others do not publish their delivery method.`,
   },
   {
     q: "Does a fax receipt mean the IRS accepted my Form 5472?",
@@ -334,7 +335,7 @@ export default function Form5472FilingServicesComparePage() {
             {CAPSULE}
           </p>
           <p className="mt-6 max-w-3xl rounded-lg border border-white/15 bg-white/5 p-4 text-sm leading-relaxed text-slate-300">
-            {SITE_NAME} is one of the services in this table. Prices are copied from each provider&apos;s own website
+            {SITE_NAME} is one of the services in this table. Our own software, Snapfile, is left out. Prices are copied from each provider&apos;s own website
             on{" "}
             <time dateTime={PRICES_CHECKED_ON} className="text-slate-100">
               {PRICES_CHECKED_ON_LABEL}
@@ -368,8 +369,8 @@ export default function Form5472FilingServicesComparePage() {
             </h2>
             <p className="mt-2 max-w-3xl text-slate-600">
               Form 5472 with the pro forma Form 1120 for a foreign-owned single-member LLC, sorted by published
-              one-year price. Annual bundles are listed last because they are priced per year and include other
-              services.
+              one-year price. Annual bundles are listed last because they are priced per year and can include
+              other services.
             </p>
             <p className="mt-3 text-xs text-slate-500 lg:hidden">Scroll the table sideways to see every column.</p>
             <div className="mt-3 overflow-x-auto rounded-lg border border-slate-200 lg:mt-6">
@@ -430,7 +431,7 @@ export default function Form5472FilingServicesComparePage() {
         <div className="mx-auto max-w-4xl space-y-16 px-4 pb-14 pt-10 sm:px-6 sm:pb-16 sm:pt-12">
           <section aria-labelledby="not-published">
             <h3 id="not-published" className="font-serif text-xl font-semibold tracking-tight text-ink">
-              No published Form 5472 price
+              No published standalone price for Form 5472
             </h3>
             <ul className="mt-4 space-y-3">
               {UNPRICED.map((p) => (
@@ -508,7 +509,8 @@ export default function Form5472FilingServicesComparePage() {
             <p className="mt-3 max-w-3xl leading-relaxed text-slate-700">
               Three late years filed together add up to {usd(Math.min(...LATE_TOTALS))} to{" "}
               {usd(Math.max(...LATE_TOTALS))} among the {LATE.length} services that publish a per-year price for
-              past years. These totals are our arithmetic from each provider&apos;s published per-year prices, not
+              past years. The top figure is Form5472.online&apos;s price for an LLC with no activity; three active
+              late years there cost $3,138. These totals are our arithmetic from each provider&apos;s published per-year prices, not
               quotes. What each year includes differs, especially the reasonable-cause letter.
             </p>
             <div className="mt-6 overflow-x-auto rounded-lg border border-slate-200">
@@ -571,7 +573,8 @@ export default function Form5472FilingServicesComparePage() {
             </h2>
             <p className="mt-3 max-w-3xl leading-relaxed text-slate-700">
               Going by their own pages: Stripe Atlas&apos;s published inclusions do not list Form 5472. doola&apos;s
-              help center lists a Tax Filing-only service at {priceOf("doola")} a year that covers Form 5472.
+              help center lists Annual IRS Tax Filing at {priceOf("doola")} a year and says its Tax and Compliance plan
+              includes Form 5472.
               Firstbase lists a Tax Filing package at {priceOf("firstbase")} a year that includes Form 5472 for
               non-US-owned single-member LLCs.
             </p>
@@ -589,10 +592,10 @@ export default function Form5472FilingServicesComparePage() {
                 <h3 className="text-base font-semibold text-slate-900">doola</h3>
                 <p className="mt-1">
                   doola&apos;s pricing page lists Tax and Compliance at $1,999 a year plus state fees, including
-                  federal and state tax filing. Its help center lists a standalone Tax Filing-only service at{" "}
-                  {priceOf("doola")} a year that &ldquo;covers your federal tax filings, including Form 5472&rdquo;. One help article says
-                  Tax and Compliance &ldquo;generally covers&rdquo; Form 5472; another lists Form 5472 among optional
-                  add-ons that &ldquo;may carry an extra fee&rdquo;. Ask doola which applies to your plan.
+                  federal and state tax filing. Its help center says Form 5472 and the pro forma Form 1120 are
+                  &ldquo;included in the Tax and Compliance plan for foreign-owned single-member LLCs&rdquo;. The help
+                  center also lists Annual IRS Tax Filing at {priceOf("doola")} a year, and says doola&apos;s standalone tax
+                  filing covers both forms when required. Check your plan dashboard for your own coverage.
                 </p>
               </div>
               <div>

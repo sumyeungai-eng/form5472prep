@@ -2,21 +2,21 @@
 title: "Form 5472 for Brazil Residents With a US LLC"
 description: "Brazil owners may need Form 5472 even without US tax. Learn the CPF or CNPJ entry, no-treaty position, BRL conversion, and owner-transfer rules."
 date: 2026-08-28
-updated: 2026-08-28
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "brazil", "foreign-owned-llc", "cpf", "us-brazil-tax"]
 draft: false
 ---
 
-**A Brazil resident who wholly owns a US single-member LLC generally files Form 5472 with a pro forma Form 1120 when the LLC transacts with the owner or another foreign related party. An individual normally uses a CPF as the FTIN; a Brazilian company uses its CNPJ. Brazil has no US income tax treaty in force.**
+**A Brazil resident who wholly owns a US single-member LLC generally files Form 5472 with a pro forma Form 1120 when the LLC transacts with the owner or another related party. An individual normally uses a CPF as the FTIN; a Brazilian company uses its CNPJ. Brazil has no US income tax treaty in force.**
 
-The form reports relationships, not the LLC’s entire profit-and-loss statement. Customer receipts, processor payouts, and unrelated supplier bills do not become Form 5472 items merely because they passed through a US account. Owner funding, withdrawals, loans, reimbursements, and payments to an owner-controlled Brazilian company are the movements to isolate.
+The form reports relationships, not the LLC’s entire profit-and-loss statement. Receipts from unrelated customers, processor payouts, and unrelated supplier bills do not become Form 5472 items merely because they passed through a US account. Owner funding, withdrawals, loans, reimbursements, and payments to an owner-controlled Brazilian company are the movements to isolate.
 
 The [IRS Instructions for Form 5472](https://www.irs.gov/instructions/i5472) state that a missing or substantially incomplete return can trigger a **$25,000 penalty per form, per year**. If the BRL records are spread across Brazilian and US accounts, [start a reviewed filing](/start) before assuming a no-tax conclusion means nothing is due.
 
 ## When does a Brazil resident’s LLC need Form 5472?
 
-A Brazil owner generally enters this filing regime when a US single-member LLC is wholly foreign-owned, treated as disregarded for federal income-tax purposes, and has at least one transaction with its owner or another foreign related party.
+A Brazil owner generally enters this filing regime when a US single-member LLC is wholly foreign-owned, treated as disregarded for federal income-tax purposes, and has at least one transaction with its owner or another related party.
 
 The trigger is broad. Formation funding, capital contributions, distributions, loans in either direction, owner-paid LLC costs, reimbursements, and related-company charges can all matter. Zero revenue and zero profit do not prove zero reportable transactions.
 
@@ -69,7 +69,7 @@ Use this annual procedure:
 3. Identify every owner and owner-controlled-company movement.
 4. Separate customer revenue and unrelated vendors from related parties.
 5. Record the BRL amount, date, purpose, and direction for each related-party item.
-6. Apply the documented conversion rate and show the arithmetic.
+6. Apply the documented conversion rate, show the arithmetic, and attach a schedule of the rates used for foreign-currency Part IV transactions.
 7. Group amounts by related party and reporting category without netting.
 8. Reconcile the workpaper to Part IV or the Part V statement.
 
@@ -89,7 +89,7 @@ Four scenarios, worked through, show how the same CPF can sit behind very differ
 
 ### Scenario 1: Ecommerce with inventory in the United States
 
-The LLC buys products and stores them in US fulfilment centres. Customer receipts are not owner transactions, but US inventory can materially affect the US trade-or-business and state-tax analysis. Owner funding and distributions remain reportable on Form 5472 regardless of the income-tax conclusion.
+The LLC buys products and stores them in US fulfilment centres. Receipts from unrelated customers are not owner transactions, but US inventory can materially affect the US trade-or-business and state-tax analysis. Owner funding and distributions remain reportable on Form 5472 regardless of the income-tax conclusion.
 
 ### Scenario 2: Digital services performed from São Paulo
 
@@ -103,19 +103,19 @@ The LLC has no customers and makes no sales, but the owner contributed money to 
 
 The individual owns a Brazilian agency that supplies staff or management services to the US LLC. Payments to that company are not the individual’s draws. The company is a distinct foreign related party, so prepare a separate related-party schedule and test whether a second Form 5472 is required.
 
-## How is the 2025 package filed in 2026?
+## How is the 2026 package filed in 2027?
 
-For a calendar-year LLC, the 2025 Form 5472 package was due **15 April 2026**, or **15 October 2026** after a timely Form 7004 extension. The package includes the pro forma Form 1120, one Form 5472 for each reportable foreign related party, and the supporting Part V statement where required.
+For a calendar-year LLC, the 2026 Form 5472 package is generally due **15 April 2027**, or **15 October 2027** after a timely Form 7004 extension. The package includes the pro forma Form 1120, one Form 5472 for each foreign or US related party the LLC had reportable transactions with, and a Part V statement where required.
 
 Write “Foreign-owned U.S. DE” across the top of Form 1120. A foreign-owned US disregarded entity cannot e-file Form 5472. The IRS instructions direct filers to fax at **300 DPI or higher** to **855-887-7737**, or mail to the dedicated Ogden PIN Unit address. Keep the signed copy, conversion schedule, and timestamped receipt.
 
-The initial **$25,000** penalty arises under IRC §6038A(d). If the failure continues after 90 days from IRS notice, §6038A(d)(2) imposes another **$25,000 for each 30-day period or fraction** while the failure continues beyond that window.
+The initial **$25,000** penalty arises under IRC §6038A(d). If the failure continues after 90 days from IRS notice, §6038A(d)(2) imposes another **$25,000 per affected related party for each 30-day period or fraction** while the failure continues beyond that window.
 
 ## How can Form5472 Prep handle a Brazil-owner filing?
 
 Form5472 Prep prepares Form 5472, the pro forma Form 1120, and the Part V statement from the related-party ledger. The package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), and we fax it to the IRS Ogden PIN Unit with a timestamped receipt.
 
-Standard is **{{price.standard}}** and ready in **5-7 business days**. Express is **{{price.express}}** and ready for you to check and sign in **under 3 days**. Each additional past tax year is **+{{price.additionalYear}}**, and fax delivery is included. EIN service is **{{price.ein}}** at [/ein](/ein).
+Standard is **{{price.standard}}** and ready in **5-7 business days**. Express is **{{price.express}}** and ready for you to check and sign in **under 3 days**, 7 days a week. Each additional past tax year is **+{{price.additionalYear}}**, and fax delivery is included. EIN service is **{{price.ein}}** at [/ein](/ein).
 
 We are not a CPA firm and do not give tax advice. We prepare and submit the US information return; US income-tax exposure and Brazilian treatment of the LLC require the appropriate advisers.
 
@@ -123,7 +123,7 @@ We are not a CPA firm and do not give tax advice. We prepare and submit the US i
 
 ### Do Brazil residents file Form 5472 for a US LLC?
 
-They generally do when a foreign-owned US disregarded LLC transacts with its owner or another foreign related party. Funding, draws, loans, reimbursements, and related-company payments are common triggers.
+They generally do when a foreign-owned US disregarded LLC transacts with its owner or another related party. Funding, draws, loans, reimbursements, and related-company payments are common triggers.
 
 ### Is the CPF the FTIN on Form 5472?
 

@@ -1,17 +1,17 @@
 ---
 title: "Form 5472 for Canada Residents With a US LLC"
-description: "Canada residents who own a US LLC must file Form 5472 yearly, even with zero revenue. See how to enter your SIN as the FTIN and what counts as reportable."
+description: "Canadian owners of a US disregarded LLC generally file Form 5472 for years with reportable transactions, even with no revenue. Your SIN is the FTIN."
 date: 2026-06-19
-updated: 2026-12-13
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "canada-residents", "foreign-owned-llc", "disregarded-entity"]
 readingMinutes: 7
 draft: false
 ---
 
-**Canadian residents who own a US single-member LLC must file [IRS Form 5472](https://www.irs.gov/instructions/i5472) with a pro forma Form 1120 every year**, even when no US tax is due. Enter your SIN as the foreign taxpayer identifying number on Part II line 4b(3); if you have none, the IRS instructions say to write "None" or "N/A" there rather than leaving it blank. Because you have no U.S. identifying number on line 4b(1), you must **also** enter a reference ID number on line 4b(2) — a consistent alphanumeric ID you assign yourself and reuse in every filing year. The reference ID is an additional field, not a substitute for the FTIN. Capital you put in counts as a reportable transaction, and missing the filing risks a $25,000 penalty.
+**Canadian residents who are not US persons and wholly own a US disregarded LLC generally file [IRS Form 5472](https://www.irs.gov/instructions/i5472) with a pro forma Form 1120 for every year the LLC has a reportable transaction with them or another related party**, even when no US tax is due. Enter your SIN as the foreign taxpayer identifying number on Part II line 4b(3); if you have no tax number from any country, the IRS instructions say to write "None" or "N/A" there rather than leaving it blank. If you have an SSN or ITIN, it goes on line 4b(1). If that line is blank, you must **also** enter a reference ID number on line 4b(2): a consistent alphanumeric ID you assign yourself and reuse in every filing year. The reference ID is an additional field, not a substitute for the FTIN. Capital you put in counts as a reportable transaction, and missing the filing risks a $25,000 penalty.
 
-If you're based in Canada and own a US single-member LLC — whether it's a Delaware, Wyoming, or any other state entity — the IRS almost certainly requires you to file **Form 5472** every year. This is not an income tax return. You don't pay US federal income tax on your business profits simply because you own a US LLC. But you do have an **information return** filing obligation, and the penalty for missing it is **$25,000 per form, per year** under [IRC §6038A(d)](https://www.irs.gov/instructions/i5472).
+If you're based in Canada and own a US single-member LLC — whether it's a Delaware, Wyoming, or any other state entity — the IRS almost certainly requires you to file **Form 5472** for each year money or other value moves between the LLC and you or another related party. This is not an income tax return. You don't pay US federal income tax on your business profits simply because you own a US LLC. But you do have an **information return** filing obligation, and the penalty for missing it is **$25,000 per form, per year** under [IRC §6038A(d)](https://www.irs.gov/instructions/i5472).
 
 This guide covers what's specific to Canadian residents: what Form 5472 requires from you, what your Social Insurance Number has to do with it, whether the Canada-US tax treaty eliminates the obligation (it doesn't), and what counts as a reportable transaction when you're funding a US business from a Canadian bank account.
 
@@ -19,12 +19,12 @@ This guide covers what's specific to Canadian residents: what Form 5472 requires
 
 ## TL;DR — What Canadian LLC Owners Need to Know
 
-- **You must file Form 5472** attached to a pro forma Form 1120 if you're a Canadian resident who owns a US single-member LLC and had any money move between you and the LLC during the year.
+- **You must file Form 5472** attached to a pro forma Form 1120 if you're a Canadian resident and not a US person, you wholly own a US disregarded LLC, and it had a reportable transaction with you or another related party during the year.
 - **Your SIN (Social Insurance Number) is your FTIN** — the Foreign Taxpayer Identification Number required on Form 5472 Part II.
 - **The Canada-US tax treaty** reduces withholding on certain income types but does not eliminate the Form 5472 obligation. These are separate regimes.
 - **Zero revenue ≠ zero filing.** The wire transfer you made from your TD or RBC account to open your US LLC bank account is a reportable capital contribution.
-- **BOI reporting to FinCEN is NOT required** for US-formed LLCs as of March 26, 2025 — many online guides haven't caught up with this.
-- **The deadline** is April 15, extendable to October 15 by filing [Form 7004](https://www.irs.gov/instructions/i7004) in advance.
+- **BOI reporting to FinCEN is NOT required** for US-formed LLCs. The exemption began on March 26, 2025, and a final rule effective August 14, 2026 made it permanent. Many online guides haven't caught up with this.
+- **The deadline** for a calendar-year LLC is generally April 15, 2027 for tax year 2026, extendable to October 15, 2027 by faxing or mailing [Form 7004](https://www.irs.gov/instructions/i7004) to the Ogden PIN Unit by April 15.
 
 If you want the federal filing handled, [start your Form 5472 filing](/start) — about 15 minutes.
 
@@ -34,17 +34,17 @@ If you want the federal filing handled, [start your Form 5472 filing](/start) �
 
 Three conditions must all be true:
 
-1. You own a US single-member LLC.
+1. You wholly own a US single-member LLC that is disregarded for US tax, meaning it has not elected to be taxed as a corporation.
 2. You are not a US person — not a US citizen, green card holder, or US tax resident.
-3. There was at least one **reportable transaction** between you and the LLC during the tax year.
+3. There was at least one **reportable transaction** between the LLC and you or another related party during the tax year.
 
-The second condition is automatically met if you're a Canadian resident with no US immigration status. The tricky part is the third — most Canadians who think their LLC is "quiet" actually had at least one reportable transaction.
+Check the second condition separately: living in Canada with no US visa does not settle it, because days spent in the US can make you a US tax resident under the [substantial presence test](https://www.irs.gov/individuals/international-taxpayers/substantial-presence-test). The tricky part is the third — most Canadians who think their LLC is "quiet" actually had at least one reportable transaction.
 
 ---
 
 ## What counts as a reportable transaction if you're in Canada?
 
-Reportable transactions are defined in [26 CFR §1.6038A-2(b)(3)–(4)](https://www.law.cornell.edu/cfr/text/26/1.6038A-2) and cover any money, property, or services exchanged between the LLC and you as the foreign related party.
+Reportable transactions are defined in [26 CFR §1.6038A-2(b)(3)–(4)](https://www.law.cornell.edu/cfr/text/26/1.6038A-2) and cover any money, property, or services exchanged between the LLC and you or another related party.
 
 **Common examples for Canadian LLC owners:**
 
@@ -56,7 +56,7 @@ Reportable transactions are defined in [26 CFR §1.6038A-2(b)(3)–(4)](https://
 
 **What is not a reportable transaction:**
 
-Your Stripe revenue, your client invoices, any payments from third-party customers into the LLC — that is the LLC's business income and is not reported on Form 5472. The form only cares about money moving between *you personally* and the LLC.
+Your Stripe revenue, your client invoices, any payments from unrelated customers into the LLC. That is the LLC's business income and is not reported on Form 5472. The form covers value moving between the LLC and you or another related party, so sales or services to a company you own can be reportable.
 
 ---
 
@@ -69,8 +69,8 @@ Enter your SIN in the FTIN field on Part II. If you are a Canadian corporation (
 A few things worth clarifying about the SIN on US forms:
 
 - Your SIN **is not** the same as a US Individual Taxpayer Identification Number (ITIN). You don't need to apply for an ITIN just to file Form 5472.
-- Your SIN **is not** sufficient for claiming treaty benefits on a W-8BEN for US withholding purposes. But that's a different regime from Form 5472 — on Form 5472, your SIN is the correct identifier for Part II.
-- If you genuinely have no SIN, the IRS instructions say to enter "None" or "N/A" in the FTIN block and supply a reference ID number on line 4b(2). There is no explanation checkbox. Always provide the SIN if you have one.
+- Form W-8BEN, used for US withholding, is a separate form with its own rules. Its [IRS instructions](https://www.irs.gov/instructions/iw8ben) let you give your foreign tax number on line 6a to claim treaty benefits, instead of a US number on line 5. On Form 5472, your SIN is the correct FTIN for Part II.
+- If you have no SIN and no tax number from any other country, enter "None" or "N/A" in the FTIN block. There is no explanation checkbox. Separately, line 4b(2) needs a reference ID whenever line 4b(1) is blank, with or without a SIN.
 
 ---
 
@@ -90,10 +90,10 @@ Some Canadian founders use a structure like: Canadian corporation (e.g., a holdi
 
 In this structure:
 
-- The **foreign related party** on Form 5472 is the **Canadian corporation**, not you as an individual.
-- The **FTIN** in Part II is the Canadian corporation's **Business Number (BN)**.
+- The **Canadian corporation** is the **direct foreign shareholder** in Part II. Its FTIN is its **Business Number (BN)**.
+- You, as the individual who owns the corporation, are generally the **ultimate indirect foreign shareholder**, also reported in Part II. Your FTIN is your **SIN**. Each owner with no US identifying number also needs its own reference ID.
+- Part III names whichever related party had the reportable transaction. If the LLC dealt with both the corporation and you, prepare a separate Form 5472 for each.
 - Reportable transactions include any money flowing between the US LLC and the Canadian corporation (intercompany loans, service fees, management fees, distributions upward to the Canadian parent).
-- The Canadian corporation is the "25% foreign shareholder" even though it is 100% owned by you, a Canadian individual.
 
 This structure is more complex and often warrants a tax professional who handles cross-border work. The Form 5472 filing itself follows the same mechanics — pro forma 1120 + Form 5472 faxed to Ogden — but the transaction analysis is more nuanced.
 
@@ -108,22 +108,24 @@ For each tax year with a reportable transaction, you need:
 2. **Form 5472**:
    - Part I: LLC's information (EIN, name, address, tax year)
    - Part II: Your information as the foreign shareholder (name, country — Canada — and your SIN as the FTIN)
-   - Part III: Check the applicable transaction type boxes
-   - Part V: If you had monetary transactions, list each type with the total dollar amount for the year
+   - Part III: The related party's details. If you are the related party, that is you again
+   - Part IV: Monetary transactions with a foreign related party, including you, such as loan balances (line 17 for amounts borrowed, line 31 for amounts loaned). Report US dollars and attach a schedule of any exchange rates used
+   - Part V: Check the box if you had contributions, distributions or other transactions not already in Part IV, and attach a statement
+   - Part VII: Additional information, completed on every Form 5472
 
-3. **Part V supporting statement**: "Capital contributions from foreign shareholder: $X,XXX" — line items for each transaction category.
+3. **Part V supporting statement, if required**: describe qualifying transactions with the foreign related party that are not already in Part IV. For example: "Capital contributions from foreign shareholder: $X,XXX."
 
-The complete package — Form 1120 cover plus Form 5472 — gets faxed to the **IRS Ogden PIN Unit at +1-855-887-7737**. There is no e-file option. Do not mail it to a regular IRS service center.
+Sign and date the pro forma Form 1120. Fax the signed package at 300 DPI or higher to the **IRS Ogden PIN Unit at +1-855-887-7737**, or send it by mail to Internal Revenue Service, 1973 Rulon White Blvd, M/S 6112, Attn: PIN Unit, Ogden, UT 84201. There is no e-file option. Do not mail it to a regular IRS service center.
 
-The deadline is **April 15** of the following year (so April 15, 2026 for tax year 2025), extendable to **October 15** by filing [Form 7004](https://www.irs.gov/instructions/i7004).
+For a calendar-year LLC, the deadline is generally **April 15** of the following year (so April 15, 2027 for tax year 2026), extendable to **October 15** by faxing or mailing [Form 7004](https://www.irs.gov/instructions/i7004) to the same Ogden unit by the original due date.
 
 ---
 
 ## What if you haven't filed for previous years?
 
-The fix is the **Delinquent International Information Return Submission Procedure (DIIRSP)**. You prepare returns for all missing years, attach a reasonable cause statement, and fax the complete package to the IRS Ogden PIN Unit.
+The fix is the **Delinquent International Information Return Submission Procedure (DIIRSP)**. You prepare each missing year's return separately. If you are asserting reasonable cause, you may attach a supporting statement to each late return. The returns go to the IRS Ogden PIN Unit by fax or mail, and our service sends eligible years together in one fax. This route is for taxpayers who are not under a civil examination or criminal investigation and have not already been contacted by the IRS about the missing returns. The IRS may still assess penalties before it considers any statement you attach.
 
-Reasonable cause relief is decided on the facts and circumstances; not knowing about the requirement is a commonly cited factor, but relief is not automatic. Earlier is better: the continuation penalty ($25,000 per 30-day period once a failure runs more than 90 days past the IRS notice) runs on top of the initial penalty.
+Reasonable cause relief is decided on the facts and circumstances; not knowing about the requirement can be relevant, but it is not enough by itself and relief is not automatic. Earlier is better: if a failure continues more than 90 days after the IRS notifies you, another $25,000 applies per affected related party for each 30-day period, or part of one, after that, on top of the initial penalty.
 
 See our [complete guide to filing late Form 5472 returns](/blog/form-5472-filed-late-never-filed) for the full DIIRSP walkthrough.
 
@@ -137,11 +139,11 @@ No. Your Canadian address goes on Part II as the foreign shareholder's address. 
 
 **My US LLC has a Canadian accountant. Can they file Form 5472?**
 
-Yes, if they're familiar with the filing workflow for a foreign-owned disregarded entity. The key requirement is knowing that the return goes to the IRS Ogden PIN Unit by fax and that it must be attached to a pro forma Form 1120.
+Yes, if they're familiar with the filing workflow for a foreign-owned disregarded entity. The key requirement is knowing that the return goes to the IRS Ogden PIN Unit by fax or mail and that it must be attached to a pro forma Form 1120.
 
 **Does my LLC need to file a state tax return in addition to the federal Form 5472?**
 
-Possibly. State filing requirements vary. Delaware, for example, has an annual franchise tax report. Wyoming has an annual report fee. These are state-level obligations separate from the federal Form 5472, and they're typically much simpler. Check the requirements for the state where your LLC is formed.
+Possibly. State filing requirements vary. Delaware, for example, charges LLCs a flat $400 annual tax due June 1, with no annual report. Wyoming has an annual report fee. These are state-level obligations separate from the federal Form 5472, and they're typically much simpler. Check the requirements for the state where your LLC is formed.
 
 **I used a Wyoming LLC registered agent service. Does the registered agent file Form 5472 for me?**
 
@@ -149,7 +151,7 @@ No. Registered agent services handle service of process and annual report filing
 
 **Can I file jointly for multiple tax years in one package?**
 
-No, but you can fax all years in one transmission. Each year requires its own pro forma Form 1120 and Form 5472. You package them all together with a single cover letter (the DIIRSP statement) and fax the complete bundle to the IRS at once.
+No, but you can fax all years in one transmission. Each year requires its own pro forma Form 1120 and Form 5472. If you are asserting reasonable cause, attach the statement to each late return. Our service combines eligible years in one fax with a single cover letter.
 
 ---
 

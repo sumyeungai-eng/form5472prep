@@ -4,7 +4,7 @@ seoTitle: "Delaware LLC Annual Tax 2027"
 description: "Delaware charges LLCs a flat $400 annual tax due 1 June, with no annual report. What late payment costs, and how it differs from franchise tax."
 date: 2026-10-31
 publishAt: "2026-10-31T09:00:00+00:00"
-updated: 2026-10-31
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "delaware-llc", "state-compliance", "foreign-owned-llc", "deadlines"]
 draft: false
@@ -32,7 +32,7 @@ There is no extension mechanism equivalent to the federal Form 7004 for this pay
 
 The payment made on or before 1 June 2027 covers calendar year 2026. The Division's instructions state that "The annual taxes for the prior year are due on or before June 1st."
 
-That one-year lag is the detail foreign owners most often miscount. An LLC formed in 2026 does not escape a payment because it had no activity in 2027; its 2026 tax is payable by 1 June 2027. A reader budgeting for "the 2027 tax" should be clear whether they mean the tax *for* 2027, payable by 1 June 2028, or the payment *due in* 2027, which settles 2026.
+That one-year lag is the detail foreign owners most often miscount. An LLC formed in 2026 does not escape a payment because it had no activity in 2027; its 2026 tax is payable by 1 June 2027. A reader budgeting for "the 2027 tax" should be clear whether they mean the tax *for* 2027, which falls due the following June, or the payment *due in* 2027, which settles 2026.
 
 ## What does late payment cost?
 
@@ -96,7 +96,7 @@ The two are independent. An LLC can be fully paid up in Delaware and still have 
 
 ## How does Form5472 Prep fit in?
 
-Form5472 Prep prepares the federal package: Form 5472, the pro forma Form 1120 and the Part V statement, reviewed by a tax accountant who holds an IRS PTIN and faxed to the IRS Ogden PIN Unit with a timestamped receipt.
+Form5472 Prep prepares the federal package: Form 5472, the pro forma Form 1120 and any required Part V statement, reviewed by a tax accountant who holds an IRS PTIN and faxed to the IRS Ogden PIN Unit with a timestamped receipt.
 
 Standard is **{{price.standard}}** and ready in **5-7 business days**. Express is **{{price.express}}** and ready for you to check and sign in under 3 days, 7 days a week. Each additional past tax year is **+{{price.additionalYear}}**. EIN service is **{{price.ein}}** at [/ein](/ein) and ITIN service is **{{price.itin}}** at [/itin](/itin).
 

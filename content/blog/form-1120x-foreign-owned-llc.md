@@ -4,7 +4,7 @@ seoTitle: "Form 1120X for a Foreign-Owned LLC"
 description: "Form 1120-X amends corporate returns; its pro forma role is unresolved. Compare correction choices, IRS routes and penalty limits for foreign-owned LLCs."
 date: 2026-11-17
 publishAt: "2026-11-17T09:00:00+00:00"
-updated: 2026-12-12
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "form-1120x", "amended-return", "pro-forma-1120", "foreign-owned-llc"]
 draft: false
@@ -14,7 +14,7 @@ draft: false
 
 Already filed and found an error? Separate the corporate income tax return from the pro forma cover carrying Form 5472. The table identifies the instrument, destination and limits of each correction. For preparation and submission of corrected Form 5472 and pro forma Form 1120 packages, [start a corrected filing](/start).
 
-## Which correction instrument fits a foreign-owned LLC in 2026?
+## Which correction instrument fits a foreign-owned LLC in 2027?
 
 Tax classification determines the correction instrument for a foreign-owned LLC. The table distinguishes IRS instructions from preparer judgment. “DE” means disregarded entity; “DE package” means Form 5472 attached to a pro forma Form 1120. The instructions provide no dedicated DE amendment procedure.
 
@@ -59,7 +59,7 @@ A preparer should select the correction instrument before submission. The follow
 
 1. **Choose the instrument.** Confirm tax classification and whether the original Form 1120 reported income or served as a pro forma cover. Consider Form 1120-X separately when an income return needs correction.
 2. **Label the correction.** Identify the LLC, EIN, tax year and original filing in a correction explanation. Clear correction labelling is preparer practice, not an IRS checkbox procedure.
-3. **Arrange signing.** Identify the authorized signer. Signing and dating the pro forma cover is a conservative preparer workflow; special DE instructions do not expressly resolve the signature question. Form 1120-X has its own signing instructions.
+3. **Arrange signing.** Have the authorized signer sign and date the pro forma cover before it is sent. The special DE instructions do not expressly settle which signature methods are accepted. Form 1120-X has its own signing instructions.
 4. **Select the route.** Apply the dedicated Ogden route to the corrected DE package as preparer judgment. Follow Form 1120-X's service-center instruction for a corporate amendment.
 5. **Retain delivery evidence.** Keep the exact submitted package and transmission or mailing evidence together. A fax receipt documents transmission, not IRS processing, acceptance or penalty relief.
 

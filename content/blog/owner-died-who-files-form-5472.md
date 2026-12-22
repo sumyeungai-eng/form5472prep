@@ -72,9 +72,9 @@ The classification rows come from the entity-classification regulation; the repo
 
 When the foreign-owned DE rules apply and reportable transactions exist, Form 5472 accompanies a **pro forma Form 1120**. The Form 5472 instructions require the LLC's name and address and items B and E on the first page of Form 1120, with “Foreign-owned U.S. DE” written across the top.
 
-The package is due by the due date, including extensions, of that Form 1120. The DE uses its owner's US tax year or, if the owner has none, the calendar year. Form 7004 must be filed by the regular due date to request an extension. These instructions do not give a special post-death grace period.
+The package is due by the due date, including extensions, of that Form 1120. The DE uses its owner's US tax year or, if the owner has none, the calendar year. To request an extension, fax or mail Form 7004 to the Ogden PIN Unit by the regular due date. These instructions do not give a special post-death grace period.
 
-The Instructions for Form 5472 refer to the Form 1120 due date without stating a universal calendar date. They also do not identify which executor, heir or other representative may sign the pro forma return after death. The IRS describes [Form 56, Notice Concerning Fiduciary Relationship](https://www.irs.gov/forms-pubs/about-form-56), as notification of the creation or termination of a fiduciary relationship; whether it applies to this return is a question for the professional handling the succession. Confirm the applicable return deadline and signature authority with that professional.
+The Instructions for Form 5472 refer to the Form 1120 due date without stating a universal calendar date. For a calendar-year LLC, the tax year 2026 package is generally due 15 April 2027, but a death or change of owner can raise questions about the tax year. They also do not identify which executor, heir or other representative may sign the pro forma return after death. The IRS describes [Form 56, Notice Concerning Fiduciary Relationship](https://www.irs.gov/forms-pubs/about-form-56), as notification of the creation or termination of a fiduciary relationship; whether it applies to this return is a question for the professional handling the succession. Confirm the applicable return deadline and signature authority with that professional.
 
 The LLC cannot e-file this DE package under the cited instructions. The permitted methods are fax or mail to the dedicated Ogden destination. Fax submissions go to the IRS Ogden fax line, 855-887-7737.
 
@@ -123,7 +123,7 @@ The IRS guidance on when to get a new EIN does not expressly resolve that precis
 
 ### Does death automatically extend the filing deadline?
 
-The Form 5472 instructions state no death-specific extension. They tie the package to the pro forma Form 1120 due date and describe requesting an extension using Form 7004 by the regular due date.
+The Form 5472 instructions state no death-specific extension. They tie the package to the pro forma Form 1120 due date and describe requesting an extension by faxing or mailing Form 7004 by the regular due date.
 
 ### Does Form 5472 replace Form 706-NA?
 

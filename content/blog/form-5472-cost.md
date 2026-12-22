@@ -2,7 +2,7 @@
 title: "Form 5472 Filing Cost: IRS Fees, DIY and Paid Help"
 description: "Form 5472 has no IRS filing fee. Compare the real preparation, delivery, recordkeeping, and scope costs of DIY and paid filing help."
 date: 2026-07-05
-updated: 2026-12-14
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "cost", "pricing", "foreign-owned-llc", "filing-guide"]
 draft: false
@@ -17,7 +17,7 @@ Form5472 Prep charges {{price.standard}} for one tax year on Standard or {{price
 | Option | Price | What's included |
 |---|---|---|
 | Standard | {{price.standard}} for one tax year | Preparation, review and IRS fax delivery. Ready to sign in 5-7 business days. |
-| Express | {{price.express}} for one tax year | Preparation, review, IRS fax delivery and priority email support. Ready to sign in under 3 days. |
+| Express | {{price.express}} for one tax year | Preparation, review, IRS fax delivery and priority email support. Ready for you to check and sign in under 3 days, 7 days a week. |
 | Each additional past tax year | +{{price.additionalYear}} on either tier | Preparation, review and IRS fax delivery for that year. |
 
 ## Is there a flat-fee Form 5472 filing service?
@@ -40,7 +40,7 @@ Provider fees are not interchangeable. A quote may cover only a completed form, 
 
 For a foreign-owned U.S. disregarded entity, the IRS instructions require Form 5472 attached to a pro forma Form 1120. The pro forma Form 1120 carries the entity's name and address and items B and E on page 1; “Foreign-owned U.S. DE” is written across the top.
 
-The Form 5472 content depends on the facts. Part I identifies the reporting corporation, Part II reports the foreign owner for a foreign-owned U.S. DE, and Part III identifies the related party. Monetary transactions can be reported in Part IV. Part V applies to certain other DE transactions, including contributions and distributions, with an attached description. Part VI addresses qualifying nonmonetary or less-than-full-consideration transactions with foreign related parties. Do not assume that a generic “Part V schedule” is required or sufficient for every fact pattern.
+The Form 5472 content depends on the facts. Part I identifies the reporting corporation, Part II reports the foreign owner for a foreign-owned U.S. DE, and Part III identifies the related party, even when that is the same owner. Every filer completes Part III and Part VII. Listed monetary transactions with a foreign related party go in Part IV. Part V applies to certain other DE transactions, including contributions and distributions, with an attached description. Part VI addresses qualifying nonmonetary or less-than-full-consideration transactions with foreign related parties. Do not assume that a generic “Part V schedule” is required or sufficient for every fact pattern.
 
 The package cannot be e-filed by a foreign-owned U.S. DE. The [IRS instructions](https://www.irs.gov/instructions/i5472) allow either fax at 300 DPI or higher to 855-887-7737 or mail to the dedicated Ogden PIN Unit address. Delivery cost and proof therefore vary by method. See [where to file Form 5472](/form-5472-fax-number) for the fax number and mailing address.
 

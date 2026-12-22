@@ -2,7 +2,7 @@
 title: "Lost EIN Letter? How to Get Letter 147C"
 description: "Lost your CP575 EIN letter? Find the number in your records or request IRS Letter 147C by phone, with the correct route for foreign owners."
 date: 2026-08-30
-updated: 2026-11-04
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["ein", "letter-147c", "cp575", "foreign-owned-llc", "ein-verification"]
 draft: false
@@ -20,7 +20,9 @@ CP575 is the IRS's EIN verification notice, while Letter 147C confirms an EIN th
 
 The IRS offers a digital CP575 option to eligible Business Tax Account users. The IRS says that digital notice can substitute for both the original CP575A–J series and Letter 147C and can be used as written EIN confirmation at banks and other institutions.
 
-That new option does not help every foreign-owned single-member LLC. Business Tax Account eligibility depends on entity and user access. If the LLC cannot obtain the digital notice, the 147C phone route remains available.
+The [IRS EIN page](https://www.irs.gov/businesses/employer-identification-number) also lists an **Entity transcript**, requested as a business tax transcript, as a way to confirm an existing EIN.
+
+The digital notice does not help every foreign-owned single-member LLC. Business Tax Account eligibility depends on entity and user access. If the LLC cannot obtain the digital notice, the 147C phone route remains available.
 
 Use the documents this way:
 
@@ -28,6 +30,7 @@ Use the documents this way:
 |---|---|
 | Original assignment notice is safely stored | Use the original CP575A–J notice |
 | Eligible Business Tax Account user can download verification | Use the digital CP575 |
+| Existing EIN needs confirming without a letter | Request an Entity transcript |
 | Original is gone and written IRS confirmation is required | Request Letter 147C |
 | EIN itself is unknown | Search records first, then call for authenticated verification |
 | IRS cannot locate an EIN after authentication | Apply only if the IRS confirms none exists |

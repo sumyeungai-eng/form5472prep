@@ -3,13 +3,13 @@ title: "Do You File Form 966 When Closing a Foreign-Owned LLC?"
 description: "Form 966 is a corporate dissolution form, and the IRS does not tell a foreign-owned single-member LLC to file it. What the IRS does ask for instead."
 date: 2026-10-15
 publishAt: "2026-10-15T09:00:00+01:00"
-updated: 2026-12-12
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "llc-dissolution", "final-return", "form-966", "foreign-owned-llc"]
 draft: false
 ---
 
-**The IRS does not tell a foreign-owned single-member LLC to file Form 966. Form 966 is the return a corporation files within 30 days of adopting a plan to dissolve or liquidate. A foreign-owned disregarded entity is a corporation only for Form 5472 reporting, and its final-year filing is a last pro forma Form 1120 with Form 5472.**
+**The IRS does not tell a foreign-owned single-member LLC that is still disregarded for tax to file Form 966. Form 966 is the return a corporation files within 30 days of adopting a plan to dissolve or liquidate. A foreign-owned disregarded entity is a corporation only for Form 5472 reporting, and its final-year filing is a last pro forma Form 1120 with Form 5472 when it had a reportable transaction, such as the closing distribution.**
 
 The question comes up for a good reason. Every year the LLC has sent the IRS a Form 1120 cover, and Form 966 is titled "Corporate Dissolution or Liquidation", so it looks like the corporate step that belongs at the end.
 
@@ -35,7 +35,7 @@ Here is the full extent of what the IRS says on the point:
 - The Form 5472 instructions describe the pro forma Form 1120 package for foreign-owned disregarded entities and never mention Form 966.
 - The IRS [closing a business](https://www.irs.gov/businesses/small-businesses-self-employed/closing-a-business) page lists Form 966 under "Corporation filing requirements" and notes separately that an LLC "may be classified for federal income tax purposes as a partnership, a corporation or an entity disregarded as separate from its owner."
 
-The IRS does not say a foreign-owned LLC must not file Form 966 either. It simply does not address it. Read together, the limited section 6038A rule gives Form 966 nothing to attach to, and we have found no IRS statement to the contrary. If your LLC elected to be taxed as a corporation on Form 8832, it is a corporation for every purpose and the answer changes; take that case to a tax professional.
+The IRS does not say a foreign-owned LLC must not file Form 966 either. It simply does not address it. Read together, the limited section 6038A rule gives Form 966 nothing to attach to, and we have found no IRS statement to the contrary. If your LLC elected to be taxed as a corporation on Form 8832, it is a corporation for federal tax purposes generally and the answer changes; take that case to a tax professional.
 
 ## What does the IRS ask for when a foreign-owned LLC closes?
 
@@ -47,7 +47,7 @@ Three IRS rules produce that package:
 - **The final-return box.** The [Form 1120 instructions](https://www.irs.gov/instructions/i1120) say: "If this is the corporation's final return and it will no longer exist, check the 'Final return' box." Item E is one of the two items the pro forma return must complete.
 - **The closing transactions.** Part V of Form 5472 covers "amounts paid or received in connection with the formation, dissolution, acquisition, and disposition of the entity, including contributions to, and distributions from, the entity." The cash or property you take out when the LLC winds up belongs there.
 
-On timing, the Form 1120 instructions say a corporation that has dissolved "must generally file by the 15th day of the 4th month after the date it dissolved," with a different rule for a June 30 fiscal year. The pro forma package is due on the Form 1120 due date, including extensions, and goes by fax to the IRS at 855-887-7737 or by mail to the Ogden PIN Unit, because a foreign-owned disregarded entity cannot file Form 5472 electronically. The earlier guide to the [final Form 5472 after closing](/blog/final-form-5472-closing-foreign-owned-llc) covers the short final year in more detail.
+On timing, the Form 1120 instructions say a corporation that has dissolved "must generally file by the 15th day of the 4th month after the date it dissolved," with a different rule for a June 30 fiscal year. The June exception does not apply to tax years beginning in 2026 or later, which follow the 4th-month rule too. The pro forma package is due on the Form 1120 due date, including extensions, and goes by fax to the IRS at 855-887-7737 or by mail to the Ogden PIN Unit, because a foreign-owned disregarded entity cannot file Form 5472 electronically. The earlier guide to the [final Form 5472 after closing](/blog/final-form-5472-closing-foreign-owned-llc) covers the short final year in more detail.
 
 ## How do Form 966 and the final Form 5472 package compare?
 
@@ -68,7 +68,7 @@ The closing filing follows the LLC's federal classification, not its state paper
 
 | How the LLC is classified | Closing return the IRS names | Is Form 966 named? |
 |---|---|---|
-| One foreign owner, no election (foreign-owned disregarded entity) | Final pro forma Form 1120 with Form 5472 | No |
+| One foreign owner, no election (foreign-owned disregarded entity) | Final pro forma Form 1120 with Form 5472, if it had a reportable transaction | No |
 | Two or more members, partnership by default | Final Form 1065 with the "final return" box and final Schedules K-1 | No; the closing page lists Form 966 under corporations |
 | Elected to be taxed as a corporation (Form 8832) | Final Form 1120 with the "final return" box | Yes, if it adopts a plan to dissolve or liquidate |
 
@@ -81,8 +81,8 @@ For a foreign-owned single-member LLC that never elected corporate status, the f
 1. Fix the date the LLC dissolved under state law and keep the state's confirmation. The final federal year ends there.
 2. List every movement of money or property between you and the LLC in that last year, including the final sweep of the bank account and any closing costs you paid personally.
 3. Prepare the final pro forma Form 1120 with "Foreign-owned U.S. DE" across the top, the name and address, item B (the EIN) and the "Final return" box in item E.
-4. Attach Form 5472 with the Part V box checked and a statement listing the dissolution amounts with dates and US-dollar values.
-5. Send the package by fax to 855-887-7737 or by mail to the Ogden PIN Unit by the due date, or file Form 7004 by that date to extend it.
+4. Attach Form 5472 with Parts I to IV and Part VII completed, the Part V box checked and a statement listing the dissolution amounts with dates and US-dollar values.
+5. Have the Form 1120 signed and dated, then send the package by fax to 855-887-7737 or by mail to the Ogden PIN Unit by the due date. To extend it, fax or mail Form 7004 to the same unit by that date.
 6. After every return is filed, close the IRS business account. The closing page says to send a letter with the legal name, EIN, address and reason for closing to the IRS in Cincinnati, and that the account cannot be closed until all returns are filed and taxes paid.
 7. Keep the filed package, the transmission record and the state dissolution confirmation together.
 
@@ -110,7 +110,7 @@ With the IRS service center where the corporation files its income tax return, a
 
 ### What is the LLC equivalent of IRS Form 966?
 
-There is no LLC version. The IRS ties closing filings to classification: a final Form 1065 for a partnership, a final Form 1120 and Form 966 for a corporation, and a final pro forma Form 1120 with Form 5472 for a foreign-owned single-member LLC.
+There is no LLC version. The IRS ties closing filings to classification: a final Form 1065 for a partnership, a final Form 1120 and Form 966 for a corporation, and a final pro forma Form 1120 with Form 5472 for a foreign-owned single-member LLC that had a reportable transaction in its last year.
 
 ### When is Form 966 due?
 
@@ -130,6 +130,6 @@ It ends future years, not the last one. The year the LLC closes still needs its 
 
 ---
 
-The bottom line: the IRS names Form 966 for corporations, and a foreign-owned single-member LLC is a corporation only for Form 5472 reporting. Its last federal filing is a final pro forma Form 1120 with Form 5472, the "Final return" box checked and the closing distribution in Part V. [Start the final-year filing](/start?utm_source=blog&utm_medium=internal&utm_campaign=form-966-closing-foreign-owned-llc-close), or read [what changes in the final Form 5472 year](/blog/final-form-5472-closing-foreign-owned-llc) first.
+The bottom line: the IRS names Form 966 for corporations, and a foreign-owned single-member LLC is a corporation only for Form 5472 reporting. When the last year has a reportable transaction, its closing package is a final pro forma Form 1120 with Form 5472, the "Final return" box checked and the closing distribution in Part V. [Start the final-year filing](/start?utm_source=blog&utm_medium=internal&utm_campaign=form-966-closing-foreign-owned-llc-close), or read [what changes in the final Form 5472 year](/blog/final-form-5472-closing-foreign-owned-llc) first.
 
 *Educational content only; not tax or legal advice. IRS sources checked 2026-10-07.*

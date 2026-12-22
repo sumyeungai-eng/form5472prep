@@ -2,7 +2,7 @@
 title: "How to Correct a Mistake on a Filed Form 5472"
 description: "Found an error after filing Form 5472? Review corrected-package considerations, amendment labelling, supporting records and the limits of current instructions."
 date: 2026-08-15
-updated: 2026-12-12
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "amended-return", "correction", "penalty", "foreign-owned-llc"]
 draft: false
@@ -41,9 +41,9 @@ Not every imperfection warrants a corrected filing. The question is whether the 
 | **Line 3 not checked** (foreign-owned US DE box) | The filing does not identify itself as a DE return |
 | **Missing Part V statement** where contributions or distributions occurred | Omits the substance of the return for most small LLCs |
 | **Materially wrong transaction amounts** | The reported figures are the point of the form |
-| **Omitted related party** — a second party never reported | A whole required Form 5472 is missing |
+| **Omitted related party** — a second party with a reportable transaction, never reported | A whole required Form 5472 is missing |
 | **Wrong tax year** on the package | Leaves the correct year unfiled |
-| Missing or blank **FTIN and reference ID** | Commonly cited as a defect in Part II |
+| Missing **FTIN**, or missing **reference ID** where no US identifying number is entered | Separate Part II entries; one does not replace the other |
 
 **Usually do not warrant a corrected filing on their own:**
 
@@ -60,11 +60,11 @@ One case deserves separate treatment. **If you omitted a related party entirely*
 
 1. **Get the original.** Work from your copy of what was actually sent, not from memory. If you do not have it, that is itself a records problem worth fixing — see our [recordkeeping checklist](/blog/form-5472-recordkeeping-checklist) — rebuilding a return from memory is how a correction becomes a second error.
 2. **Identify every error, not just the one you found.** A second corrected filing three months later reads badly. Reconcile the whole return against the bank and payment-processor statements before you rebuild it.
-3. **Prepare a complete corrected Form 5472** for the same tax year, with every part filled as it should have been — Part I for the LLC with line 3 checked, Part II with the foreign owner and their FTIN and, where no U.S. identifying number is entered, a reference ID, Part III for the related party, Part IV for listed monetary transactions, Part V with a full supporting statement, and the line 1f and 1h totals reconciling to Parts IV, V and VI.
-4. **Prepare the corrected pro forma Form 1120** with **"Foreign-owned U.S. DE"** across the top of page 1, and clearly label the package as a correction. There is no amended-return checkbox. Identify the authorized signer; signing the completed cover in ink and scanning that page for fax is a conservative workflow, not an absolute ban on every digital method. See [the signature guide](/blog/form-5472-pro-forma-1120-signature).
+3. **Prepare a complete corrected Form 5472** for the same tax year, on the form revision for that year (Rev. December 2026 from tax year 2026; for an earlier year, the revision that applied to it, from the prior revisions the IRS keeps online), with every part filled as it should have been — Part I for the LLC with line 3 checked, Part II with the foreign owner and their FTIN and, where no U.S. identifying number is entered, a reference ID, Part III for the related party, Part IV for listed monetary transactions with a foreign related party, Part V with a full supporting statement where Part V transactions exist, Part VI for nonmonetary or less-than-full-consideration transactions, Part VII completed in every case, and the line 1f and 1h totals reconciling to Parts IV, V and VI.
+4. **Prepare the corrected pro forma Form 1120** with **"Foreign-owned U.S. DE"** across the top of page 1, and clearly label the package as a correction. There is no amended-return checkbox. Have the authorized signer sign and date the completed cover before it is sent. Signing in ink and scanning that page for fax is a conservative method, not an absolute ban on every digital one. See [the signature guide](/blog/form-5472-pro-forma-1120-signature).
 5. **Attach an explanation statement.** One page, headed with the LLC's name, EIN and tax year, stating that this corrects a Form 5472 originally filed on the date shown on your fax confirmation receipt, listing each item changed with the original and corrected figures, and giving the reason. Keep it factual — this is not the place for argument.
 6. **Attach a reasonable cause statement if the original was also late**, or if you believe the error could attract a penalty. Signed under penalties of perjury, with a specific dated chronology.
-7. **Fax to 855-887-7737**, or mail to Internal Revenue Service, 1973 Rulon White Blvd, M/S 6112, Attn: PIN Unit, Ogden, UT 84201 — the same destination as the original. You cannot e-file; the instructions state that a foreign-owned US DE cannot file Form 5472 electronically.
+7. **Fax to 855-887-7737** at 300 DPI or higher, or mail to Internal Revenue Service, 1973 Rulon White Blvd, M/S 6112, Attn: PIN Unit, Ogden, UT 84201 — the same destination as the original. You cannot e-file; the instructions state that a foreign-owned US DE cannot file Form 5472 electronically.
 8. **Keep the timestamped fax receipt** for the correction alongside the original one. You now have two filings for that year and need to be able to evidence both.
 
 ## What happens after you send a correction?
@@ -73,7 +73,7 @@ The current Form 5472 instructions do not describe a routine acceptance acknowle
 
 Two possibilities worth preparing for:
 
-**A penalty notice arrives anyway.** Correcting an error does not guarantee no penalty is assessed, particularly if the original was also late. The IRS's [delinquent international information return submission procedures page](https://www.irs.gov/individuals/international-taxpayers/delinquent-international-information-return-submission-procedures), reviewed 19 April 2026, states that during processing of a delinquent information return "penalties may be assessed without considering the attached reasonable cause statement." If a notice comes, the correction and its fax receipt are strong evidence for the response. Our [penalty notice guide](/blog/form-5472-penalty-notice-what-to-do) covers that stage.
+**A penalty notice arrives anyway.** Correcting an error does not guarantee no penalty is assessed, particularly if the original was also late. The IRS's [delinquent international information return submission procedures page](https://www.irs.gov/individuals/international-taxpayers/delinquent-international-information-return-submission-procedures), reviewed 19 April 2026, states that during processing of a delinquent information return "penalties may be assessed without considering the attached reasonable cause statement." If a notice comes, the correction and its fax receipt show what you sent and when. The receipt is evidence of transmission, not of IRS acceptance. Our [penalty notice guide](/blog/form-5472-penalty-notice-what-to-do) covers that stage.
 
 **Correspondence asks for more.** Respond promptly, quoting the notice number and the date of your corrected filing.
 
@@ -86,7 +86,7 @@ First establish what was actually submitted and whether the error requires a cor
 Two Form 1120 errors are worth singling out because they change how the return is processed rather than merely what it says:
 
 - **Filing a real Form 1120 with income and deductions** instead of a pro forma cover. This misrepresents the entity as a taxable corporation. Correct it.
-- **A missing or disputed signature.** The general Form 1120 instructions address signing, while the special pro forma instructions do not expressly resolve the signature question. Review the actual package, signer authority and submission method with a qualified adviser. Do not assume an automatic penalty, loss of the original filing date or a need to refile solely from the signature method; see [the signature-method distinctions](/blog/form-5472-pro-forma-1120-signature).
+- **A missing or disputed signature.** The general Form 1120 instructions address signing, while the special pro forma instructions do not expressly settle the signature method. Review the actual package, signer authority and submission method with a qualified adviser. Do not assume an automatic penalty, loss of the original filing date or a need to refile solely from the signature method; see [the signature-method distinctions](/blog/form-5472-pro-forma-1120-signature).
 
 ## Do not forget the records requirement
 
@@ -98,9 +98,9 @@ So an entity that files a perfect Form 5472 but cannot produce the underlying re
 
 A corrected filing has to be right the second time. It attracts attention by its nature, and a correction that is itself incomplete converts a fixable problem into a pattern.
 
-[Form5472 Prep](/) prepares complete corrected packages — Form 5472 rebuilt from your actual transaction records, a corrected pro forma Form 1120 with the required annotation, the Part V supporting statement, an explanation statement, and a reasonable-cause statement for a late year without an IRS penalty notice — reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN) and faxed to the IRS Ogden PIN Unit, with the timestamped transmission receipt returned to you.
+[Form5472 Prep](/) prepares complete corrected packages — Form 5472 rebuilt from your actual transaction records, a corrected pro forma Form 1120 with the required annotation, the Part V supporting statement where needed, an explanation statement, and a reasonable-cause statement for a late year without an IRS penalty notice — reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN) and faxed to the IRS Ogden PIN Unit, with the timestamped transmission receipt returned to you.
 
-**{{price.standard}}** standard (5-7 business days), **{{price.express}}** express (ready to sign in under 3 days), **+{{price.additionalYear}}** per additional past tax year if other years also need filing. IRS fax delivery included.
+**{{price.standard}}** standard (5-7 business days), **{{price.express}}** express (ready for you to check and sign in under 3 days, 7 days a week), **+{{price.additionalYear}}** per additional past tax year if other years also need filing. IRS fax delivery included.
 
 For current corrected-filing options, [see current pricing](/pricing).
 
@@ -116,7 +116,7 @@ There is no separate amended Form 5472, and neither current Form 5472 nor Form 1
 
 ### Will I be penalized for correcting a Form 5472?
 
-Correcting a return does not itself trigger a penalty, and voluntary correction before IRS contact supports a reasonable cause position. But the instructions treat a substantially incomplete return as a failure to file, so the original error already carried exposure — the correction reduces it rather than creating it.
+Correcting a return does not itself trigger a penalty, and voluntary correction before IRS contact supports a reasonable cause position. But the instructions treat a substantially incomplete return as a failure to file, so the original error already carried exposure. The correction does not create that exposure, and it does not guarantee that the IRS will remove it.
 
 ### Do I have to correct a small typo?
 
@@ -124,7 +124,7 @@ Generally no. Cosmetic errors — a business activity description, minor address
 
 ### What if I omitted an entire related party?
 
-That is a missing return, not an amendment. File a complete Form 5472 for that related party for the year concerned, with a reasonable cause statement, and update the line 1g form count on the filings for that year.
+That is a missing return, not an amendment. If that party had a reportable transaction, file a complete Form 5472 for it for the year concerned, with a reasonable cause statement, and update the line 1g form count on the filings for that year.
 
 ### How do I prove I sent a correction?
 

@@ -3,13 +3,13 @@ title: "Building Your Form 5472 Figures From Mercury, Wise or Relay Statements"
 seoTitle: "Form 5472 Figures From Mercury, Wise or Relay Statements"
 description: "Turn a Mercury, Wise or Relay export into Form 5472 numbers: separate revenue from owner movements, categorize, total, and reconcile."
 date: 2026-09-20
-updated: 2026-09-20
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "mercury", "wise", "relay", "foreign-owned-llc"]
 draft: false
 ---
 
-**Your Form 5472 figures come from your bank export, not your revenue. Download the year's transactions from Mercury, Wise or Relay, pull out every movement between the LLC and its foreign owner, sort those into categories, total each one, and check the totals against Part IV and the Part V statement. Customer payments and unrelated vendor bills stay off the form.**
+**Your Form 5472 figures come from your bank export, not your revenue. Download the year's transactions from Mercury, Wise or Relay, pull out every movement between the LLC and its foreign owner or another related party, sort those into categories, total each one, and check the totals against Part IV and the Part V statement. Payments from unrelated customers and bills from unrelated vendors stay off the form.**
 
 Most foreign-owned single-member LLCs bank with one of a handful of fintech-style providers built for non-resident founders, and Mercury, Wise and Relay are three of the most common. Their exports are clean compared with a legacy bank PDF — but the export itself does not sort transactions into "reportable" and "not reportable." You still have to do that.
 
@@ -26,10 +26,10 @@ Two gaps matter for a first-time filer. Customer receipts and the owner's own tr
 Work in this order, whichever bank you use:
 
 1. **Export the year's statements.** Pull the full tax year from the bank in one file rather than stitching monthly PDFs together, so nothing falls between two exports.
-2. **Separate customer revenue from owner movements.** Mark every deposit from a customer, marketplace or payment processor, and every payment to an unrelated vendor, as ordinary business activity, and set it aside.
-3. **Categorize what is left.** Name the counterparty and the nature of each remaining line: owner contribution, distribution, loan to or from the owner, owner-paid expense, or payment to a related company.
+2. **Separate customer revenue from owner movements.** Mark receipts from unrelated customers, marketplaces and payment processors, and payments to unrelated vendors, as ordinary business activity and set them aside. If a customer or vendor is related to you or the LLC, keep those lines for review.
+3. **Categorize what is left.** Name the counterparty and the nature of each remaining line: owner contribution, distribution, loan to or from the owner, owner-paid expense, or payment to or from a related person or company.
 4. **Total each category.** Add every line in a category to one figure, in US dollars, noting the source currency and conversion basis for anything not already in dollars.
-5. **Reconcile to Part IV and the Part V statement.** Match each total to the Form 5472 line it belongs on, and confirm the totals explain the account's cash movements for the year.
+5. **Reconcile to Part IV and the Part V statement.** Match each total to the Form 5472 line it belongs on (loans go in as balances), and confirm the totals explain the account's cash movements for the year.
 
 Step 2 is where most of the effort goes. Step 5 is where mistakes get caught: a total that won't reconcile to the bank's net change usually means something was miscategorized or missed.
 
@@ -39,16 +39,18 @@ Part IV lists specific transaction types with a foreign related party; Part V is
 
 | What you see in the export | Typical category | Where it's reported |
 |---|---|---|
-| Customer or marketplace payout | Not a related-party transaction | Not reportable |
+| Payout from unrelated customers or a marketplace | Not a related-party transaction | Not reportable |
 | Unrelated vendor or software bill | Not a related-party transaction | Not reportable |
 | Owner wires money into the LLC account | Contribution | Part V statement |
 | LLC wires money to the owner's personal account | Distribution | Part V statement |
-| Owner sends the LLC a bridge loan | Amount borrowed from a related party | Part IV, line 17, or the Part V statement |
-| LLC repays owner loan principal | Repayment of a related-party loan | Part V statement |
+| Owner sends the LLC a bridge loan | Amount borrowed from a related party | Part IV, line 17 |
+| LLC repays owner loan principal | Repayment of a related-party loan | Part IV, line 17, through the lower loan balance |
 | Owner's personal card pays an LLC bill | Owner-paid expense (contribution in kind) | Part V statement |
 | LLC pays a related foreign company for genuine services | Compensation, rents, royalties or similar | Part IV |
 
-That last row is its own topic; see [Form 5472 for related-party services and management fees](/blog/form-5472-related-party-services-management-fees) if the LLC pays a related company rather than the owner. For telling a customer payment from an owner transfer through the same processor, see [Form 5472 for Stripe, PayPal and Wise activity](/blog/stripe-paypal-wise-form-5472) — not repeated here.
+Loans work on balances, not on each transfer. Line 17 takes either the opening and closing balance for the year (17a and 17b) or the monthly average (17b only). A repayment lowers the balance, so do not list it again in Part V. A loan from the LLC to the owner follows the same method on line 31.
+
+The last row of the table is its own topic; see [Form 5472 for related-party services and management fees](/blog/form-5472-related-party-services-management-fees) if the LLC pays a related company rather than the owner. For telling a customer payment from an owner transfer through the same processor, see [Form 5472 for Stripe, PayPal and Wise activity](/blog/stripe-paypal-wise-form-5472) — not repeated here.
 
 ## What do Mercury, Wise and Relay exports actually give you?
 
@@ -97,9 +99,14 @@ Setting aside the revenue and operating-cost lines above, the owner movements to
 | Distribution (November) | LLC → Owner | $3,500.00 |
 | Loan repayment | LLC → Owner | $4,000.00 |
 | Reimbursement (travel) | LLC → Owner | $620.00 |
-| **Total reportable owner movements** | | **$29,300.00** |
+| **Gross owner movements, for reconciliation** | | **$29,300.00** |
 
-That $29,300 total is the sum of every individual owner movement, not a net figure — the Part V statement lists transactions individually and totals them, the way the [Part V statement example](/blog/form-5472-part-v-statement-example) shows.
+That $29,300 is a gross figure for checking the ledger. It is not the Part V total, because $14,000 of it is loan traffic. Split it before you fill in the form:
+
+- **Loan, Part IV line 17:** $10,000 borrowed less $4,000 repaid leaves $6,000 owed at year end. With no opening balance, the outstanding balance method gives $0 on line 17a and $6,000 on line 17b.
+- **Everything else, Part V statement:** $5,000 + $180 + $6,000 + $3,500 + $620 = **$15,300**.
+
+The [Part V statement example](/blog/form-5472-part-v-statement-example) shows how to list and total the second group.
 
 ### Checking the arithmetic against the bank balance
 
@@ -114,13 +121,13 @@ $45,750 − $3,260 + $15,000 − $14,120 = **$43,370**, matching the account's a
 
 ## How do you handle non-US-dollar lines in the export?
 
-Wise and similar multi-currency accounts show balances and transfers in more than one currency inside the same export. Convert each foreign-currency owner movement to US dollars using a consistent method, and keep a record of the rate used — the IRS instructions require dollar amounts and support for the conversion. A full walkthrough is in [Form 5472 currency conversion and exchange rates](/blog/form-5472-currency-conversion-exchange-rates); this post assumes that step is done once the ledger above shows dollar figures.
+Wise and similar multi-currency accounts show balances and transfers in more than one currency inside the same export. Convert each foreign-currency owner movement to US dollars using a consistent method, and keep a record of the rate used. For Part IV amounts, the IRS instructions also require you to attach a schedule showing the exchange rates. A full walkthrough is in [Form 5472 currency conversion and exchange rates](/blog/form-5472-currency-conversion-exchange-rates); this post assumes that step is done once the ledger above shows dollar figures.
 
 ## Getting the figures into a filed return
 
-Once your categories and totals reconcile the way the worked example above does, the remaining work is drafting the Part V statement, completing the pro forma Form 1120 cover, and filing — the return cannot be e-filed, so it goes by fax to 855-887-7737 or by mail to the IRS in Ogden, Utah. For the cover page, see our [1120 pro forma instructions](/1120-pro-forma-instructions). See [where to file Form 5472](/form-5472-fax-number).
+Once your categories and totals reconcile the way the worked example above does, the remaining work is filling in Form 5472, drafting any Part V statement, completing, signing and dating the pro forma Form 1120 cover, and filing — the return cannot be e-filed, so it goes by fax to 855-887-7737 (at 300 DPI or higher) or by mail to the IRS in Ogden, Utah. For the cover page, see our [1120 pro forma instructions](/1120-pro-forma-instructions). See [where to file Form 5472](/form-5472-fax-number).
 
-Form5472 Prep turns your categorized totals into the complete package: Form 5472, the pro forma Form 1120, and a matching Part V statement, reviewed by a PTIN-holding tax accountant before it's filed. Standard is **{{price.standard}}** in 5–7 business days; Express is **{{price.express}}**, ready to sign in under 3 days; each additional past year is **+{{price.additionalYear}}**; fax delivery is included. [Start your filing](/start) with the totals you've built.
+Form5472 Prep turns your categorized totals into the complete package: Form 5472, the pro forma Form 1120, and any required supporting statement for the owner transactions you report, reviewed by a PTIN-holding tax accountant before it's filed. Standard is **{{price.standard}}** in 5–7 business days; Express is **{{price.express}}**, ready for you to check and sign in under 3 days, 7 days a week; each additional past year is **+{{price.additionalYear}}**; fax delivery is included. [Start your filing](/start) with the totals you've built.
 
 We are not a CPA firm and do not give tax advice. We prepare and submit the information return accurately; you or your adviser remain responsible for income-tax positions.
 
@@ -128,7 +135,7 @@ We are not a CPA firm and do not give tax advice. We prepare and submit the info
 
 ### Can I just export a statement and attach it to Form 5472?
 
-No. Form 5472 requires categorized, totaled figures and a Part V statement describing each transaction, not a raw bank export. Keep the export as support, not the filing itself.
+No. Form 5472 requires categorized, totaled figures and, where you have Part V transactions, a statement describing them, not a raw bank export. Keep the export as support, not the filing itself.
 
 ### Do processor fees and refunds need their own line?
 
@@ -152,7 +159,7 @@ Open the transaction in the bank's own dashboard for the wire detail, or contact
 
 ### Should loan and distribution amounts be combined into one total?
 
-No. Keep them separate even though both may involve the same related party; the Part V statement should show each transaction type distinctly.
+No. They go in different places even when the related party is the same. Loan balances belong on Part IV line 17 or 31, and distributions belong on the Part V statement.
 
 ---
 

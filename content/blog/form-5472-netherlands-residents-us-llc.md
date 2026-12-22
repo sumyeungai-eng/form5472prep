@@ -2,7 +2,7 @@
 title: "Form 5472 for Dutch Owners of a US LLC"
 description: "Dutch owners of a single-member US LLC may need Form 5472 and a pro forma 1120. Learn the BSN or RSIN, transaction and filing rules."
 date: 2026-08-19
-updated: 2026-08-19
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "netherlands", "foreign-owned-llc", "ftin"]
 draft: false
@@ -26,7 +26,7 @@ Use a five-step check:
 
 The fifth item is broader than sales. A no-revenue LLC can still have a filing obligation if the owner funded the bank account, paid formation costs personally, took a withdrawal, loaned money to the LLC, or dissolved the entity and received remaining funds.
 
-For filings due in 2026, the 2025 calendar-year Form 5472 package was generally due 15 April 2026 under the [IRS Form 5472 instructions](https://www.irs.gov/instructions/i5472). A timely Form 7004 extension generally moved the due date to 15 October 2026. The IRS instructions require foreign-owned US disregarded entities to file the extension request by the regular due date.
+For filings due in 2027, the 2026 calendar-year Form 5472 package is generally due 15 April 2027 under the [IRS Form 5472 instructions](https://www.irs.gov/instructions/i5472). A timely Form 7004 extension generally moves the due date to 15 October 2027. The IRS instructions require foreign-owned US disregarded entities to fax or mail Form 7004 to the Ogden PIN Unit by the regular due date.
 
 ## Does the owner use a BSN or RSIN as the FTIN?
 
@@ -39,7 +39,7 @@ Use the legal owner to select the identifier:
 | Dutch individual | BSN |
 | Sole proprietor or business using the owner's personal number | BSN, if that is the relevant tax identifier |
 | Dutch legal entity | RSIN or other applicable entity tax identifier |
-| Owner with an existing US number | SSN, ITIN or EIN in the separate US-ID field |
+| Owner with an existing US number | SSN or ITIN for an individual, EIN for an entity, in the separate US-ID field |
 | Owner with no FTIN | "None" or "N/A" only where the IRS instructions permit it, plus a reference ID where required |
 
 Do not put the US LLC's EIN in the Dutch owner's FTIN field. The EIN belongs to the reporting entity. The BSN or RSIN belongs to the foreign owner.
@@ -62,7 +62,7 @@ Form5472 Prep is not a CPA firm and does not give tax advice. Use a Dutch advise
 
 ## What related-party transactions need review?
 
-The Dutch owner should review both directions of value movement between the owner and the LLC. The Form 5472 workpaper should be an owner ledger, not only a profit-and-loss statement.
+The Dutch owner should review both directions of value movement between the LLC and the owner or another related party. The Form 5472 workpaper should be a related-party ledger, not only a profit-and-loss statement.
 
 | Category | Examples | Why it appears in the workpaper |
 |---|---|---|
@@ -101,13 +101,13 @@ Follow this procedure:
 1. Confirm the LLC's legal owner, tax classification and tax year.
 2. Collect the LLC EIN and the Dutch owner's BSN, RSIN or other applicable identifier.
 3. Reconcile all owner and related-party transactions.
-4. Convert non-USD amounts and save the calculation schedule.
-5. Prepare Form 5472, the Part V statement and the pro forma Form 1120.
+4. Convert EUR and other non-USD amounts to US dollars. For foreign-currency Part IV transactions, attach a schedule showing the exchange rates used and keep the supporting records.
+5. Prepare the pro forma Form 1120 and Form 5472. If contributions, distributions or other transactions with a foreign related party are not already in Part IV, check Part V and attach a statement describing them.
 6. Review the package for names, addresses, EIN, FTIN, reference ID and transaction totals.
-7. Fax or mail the signed package to the dedicated IRS Ogden PIN Unit address in the instructions.
-8. Keep the signed package, ledger and timestamped proof of filing.
+7. Fax the signed package at 300 DPI or higher to 855-887-7737, or mail it to the dedicated Ogden PIN Unit address in the IRS instructions.
+8. Keep the signed package, ledger and timestamped proof of transmission.
 
-Foreign-owned US disregarded entities cannot e-file Form 5472 under the IRS instructions. A Dutch owner should keep the fax receipt or mailing proof with the return because late-filing notices may arrive long after the deadline.
+Foreign-owned US disregarded entities cannot e-file Form 5472 under the IRS instructions. A Dutch owner should keep the fax receipt or mailing proof with the return because late-filing notices may arrive long after the deadline. It shows the package was sent, not that the IRS accepted it.
 
 ## How should a Dutch owner think about Dutch tax?
 
@@ -121,7 +121,7 @@ That local analysis can involve classification, double-tax relief, VAT, payroll 
 
 **Dutch ecommerce seller, Delaware LLC, inventory in a US warehouse.** US inventory creates a meaningful US tax question. The Form 5472 filing remains separate. Owner loans, reimbursements, distributions and other related-party transfers should be collected while the income-tax position is reviewed.
 
-**Dutch SaaS founder, New Mexico LLC, no revenue in 2025.** The owner paid formation costs and registered-agent invoices personally. No customer revenue does not eliminate the owner-paid expense. The 2025 package was generally due 15 April 2026, or 15 October 2026 after a timely extension.
+**Dutch SaaS founder, New Mexico LLC, no revenue in 2026.** The owner paid formation costs and registered-agent invoices personally. No customer revenue does not eliminate the owner-paid expense. The 2026 package is generally due 15 April 2027, or 15 October 2027 after a timely extension.
 
 **Dutch owner dissolving an inactive LLC.** The owner pays final costs, receives remaining bank cash and closes the LLC. Closing-year transactions can still be reportable. The owner should file the final Form 5472 package before treating the US entity as finished.
 
@@ -129,9 +129,9 @@ That local analysis can involve classification, double-tax relief, VAT, payroll 
 
 Form5472 Prep is the practical answer when the Dutch owner needs the US information-return package prepared, reviewed and sent to the IRS. The service prepares Form 5472, the pro forma Form 1120 and the Part V statement, and the package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN).
 
-After signature, Form5472 Prep faxes the package to the IRS Ogden PIN Unit at 855-887-7737 and returns a timestamped receipt. Standard service is **{{price.standard}}** and takes 5-7 business days. Express service is **{{price.express}}** and is ready to check and sign in under 3 days. Each additional past tax year is **+{{price.additionalYear}}**. Fax delivery is included.
+After signature, Form5472 Prep faxes the package to the IRS Ogden PIN Unit at 855-887-7737 and returns a timestamped receipt. Standard service is **{{price.standard}}** and takes 5-7 business days. Express service is **{{price.express}}** and is ready for you to check and sign in under 3 days, 7 days a week. Each additional past tax year is **+{{price.additionalYear}}**. Fax delivery is included.
 
-If the LLC still needs an EIN, the EIN service is **{{price.ein}}** at [/ein](/ein). Form5472 Prep is not a CPA firm and does not give Dutch or US tax advice, but it does handle the preparation and fax-submission work that cannot be done through normal e-file software.
+If the LLC still needs an EIN, the EIN service is **{{price.ein}}** at [/ein](/ein). Form5472 Prep is not a CPA firm and does not give Dutch or US tax advice, but it does handle the preparation and fax submission of a package that cannot be e-filed.
 
 ## Frequently asked questions
 

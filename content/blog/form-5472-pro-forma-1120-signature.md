@@ -2,7 +2,7 @@
 title: "Can You Electronically Sign Form 5472 and Pro Forma 1120?"
 description: "Separate signing from e-filing, find the actual signature block, and follow the preparation and signing steps for a foreign-owned LLC's filing package."
 date: 2026-09-11
-updated: 2026-12-07
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "pro-forma-1120", "signature", "foreign-owned-llc"]
 draft: false
@@ -14,7 +14,7 @@ Two separate questions matter: how a document is signed, and how it reaches the 
 
 ## Which form actually has the signature block?
 
-The current [Form 5472, revised December 2023](https://www.irs.gov/pub/irs-pdf/f5472.pdf), has no taxpayer signature block. Do not invent one on its last page or assume every page needs signing.
+The current [Form 5472, revised December 2026](https://www.irs.gov/pub/irs-pdf/f5472.pdf) and used for tax years 2026 onward, has no taxpayer signature block. Neither does the December 2023 revision used for tax year 2025. Do not invent one on its last page or assume every page needs signing.
 
 The relevant block appears near the bottom of page 1 of [Form 1120](https://www.irs.gov/pub/irs-pdf/f1120.pdf). It contains the officer signature, date and title fields, followed by a separate paid-preparer section. The declaration covers the return and accompanying schedules and statements. Read the complete package before signing, not just the cover page. The filing overview puts the [Form 5472 signature requirements](/irs-form-5472) in the context of preparing and sending the full package.
 
@@ -24,9 +24,9 @@ For an LLC, establish who is authorized to act for the entity and use that perso
 
 ## How do signature procedures differ from submission routes?
 
-[IRM 10.10.1](https://www.irs.gov/irm/part10/irm_10-010-001), effective August 12, 2024, describes document-specific signature procedures. Exhibit 10.10.1-2 lists several specialized 1120 forms, while Exhibit 10.10.1-1 lists a PIN method for Form 1120.
+[IRM 10.10.1](https://www.irs.gov/irm/part10/irm_10-010-001), revised effective November 23, 2026, sets IRS staff procedures for electronic signatures. Exhibit 10.10.1-1 lists forms that may be signed with any type of electronic signature. It includes several specialized 1120 forms but not the ordinary Form 1120, and says unlisted forms keep their existing signature requirements.
 
-The same manual's section 10.10.1.6.1 concerns specified authenticated IRS interactions outside ordinary filing.
+The same manual says it does not address taxpayer signatures received by fax.
 
 Keep the signature method and submission route separate in your filing records. Signing a PDF, sending an online fax and using IRS e-file are different steps.
 
@@ -43,7 +43,7 @@ This table describes signature methods, submission routes and records to keep.
 | Type a name or use an e-signature platform | Fax or paper printout | Record the method used and preserve the signature audit trail and submitted package. |
 | Use an IRS business e-file signature authorization process | Eligible corporate e-file return | A separate process; do not apply it automatically to a foreign-owned DE's pro forma package. |
 
-Ordinary corporate e-file has specific signature procedures, including the practitioner PIN method described in [IRM 3.42.4.11.2.3](https://www.irs.gov/irm/part3/irm_03-042-004r). A corporation filing a full income tax return is not the same filing situation as an LLC using the special DE route.
+Ordinary corporate e-file has specific signature procedures, including the practitioner PIN method described in [IRM 3.42.4.13.2.3](https://www.irs.gov/irm/part3/irm_03-042-004r). A corporation filing a full income tax return is not the same filing situation as an LLC using the special DE route.
 
 ## A practical preparation-and-signing checklist
 

@@ -51,12 +51,12 @@ describe("sitemap Form 7004 service", () => {
 
 describe("sitemap static page dates", () => {
   it.each([
-    ["/compare/form-5472-filing-services", "2026-12-13"],
-    ["/compare", "2026-10-15"],
+    ["/compare/form-5472-filing-services", "2026-12-22"],
+    ["/compare", "2026-12-22"],
     ["/about", "2026-10-26"],
     ["/faq", "2026-12-13"],
     ["/security", "2026-11-24"],
-    ["/form-5472-penalty", "2026-12-13"],
+    ["/form-5472-penalty", "2026-12-22"],
     ["/services/form-5472-filing-for-dormant-llc", "2026-12-13"],
     ["/data-retention", "2026-11-24"],
   ])("uses the published page date for %s", async (path, date) => {

@@ -2,7 +2,7 @@
 title: "Form 5472 When Your LLC Pays Your Personal Expenses"
 description: "An LLC payment of a foreign owner's personal bills may need Form 5472 review. Learn how to separate expense deductions, owner benefits, and repayments."
 date: 2026-09-11
-updated: 2026-11-04
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "owner-distributions", "foreign-owned-llc", "bookkeeping"]
 draft: false
@@ -23,8 +23,6 @@ For Form 5472, a foreign-owned US disregarded entity has an additional reporting
 ## How do I review personal or mixed payments made by my LLC?
 
 Triage each payment by the question it raises, such as whether rent was a personal benefit, a genuine business cost, or mixed use, then keep the matching evidence: lease, receipts, itinerary, allocation rationale, or reimbursement proof. The table is a bookkeeping triage tool, not a final tax classification.
-
-This table is a bookkeeping triage tool, not a final tax classification.
 
 | Payment | Question to resolve | Evidence to keep |
 |---|---|---|

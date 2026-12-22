@@ -2,7 +2,7 @@
 title: "Form 5472 Line 1c: Total Assets, Zero or Blank?"
 description: "Work out Form 5472 line 1c using year-end book assets, distinguish zero from missing records, and understand the pro forma 1120 exception."
 date: 2026-09-11
-updated: 2026-09-11
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "total-assets", "pro-forma-1120", "foreign-owned-llc"]
 draft: false
@@ -20,7 +20,7 @@ Our [pro forma 1120 guide](/blog/pro-forma-form-1120-foreign-owned-llc) explains
 
 ## What does “total assets” measure?
 
-Item D uses assets at the end of the tax year, determined under the accounting method regularly used for the entity's books and records. It is not automatically fair market value or federal tax basis. For a calendar-year 2025 example, the measurement date is December 31, 2025—not the date you prepare the filing in 2026. A different tax-year end needs a different measurement date. [IRS Form 1120 instructions, item D](https://www.irs.gov/instructions/i1120).
+Item D uses assets at the end of the tax year, determined under the accounting method regularly used for the entity's books and records. It is not automatically fair market value or federal tax basis. For calendar year 2026, the measurement date is December 31, 2026, not the date you prepare the filing in 2027. If there are no assets at year-end, the item D instructions say to enter -0-. A different tax-year end needs a different measurement date. [IRS Form 1120 instructions, item D](https://www.irs.gov/instructions/i1120).
 
 Keep these concepts separate:
 
@@ -54,9 +54,9 @@ For non-USD balances, keep the original currency, valuation date, conversion met
 
 ## Hypothetical example 1: cash-only service LLC
 
-Assume a calendar-year LLC uses cash-basis books and, on December 31, 2025, has no assets other than the two reconciled USD balances below. There are no receivables recognized in its books, capitalized equipment, prepaid assets, or unrecorded balances. All values are hypothetical.
+Assume a calendar-year LLC uses cash-basis books and, on December 31, 2026, has no assets other than the two reconciled USD balances below. There are no receivables recognized in its books, capitalized equipment, prepaid assets, or unrecorded balances. All values are hypothetical.
 
-| Asset at December 31, 2025 | Book value, USD |
+| Asset at December 31, 2026 | Book value, USD |
 |---|---:|
 | Business checking account | 2,400 |
 | Separate business payment-account balance | 600 |
@@ -68,9 +68,9 @@ Suppose the owner contributed USD 8,000 earlier that year. That historical contr
 
 ## Hypothetical example 2: noncash assets and an owner loan
 
-Assume a different calendar-year LLC maintains [accrual-basis books](/blog/form-5472-cash-accrual-year-end-cutoff) in USD. Its December 31, 2025 records support the following values; it has no other assets, and the receivables require no bad-debt allowance. These are hypothetical book values, not market appraisals or tax-depreciation calculations.
+Assume a different calendar-year LLC maintains [accrual-basis books](/blog/form-5472-cash-accrual-year-end-cutoff) in USD. Its December 31, 2026 records support the following values; it has no other assets, and the receivables require no bad-debt allowance. These are hypothetical book values, not market appraisals or tax-depreciation calculations.
 
-| Asset at December 31, 2025 | Net book value, USD |
+| Asset at December 31, 2026 | Net book value, USD |
 |---|---:|
 | Cash | 1,000 |
 | Customer receivables | 2,500 |

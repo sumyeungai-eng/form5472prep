@@ -1,24 +1,24 @@
 ---
-title: "Texas LLC Filing Checklist for Foreign Owners (2026)"
-description: "A foreign-owned Texas LLC may need a 2026 PIR, Texas franchise-tax reporting, and federal Form 5472 with a pro forma Form 1120."
+title: "Texas LLC Filing Checklist for Foreign Owners (2027)"
+description: "A foreign-owned Texas LLC may need a 2027 PIR, Texas franchise-tax reporting, and federal Form 5472 with a pro forma Form 1120."
 date: 2026-08-19
-updated: 2026-09-05
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "texas-llc", "foreign-owned-llc", "franchise-tax"]
 draft: false
 ---
 
-**A foreign-owned Texas single-member LLC may have both a Texas Public Information Report and federal Form 5472 obligations. For 2026, an entity at or below the $2.65 million no-tax-due threshold generally does not file a No Tax Due Report, but still files its PIR. Form 5472 is separate and depends on reportable related-party transactions.**
+**A foreign-owned Texas single-member LLC may have both a Texas Public Information Report and federal Form 5472 obligations. For 2026 and 2027 reports, an entity at or below the $2.65 million no-tax-due threshold generally does not file a No Tax Due Report, but still files its PIR. Form 5472 is separate and depends on reportable related-party transactions.**
 
 Texas changed the practical workflow for many small entities, but it did not eliminate every Texas filing and it did not change the IRS Form 5472 rule. A foreign owner needs one revenue workpaper for Texas and one related-party ledger for the IRS.
 
-The Texas Comptroller's franchise-tax guidance says the No Tax Due Report is not available for 2026 reports; an entity with annualised total revenue less than or equal to the no-tax-due threshold is not required to file a No Tax Due Report, but still must file a Public Information Report or Ownership Information Report, and the 2026 threshold is $2.65 million ([Texas Comptroller franchise tax](https://comptroller.texas.gov/taxes/franchise/)). A foreign owner who contributed or withdrew funds should [start the Form 5472 package](/start) while handling the Texas filing through the Comptroller.
+The Texas Comptroller discontinued the No Tax Due Report from the 2024 report year. An entity with annualised total revenue less than or equal to the no-tax-due threshold is not required to file a No Tax Due Report, but still must file a Public Information Report or Ownership Information Report, and the threshold for 2026 and 2027 reports is $2.65 million ([Texas Comptroller franchise tax](https://comptroller.texas.gov/taxes/franchise/)). A foreign owner who contributed or withdrew funds should [start the Form 5472 package](/start) while handling the Texas filing through the Comptroller.
 
-## What does a foreign-owned Texas LLC file in 2026?
+## What does a foreign-owned Texas LLC file in 2027?
 
 A foreign-owned Texas LLC should screen for a Texas information report, Texas franchise-tax report route, and federal Form 5472. The threshold changes the Texas franchise-tax form path; it does not answer the federal reporting question.
 
-| Requirement | Agency | 2026 filing test | Main evidence |
+| Requirement | Agency | 2027 filing test | Main evidence |
 |---|---|---|---|
 | Public Information Report (PIR) | Texas Comptroller | Texas LLC generally files annually, including when below the no-tax-due threshold | Manager, officer and ownership information |
 | Franchise-tax report | Texas Comptroller | Filing form depends on revenue, status and entity facts | Texas revenue workpaper |
@@ -35,13 +35,13 @@ The Comptroller's PIR/OIR guidance says a Texas corporation, professional associ
 
 The same guidance warns that failure to file a completed PIR or OIR can cause forfeiture of the entity's right to transact business, even when no franchise-tax report is required because the entity is at or below the threshold ([Texas Comptroller franchise tax](https://comptroller.texas.gov/taxes/franchise/)).
 
-That is the Texas-side answer. The federal-side answer still depends on whether the foreign owner and LLC had reportable transactions during the tax year.
+That is the Texas-side answer. The federal-side answer still depends on whether the LLC had reportable transactions with the foreign owner or another related party during the tax year.
 
 ## Does the $2.65 million threshold eliminate Texas tax filings?
 
-The $2.65 million threshold eliminates the 2026 No Tax Due Report for entities at or below the threshold, but it does not eliminate the PIR or OIR requirement. The threshold also does not eliminate federal Form 5472.
+An entity at or below the $2.65 million threshold has no No Tax Due Report to file for 2027, but the threshold does not eliminate the PIR or OIR requirement. The threshold also does not eliminate federal Form 5472.
 
-For 2026 reports, the Comptroller says entities with annualised total revenue less than or equal to $2.65 million are not required to file a No Tax Due Report, while entities above the threshold use the E-Z Computation Report or Long Form depending on facts ([Texas Comptroller franchise tax](https://comptroller.texas.gov/taxes/franchise/)). The page also says an entity can use E-Z Computation if annualised total revenue is $20 million or less.
+For 2026 and 2027 reports, the Comptroller says entities with annualised total revenue less than or equal to $2.65 million are not required to file a No Tax Due Report, while entities above the threshold use the E-Z Computation Report or Long Form depending on facts ([Texas Comptroller franchise tax](https://comptroller.texas.gov/taxes/franchise/)). The page also says an entity can use E-Z Computation if annualised total revenue is $20 million or less.
 
 Texas franchise-tax rates are a separate calculation after the filing route is known. The Comptroller's official franchise-tax materials state that the franchise tax rate is 0.75% of taxable margin, or 0.375% for taxable entities primarily engaged in retail or wholesale trade ([Texas Comptroller franchise tax](https://comptroller.texas.gov/taxes/franchise/)). Most small foreign-owned LLCs are focused first on whether the PIR is filed and whether the IRS related-party package is complete.
 
@@ -60,9 +60,9 @@ The following transactions matter even when Texas revenue is zero:
 5. Transfers of property, services or rights with a related party.
 6. Formation, acquisition, disposition or dissolution of the LLC.
 
-The 2025 tax year federal package for a calendar-year foreign-owned U.S. DE was generally due 15 April 2026, or 15 October 2026 with a timely Form 7004. Both dates have passed. For tax year 2026, the calendar-year package is generally due 15 April 2027, or 15 October 2027 with a timely Form 7004. The Texas PIR follows the Comptroller due-date system, so the federal extension does not solve a Texas filing problem.
+For tax year 2026, the calendar-year federal package is generally due 15 April 2027, or 15 October 2027 with a timely Form 7004. The tax year 2025 dates, 15 April 2026 and 15 October 2026, have passed, so an unfiled 2025 package is late. The Texas report is due 15 May each year, or the next business day when that is a weekend or holiday. 15 May 2027 is a Saturday, so the 2027 report is due Monday 17 May 2027. A federal extension does not extend the Texas date.
 
-## What is the 2026 compliance workflow?
+## What is the 2027 compliance workflow?
 
 A Texas foreign owner should start with revenue classification for the Comptroller, then build a separate owner-transaction ledger for the IRS.
 
@@ -70,7 +70,7 @@ A Texas foreign owner should start with revenue classification for the Comptroll
 2. **Choose the Texas report path.** Below-threshold entities generally skip the No Tax Due Report but still file the PIR or OIR. Above-threshold entities review E-Z Computation or Long Form.
 3. **Update PIR details.** Confirm managers, members, officers, directors, mailing address and registered-agent information.
 4. **Build the federal related-party ledger.** Identify owner contributions, distributions, loans, reimbursements and non-cash transfers.
-5. **Prepare the Form 5472 package.** Complete Form 5472, the Part V statement and the pro forma Form 1120.
+5. **Prepare the Form 5472 package.** Complete Form 5472, the pro forma Form 1120 and, where Part V transactions occurred, the attached Part V statement.
 6. **File by the correct agencies' deadlines.** Texas reports go to the Comptroller. The federal package goes to the IRS Ogden PIN Unit.
 7. **Save evidence separately.** Keep Webfile confirmations apart from the IRS fax receipt.
 
@@ -88,7 +88,7 @@ A Texas LLC should retain a revenue file, a PIR file and a federal Form 5472 fil
 | EIN letter | Useful for agency accounts | Required on federal package |
 | Bank statements | Support revenue and receipts | Source for owner transactions |
 | Owner ledger | Not the PIR itself | Core Form 5472 support |
-| IRS fax receipt | No Texas purpose | Proof of federal delivery |
+| IRS fax receipt | No Texas purpose | Evidence of transmission, not of IRS acceptance |
 
 The owner ledger should show date, amount, direction, currency, category and counterparty. A simple "owner equity" line in bookkeeping software is not enough if it does not separate contributions from distributions, loans and reimbursements.
 
@@ -98,9 +98,9 @@ Texas scenarios are clearest when the no-tax-due threshold and the federal relat
 
 **1. Texas LLC with zero revenue and one foreign owner contribution.** Texas: the LLC is below the $2.65 million threshold, so it generally does not file a No Tax Due Report, but still files the PIR unless an exemption applies. Federal: the owner contribution is a likely reportable transaction, so Form 5472 should be prepared.
 
-**2. Texas LLC with annualised total revenue of 1,000,000 dollars and no owner withdrawals.** Texas: the LLC remains below the 2026 threshold and still files the PIR. Federal: Form 5472 depends on owner and related-party transactions, not customer revenue. If there were truly no owner transactions during the tax year, the federal answer may differ.
+**2. Texas LLC with annualised total revenue of 1,000,000 dollars and no owner withdrawals.** Texas: the LLC remains below the 2027 threshold and still files the PIR. Federal: Form 5472 depends on owner and related-party transactions, not customer revenue. If there were truly no reportable transactions with the owner or another related party during the tax year, the federal answer may differ.
 
-**3. Texas LLC with annualised total revenue of 3,000,000 dollars.** Texas: the LLC is above the $2.65 million threshold and must review the E-Z Computation or Long Form path. Federal: the same LLC still needs a Form 5472 review if it is a foreign-owned disregarded entity. Arithmetic for threshold testing: 3,000,000 - 2,650,000 = 350,000 above the 2026 no-tax-due threshold.
+**3. Texas LLC with annualised total revenue of 3,000,000 dollars.** Texas: the LLC is above the $2.65 million threshold and must review the E-Z Computation or Long Form path. Federal: the same LLC still needs a Form 5472 review if it is a foreign-owned disregarded entity. Arithmetic for threshold testing: 3,000,000 - 2,650,000 = 350,000 above the 2027 no-tax-due threshold.
 
 **4. Texas LLC closes after repaying the owner.** Texas: final franchise/PIR filings may be needed before termination. Federal: the repayment to the owner is a related-party transaction to review for Form 5472 in the final year.
 
@@ -114,9 +114,9 @@ If a foreign owner is late, solve both systems. File the missing Texas report th
 
 ## How does Form5472 Prep fit as the answer?
 
-Form5472 Prep handles the federal package for foreign-owned Texas LLCs. We prepare Form 5472, the pro forma Form 1120 and the Part V statement, then have the package reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN).
+Form5472 Prep handles the federal package for foreign-owned Texas LLCs. We prepare Form 5472, the pro forma Form 1120 and any required Part V statement, then have the package reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN).
 
-After signature, we fax the package to the IRS Ogden PIN Unit at 855-887-7737 and return the timestamped receipt. Standard service is {{price.standard}} and takes 5-7 business days. Express service is {{price.express}} and is ready to check and sign in under 3 days. Each additional past tax year is +{{price.additionalYear}}. Fax delivery is included.
+After signature, we fax the package to the IRS Ogden PIN Unit at 855-887-7737 and return the timestamped receipt. Standard service is {{price.standard}} and takes 5-7 business days. Express service is {{price.express}} and is ready for you to check and sign in under 3 days, 7 days a week. Each additional past tax year is +{{price.additionalYear}}. Fax delivery is included.
 
 For current federal filing tiers, [see current pricing](/pricing).
 
@@ -124,9 +124,9 @@ We are not a CPA firm and do not give Texas franchise-tax advice. If the LLC sti
 
 ## Frequently asked questions
 
-### What is the Texas no-tax-due threshold for 2026?
+### What is the Texas no-tax-due threshold for 2027?
 
-The Comptroller lists the 2026 no-tax-due threshold as $2.65 million in annualised total revenue.
+The Comptroller lists $2.65 million in annualised total revenue for both 2026 and 2027 reports.
 
 ### Does a zero-revenue Texas LLC file a PIR?
 
@@ -144,9 +144,9 @@ Yes. Owner contributions, loans or withdrawals can trigger Form 5472 even when T
 
 An ITIN is generally not required solely for Form 5472. The LLC needs an EIN, and the owner supplies its foreign identifier and, where no U.S. identifying number is entered, a reference ID.
 
-### What is the Texas E-Z Computation limit for 2026?
+### What is the Texas E-Z Computation limit for 2027?
 
-The Comptroller's 2026 forms page says an entity can use E-Z Computation if it has annualised total revenue of $20 million or less.
+The Comptroller lists a $20 million total revenue limit for E-Z Computation for both 2026 and 2027 reports.
 
 ### Is the Texas report filed with the IRS?
 

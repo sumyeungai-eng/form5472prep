@@ -1,31 +1,31 @@
 ---
 title: "Florida LLC Filing Checklist for Foreign Owners"
-description: "A foreign-owned Florida LLC may need the Sunbiz annual report and federal Form 5472 with a pro forma 1120. See the 2026 deadlines."
+description: "A foreign-owned Florida LLC may need the Sunbiz annual report and federal Form 5472 with a pro forma 1120. See the 2027 deadlines."
 date: 2026-08-19
-updated: 2026-11-24
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "florida-llc", "foreign-owned-llc", "annual-report"]
 draft: false
 ---
 
-**A foreign-owned Florida single-member LLC generally files a Sunbiz annual report each year to remain active and may also need federal Form 5472 attached to a pro forma Form 1120 when it has a reportable transaction with its owner. The annual report is due by May 1; a calendar-year federal package is generally due April 15.**
+**A foreign-owned Florida single-member LLC generally files a Sunbiz annual report each year to remain active and may also need federal Form 5472 attached to a pro forma Form 1120 when it has a reportable transaction with its owner or another related party. The annual report is due by May 1; a calendar-year federal package is generally due April 15.**
 
 Florida compliance looks simple because the annual report is online and does not ask for a balance sheet. The trap is assuming that Sunbiz is the tax filing. Sunbiz maintains the Florida entity record. Form 5472 reports related-party transactions to the IRS.
 
-The Florida Department of State states that a 2026 annual report for a limited liability company is due by 11:59 PM EST on Friday, May 1, 2026, before a $400 late fee is assessed, and the same page lists the LLC annual report fee as $138.75 ([Florida Sunbiz annual report page](https://dos.fl.gov/sunbiz/manage-business/efile/annual-report/)). If the owner funded or withdrew money from the company, [start the federal filing here](/start) and keep the Sunbiz filing as a separate state task.
+Florida law requires an LLC's annual report between January 1 and May 1 each year ([Fla. Stat. § 605.0212](https://www.flsenate.gov/Laws/Statutes/2026/605.0212)), and a $400 late charge generally applies when the fee is paid after May 1 ([Fla. Stat. § 607.193](https://www.flsenate.gov/Laws/Statutes/2026/607.193)). May 1, 2027 is a Saturday, so aim to file by Friday, April 30, 2027. The LLC annual report costs $138.75: a $50 report fee plus an $88.75 supplemental fee. If the owner funded or withdrew money from the company, [start the federal filing here](/start) and keep the Sunbiz filing as a separate state task.
 
 ## What are the annual requirements for a Florida LLC?
 
 A foreign-owned Florida LLC should usually check the Sunbiz annual report first, then separately check federal Form 5472. The two filings ask different questions.
 
-| Filing | Agency | 2026 rule | What it proves |
+| Filing | Agency | Rule for 2027 | What it proves |
 |---|---|---|---|
 | Florida annual report | Florida Department of State, Division of Corporations | File online by May 1 to avoid the late fee | The entity record stays active and current |
 | Florida LLC annual-report fee | Florida Department of State | $138.75 for an LLC annual report | The state report was paid |
 | Federal Form 5472 + pro forma 1120 | IRS | Generally April 15 for a calendar-year foreign-owned DE with a reportable transaction | Related-party transactions were disclosed |
 | Form 7004 extension | IRS Ogden PIN Unit | File by the regular federal due date | Federal extension only, not a Sunbiz extension |
 
-The IRS Form 5472 instructions say a foreign-owned U.S. disregarded entity generally files Form 5472 when it had a reportable transaction with a related party, and the form is attached to a pro forma Form 1120 ([IRS Form 5472 instructions](https://www.irs.gov/instructions/i5472)). The Florida annual report does not satisfy that IRS rule. A late, substantially incomplete, or unfiled Form 5472 draws a $25,000 penalty per form per year under IRC §6038A(d), and $25,000 more for each 30-day period the failure continues past 90 days after an IRS notice ([IRS Form 5472 instructions](https://www.irs.gov/instructions/i5472)).
+The IRS Form 5472 instructions say a foreign-owned U.S. disregarded entity generally files Form 5472 when it had a reportable transaction with a related party, and the form is attached to a pro forma Form 1120 ([IRS Form 5472 instructions](https://www.irs.gov/instructions/i5472)). The Florida annual report does not satisfy that IRS rule. A late, substantially incomplete, or unfiled Form 5472 draws a $25,000 penalty per form per year under IRC §6038A(d), and $25,000 more, with respect to each related party, for each 30-day period (or part of one) the failure continues past 90 days after an IRS notice ([IRS Form 5472 instructions](https://www.irs.gov/instructions/i5472)).
 
 Separate Florida taxes can still apply if the LLC has employees, sales-taxable activity, a corporate tax election or other Florida tax facts.
 
@@ -57,15 +57,15 @@ Common Florida-owner triggers include:
 
 An active Sunbiz status does not answer the federal question. A Florida LLC can be active and still have no Form 5472 obligation in a truly transaction-free year. A dormant Florida LLC can have a Form 5472 obligation because the owner paid one state fee personally.
 
-## What is the best 2026 filing calendar?
+## What is the best 2027 filing calendar?
 
-A Florida foreign owner should use the one-month gap between the federal and state dates to finish the federal transaction work first, then confirm the Sunbiz record.
+Only 16 days separate the regular federal deadline (15 April 2027) from the Florida deadline (1 May 2027), so finish the owner-transaction work first and have the Sunbiz details ready before April.
 
 1. **January:** download bank statements, processor exports and owner payment records for the prior year.
 2. **February:** identify owner contributions, distributions, loans, reimbursements and personally paid Florida costs.
-3. **March:** prepare the Form 5472 transaction schedule and Part V statement.
-4. **By 15 April 2026 for the 2025 tax year:** file Form 5472 with the pro forma Form 1120, or file Form 7004 for a federal extension.
-5. **By May 1, 2026:** file the Florida annual report and pay the state fee.
+3. **March:** prepare the Form 5472 transaction schedule and any required Part V statement.
+4. **Generally by 15 April 2027 for a calendar-year LLC's 2026 tax year:** file Form 5472 with the pro forma Form 1120, or file Form 7004 for a federal extension.
+5. **By May 1, 2027 (a Saturday):** file the Florida annual report and pay the state fee.
 6. **After filing:** save the Sunbiz confirmation and IRS fax receipt in separate folders.
 7. **Before closing:** file the proper Florida dissolution or withdrawal and review any final Form 5472 year.
 
@@ -83,7 +83,7 @@ A Florida foreign owner should keep the Sunbiz record, the federal filing packag
 | EIN letter | Often entered in Sunbiz updates | Required for Form 5472 package |
 | Bank statements | Usually not part of annual report | Source for owner transactions |
 | Owner ledger | Internal support | Core Form 5472 workpaper |
-| IRS fax receipt | No Sunbiz purpose | Proof of federal delivery |
+| IRS fax receipt | No Sunbiz purpose | Evidence the package was sent |
 
 The owner ledger should identify the amount, date, direction, currency, counterparty and category of every owner-related transaction. If the Florida fee was paid from the owner's personal card, record that separately from payments made by the LLC itself.
 
@@ -95,7 +95,7 @@ Florida scenarios turn on timing and owner payments.
 
 **2. Existing Florida LLC, no customer revenue, owner paid Sunbiz personally.** The Sunbiz report keeps the entity active. The owner-paid annual report fee is a related-party movement that should be reviewed for Form 5472. No customer revenue does not make the federal filing disappear.
 
-**3. Florida LLC misses the 2026 annual report deadline.** Arithmetic using the state figures: $138.75 annual report fee + $400 late fee = $538.75 before any reinstatement-related costs. That state cost does not include, replace or reduce the IRS [Form 5472 penalty](/form-5472-penalty) risk.
+**3. Florida LLC misses the 2027 annual report deadline.** Arithmetic using the state figures: $138.75 annual report fee + $400 late fee = $538.75 for an ordinary late report. If the LLC has already been administratively dissolved, the sum changes: the statute does not add the $400 late charge when the LLC is reinstated and pays the reinstatement fee, so check the reinstatement total with the state. The state cost does not include, replace or reduce the IRS [Form 5472 penalty](/form-5472-penalty) risk.
 
 **4. Florida LLC closes after distributing remaining cash.** The Florida dissolution filing can end future Sunbiz annual reports when done properly. The final distribution to the foreign owner is a related-party transaction, so the final federal Form 5472 year still needs review.
 
@@ -105,13 +105,13 @@ Florida does not charge the Delaware-style flat annual LLC franchise tax covered
 
 That narrow answer should not be stretched. Florida can have other tax obligations depending on activity. Sales-tax collection, reemployment tax, corporate income tax after an entity election, and local licensing are separate issues. A foreign-owned LLC with U.S. employees, Florida inventory or taxable Florida sales should get state-specific advice.
 
-For many non-U.S. owners using a Florida LLC only as a payment wrapper, the practical annual pair is simpler: Sunbiz annual report for the state, and Form 5472 plus pro forma 1120 for the IRS when owner transactions occurred.
+For many non-U.S. owners using a Florida LLC only as a payment wrapper, the practical annual pair is simpler: Sunbiz annual report for the state, and Form 5472 plus pro forma 1120 for the IRS when there were reportable related-party transactions.
 
 ## How does Form5472 Prep fit as the answer?
 
-Form5472 Prep handles the federal Form 5472 package for foreign-owned Florida LLCs. We prepare Form 5472, the pro forma Form 1120 and the Part V statement, then have the package reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN).
+Form5472 Prep handles the federal Form 5472 package for foreign-owned Florida LLCs. We prepare Form 5472, the pro forma Form 1120 and any required Part V statement, then have the package reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN).
 
-After signature, we fax the package to the IRS Ogden PIN Unit at 855-887-7737 and return the timestamped receipt. Standard service is {{price.standard}} and takes 5-7 business days. Express service is {{price.express}} and is ready to check and sign in under 3 days. Each additional past tax year is +{{price.additionalYear}}. Fax delivery is included.
+After signature, we fax the package to the IRS Ogden PIN Unit at 855-887-7737 and return the timestamped receipt. Standard service is {{price.standard}} and takes 5-7 business days. Express service is {{price.express}} and is ready for you to check and sign in under 3 days, 7 days a week. Each additional past tax year is +{{price.additionalYear}}. Fax delivery is included.
 
 For current federal filing tiers, [see current pricing](/pricing).
 
@@ -119,13 +119,13 @@ We are not a CPA firm and do not give Florida tax advice. If the LLC still needs
 
 ## Frequently asked questions
 
-### When is the 2026 Florida LLC annual report due?
+### When is the 2027 Florida LLC annual report due?
 
-The Florida Department of State says the 2026 annual report is due by 11:59 PM EST on Friday, May 1, 2026, before the late fee applies.
+Florida law sets the window at January 1 to May 1, and the $400 late charge generally applies after May 1. In 2027, May 1 is a Saturday, so file by Friday, April 30 to be safe.
 
 ### What is the Florida LLC annual report fee?
 
-The Florida Department of State lists the annual report fee for a limited liability company as $138.75.
+$138.75 for a limited liability company, made up of a $50 report fee and an $88.75 supplemental fee under Florida law.
 
 ### Does the annual report replace Form 5472?
 
@@ -145,8 +145,8 @@ The first Florida annual report is generally due in 2027, but the first federal 
 
 ### Can a Florida LLC owe no franchise tax but still file Form 5472?
 
-Yes. Florida's lack of a flat LLC franchise tax does not change the IRS reporting rule for foreign-owned disregarded entities with owner transactions.
+Yes. Florida's lack of a flat LLC franchise tax does not change the IRS reporting rule for foreign-owned disregarded entities with reportable related-party transactions.
 
 ---
 
-Keep the Sunbiz confirmation and IRS fax receipt as two different proofs. The state report keeps the Florida record active; Form 5472 satisfies the federal related-party reporting requirement. [Start your federal filing](/start) or read the [first-year Form 5472 guide](/blog/first-year-form-5472-new-llc).
+Keep the Sunbiz confirmation and the fax receipt separately. The state report keeps the Florida record active; the Form 5472 package covers federal related-party reporting, and the receipt shows only that it was sent. [Start your federal filing](/start) or read the [first-year Form 5472 guide](/blog/first-year-form-5472-new-llc).

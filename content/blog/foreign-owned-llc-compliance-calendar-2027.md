@@ -2,7 +2,7 @@
 title: "Foreign-Owned LLC Compliance Calendar 2027, Month by Month"
 description: "Every 2027 date for a foreign-owned single-member LLC: Form 5472 by 15 April, the 15 October extension, and state dates for 10 common formation states."
 date: 2026-09-30
-updated: 2026-09-30
+updated: 2026-12-22
 author: "Form5472 Prep"
 tags: ["form-5472", "foreign-owned-llc", "deadline", "form-7004", "compliance-calendar"]
 draft: false
@@ -18,37 +18,37 @@ To see the dates for your own LLC, including the ones tied to your formation mon
 
 ## What are the federal deadlines for a foreign-owned LLC in 2027?
 
-Two dates cover almost every calendar-year LLC: 15 April 2027 and, if extended, 15 October 2027. Both fall on weekdays, so the weekend and holiday roll-over does not change either of them.
+Two Form 5472 dates cover almost every calendar-year LLC: 15 April 2027 and, if extended, 15 October 2027. Both fall on weekdays, so the weekend and holiday roll-over does not change either of them.
 
 | Date in 2027 | Day | What is due | Who it applies to |
 |---|---|---|---|
 | 15 April | Thursday | Pro forma Form 1120 with Form 5472 for tax year 2026, or Form 7004 to extend | Every calendar-year foreign-owned single-member LLC with a reportable transaction in 2026 |
-| 15 October | Friday | Pro forma Form 1120 with Form 5472 for tax year 2026 | LLCs that filed Form 7004 by 15 April |
+| 15 October | Friday | Pro forma Form 1120 with Form 5472 for tax year 2026 | Calendar-year LLCs that filed Form 7004 by 15 April |
 
-The Form 5472 instructions say the DE "must file Form 7004 by the regular due date of the return" and that "Foreign-owned U.S. DE" should be written across the top of Form 7004. The [Instructions for Form 7004](https://www.irs.gov/instructions/i7004) state that the automatic extension period is generally 6 months. Both the return and the extension go by fax to 855-887-7737 or by mail to the IRS PIN Unit in Ogden; a foreign-owned DE cannot file Form 5472 electronically.
+The Form 5472 instructions say the DE "must file Form 7004 by the regular due date of the return" and that "Foreign-owned U.S. DE" should be written across the top of Form 7004. The [Instructions for Form 7004](https://www.irs.gov/instructions/i7004) state that the automatic extension period is generally 6 months. Both the return and the extension go by fax (300 DPI or higher) to 855-887-7737 or by mail to the IRS PIN Unit in Ogden; a foreign-owned DE cannot file Form 5472 electronically.
 
 The LLC's tax year follows its owner. The Form 5472 instructions say a foreign-owned U.S. DE "has the same tax year used by its owner for U.S. tax filing requirements or, if none, the calendar year." An owner with no US tax filing of their own therefore has a calendar-year LLC. If your LLC uses a fiscal year, the compliance calendar tool calculates your dates.
 
-**One date is still open in 2026.** If you extended your 2025 return, it is due on Thursday 15 October 2026.
+**No 2025 date is still open.** For a calendar-year LLC, the 2025 return was due on 15 April 2026, or 15 October 2026 with a timely extension. If it is still unfiled it is late, and [filing late or never filed](/blog/form-5472-filed-late-never-filed) covers the next step.
 
 ## What does 2027 look like month by month?
 
-The plan below combines the federal dates, the fixed-date state items, and the preparation work that makes the April date easy. Items marked with a state apply only to LLCs formed there.
+The plan below combines the federal dates, the fixed-date state items, and the preparation work that makes the April date easy. State items can arise because the LLC was formed there, registered there, does business there or earns income from that state, so check every state you have a link to.
 
 - **January.** Download complete 2026 statements for every LLC bank, card and payment account. Florida's annual-report window opens on 1 January, and so does Montana's.
-- **February.** List every 2026 transfer between you and the LLC, in both directions. Convert non-dollar amounts and record which rate source you used.
-- **March.** Prepare and sign the 2026 package, and decide whether you need an extension. New York: the IT-204-LL filing fee is due by 15 March, but only for an LLC with New York-source income, gain, loss or deduction.
+- **February.** Monday 1 February: file Form 1099-NEC for each payee with reportable 2026 nonemployee compensation of $2,000 or more, or with any amount of nonemployee compensation from which you took backup withholding ([which 1099s an LLC owes](/blog/1099-nec-deadline-2027-foreign-llc)). List every 2026 transfer between the LLC and you or another related party, in both directions. Convert non-dollar amounts to US dollars and keep a schedule of the rates used, because it has to be attached to Form 5472.
+- **March.** Prepare and sign the 2026 package, and decide whether you need an extension. Monday 15 March: Forms 1042 and 1042-S for 2026, only if the LLC paid reportable US-source income to a foreign person. New York: the IT-204-LL filing fee is due by 15 March, but only for an LLC with New York-source income, gain, loss or deduction.
 - **April.** Thursday 15 April: file the 2026 pro forma Form 1120 and Form 5472, or Form 7004. California: the $800 annual tax for 2027 and Form 568 for 2026 are due the same day. Montana: annual report due by 15 April, with the on-time fee waived in 2027.
 - **May.** Florida: the annual report is due by 1 May, which is a Saturday in 2027. Texas: the Public Information Report is due on Monday 17 May, because 15 May is a Saturday; an LLC above the $2,650,000 no-tax-due threshold also files its franchise tax report that day.
 - **June.** Delaware: the $400 annual LLC tax for 2026 is due by Tuesday 1 June. California: an LLC with total California income of $250,000 or more estimates and pays its LLC fee by 15 June.
 - **July and August.** No fixed federal dates. A good window to check the LLC's state status and registered agent.
 - **September.** Florida: an LLC that has not delivered its annual report by 5:00 p.m. Eastern Time on the third Friday of September, 17 September 2027, can be administratively dissolved.
-- **October.** Friday 15 October: the extended 2026 federal return is due.
+- **October.** Friday 15 October: the extended 2026 federal return is due for a calendar-year LLC.
 - **November and December.** Note any loans between you and the LLC that will still be open on 31 December. Form 5472 reports loan balances, and the year-end figure is easier to capture at the time.
 
 ## Which fixed 2027 state dates apply to your LLC?
 
-The fixed dates depend entirely on the formation state. This table and the next one together cover the ten states in our [LLC annual fees by state](/llc-annual-fees-by-state) comparison.
+The fixed dates start with the formation state, but a state where the LLC is registered, does business or earns income can add its own. This table and the next one together cover the ten states in our [LLC annual fees by state](/llc-annual-fees-by-state) comparison.
 
 | State | Item | Amount | 2027 date | If late |
 |---|---|---|---|---|
@@ -99,7 +99,7 @@ The steps below turn the general calendar into dates for your LLC. They take the
 3. **Enter the facts into the calendar tool.** Choose the state, formation date, year-end and whether you plan to extend.
 4. **Download the calendar file.** Import the .ics file into Google Calendar, Outlook or Apple Calendar so every date arrives with a reminder.
 5. **Add preparation reminders.** Put statement downloads in January and the finished package in March, well ahead of 15 April.
-6. **Decide on an extension before 15 April.** If you need more time, fax Form 7004 marked "Foreign-owned U.S. DE" by the regular due date.
+6. **Decide on an extension before 15 April.** If you need more time, fax or mail Form 7004, marked "Foreign-owned U.S. DE", to the IRS Ogden PIN Unit by the regular due date.
 7. **Keep every confirmation.** Store fax receipts and state payment receipts in one folder per tax year.
 
 ## Four LLCs, four 2027 calendars
@@ -113,14 +113,14 @@ The same federal date anchors every calendar. What changes is the state line.
 | Texas LLC, $150,000 of revenue | 2024 | 15 April: Form 5472 package. 17 May: Public Information Report only |
 | New Mexico LLC, extending | 2024 | 15 April: Form 7004. 15 October: Form 5472 package. No state date |
 
-The Wyoming owner has two dates six weeks apart, so both belong in one preparation window. The Texas owner owes no franchise tax and files no franchise tax report at that revenue level, but the Public Information Report is still due every year. The New Mexico owner has no state date at all, yet still has two federal dates because of the extension.
+The Wyoming owner has two dates six weeks apart, so both belong in one preparation window. The Texas owner owes no franchise tax and files no franchise tax report at that revenue level, but the Public Information Report is still due every year. The New Mexico owner has no state date at all, yet still has two Form 5472 dates because of the extension.
 
 ## How does Form5472 Prep fit into the 2027 calendar?
 
-We handle the federal date. We prepare the pro forma Form 1120 and Form 5472 with the Part V statement, and fax the package to the IRS Ogden PIN Unit with a timestamped transmission receipt. State reports and taxes stay with you or your registered agent. Every filing is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN) before it is submitted.
+We handle the federal date. We prepare the pro forma Form 1120 and Form 5472, with the Part V statement where needed, and fax the package to the IRS Ogden PIN Unit with a timestamped transmission receipt. State reports and taxes stay with you or your registered agent. Every filing is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN) before it is submitted.
 
 - **Standard:** {{price.standard}}, ready in 5–7 business days
-- **Express:** {{price.express}}, ready to sign in under 3 days
+- **Express:** {{price.express}}, ready for you to check and sign in under 3 days, 7 days a week
 - **Each additional past tax year:** +{{price.additionalYear}}
 - **IRS fax delivery:** included
 
@@ -134,7 +134,7 @@ For a calendar-year foreign-owned single-member LLC, the pro forma Form 1120 and
 
 ### Can I extend the April 2027 Form 5472 deadline?
 
-Yes. File Form 7004 by 15 April 2027, with "Foreign-owned U.S. DE" written across the top, by fax or mail to the IRS PIN Unit. The extended deadline is Friday 15 October 2027.
+Yes. File Form 7004 by 15 April 2027, with "Foreign-owned U.S. DE" written across the top, by fax or mail to the IRS PIN Unit. For a calendar-year LLC, the extended deadline is Friday 15 October 2027.
 
 ### Do I need to file a BOI report in 2027?
 
@@ -158,6 +158,6 @@ Yes, if filed by 15 April. Montana's Secretary of State waived the on-time annua
 
 ---
 
-The 2027 calendar has one fixed federal date, one optional extension date and a short list of state dates you can look up once and reuse. Put them in your calendar now with the [compliance calendar tool](/foreign-owned-llc-compliance-calendar), then [start your Form 5472 filing](/start) when your 2026 statements are ready. For the federal deadline rules in more depth, see our [Form 5472 deadline guide](/blog/form-5472-deadline-2026).
+For a calendar-year LLC, the main federal date for Form 5472 is 15 April, with an optional extension to 15 October. Contractor payments can add February and March deadlines, and there is a short list of state dates to look up. Put them in your calendar now with the [compliance calendar tool](/foreign-owned-llc-compliance-calendar), then [start your Form 5472 filing](/start) when your 2026 statements are ready. For the federal deadline rules in more depth, see our [Form 5472 deadline guide](/blog/form-5472-deadline-2026).
 
 *Educational content only; not tax or legal advice.*
