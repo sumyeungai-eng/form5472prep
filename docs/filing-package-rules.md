@@ -17,7 +17,7 @@ This document is the authoritative written rule set for the Form 5472 / pro form
 | 1g | Print the number of Forms 5472 filed for the year. This equals the number of related parties with reportable transactions. |
 | 1h | Print the sum of line 1f across all Forms 5472 for the year. With one related party, 1h equals 1f. |
 | 1i | Leave unchecked. This is not a consolidated filing. |
-| 1j | Check only when this is the first year the LLC files Form 5472. Derive this from tax year equals formation year and the client answered that no earlier Form 5472 was filed. If an earlier year existed but was never filed, do not guess. Flag it for reviewer handling. |
+| 1j | Check only for the first year the LLC files Form 5472 (IRS instructions, line 1j). This can be later than the formation year. Prior-filing answer `no`: check the earliest tax year in the package. `yes` or `not_sure`: check nothing. Not answered (older orders): check the formation year if it is in the package, otherwise nothing. One rule, `line1jYear()` in `generatePackage.ts`, serves the generator and A15 (generator 2.5.4). Form 1120 item E "Initial return" is separate and follows the formation year. |
 | 1k | Print `0` for number of Parts VIII attached. |
 | 1l / 1m | Print country of incorporation as `United States` and print the formation date. |
 | 1n | Print `United States`. |
@@ -125,7 +125,7 @@ Source: `docs/reviews/2026-10-13-preflight-generator-spec.md` (house rules 1-6, 
 | A12 | Part V and Part VI totals compute line 1f, line 1h equals the sum of 1f, and line 1g equals the number of forms. | Yes |
 | A13 | The Part V box is checked and every Part V row has a real date in the tax period, description, and nonzero amount. | Yes |
 | A14 | The Part VI box and statement are present if and only if a non-cash transfer exists. | Yes |
-| A15 | Line 1j matches formation year and the prior Form 5472 filing answer. | Yes |
+| A15 | Line 1j is checked on the year `line1jYear()` picks from the prior Form 5472 filing answer, and on no other. | Yes |
 | A16 | Line 1o uses a permitted LLC-country source and is not sourced from the owner country. | Yes |
 | A17 | Owner address includes province/state and postal code, unless a no-postal-code flag is explicit. | Yes |
 | A18 | FTIN fields are either a real FTIN or exactly `None`, and are never blank or duplicated from the U.S. ID. | Yes |
@@ -155,8 +155,8 @@ Implementation status is based on reading `src/lib/pdf/preflight.ts`: `runPrefli
 | ID | Condition | Message |
 |---|---|---|
 | W02 | A transaction category has no rows and was not explicitly confirmed as zero. | `Tax year [year]: Some transaction categories were never confirmed ([categories]).` |
-| W15b | `priorForm5472Filed` is missing. | `Prior-filing question not answered.` |
-| W15 | In formation year, prior Form 5472 answer is `yes` or `not_sure`; after formation year, prior Form 5472 answer is `no` or `not_sure`. | `Formation-year prior Form 5472 answer needs reviewer confirmation.` or `An earlier year may not have been filed.` |
+| W15b | `priorForm5472Filed` is missing. | `Prior-filing question not answered. …` plus the line 1j sentence below. |
+| W15 | The package starts in the formation year and the prior Form 5472 answer is `yes` or `not_sure`; or it starts in another year and the answer is `no` or `not_sure`. | `Formation-year prior Form 5472 answer needs reviewer confirmation. …` or `An earlier year may not have been filed. …` plus the line 1j sentence below. |
 | W16 | Line 1o source is `default_us`. | `Tax year [year]: line 1o defaulted to United States.` |
 | W17 | Owner address is an older single-line address without structured state, postal, or no-postal-code answer. | `Tax year [year]: Owner address not in structured form (older order).` |
 | W18 | FTIN is blank and `ownerHasFtin` is not structured. | `Tax year [year]: Owner FTIN answer not in structured form (older order).` |
@@ -173,7 +173,7 @@ Implementation status is based on reading `src/lib/pdf/preflight.ts`: `runPrefli
 
 W02 is implemented in `src/lib/pdf/preflight.ts` as a warning, not a blocking assertion.
 
-W15 suppression (spec item 10, 2026-10-14): `An earlier year may not have been filed.` is not raised when the EARLIEST tax year in the package contains the formation date (`isFormationYear`) or has Form 5472 line 1j checked; then no earlier year exists. The formation-year W15 (`Formation-year prior Form 5472 answer needs reviewer confirmation.`) is unchanged.
+W15 and W15b (2026-12-22): one warning per package. Each ends by saying whether line 1j is checked and for which year, and asks the reviewer to confirm the first tax year the LLC files Form 5472 for, checking its other orders with us too. `An earlier year may not have been filed.` is not raised when the EARLIEST tax year in the package contains the formation date (`isFormationYear`); then no earlier year exists. A checked line 1j no longer suppresses it, because the check mark rests on the client's own `no`.
 
 ## Pre-flight lifecycle (spec items 1 and 12, decisions D10 and D11)
 

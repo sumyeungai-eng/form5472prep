@@ -21,7 +21,7 @@ import {
   form1120_2025FieldMap,
   form1120PaidPreparerFieldMaps,
 } from "./fieldMaps";
-import type { PackageRecord, PackageRecordYear } from "./generatePackage";
+import { line1jYear, type PackageRecord, type PackageRecordYear } from "./generatePackage";
 import { isValidPbaCode } from "@/lib/irsCodes";
 import { validatePackage } from "./validatePackage";
 import { hasFxProblem } from "@/lib/partV";
@@ -392,49 +392,36 @@ function checkA14(record: PackageRecord, result: MutableResult) {
   }
 }
 
-// A15: 1j follows formation year plus prior-filing answer, with reviewer warnings for legacy/uncertain answers.
-// W15 "An earlier year may not have been filed" is suppressed (spec item 10)
-// when the EARLIEST tax year in this package contains the formation date, or
-// that year's Form 5472 line 1j (initial year) is checked: then no earlier
-// year exists that could have been missed.
+// A15: 1j is ticked on the year line1jYear() picks, and on no other.
+// W15 / W15b ask the reviewer to confirm the prior-filing answer behind it. A
+// package that starts in the formation year has no earlier year to miss; a
+// ticked 1j alone proves nothing, because it rests on the client's own "no".
 function checkA15(record: PackageRecord, result: MutableResult) {
   const formationYear = record.formationDate ? new Date(record.formationDate).getUTCFullYear() : null;
   const earliest = record.taxYears.reduce<PackageRecordYear | null>(
     (min, year) => (min === null || year.taxYear < min.taxYear ? year : min),
     null,
   );
-  const packageStartsAtFormation =
-    earliest !== null &&
-    (earliest.isFormationYear === true ||
-      (earliest.isFormationYear === undefined && formationYear !== null && earliest.taxYear === formationYear) ||
-      earliest.line1jChecked === true ||
-      hasChecked(earliest.form5472.fields, selectForm5472Template(earliest.taxYear).fieldMap["1j_initialYear"]));
+  if (earliest === null) return;
+  const prior = earliest.priorForm5472Filed;
+  const expectedYear = line1jYear(record.taxYears.map((year) => year.taxYear), formationYear, prior);
   for (const year of record.taxYears) {
-    const expected =
-      formationYear !== null &&
-      year.taxYear === formationYear &&
-      (year.priorForm5472Filed == null || year.priorForm5472Filed === "no");
+    const expected = year.taxYear === expectedYear;
     const m = selectForm5472Template(year.taxYear).fieldMap;
     const checked = hasChecked(year.form5472.fields, m["1j_initialYear"]);
     if (checked !== expected || year.line1jChecked !== expected) {
       fail(result, "A15", `Tax year ${year.taxYear}: Form 5472 line 1j does not match the prior-filing answer.`);
     }
-    if (year.priorForm5472Filed == null) {
-      warn(result, "W15b", "Prior-filing question not answered.");
-    } else if (
-      formationYear !== null &&
-      formationYear === year.taxYear &&
-      (year.priorForm5472Filed === "yes" || year.priorForm5472Filed === "not_sure")
-    ) {
-      warn(result, "W15", "Formation-year prior Form 5472 answer needs reviewer confirmation.");
-    } else if (
-      !packageStartsAtFormation &&
-      formationYear !== null &&
-      formationYear < year.taxYear &&
-      (year.priorForm5472Filed === "no" || year.priorForm5472Filed === "not_sure")
-    ) {
-      warn(result, "W15", "An earlier year may not have been filed.");
-    }
+  }
+  const startsAtFormation = earliest.isFormationYear ?? earliest.taxYear === formationYear;
+  const line1jState = expectedYear === null ? "Line 1j is not checked" : `Line 1j is checked for tax year ${expectedYear}`;
+  const confirm = `${line1jState}; confirm the first tax year this LLC files Form 5472 for, checking its other orders with us too.`;
+  if (prior == null) {
+    warn(result, "W15b", `Prior-filing question not answered. ${confirm}`);
+  } else if (startsAtFormation && prior !== "no") {
+    warn(result, "W15", `Formation-year prior Form 5472 answer needs reviewer confirmation. ${confirm}`);
+  } else if (!startsAtFormation && prior !== "yes") {
+    warn(result, "W15", `An earlier year may not have been filed. ${confirm}`);
   }
 }
 

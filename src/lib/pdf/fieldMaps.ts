@@ -25,9 +25,8 @@ const shared5472Fields = {
 
   // Checkboxes use value '/1' to check
   // 1i = consolidated-filing flag (leave UNchecked — we never file consolidated).
-  // 1j = initial-year flag (CHECK this on the first-ever Form 5472 for the EIN —
-  //       the IRS uses it to reconcile "no prior 5472 on file" against this
-  //       filing, so an unchecked 1j on a new entity triggers correspondence).
+  // 1j = first year the LLC files a Form 5472, which can be later than its
+  //       formation year (line1jYear in generatePackage.ts).
   "1j_initialYear": "topmostSubform[0].Page1[0].Line1j_ReadOrder[0].c1_2[0]",
   box2_foreign50pct: "topmostSubform[0].Page1[0].c1_3[0]",
   box3_foreignOwnedUsDE: "topmostSubform[0].Page1[0].c1_4[0]",

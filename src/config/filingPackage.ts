@@ -67,7 +67,9 @@ export const FAX_RENDER_DPI = 300;
 // 2.5.2 (2026-11-27): leave the house preparer name blank for the admin
 // place-signature tool to stamp a separately drawn handwritten name.
 // 2.5.3 (2026-12): permissive draft intake and staff findings for incomplete packages.
-export const GENERATOR_VERSION = "2.5.3";
+// 2.5.4 (2026-12-22): line 1j marks the first year of filing Form 5472, not the
+// formation year.
+export const GENERATOR_VERSION = "2.5.4";
 // The IRS-required marking written across the top of the pro forma Form 1120
 // (Form 5472 instructions, "Foreign-owned U.S. DE"); also stamped on Form 5472.
 // House position: no "DIIRSP" suffix or other procedure label on the forms.

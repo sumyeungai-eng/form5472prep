@@ -754,7 +754,7 @@ describe("pre-flight 2.3.0: totals, preparer, prior years (items 7, 8, 10)", () 
     return record;
   }
 
-  it("W15 is suppressed when the earliest year contains the formation date or has line 1j checked", async () => {
+  it("W15 is suppressed only when the earliest year contains the formation date", async () => {
     const formationFirst = twoYearRecord();
     formationFirst.taxYears[0].isFormationYear = true;
     expect(ids((await preflightOf(formationFirst)).warnings)).not.toContain("W15");
@@ -766,7 +766,7 @@ describe("pre-flight 2.3.0: totals, preparer, prior years (items 7, 8, 10)", () 
     startsLater.taxYears.shift();
     startsLater.formationDate = "2025-03-01T00:00:00.000Z";
     const result = await preflightOf(startsLater);
-    expect(result.warnings).toContainEqual({ id: "W15", message: "An earlier year may not have been filed." });
+    expect(result.warnings).toContainEqual({ id: "W15", message: expect.stringContaining("An earlier year may not have been filed.") });
   });
 });
 

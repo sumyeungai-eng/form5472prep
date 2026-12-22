@@ -757,11 +757,23 @@ function ownerUsIdSourceFor(f: Filing): "ssn" | "itin" | null {
   return f.ownerItin ? "itin" : null;
 }
 
+// The one tax year in the package whose Form 5472 ticks line 1j, or null.
+// Shared with pre-flight A15. IRS instructions, line 1j: the first year the
+// corporation files a Form 5472, which is not always its formation year.
+// Unanswered (older orders): only the formation year, where no earlier year exists.
+export function line1jYear(
+  taxYears: number[],
+  formationYear: number | null,
+  priorForm5472Filed: string | null | undefined,
+): number | null {
+  if (taxYears.length === 0) return null;
+  if (priorForm5472Filed === "no") return Math.min(...taxYears);
+  if (priorForm5472Filed == null && formationYear !== null && taxYears.includes(formationYear)) return formationYear;
+  return null;
+}
+
 function shouldCheckLine1j(f: Filing, year: number): boolean {
-  const formationYear = formationYearOf(f);
-  if (formationYear === null || year !== formationYear) return false;
-  if (f.priorForm5472Filed === null || f.priorForm5472Filed === undefined) return true;
-  return f.priorForm5472Filed === "no";
+  return line1jYear(f.taxYears, formationYearOf(f), f.priorForm5472Filed) === year;
 }
 
 function cleanSentence(value: string | null | undefined): string {
@@ -1072,16 +1084,9 @@ function fillForm5472(
 
   check(form, m.box2_foreign50pct, recorder);
   check(form, m.box3_foreignOwnedUsDE, recorder);
-  // Initial-year box (1j): "this is the reporting corporation's INITIAL year of
-  // existence", not "the first year in this package". The old gate was
-  // `year === earliest selected year && earliest >= formationYear`, which ticked
-  // 1j on whichever year the customer happened to start their catch-up from —
-  // so an LLC formed in 2020 that files 2022-2024 declared 2022 its initial
-  // year, contradicting line 1m (date incorporated 2020) two cells away.
-  // Keyed on the formation year instead: exactly one year in any package can be
-  // the initial year, and only if that year is actually being filed. An LLC
-  // whose formation year is missing or unparseable ticks nothing (safer than
-  // asserting an initial year we can't substantiate).
+  // Line 1j is the first year of FILING Form 5472, not of existence, so it can
+  // be later than line 1m (date incorporated). The earliest year in the package
+  // counts only when the client answered that no earlier year was filed.
   if (shouldCheckLine1j(f, year)) {
     check(form, m["1j_initialYear"], recorder);
   }
