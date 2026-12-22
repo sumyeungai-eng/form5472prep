@@ -57,3 +57,9 @@ Claude Opus built it. An independent tax review found the points fixed in the se
 - Customer step clicked through in a browser on a throwaway page with made-up data: 2025 asks for the opening balance when 2024 loans were not answered; incomplete loan answers still save and continue.
 - Public copy: the FAQ (en, de, zh-Hans) now says loans go in Part IV; the services hub says a dissolved LLC files a final return when its last year has reportable transactions.
 - Reviewer: Opus, because Codex had no credits. The staff admin screen was not clicked through.
+
+## Release (2026-12-22)
+- Rebased on 557b78a8 (line 1j, generator 2.5.4) as branch `loans-merge` in `~/Developer/f5472-wt/ss4`. Six import/comment/loop conflicts, both sides kept. The `line_1j_outdated` hold compares versions numerically, so 2.6.0 packages pass it.
+- On the combined code: 1,599 related tests, `tsc` and the production build pass. The full suite was not run. Reviewer verdict: SHIP (given before the rebase; the rebase itself was covered by the tests only).
+- Open, staff: orders with a loan whose package was generated before 2.6.0 keep the old figures. Regenerate them before release (`GET /api/admin/preflight-sweep` lists them under A55, A57 or A58).
+- Open, owner: whether to amend loan filings already signed or faxed.
