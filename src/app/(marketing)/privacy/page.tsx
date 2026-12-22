@@ -148,6 +148,11 @@ export default function PrivacyPage() {
           Stripe (payment processing), Telnyx (fax), and Resend (transactional email). Each is
           allowed to use your data only to provide its service to us.
         </li>
+        <li>
+          <strong>YouTube (Google):</strong> if you play a video on our site, or open a link to a
+          moment in one, your browser loads YouTube&apos;s player, and YouTube receives data such
+          as your IP address. Nothing is sent to YouTube before that.
+        </li>
       </ul>
       <p>
         We do not sell your personal information. We use Google for limited advertising
