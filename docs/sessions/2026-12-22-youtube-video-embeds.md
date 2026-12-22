@@ -31,3 +31,8 @@ in a browser on `next start`).
   that, move the section into a server component and keep the player in its own
   client file.
 - Follow-up: one independent Codex review before merge (not run in this session).
+
+## After the Codex review (same day)
+- `?t=` now only sets where Play starts; YouTube is never contacted before a click (the privacy page says so, keep them in step). Choosing a chapter again restarts it; focus moves to the player.
+- Not done on purpose: dedicated `/videos/...` watch pages (Google shows video features only for pages whose main content is the video) and escaping `<` in the shared `JsonLd` component (all current data is our own text).
+- Before release: fill in the IDs and dates, click through one landing page and one blog page in a browser, then push.

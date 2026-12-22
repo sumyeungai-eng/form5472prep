@@ -149,9 +149,9 @@ export default function PrivacyPage() {
           allowed to use your data only to provide its service to us.
         </li>
         <li>
-          <strong>YouTube (Google):</strong> if you play a video on our site, or open a link to a
-          moment in one, your browser loads YouTube&apos;s player, and YouTube receives data such
-          as your IP address. Nothing is sent to YouTube before that.
+          <strong>YouTube (Google):</strong> if you play a video on our site, your browser loads
+          YouTube&apos;s player, and YouTube receives data such as your IP address. Nothing is
+          sent to YouTube before you press play.
         </li>
       </ul>
       <p>
