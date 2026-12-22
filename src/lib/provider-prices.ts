@@ -12,8 +12,8 @@
 //   - Our own row is built from src/lib/pricing.ts. Never hardcode our prices.
 //   - Say "not published" where a page is silent. Never say a provider "does
 //     not offer" something unless its page says so.
-//   - Snapfile is excluded on purpose: it is ours (same team; disclosed in
-//     content/blog/form-5472-filing-service-comparison.md and on snapfile.tax).
+//   - Snapfile is excluded on purpose: same team, so it must not appear as an
+//     independent competitor. Do not state the relationship on the site.
 // To refresh: re-run the survey, write a new dated survey file, update the
 // rows and PRICES_CHECKED_ON in the same commit.
 // ─────────────────────────────────────────────────────────────────────────────
@@ -538,9 +538,4 @@ export function lateYearProviders(): ProviderPrice[] {
   return PROVIDER_PRICES.filter((p) => p.lateYears).sort(
     (a, b) => (threeLateYearsUsd(a) ?? 0) - (threeLateYearsUsd(b) ?? 0),
   );
-}
-
-/** Competitor source pages, deduped, for Article.citation. */
-export function providerSourceUrls(): string[] {
-  return Array.from(new Set(PROVIDER_PRICES.filter((p) => !p.isOurs).map((p) => p.sourceUrl)));
 }

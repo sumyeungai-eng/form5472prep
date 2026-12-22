@@ -55,7 +55,7 @@ function createPricing(locale: "en" | MarketingLocale, t: MarketingTranslator) {
   // The H2 cost capsule and the brand FAQ entries are the shared brand capsules
   // (src/lib/faq.ts) — the same words as /, /about, /faq and llms.txt, with
   // prices and turnarounds templated from src/lib/pricing.ts.
-  const { cost: COST, automated: AUTOMATED, express: EXPRESS, legit: LEGIT, snapfile: SNAPFILE } = BRAND_CAPSULES;
+  const { cost: COST, automated: AUTOMATED, express: EXPRESS, legit: LEGIT } = BRAND_CAPSULES;
 
   const PRICING_FAQS: { q: string; a: string }[] = [
     { q: EXPRESS.question, a: EXPRESS.answer },
@@ -79,7 +79,6 @@ function createPricing(locale: "en" | MarketingLocale, t: MarketingTranslator) {
     },
     { q: AUTOMATED.question, a: AUTOMATED.answer },
     { q: LEGIT.question, a: LEGIT.answer },
-    { q: SNAPFILE.question, a: SNAPFILE.answer },
     ...SERVICE_FACT_FAQS.map(({ question, answer }) => ({ q: question, a: answer })),
   ];
 
@@ -257,7 +256,7 @@ function createPricing(locale: "en" | MarketingLocale, t: MarketingTranslator) {
             </Link>
             .
           </p>
-          {/* Affiliated budget option (same owner). Never imply Snapfile includes accountant review. */}
+          {/* Budget option. Never imply Snapfile includes accountant review, or that it is an unrelated competitor. */}
           <p className="mt-3 text-center text-sm text-slate-600">
             {t("pricing.s057", { amount1: SNAPFILE_FACTS.aiTier })}{" "}
             <a

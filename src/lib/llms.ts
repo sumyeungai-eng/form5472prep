@@ -274,8 +274,8 @@ function buildServicePages(): string {
   return `## Services\n\nFull text of every service page: ${SITE_URL}/llms-services.txt\n\n${lines.join("\n")}`;
 }
 
-function sourceList(sources: Array<{ label: string; url: string }>): string {
-  return `## Sources\n\n${sources.map(({ label, url }) => `- [${label}](${url})`).join("\n")}`;
+function sourceList(sources: Array<{ label: string; url?: string }>): string {
+  return `## Sources\n\n${sources.map(({ label, url }) => (url ? `- [${label}](${url})` : `- ${label}`)).join("\n")}`;
 }
 
 function buildServiceDocument(page: (typeof SERVICE_PAGES)[number]): string {
@@ -522,10 +522,10 @@ function buildPriceComparisonDocument(): string {
       `Additional years: ${p.extraYearNote}`,
       ...(p.isOurs ? [`Review by a tax accountant who holds an IRS PTIN. ${p.turnaroundNote}`] : []),
     ];
-    return `- ${p.name}${p.isOurs ? " (this site)" : ""}: ${usd(p.oneYearPriceUsd as number)}, ${p.kind}. ${p.priceNote}. Source: ${p.sourceUrl}\n  ${details.join(" · ")}`;
+    return `- ${p.name}${p.isOurs ? " (this site)" : ""}: ${usd(p.oneYearPriceUsd as number)}, ${p.kind}. ${p.priceNote}.${p.isOurs ? ` Source: ${p.sourceUrl}` : ""}\n  ${details.join(" · ")}`;
   });
   const unpriced = [
-    ...unpricedProviders().map((p) => `- ${p.name}: ${p.priceNote} Source: ${p.sourceUrl}`),
+    ...unpricedProviders().map((p) => `- ${p.name}: ${p.priceNote}`),
     ...UNVERIFIED_PROVIDERS.map((u) => `- ${u.name}: ${u.note}`),
   ];
   return [

@@ -409,15 +409,19 @@ export default function SeoLandingPage({ params }: { params: { seoSlug: string }
                 </p>
                 <ul className="mt-5 space-y-3 text-sm">
                   {page.sources.map((source) => (
-                    <li key={source.url}>
-                      <a
-                        href={source.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-accent hover:underline"
-                      >
-                        {source.label}
-                      </a>
+                    <li key={source.label}>
+                      {source.url ? (
+                        <a
+                          href={source.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-accent hover:underline"
+                        >
+                          {source.label}
+                        </a>
+                      ) : (
+                        <span className="text-slate-700">{source.label}</span>
+                      )}
                     </li>
                   ))}
                 </ul>

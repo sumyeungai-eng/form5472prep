@@ -14,7 +14,7 @@ draft: false
 
 Owners search for Form 5472 software expecting a consumer tax program to handle the filing the way it handles a personal return. The vendors' own pages tell a narrower story, and the IRS rule for foreign-owned single-member LLCs makes the e-file question moot.
 
-The rule is in the [Form 5472 instructions](https://www.irs.gov/instructions/i5472): "If you are a foreign-owned U.S. DE, you cannot file Form 5472 electronically." The same instructions set a $25,000 penalty for failing to file Form 5472 "when due and in the manner prescribed," so the delivery method matters as much as the form. The vendor pages linked below were opened on 22 December 2026; the few statements last checked on 7 October 2026 say so. If you would rather not do the filing yourself, you can [start a prepared filing here](/start?utm_source=blog&utm_medium=internal&utm_campaign=form-5472-software-turbotax-taxact-hr-block).
+The rule is in the [Form 5472 instructions](https://www.irs.gov/instructions/i5472): "If you are a foreign-owned U.S. DE, you cannot file Form 5472 electronically." The same instructions set a $25,000 penalty for failing to file Form 5472 "when due and in the manner prescribed," so the delivery method matters as much as the form. The vendor pages named below were opened on 22 December 2026; the few statements last checked on 7 October 2026 say so. If you would rather not do the filing yourself, you can [start a prepared filing here](/start?utm_source=blog&utm_medium=internal&utm_campaign=form-5472-software-turbotax-taxact-hr-block).
 
 ## Can a foreign-owned US disregarded entity e-file Form 5472 with any software?
 
@@ -28,7 +28,7 @@ So the useful question about software is not "can it e-file?" but "can it produc
 
 TaxAct's help centre says it supports Form 5472 within the corporate Form 1120 return, up to five copies. It does not mention foreign-owned disregarded entities or a pro forma Form 1120.
 
-The [TaxAct help article on Form 5472](https://support.taxact.com/support/20250/form-5472-information-return-of-a-25-foreign-owned-u-s-corporation) states: "TaxAct® supports Form 5472 Information Return of a 25% Foreign-Owned U.S. Corporation or a Foreign Corporation Engaged in a U.S. Trade or Business within the corporate Form 1120 U.S. Corporation Income Tax Return return." It adds: "There is a maximum of five copies that can be added to the return. If you need more than five copies, you must complete the additional Forms 5472 by hand and paper file your return."
+The TaxAct help article on Form 5472 states: "TaxAct® supports Form 5472 Information Return of a 25% Foreign-Owned U.S. Corporation or a Foreign Corporation Engaged in a U.S. Trade or Business within the corporate Form 1120 U.S. Corporation Income Tax Return return." It adds: "There is a maximum of five copies that can be added to the return. If you need more than five copies, you must complete the additional Forms 5472 by hand and paper file your return."
 
 A separate TaxAct help page, last checked on 7 October 2026, says "The TaxAct program supports federal e-filing for returns 1120, 1120-S, and 1065." That is about corporate and partnership returns in general. Neither page mentions a foreign-owned U.S. DE, the "Foreign-owned U.S. DE" header or the Ogden fax route, so treat TaxAct as a forms-preparation tool for this purpose, not a filing channel. (Form 5472 article checked 22 December 2026. It does not say which software year it covers, so confirm support for tax year 2026 before you buy.)
 
@@ -36,7 +36,7 @@ A separate TaxAct help page, last checked on 7 October 2026, says "The TaxAct pr
 
 Nothing, on its product page. Intuit's forms list for TurboTax Desktop Business 2026 includes Form 1120, Form 7004 and Form 8832 but not Form 5472, and the word "5472" does not appear on that page.
 
-The [TurboTax Desktop Business forms page](https://turbotax.intuit.com/small-business-taxes/cd-download/) lists "1120 US Corporation Income Tax Return" among its corporation forms, alongside Form 966 and Form 8832. The page says the 2026 edition is "For S-corps, C-corps, partnerships, multi-member LLCs, trusts, and estates." An Intuit help article, last checked on 7 October 2026, on the business returns TurboTax handles describes C corporations (Form 1120) as a Desktop Business product and does not mention Form 5472.
+The TurboTax Desktop Business forms page lists "1120 US Corporation Income Tax Return" among its corporation forms, alongside Form 966 and Form 8832. The page says the 2026 edition is "For S-corps, C-corps, partnerships, multi-member LLCs, trusts, and estates." An Intuit help article, last checked on 7 October 2026, on the business returns TurboTax handles describes C corporations (Form 1120) as a Desktop Business product and does not mention Form 5472.
 
 Absence from a forms list is not a statement that a form is unsupported, and we found no Intuit statement either way. In October 2026, posts by users on Intuit's community forum said TurboTax Business does not support Form 5472, but those are user posts, not Intuit statements. (Product page checked 22 December 2026.)
 
@@ -44,7 +44,7 @@ Absence from a forms list is not a statement that a form is unsupported, and we 
 
 H&R Block's business software forms list includes "5472 Return of 25% Foreign-Owned U.S. Corporation" under its C-Corp column. A separate H&R Block article says a foreign-owned LLC treated as a disregarded entity must file Form 5472, but does not mention the pro forma Form 1120 or its software.
 
-The list is a PDF, the [H&R Block business forms list](https://www.hrblock.com/pdf/hrb-software-forms/business-forms.pdf). It shows Form 1120, Form 7004 and Form 8832 in the same C-Corp column. The PDF pages we opened show no tax year, so confirm it matches the software version you would buy. H&R Block's [expat resource page on Form 5472](https://www.hrblock.com/expat-tax-preparation/resource-center/forms/form-5472/) gives a US LLC owned by a foreign national and treated as a disregarded entity as an example of a filer. It says you "may also have to file Form 1120," offers help from its tax advisors, and says nothing about software support or electronic filing. (Checked 22 December 2026.)
+The list is a PDF, the H&R Block business forms list. It shows Form 1120, Form 7004 and Form 8832 in the same C-Corp column. The PDF pages we opened show no tax year, so confirm it matches the software version you would buy. H&R Block's expat resource page on Form 5472 gives a US LLC owned by a foreign national and treated as a disregarded entity as an example of a filer. It says you "may also have to file Form 1120," offers help from its tax advisors, and says nothing about software support or electronic filing. (Checked 22 December 2026.)
 
 ## How do the three programs compare for a foreign-owned LLC?
 

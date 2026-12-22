@@ -104,7 +104,7 @@ describe("llms.txt Form 7004 service", () => {
     for (const page of LANDING_PAGES.filter((p) => !p.noindex)) {
       const corpus = PROVIDER_LANDING_SLUGS.has(page.slug) ? llmsServices : llmsFull;
       const document = corpus.split(`Source: ${SITE_URL}/${page.slug}\n`)[1]?.split("\n\n---\n\n")[0];
-      for (const source of page.sources ?? []) expect(document, page.slug).toContain(source.url);
+      for (const source of page.sources ?? []) expect(document, page.slug).toContain(source.url ?? source.label);
     }
     expect(llmsFull).toContain("Penalty examples and response paths");
     expect(llmsFull).not.toContain("File immediately under DIIRSP");

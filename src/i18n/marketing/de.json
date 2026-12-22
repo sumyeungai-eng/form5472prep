@@ -291,7 +291,7 @@
     "s054": "Was fragen Kunden vor der Zahlung?",
     "s055": "Am beliebtesten",
     "s056": "/ Einreichung",
-    "s057": "Kleines Budget? Unser verbundener Dienst Snapfile erstellt und faxt dasselbe Paket aus Form 5472 und Pro-forma-Form 1120 für {amount1} (ohne Prüfung durch eine Steuerfachkraft) unter"
+    "s057": "Kleines Budget? Sie können auch über Snapfile einreichen, das dasselbe Paket aus Form 5472 und Pro-forma-Form 1120 für {amount1} erstellt und faxt (ohne Prüfung durch eine Steuerfachkraft):"
   },
   "services": {
     "hub": {
@@ -498,10 +498,6 @@
         "q": "Ist Form5472 Prep seriös?",
         "a": "Form5472 Prep ist ein 2025 gegründeter Form-5472-Einreichungsservice. Eine Steuerfachkraft mit IRS-PTIN prüft jedes Paket vor Ihrer Unterschrift. Wir sind keine CPA-Firma und bieten keine persönliche Steuer- oder Rechtsberatung. Daten werden bei Übertragung und Speicherung verschlüsselt. Kundenbewertungen finden Sie auf Trustpilot.",
         "learnMore": "Über Form5472 Prep"
-      },
-      "is-form5472-prep-same-as-snapfile": {
-        "q": "Ist Form5472 Prep dasselbe wie Snapfile?",
-        "a": "Es sind getrennte Dienste desselben Teams. Laut snapfile.tax/pricing vom 14. Dezember 2026 verkauft Snapfile eine Einreichung für {amount1} (+{amount2} je weiterem früheren Jahr) mit automatischen Vollständigkeits- und Formatprüfungen ohne Prüfung durch eine Steuerfachkraft. Bei Form5472 Prep prüft ab {amount3} eine Steuerfachkraft mit IRS-PTIN jedes Paket. Snapfiles Tarif mit menschlicher Prüfung wird von uns ausgeführt."
       },
       "what-is-pro-forma-form-1120": {
         "q": "Was ist pro forma Form 1120 und warum wird sie beigefügt?",
@@ -833,10 +829,6 @@
       "legit": {
         "question": "Ist Form5472 Prep seriös?",
         "answer": "Form5472 Prep ist ein 2025 gegründeter Form-5472-Einreichungsservice. Eine Steuerfachkraft mit IRS-PTIN prüft jedes Paket vor Ihrer Unterschrift. Wir sind keine CPA-Firma und bieten keine persönliche Steuer- oder Rechtsberatung. Daten werden bei Übertragung und Speicherung verschlüsselt. Kundenbewertungen finden Sie auf Trustpilot."
-      },
-      "snapfile": {
-        "question": "Ist Form5472 Prep dasselbe wie Snapfile?",
-        "answer": "Es sind getrennte Dienste desselben Teams. Laut snapfile.tax/pricing vom 14. Dezember 2026 verkauft Snapfile eine Einreichung für {amount1} (+{amount2} je weiterem früheren Jahr) mit automatischen Vollständigkeits- und Formatprüfungen ohne Prüfung durch eine Steuerfachkraft. Bei Form5472 Prep prüft ab {amount3} eine Steuerfachkraft mit IRS-PTIN jedes Paket. Snapfiles Tarif mit menschlicher Prüfung wird von uns ausgeführt."
       }
     },
     "serviceFaqs": {

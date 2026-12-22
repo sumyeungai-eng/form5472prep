@@ -118,7 +118,7 @@ describe("public Markdown pages", () => {
     const guide = LANDING_PAGES.find((page) => `/${page.slug}` === path);
     if (guide) {
       expect(guide.noindex).toBeFalsy();
-      for (const source of guide.sources ?? []) expect(text).toContain(source.url);
+      for (const source of guide.sources ?? []) expect(text).toContain(source.url ?? source.label);
       for (const { table } of guide.sections) {
         if (!table) continue;
         expect(text).toContain(table.caption);
@@ -153,7 +153,10 @@ describe("public Markdown pages", () => {
     for (const provider of pricedProviders()) {
       expect(text).toContain(provider.filingMethodNote);
       expect(text).toContain(provider.extraYearNote);
-      expect(text).toContain(provider.sourceUrl);
+      if (!provider.isOurs) {
+        const host = new URL(provider.siteUrl).hostname.replace(/^www\./, "").replaceAll(".", "\\.");
+        for (const output of [text, html]) expect(output).not.toMatch(new RegExp(`//([\\w-]+\\.)*${host}`));
+      }
     }
   });
 

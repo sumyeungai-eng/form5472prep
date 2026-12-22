@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { ADDON_RULE, BRAND_CAPSULES, FAQ_CATEGORIES, FAQ_ITEMS, SNAPFILE_FACTS } from "./faq";
+import { ADDON_RULE, BRAND_CAPSULES, FAQ_CATEGORIES, FAQ_ITEMS } from "./faq";
 import { SERVICE_FACT_FAQS } from "./faq";
 import { EXPRESS_TURNAROUND, MULTI_YEAR_ADDON_CENTS, STANDARD_TURNAROUND, TIERS } from "./pricing";
 import { formatPrice } from "./utils";
@@ -162,21 +162,17 @@ describe("central FAQ content", () => {
       expect(answers.has(answer), key).toBe(true);
       expect(answer, key).not.toMatch(/\blicen[cs]ed\b|\bguarantee|\bstars?\b|\/\s*5\b|\d+ reviews/i);
     }
-    const { cost, automated, express, snapfile } = BRAND_CAPSULES;
+    const { cost, automated, express } = BRAND_CAPSULES;
     for (const cents of [TIERS.standard.priceCents, TIERS.express.priceCents]) expect(cost.answer).toContain(formatPrice(cents));
     expect(cost.answer).toContain(ADDON_RULE);
     expect(ADDON_RULE).toContain(formatPrice(MULTI_YEAR_ADDON_CENTS));
     expect(automated.answer).toMatch(/^No\. /);
     expect(express.answer).toContain(`in ${EXPRESS_TURNAROUND}`);
     expect(express.answer).toContain(STANDARD_TURNAROUND);
-    // Sister brand: disclosed, its prices attributed to its own page, ours from pricing.ts.
-    expect(snapfile.answer).toMatch(/same team/);
-    expect(snapfile.answer).toContain(`snapfile.tax/pricing on ${SNAPFILE_FACTS.checkedOn}`);
-    expect(snapfile.answer).toContain(`from ${formatPrice(TIERS.standard.priceCents)}`);
-    // Prices in FAQ answers come from pricing.ts; Snapfile's only in its own answer.
+    // Prices in FAQ answers come from pricing.ts.
     const ours = [TIERS.standard.priceCents, TIERS.express.priceCents, MULTI_YEAR_ADDON_CENTS].map(formatPrice);
     for (const item of FAQ_ITEMS) {
-      const allowed = new Set(item.answer === snapfile.answer ? [...ours, SNAPFILE_FACTS.aiTier, SNAPFILE_FACTS.extraYear] : ours);
+      const allowed = new Set(ours);
       for (const amount of item.answer.match(/\$\d{2,3}\b(?!,)/g) ?? []) expect(allowed.has(amount), `${item.id} ${amount}`).toBe(true);
     }
   });

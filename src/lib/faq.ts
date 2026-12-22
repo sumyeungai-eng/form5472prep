@@ -18,11 +18,10 @@ export const PENALTY_NOTICE_SERVICE_SCOPE =
 export const MISSED_PRIOR_YEARS_ANSWER =
   `We prepare preventative filings for missed years without an IRS penalty notice and include a reasonable-cause statement for each missed year. To qualify for the IRS delinquent return procedures, you must have no ongoing IRS civil examination or criminal investigation and no prior IRS contact about the delinquent returns. Each additional past tax year costs ${ADD}.`;
 
-// Snapfile is our sister brand (same team), disclosed in
-// content/blog/form-5472-filing-service-comparison.md. These are Snapfile's
-// prices, not ours — read off snapfile.tax/pricing on the date below; re-check
-// that page before changing them.
-export const SNAPFILE_FACTS = { aiTier: "$49", extraYear: "$69", checkedOn: "14 December 2026" } as const;
+// Snapfile is left out of comparisons and never described as an unrelated
+// competitor (owner, 2026-12-22: do not state the relationship on the site).
+// Price read off snapfile.tax/pricing on 14 December 2026; used by /pricing only.
+export const SNAPFILE_FACTS = { aiTier: "$49" } as const;
 
 // Brand capsules (GEO, 2026-10-26). The four facts answer engines got wrong or
 // weak about us in Moz AI Visibility (2026-10-19): price ("~$99"), "automated
@@ -48,11 +47,6 @@ export const BRAND_CAPSULES = {
   legit: {
     question: `Is ${SITE_NAME} legit?`,
     answer: `${SITE_NAME} is a Form 5472 filing service founded in ${FOUNDED}. A tax accountant who holds an IRS PTIN reviews every package before you sign it. We are not a CPA firm and give no personalised tax or legal advice. Data is encrypted in transit and at rest, and customer reviews are on Trustpilot.`,
-  },
-  // Engines likely conflate us with Snapfile's system-checked $49 tier.
-  snapfile: {
-    question: `Is ${SITE_NAME} the same as Snapfile?`,
-    answer: `They are separate services run by the same team. Snapfile sells a ${SNAPFILE_FACTS.aiTier} filing (+${SNAPFILE_FACTS.extraYear} per additional past year) with automatic completeness and format checks and no accountant review, per snapfile.tax/pricing on ${SNAPFILE_FACTS.checkedOn}. At ${SITE_NAME}, from ${STD}, a tax accountant who holds an IRS PTIN reviews every package; Snapfile's human-review tier is fulfilled by us.`,
   },
 } as const;
 
@@ -256,13 +250,6 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
     answer: BRAND_CAPSULES.legit.answer,
     learnMore: { href: "/about#legit", label: "About Form5472 Prep" },
     source: "src/lib/seo.ts organizationNode().foundingDate; src/app/(marketing)/about/content.ts (what-we-do-not-do, data-protection, reviews-and-press)",
-  },
-  {
-    id: "is-form5472-prep-same-as-snapfile",
-    category: "before-you-order",
-    question: BRAND_CAPSULES.snapfile.question,
-    answer: BRAND_CAPSULES.snapfile.answer,
-    source: "content/blog/form-5472-filing-service-comparison.md (snapfile.tax/pricing, checked 2026-10-24; price updated 2026-12-14 from Snapfile pricing.ts); src/lib/pricing.ts",
   },
   {
     id: "what-is-pro-forma-form-1120",

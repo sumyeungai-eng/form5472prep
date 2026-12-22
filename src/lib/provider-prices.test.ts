@@ -1,6 +1,7 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
+import { readFileSync, readdirSync } from "node:fs";
+import path, { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { LANDING_PAGES } from "@/lib/landing-pages";
 import { MULTI_YEAR_ADDON_CENTS, TIERS } from "@/lib/pricing";
 import {
   PRICES_CHECKED_ON,
@@ -11,7 +12,6 @@ import {
   lateYearProviders,
   perFilingRange,
   pricedProviders,
-  providerSourceUrls,
   sortByOneYearPrice,
   threeLateYearsUsd,
   unpricedProviders,
@@ -151,10 +151,19 @@ describe("provider-prices helpers", () => {
     expect(usd(149.97)).toBe("$149.97");
   });
 
-  it("dedupes competitor source urls for citation", () => {
-    const urls = providerSourceUrls();
-    expect(new Set(urls).size).toBe(urls.length);
-    expect(urls.every((u) => u.startsWith("https://"))).toBe(true);
-    expect(urls.length).toBe(competitors.length);
+  it("names competitors without linking to them in posts and guides", () => {
+    const hosts = [...competitors.map((p) => p.siteUrl), "https://zenind.com", "https://hrblock.com", "https://taxact.com", "https://intuit.com"]
+      .map((url) => new URL(url).hostname.replace(/^www\./, "").replaceAll(".", "\\."));
+    // stripe.com itself is allowed (payments docs); only its Atlas product competes.
+    const link = new RegExp(`//([\\w-]+\\.)*(${hosts.map((h) => (h === "stripe\\.com" ? "stripe\\.com/atlas" : h)).join("|")})`);
+    const dir = join(process.cwd(), "content/blog");
+    const texts = [
+      ...readdirSync(dir).filter((f) => f.endsWith(".md")).map((f) => [f, readFileSync(join(dir, f), "utf8")]),
+      ["landing pages", JSON.stringify(LANDING_PAGES)],
+    ];
+    for (const [name, text] of texts) {
+      expect(text.match(link)?.[0], name).toBeUndefined();
+      expect(text, name).not.toMatch(/snapfile/i);
+    }
   });
 });

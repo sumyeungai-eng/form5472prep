@@ -96,7 +96,7 @@ describe("how-to pages", () => {
     expect(page.sections[0].heading).toBe(heading);
     expect(page.howTo?.section).toBe(heading);
     expect(html).toMatch(/Updated <time datetime="\d{4}-\d{2}-\d{2}"/i);
-    expect(page.sources?.some((s) => s.url.startsWith("https://www.irs.gov/"))).toBe(true);
+    expect(page.sources?.some((s) => s.url?.startsWith("https://www.irs.gov/"))).toBe(true);
     for (const href of links) expect(html, href).toContain(`href="${href}"`);
   });
 });

@@ -6,7 +6,7 @@ import { IRS_OGDEN_FAX, IRS_OGDEN_MAIL_ADDRESS } from "@/lib/seo";
 import { EXPRESS_TURNAROUND, MULTI_YEAR_ADDON_CENTS, STANDARD_TURNAROUND, TIERS } from "@/lib/pricing";
 import { PRICES_CHECKED_ON_LABEL, PROVIDER_PRICES, perFilingRange, usd } from "@/lib/provider-prices";
 import { formatPrice } from "@/lib/utils";
-import { PENALTY_NOTICE_SERVICE_SCOPE, SNAPFILE_FACTS } from "@/lib/faq";
+import { PENALTY_NOTICE_SERVICE_SCOPE } from "@/lib/faq";
 
 // Our own prices, derived from src/lib/pricing.ts so landing copy can never
 // drift from what checkout charges (same pattern as services-pages.ts).
@@ -75,7 +75,8 @@ export type LandingPage = {
   keyword: string; // primary target phrase
   sections: LandingSection[];
   faqs: LandingFaq[];
-  sources?: Array<{ label: string; url: string }>;
+  /** Competitor pages are named without a url: we do not link to competitors. */
+  sources?: Array<{ label: string; url?: string }>;
   updated?: string; // ISO date YYYY-MM-DD (last reviewed / dateModified)
   published?: string; // ISO date YYYY-MM-DD the page first shipped (datePublished); falls back to `updated`
   relatedSlugs?: string[]; // for internal linking
@@ -2397,9 +2398,9 @@ export const LANDING_PAGES: LandingPage[] = [
       { label: "IRS: About Form 5472", url: "https://www.irs.gov/forms-pubs/about-form-5472" },
       { label: "IRS: Single-member LLCs", url: "https://www.irs.gov/businesses/small-businesses-self-employed/single-member-limited-liability-companies" },
       { label: "IRS: Delinquent international information return procedures", url: "https://www.irs.gov/individuals/international-taxpayers/delinquent-international-information-return-submission-procedures" },
-      { label: "Stripe Atlas: Pricing and inclusions", url: "https://stripe.com/atlas" },
-      { label: "Stripe Docs: Atlas business taxes", url: "https://docs.stripe.com/atlas/business-taxes" },
-      { label: "Stripe: How to open an LLC in the USA as a nonresident", url: "https://stripe.com/resources/more/how-to-open-an-llc-in-the-usa-for-nonresidents" },
+      { label: "Stripe Atlas: Pricing and inclusions" },
+      { label: "Stripe Docs: Atlas business taxes" },
+      { label: "Stripe: How to open an LLC in the USA as a nonresident" },
     ],
     published: "2026-05-22",
     updated: "2026-12-22",
@@ -2481,8 +2482,8 @@ export const LANDING_PAGES: LandingPage[] = [
         a: "Yes — Delaware charges a $400 annual franchise tax for LLCs, due June 1. Completely separate from Form 5472. We don't handle Delaware state filings; pay it directly at corp.delaware.gov (10-minute self-serve form).",
       },
       {
-        q: "What's the cheapest option if I have one year to file?",
-        a: `Our lowest-priced reviewed filing is Standard at ${PRICE_STD}, with IRS fax delivery included. Our sister service Snapfile costs ${SNAPFILE_FACTS.aiTier} with automatic checks only and no accountant review (checked ${SNAPFILE_FACTS.checkedOn}).`,
+        q: "What's your lowest-priced reviewed filing for one year?",
+        a: `Our lowest-priced reviewed filing is Standard at ${PRICE_STD}, with IRS fax delivery included.`,
       },
       {
         q: "I have 3 Stripe Atlas LLCs — do I file 3 separate Form 5472s?",
@@ -2742,12 +2743,12 @@ export const LANDING_PAGES: LandingPage[] = [
     metaDescription:
       "Formed an LLC with doola? See what doola's own pages say about Form 5472 price and coverage, and compare a flat-fee filing-only option.",
     sources: [
-      { label: "doola: Pricing", url: "https://www.doola.com/pricing/" },
-      { label: "doola Help Center: Subscription and add-on service pricing", url: "https://help.doola.com/subscription-and-add-on-service-pricing" },
-      { label: "doola Help Center: What does standalone tax filing cover?", url: "https://ask.doola.com/article/8a192242-doola-standalone-tax-filing-only-service-pricing-and-service-details" },
-      { label: "doola Help Center: Does Tax and Compliance cover Form 5472?", url: "https://ask.doola.com/article/bcf02a47-does-tax-and-compliance-cover-form-5472-and-1120-pro-forma-for-foreign-owned-single-member-llcs" },
-      { label: "doola: Form 5472 for Foreign-Owned LLCs", url: "https://www.doola.com/blog/learn-how-to-file-form-5472-foreign-owned-llcs/" },
-      { label: "doola: Wyoming or Delaware guide", url: "https://help.doola.com/should-i-form-in-wyoming-or-delaware-doola-help-center" },
+      { label: "doola: Pricing" },
+      { label: "doola Help Center: Subscription and add-on service pricing" },
+      { label: "doola Help Center: What does standalone tax filing cover?" },
+      { label: "doola Help Center: Does Tax and Compliance cover Form 5472?" },
+      { label: "doola: Form 5472 for Foreign-Owned LLCs" },
+      { label: "doola: Wyoming or Delaware guide" },
       { label: "IRS: About Form 5472", url: "https://www.irs.gov/forms-pubs/about-form-5472" },
       { label: "IRS: Instructions for Form 5472", url: "https://www.irs.gov/instructions/i5472" },
     ],
@@ -2792,7 +2793,7 @@ export const LANDING_PAGES: LandingPage[] = [
         // Worded as the answer-engine prompt "alternatives to doola for form
         // 5472 filing" (Moz, 2026-10-12).
         heading: "What are the alternatives to doola for Form 5472 filing?",
-        body: `The alternatives are other formation providers' yearly tax packages, one-off filing services and software, or preparing and faxing it yourself. On providers' own pages checked ${PRICES_CHECKED_ON_LABEL}, Firstbase lists ${providerPriceUsd("firstbase")} a year and one-off services list ${ONE_OFF_MIN} to ${ONE_OFF_MAX} for one year. Form5472 Prep is a one-off filing service at ${PRICE_STD} Standard.\n\nThe [Form 5472 price comparison](/compare/form-5472-filing-services) lists each provider's published price, who reviews the return, how it reaches the IRS and the source page. Whichever you choose, the filing obligation stays with the LLC, so keep a copy of the filed package and the transmission receipt.`,
+        body: `The alternatives are other formation providers' yearly tax packages, one-off filing services and software, or preparing and faxing it yourself. On providers' own pages checked ${PRICES_CHECKED_ON_LABEL}, Firstbase lists ${providerPriceUsd("firstbase")} a year and one-off services list ${ONE_OFF_MIN} to ${ONE_OFF_MAX} for one year. Form5472 Prep is a one-off filing service at ${PRICE_STD} Standard.\n\nThe [Form 5472 price comparison](/compare/form-5472-filing-services) lists each provider's published price, who reviews the return and how it reaches the IRS. Whichever you choose, the filing obligation stays with the LLC, so keep a copy of the filed package and the transmission receipt.`,
       },
       {
         heading: "What is your first-year filing timeline?",
@@ -2834,9 +2835,9 @@ export const LANDING_PAGES: LandingPage[] = [
     metaDescription:
       "Firstbase lists an $899/yr tax package for non-US-owned single-member LLCs that names Form 5472. See what it covers and when a filing-only service fits.",
     sources: [
-      { label: "Firstbase: Pricing", url: "https://www.firstbase.io/pricing" },
-      { label: "Firstbase: Tax filing", url: "https://www.firstbase.io/tax-software" },
-      { label: "Firstbase: Firstbase One", url: "https://www.firstbase.io/one" },
+      { label: "Firstbase: Pricing" },
+      { label: "Firstbase: Tax filing" },
+      { label: "Firstbase: Firstbase One" },
       { label: "IRS: About Form 5472", url: "https://www.irs.gov/forms-pubs/about-form-5472" },
       { label: "IRS: Instructions for Form 5472", url: "https://www.irs.gov/instructions/i5472" },
     ],
@@ -2917,10 +2918,10 @@ export const LANDING_PAGES: LandingPage[] = [
     metaDescription:
       "Clemta lists Federal Tax Filing, but public pages do not clearly itemize Form 5472. Learn what to confirm and how to file if needed.",
     sources: [
-      { label: "Clemta: Pricing", url: "https://clemta.com/pricing" },
-      { label: "Clemta: Federal tax filing", url: "https://clemta.com/federal-tax-filing" },
-      { label: "Clemta: What Is Form 5472?", url: "https://clemta.com/blog/what-is-form-5472" },
-      { label: "Clemta: USA company registration", url: "https://clemta.com/usa-company-registration" },
+      { label: "Clemta: Pricing" },
+      { label: "Clemta: Federal tax filing" },
+      { label: "Clemta: What Is Form 5472?" },
+      { label: "Clemta: USA company registration" },
       { label: "IRS: About Form 5472", url: "https://www.irs.gov/forms-pubs/about-form-5472" },
       { label: "IRS: Instructions for Form 5472", url: "https://www.irs.gov/instructions/i5472" },
     ],
@@ -3002,10 +3003,10 @@ export const LANDING_PAGES: LandingPage[] = [
     metaDescription:
       "StartGlobal includes Form 5472 in its monthly Managed LLC plan but publishes no standalone price. See what to verify and how filing-only help works.",
     sources: [
-      { label: "StartGlobal: Pricing", url: "https://startglobal.co/pricing/" },
-      { label: "StartGlobal: Federal tax filing", url: "https://startglobal.co/llc-management/federal-tax-filing/" },
-      { label: "StartGlobal: LLC formation", url: "https://startglobal.co/llc-formation/" },
-      { label: "StartGlobal: Home", url: "https://startglobal.co/" },
+      { label: "StartGlobal: Pricing" },
+      { label: "StartGlobal: Federal tax filing" },
+      { label: "StartGlobal: LLC formation" },
+      { label: "StartGlobal: Home" },
       { label: "IRS: About Form 5472", url: "https://www.irs.gov/forms-pubs/about-form-5472" },
       { label: "IRS: Instructions for Form 5472", url: "https://www.irs.gov/instructions/i5472" },
     ],
@@ -3088,9 +3089,9 @@ export const LANDING_PAGES: LandingPage[] = [
     metaDescription:
       "Zenind publishes a Form 5472 guide, and its pricing page lists no Form 5472 filing. Learn the next step for foreign-owned LLCs.",
     sources: [
-      { label: "Zenind: Form 5472 and pro forma 1120 guide", url: "https://www.zenind.com/en-US/help/post/how-to-file-form-5472-and-pro-forma-form-1120-for-a-foreign-owned-single-member-llc" },
-      { label: "Zenind: Pricing", url: "https://www.zenind.com/en-US/pricing" },
-      { label: "Zenind: Home", url: "https://www.zenind.com/en-US" },
+      { label: "Zenind: Form 5472 and pro forma 1120 guide" },
+      { label: "Zenind: Pricing" },
+      { label: "Zenind: Home" },
       { label: "IRS: About Form 5472", url: "https://www.irs.gov/forms-pubs/about-form-5472" },
       { label: "IRS: Instructions for Form 5472", url: "https://www.irs.gov/instructions/i5472" },
     ],

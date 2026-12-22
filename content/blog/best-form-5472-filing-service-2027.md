@@ -11,7 +11,7 @@ draft: false
 
 **Our pick for the best Form 5472 filing service in 2027 is our own, Form5472 Prep. At {{price.standard}}, it had the lowest published first-filing price we found on 22 December 2026 that includes both a person's review and IRS fax delivery. Software costs less, and some owners need a CPA.**
 
-**We publish this page and we are one of the services on it.** Form5472 Prep is a Form 5472 filing service for foreign-owned US single-member LLCs, founded in 2025. Snapfile, the $49 software below, is also ours. The ranking is our own opinion on the criteria shown here, not an award, a survey or an independent test. We read each provider's own pages and have not used the other services.
+**We publish this page and we are one of the services on it.** Form5472 Prep is a Form 5472 filing service for foreign-owned US single-member LLCs, founded in 2025. The ranking is our own opinion on the criteria shown here, not an award, a survey or an independent test. We read each provider's own pages and have not used the other services.
 
 If our pick fits, [start your filing](/start) or check [current pricing](/pricing). If you want the prices explained line by line, read our [Form 5472 filing service price comparison](/blog/form-5472-filing-service-comparison).
 
@@ -22,14 +22,13 @@ Form5472 Prep is our pick for best value and best service when you want the fili
 | Service | One tax year | Who reviews it | How it reaches the IRS | Stated turnaround | Three late years, and the reasonable-cause statement |
 |---|---|---|---|---|---|
 | **Form5472 Prep** (this site) | **{{price.standard}}** Standard, **{{price.express}}** Express | A tax accountant who holds an IRS PTIN | Fax and timestamped receipt included | 5-7 business days; Express under 3 days, 7 days a week, ready for you to check and sign | {{price.standard + 2 * price.additionalYear}}, statement included |
-| [5472Direct](https://www.5472direct.com/pricing) (tax years 2023 to 2025 only for now) | {{199}} faxed, {{149}} if you send it | Its founder, an IRS PTIN holder, who also signs as paid preparer | Fax and dated receipt at {{199}} | Not stated as a promise; publishes past review times | $497 faxed, $347 if you send them, statement included |
-| [form5472.tax](https://form5472.tax/pricing/) | $299 | "CPA-reviewed" | Fax or certified mail included | "Filed in 7 days" | $897, statement not stated |
-| [Laramie Ledger Tax](https://laramieledgertax.com/pricing/) | {{349}} | A professional tax preparer, who signs under a PTIN | Mail or fax included | 5 business days from complete documents | $1,347, statement included |
-| [Form5472.online](https://www.form5472.online/pricing) | $448 with fax; $547 with income or expenses | A licensed CPA prepares and signs | $49 fax, counted in the totals here | 10 business days on its pricing page, 15 on its product page | $2,841 with no activity, $3,138 with income or expenses, letter included |
-| [Hiltzik CPA](https://hiltzikcpa.com/form-5472-filing-service/) | $599 | CPA review | Proof of transmission; method not stated | Not stated | $2,100, statement included |
-| [form5472.io](https://form5472.io/pricing) (software) | $147, or $154.99 with fax | Its team reviews filings sent through the fax add-on | $7.99 fax add-on | Not stated | Per-year price not stated; optional letter $39.99 |
-| [Edetax](https://edetax.com/pricing) (software) | $79.99 | You preview it; a reviewer is not stated | Fax included | Not stated; about 10 minutes of your time | $239.97, statement included |
-| [Snapfile](https://snapfile.tax/pricing) (software, ours) | $49 | Automatic checks only | Fax and receipt included | Not stated | $187, statement when needed |
+| 5472Direct (tax years 2023 to 2025 only for now) | {{199}} faxed, {{149}} if you send it | Its founder, an IRS PTIN holder, who also signs as paid preparer | Fax and dated receipt at {{199}} | Not stated as a promise; publishes past review times | $497 faxed, $347 if you send them, statement included |
+| form5472.tax | $299 | "CPA-reviewed" | Fax or certified mail included | "Filed in 7 days" | $897, statement not stated |
+| Laramie Ledger Tax | {{349}} | A professional tax preparer, who signs under a PTIN | Mail or fax included | 5 business days from complete documents | $1,347, statement included |
+| Form5472.online | $448 with fax; $547 with income or expenses | A licensed CPA prepares and signs | $49 fax, counted in the totals here | 10 business days on its pricing page, 15 on its product page | $2,841 with no activity, $3,138 with income or expenses, letter included |
+| Hiltzik CPA | $599 | CPA review | Proof of transmission; method not stated | Not stated | $2,100, statement included |
+| form5472.io (software) | $147, or $154.99 with fax | Its team reviews filings sent through the fax add-on | $7.99 fax add-on | Not stated | Per-year price not stated; optional letter $39.99 |
+| Edetax (software) | $79.99 | You preview it; a reviewer is not stated | Fax included | Not stated; about 10 minutes of your time | $239.97, statement included |
 
 The late-year totals are our arithmetic from each published per-year price, except the 5472Direct and form5472.tax totals, which those sites state themselves. Within 15 days of the deadline, Form5472.online's product page requires its {{199}} expedited service, which brings its one-year totals to $647 or $746. More providers, including Taxhub, tax-usa.net and Form5472.ai, are in our [sourced price table](/compare/form-5472-filing-services).
 
@@ -52,7 +51,7 @@ Three facts limit that claim:
 
 - **Returning customers:** 5472Direct charges {{149}} with fax, the same as our Standard price, for each further filing paid for before January 1, 2028.
 - **Sending it yourself:** 5472Direct also lists {{149}} for a reviewed first filing that you fax or mail.
-- **Software is cheaper:** Edetax is $79.99 and our own Snapfile is $49, if you do not need a person to check the filing.
+- **Software is cheaper:** Edetax is $79.99, if you do not need a person to check the filing.
 
 Missed years follow the same pattern. Each extra past year costs {{price.additionalYear}} with us, so three late years filed together come to {{price.standard + 2 * price.additionalYear}}, fax included. The done-for-you alternatives in the table start at $497 for three years sent for you. Form5472.online comes to $2,841 for three years with no activity, or $3,138 with income or expenses in each year.
 
@@ -75,12 +74,12 @@ We have limits too. We are not a CPA firm, we do not give tax advice, and we do 
 
 Choose by your situation, not by our ranking. These are the cases where we would look at another option first:
 
-- **Best for one simple year on a small budget:** Snapfile at $49 (ours) or Edetax at $79.99. Both are software, and both fax the package.
+- **Best for one simple year on a small budget:** Edetax at $79.99. It is software, and the price includes the fax.
 - **Best for a reviewed filing you will send yourself:** 5472Direct at {{149}}, for tax years 2023 to 2025. Its page says tax year 2026 opens once the IRS has published its final 2026 forms.
-- **Best for many simple late years with software:** [Simple5472](https://simple5472.com/pricing), at $499 for three or more late years if you mail them yourself, or $549 with fax. It excludes related-party loans, imports and years the IRS has already contacted you about.
-- **Best for a CPA's signature:** Form5472.online, at $448 with fax or $547 with income or expenses. [tax-usa.net](https://www.tax-usa.net/tax-filing-non-us-residents) charges $599 for a company with no income or expenses, or $1,198 with the bookkeeping it requires for an active one.
+- **Best for many simple late years with software:** Simple5472, at $499 for three or more late years if you mail them yourself, or $549 with fax. It excludes related-party loans, imports and years the IRS has already contacted you about.
+- **Best for a CPA's signature:** Form5472.online, at $448 with fax or $547 with income or expenses. tax-usa.net charges $599 for a company with no income or expenses, or $1,198 with the bookkeeping it requires for an active one.
 - **Best for working with a CPA firm:** Hiltzik CPA at $599.
-- **Best for tax filing through a formation provider:** [Firstbase](https://www.firstbase.io/tax-software) at $899 a year, or [doola](https://help.doola.com/subscription-and-add-on-service-pricing) at $1,500 a year for tax filing.
+- **Best for tax filing through a formation provider:** Firstbase at $899 a year, or doola at $1,500 a year for tax filing.
 
 ## When is Form 5472 software enough?
 
@@ -107,9 +106,9 @@ For tax year 2026, a calendar-year LLC's Form 5472 and pro forma Form 1120 are g
 
 ## Frequently asked questions
 
-### What is the cheapest Form 5472 filing service?
+### What is the cheapest Form 5472 filing service in this comparison?
 
-Among the services we checked on 22 December 2026, Snapfile has the lowest price at $49. Snapfile is ours, and no accountant reviews that filing. Edetax follows at $79.99. You can also fill in the free IRS forms and fax or mail them yourself.
+Among the services in the table above, checked on 22 December 2026, Edetax has the lowest price at $79.99. It is software, and its page does not state a reviewer. You can also fill in the free IRS forms and fax or mail them yourself.
 
 ### Is Form5472 Prep a CPA firm?
 

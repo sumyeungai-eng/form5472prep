@@ -257,7 +257,7 @@ export default function ComparePage() {
               <Link href="/firstbase-form-5472" className="font-medium text-accent underline-offset-4 hover:underline">
                 Firstbase and Form 5472
               </Link>
-              . Every published price, with its source:{" "}
+              . Every published price, with the date we checked it:{" "}
               <Link
                 href="/compare/form-5472-filing-services"
                 className="font-medium text-accent underline-offset-4 hover:underline"

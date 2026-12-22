@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight, ChevronRight, ExternalLink } from "lucide-react";
+import { ArrowRight, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { JsonLd } from "@/components/JsonLd";
 import {
@@ -14,7 +14,6 @@ import {
   lateYearProviders,
   perFilingRange,
   pricedProviders,
-  providerSourceUrls,
   rangeForKinds,
   threeLateYearsFormula,
   threeLateYearsUsd,
@@ -34,7 +33,6 @@ import {
   pageMeta,
 } from "@/lib/seo";
 import { seoTitle } from "@/lib/seo-title";
-import { SNAPFILE_FACTS } from "@/lib/faq";
 import { MULTI_YEAR_ADDON_CENTS, TIERS } from "@/lib/pricing";
 import { EXPRESS_TURNAROUND, STANDARD_TURNAROUND } from "@/lib/pricing";
 
@@ -63,7 +61,7 @@ const LATE = lateYearProviders();
 const LATE_TOTALS = LATE.map((p) => threeLateYearsUsd(p) as number);
 const OURS = ROWS.find((p) => p.isOurs);
 
-const DESCRIPTION = `Published one-year prices for Form 5472 + pro forma 1120 filing from ${ONE_YEAR.count} services, ${usd(ONE_YEAR.min)} to ${usd(ONE_YEAR.max)}, plus annual bundles, each linked to its source.`;
+const DESCRIPTION = `Published one-year prices for Form 5472 + pro forma 1120 filing from ${ONE_YEAR.count} services, ${usd(ONE_YEAR.min)} to ${usd(ONE_YEAR.max)}, plus annual bundles, each checked on the provider's own page.`;
 
 // Brand-attributed capsule: answer engines quoted this page without naming
 // the source (Moz AI Visibility 2026-10-12), so the survey carries our name.
@@ -89,7 +87,7 @@ const QUICK_ANSWERS: Array<{ id: string; q: string; a: string }> = [
   {
     id: "lowest-cost",
     q: "What is the cheapest way to file Form 5472 online?",
-    a: `Preparing the free IRS forms yourself and faxing them is the lowest-cost route; a foreign-owned US disregarded entity cannot e-file Form 5472. Among the paid options in this table, checked ${PRICES_CHECKED_ON_LABEL}, the lowest published one-year price is ${LOWEST.name} at ${usd(LOWEST.oneYearPriceUsd)}${LOWEST.priceFromLabel ? ` from ${LOWEST.priceFromLabel}` : ""}, ${LOWEST.kind}. Snapfile, our own software with automatic checks only, costs ${SNAPFILE_FACTS.aiTier} and is left out of the table. ${SITE_NAME} charges ${STD}, with a PTIN-holding tax accountant's review and IRS fax delivery included.`,
+    a: `Preparing the free IRS forms yourself and faxing them is the lowest-cost route; a foreign-owned US disregarded entity cannot e-file Form 5472. Among the paid options in this table, checked ${PRICES_CHECKED_ON_LABEL}, the lowest published one-year price is ${LOWEST.name} at ${usd(LOWEST.oneYearPriceUsd)}${LOWEST.priceFromLabel ? ` from ${LOWEST.priceFromLabel}` : ""}, ${LOWEST.kind}. ${SITE_NAME} charges ${STD}, with a PTIN-holding tax accountant's review and IRS fax delivery included.`,
   },
   {
     id: "hire-someone",
@@ -198,25 +196,15 @@ const PROVIDER_GUIDES: readonly (readonly [label: string, href: string])[] = [
 const STICKY =
   "sticky left-0 z-10 w-28 min-w-[7rem] px-3 shadow-[1px_0_0_0_#e2e8f0] sm:w-40 sm:min-w-[10rem] sm:px-4";
 
-function SourceLink({ p, label = "pricing page" }: { p: ProviderPrice; label?: string }) {
+function PriceSource({ p }: { p: ProviderPrice }) {
   if (p.isOurs) {
     return (
       <Link href="/pricing" className={linkClass}>
-        {label}
+        Our pricing page
       </Link>
     );
   }
-  return (
-    <a
-      href={p.sourceUrl}
-      target="_blank"
-      rel="nofollow noopener"
-      className={`inline-flex items-center gap-1 ${linkClass}`}
-    >
-      {label}
-      <ExternalLink className="h-3 w-3 shrink-0" aria-hidden />
-    </a>
-  );
+  return <>Provider&apos;s own page</>;
 }
 
 function capFirst(s: string): string {
@@ -254,7 +242,6 @@ function StructuredData() {
       { "@type": "Thing", name: "IRS Form 5472" },
       { "@type": "Thing", name: "Form 5472 filing services" },
     ],
-    citation: providerSourceUrls(),
     speakable: SPEAKABLE,
   };
 
@@ -269,7 +256,8 @@ function StructuredData() {
       "@type": "ListItem",
       position: i + 1,
       name: p.name,
-      url: p.siteUrl,
+      // Named only: we do not link to competitors, in markup or on the page.
+      ...(p.isOurs ? { url: p.siteUrl } : {}),
     })),
   };
 
@@ -335,7 +323,7 @@ export default function Form5472FilingServicesComparePage() {
             {CAPSULE}
           </p>
           <p className="mt-6 max-w-3xl rounded-lg border border-white/15 bg-white/5 p-4 text-sm leading-relaxed text-slate-300">
-            {SITE_NAME} is one of the services in this table. Our own software, Snapfile, is left out. Prices are copied from each provider&apos;s own website
+            {SITE_NAME} is one of the services in this table. Prices are copied from each provider&apos;s own website
             on{" "}
             <time dateTime={PRICES_CHECKED_ON} className="text-slate-100">
               {PRICES_CHECKED_ON_LABEL}
@@ -417,7 +405,7 @@ export default function Form5472FilingServicesComparePage() {
                       <td className="px-4 py-4">{p.filingMethodNote}</td>
                       <td className="px-4 py-4">{p.turnaroundNote}</td>
                       <td className="px-4 py-4 whitespace-nowrap">
-                        <SourceLink p={p} />
+                        <PriceSource p={p} />
                         <span className="mt-1 block text-xs text-slate-500">Checked {PRICES_CHECKED_ON_LABEL}</span>
                       </td>
                     </tr>
@@ -436,8 +424,7 @@ export default function Form5472FilingServicesComparePage() {
             <ul className="mt-4 space-y-3">
               {UNPRICED.map((p) => (
                 <li key={p.id} className="text-sm leading-relaxed text-slate-700">
-                  <span className="font-semibold text-slate-900">{p.name}:</span> {p.priceNote}{" "}
-                  <SourceLink p={p} label="Source" />
+                  <span className="font-semibold text-slate-900">{p.name}:</span> {p.priceNote}
                 </li>
               ))}
               {UNVERIFIED_PROVIDERS.map((u) => (
@@ -687,7 +674,7 @@ export default function Form5472FilingServicesComparePage() {
                   .map((p) => (
                     <li key={p.id}>
                       <span className="font-semibold text-slate-900">{p.name}:</span>{" "}
-                      <q className="italic">{p.sourceQuote}</q> <SourceLink p={p} label="Source" />
+                      <q className="italic">{p.sourceQuote}</q>
                     </li>
                   ))}
               </ul>
