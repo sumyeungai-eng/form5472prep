@@ -34,7 +34,7 @@ The IRS may assess a $25,000 penalty for failing to file Form 5472 when due and 
 | **Tax professional** | Professional time and the stated preparation scope | Entity-type experience, whether advice is included, delivery responsibility, and treatment of late years |
 | **Specialist filing service** | The listed package and add-ons | Current price, included tax years, record review, attachments, delivery, and the copy/evidence returned to you |
 
-Provider fees are not interchangeable. A quote may cover only a completed form, or it may include fact collection, attachments, delivery, and later-year work. Obtain the current price and written scope before comparing services. For five providers' published prices side by side, see [Form 5472 filing service prices compared](/blog/form-5472-filing-service-comparison). The [Form 5472 filing service guide](/irs-form-5472) describes the steps from intake through IRS delivery.
+Provider fees are not interchangeable. A quote may cover only a completed form, or it may include fact collection, attachments, delivery, and later-year work. Obtain the current price and written scope before comparing services. For five providers' published prices side by side, see [Form 5472 filing service prices compared](/blog/form-5472-filing-service-comparison). Our own [Form 5472 filing service](/services/form-5472-filing-service) page lists what the flat fee covers, from the first questions to the IRS fax receipt, and what it leaves out.
 
 ## What is in a Form 5472 package?
 
@@ -58,7 +58,7 @@ DIY can be appropriate for a simple, current-year situation with organized recor
 
 ### Does the IRS charge a fee to file Form 5472?
 
-No. There is no IRS filing fee for Form 5472 or the attached pro forma Form 1120.
+No. There is no IRS filing fee for Form 5472 or for the pro forma Form 1120 it is attached to.
 
 ### Can I file Form 5472 for free?
 

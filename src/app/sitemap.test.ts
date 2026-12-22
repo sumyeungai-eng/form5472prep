@@ -57,7 +57,7 @@ describe("sitemap static page dates", () => {
     ["/faq", "2026-12-13"],
     ["/security", "2026-11-24"],
     ["/form-5472-penalty", "2026-12-22"],
-    ["/services/form-5472-filing-for-dormant-llc", "2026-12-13"],
+    ["/services/form-5472-filing-for-dormant-llc", "2026-12-22"],
     ["/data-retention", "2026-11-24"],
   ])("uses the published page date for %s", async (path, date) => {
     getAllPosts.mockResolvedValue([]);

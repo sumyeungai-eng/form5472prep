@@ -77,7 +77,7 @@ No. States require a physical street address inside the formation state itself. 
 
 ### Does my registered agent file my Form 5472?
 
-No. A registered agent's role is limited to maintaining a state address and forwarding legal and state mail. Form 5472 is a separate federal filing you (or a filing service) must handle on its own schedule.
+No. A registered agent's role is limited to maintaining a state address and forwarding legal and state mail. Form 5472 is a separate federal filing you (or a filing service) must handle on its own schedule. If you would rather not do it yourself, you can [hire someone to file Form 5472](/services/hire-someone-to-file-form-5472) and keep the same registered agent.
 
 ### What happens if I don't have a registered agent?
 

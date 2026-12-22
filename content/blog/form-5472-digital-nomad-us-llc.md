@@ -142,7 +142,7 @@ The due date for a calendar-year entity is generally **15 April**, so 15 April 2
 
 ## Getting it filed from anywhere
 
-The hard part on the road is faxing internationally and keeping the reference ID identical to last year's.
+The hard part on the road is faxing internationally and keeping the reference ID identical to last year's. A [Form 5472 filing service](/services/form-5472-filing-service) takes over the fax, and you answer the questions and sign online from wherever you are.
 
 We prepare the package, have it reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), and fax it to the Ogden PIN Unit, returning a timestamped receipt — transmission evidence, not IRS acceptance. **{{price.standard}}** standard (5–7 business days), **{{price.express}}** express (ready for you to check and sign in under 3 days, 7 days a week), **+{{price.additionalYear}}** per additional past year, IRS fax delivery included.
 

@@ -119,7 +119,7 @@ If you concluded you owe no US income tax, that is very likely correct — and i
 
 [Form5472 Prep](/) prepares the complete package — Form 5472, the pro forma Form 1120 stamped "Foreign-owned U.S. DE", and any required Part V supporting statement — has it reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), and faxes it to the IRS Ogden PIN Unit, returning the timestamped fax receipt as evidence of transmission.
 
-**{{price.standard}}** standard (5-7 business days), **{{price.express}}** express (ready for you to check and sign in under 3 days, 7 days a week), **+{{price.additionalYear}}** per additional past tax year. IRS fax delivery included. We are not a CPA firm and do not give tax advice — for an ECI or treaty determination on your specific facts, use a qualified adviser. What we do is prepare and submit the information return accurately.
+**{{price.standard}}** standard (5-7 business days), **{{price.express}}** express (ready for you to check and sign in under 3 days, 7 days a week), **+{{price.additionalYear}}** per additional past tax year. IRS fax delivery included. We are not a CPA firm and do not give tax advice — for an ECI or treaty determination on your specific facts, use a qualified adviser. What we do is prepare and submit the information return accurately. If that return is the only US filing you need help with, our [Form 5472 filing service](/services/form-5472-filing-service) covers it without a wider tax engagement.
 
 [Start your filing](/start) — about 15 minutes.
 

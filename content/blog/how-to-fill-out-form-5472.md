@@ -168,7 +168,7 @@ Any of these can delay processing, and the serious ones can leave the return sub
 
 ## If you would rather not do this yourself
 
-Nothing above is beyond a careful person with an afternoon and the instructions open. The problem is the asymmetry: a few hours saved against a $25,000 penalty for a mistake you would not know you had made until a penalty notice arrived. For the steps around the form itself, see [how to file Form 5472](/file-form-5472).
+Nothing above is beyond a careful person with an afternoon and the instructions open. The problem is the asymmetry: a few hours saved against a $25,000 penalty for a mistake you would not know you had made until a penalty notice arrived. For the steps around the form itself, see [how to file Form 5472](/file-form-5472). If you decide the afternoon is not worth it, our [Form 5472 filing service](/services/form-5472-filing-service) page shows the package we would prepare for a sample first-year LLC.
 
 [Form5472 Prep](/) prepares the whole package from your entity and transaction details — pro forma Form 1120, Form 5472 with the correct parts completed and the rest correctly left blank, the Part V supporting statement where needed, and a reasonable-cause statement for preventative late filings — has it reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN), and faxes it to the IRS Ogden PIN Unit, returning your timestamped fax receipt as evidence of transmission.
 

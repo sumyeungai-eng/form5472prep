@@ -14,7 +14,7 @@ import {
 import { existsSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { LANDING_PAGES, getLandingPage } from "./landing-pages";
-import { TIERS, MULTI_YEAR_ADDON_CENTS, PARTNER_DISCOUNT_PER_ITEM_CENTS, partnerTotalPriceCents, STANDARD_TURNAROUND, EXPRESS_TURNAROUND } from "./pricing";
+import { TIERS, MULTI_YEAR_ADDON_CENTS, PARTNER_DISCOUNT_PER_ITEM_CENTS, partnerTotalPriceCents, STANDARD_TURNAROUND, EXPRESS_TURNAROUND, EXPRESS_PROMISE } from "./pricing";
 import { formatPrice } from "./utils";
 
 // The compact-keywords on-page checklist (playbook §6), asserted per page.
@@ -50,6 +50,15 @@ const PARTNER_PRICE_DETAILS = {
   "form-5472-for-bookkeepers": "Should you refer the owner or open a partner account?",
 };
 const PARTNER_PRICE_PAGES = new Set(Object.keys(PARTNER_PRICE_DETAILS));
+// One H2 per page that had no answer to its buyer question (2026-12-22).
+const BUYER_QUESTIONS: Record<string, string> = {
+  "form-5472-filing-service": "What is the best service to file Form 5472 for a foreign-owned LLC?",
+  "late-form-5472-filing-service": "How do I file Form 5472 late for past years?",
+  "foreign-owned-llc-tax-filing-service": "Which companies help foreign founders with US LLC tax compliance?",
+  "hire-someone-to-file-form-5472": "Who can I hire to file Form 5472 for my LLC?",
+  "form-5472-for-accountants": "Do accountants file Form 5472?",
+  "form-5472-for-bookkeepers": "Can my bookkeeper file Form 5472 for my LLC?",
+};
 const wordCount = (s: string) => s.split(/\s+/).filter((w) => /[A-Za-z0-9]/.test(w)).length;
 
 function firstSentence(markup: string): string {
@@ -217,11 +226,14 @@ describe("services pages: on-page rules", () => {
       const specialistAllowance = page.slug === "form-5472-preparer"
         ? wordCount("Do I need a Form 5472 specialist or expert?") + 60
         : 0;
-      // +100 on the caps (2026-11-16): each page gained a ~90-word answer-first paragraph above its unchanged intro.
-      it(`body is ${minWords}–${maxWords + specialistAllowance} words`, () => {
+      // Six pages gained one buyer-question section of up to 90 words plus its
+      // heading (2026-12-22), so their cap is 100 words higher.
+      const buyerQuestionAllowance = BUYER_QUESTIONS[page.slug] ? 100 : 0;
+      // +100 on the caps (2026-11-16) for the opening paragraph.
+      it(`body is ${minWords}–${maxWords + specialistAllowance + buyerQuestionAllowance} words`, () => {
         const n = wordCount(servicePlainBody(page));
         expect(n).toBeGreaterThanOrEqual(minWords);
-        expect(n).toBeLessThanOrEqual(maxWords + specialistAllowance);
+        expect(n).toBeLessThanOrEqual(maxWords + specialistAllowance + buyerQuestionAllowance);
         if (specialistAllowance) {
           const existingSections = page.sections.filter((s) => s.heading !== "Do I need a Form 5472 specialist or expert?");
           expect(wordCount(servicePlainBody({ ...page, sections: existingSections }))).toBeLessThanOrEqual(maxWords);
@@ -234,6 +246,10 @@ describe("services pages: on-page rules", () => {
         if (page.slug === "form-5472-for-accountants") text = text.replace(/\bCPA firms\b/g, "");
         // The explicit scope disclaimer is allowed; professional-status claims are not.
         text = text.replace(/\bnot a CPA firm\b/g, "");
+        // "best" may appear only in the flagship's question heading, never in an answer.
+        if (page.slug === "form-5472-filing-service") {
+          text = text.replace(`\n\n${BUYER_QUESTIONS[page.slug]}\n\n`, "\n\n");
+        }
         expect(text).not.toMatch(/\bCPA\b/);
         expect(text).not.toMatch(/licensed|IRS[- ]approved|guarantee|best\b|leading\b|enrolled agent|US-based|#1\b/i);
         // We never sign for the client.
@@ -270,6 +286,9 @@ describe("services pages: on-page rules", () => {
         expect(body).toContain(formatPrice(PARTNER_PRICE_PAGES.has(page.slug) ? partnerTotalPriceCents("express", 1) : TIERS.express.priceCents));
         expect(body).toContain(STANDARD_TURNAROUND);
         expect(body).toContain(EXPRESS_TURNAROUND);
+        // Once, in the price section. On the white-label page the partner's client checks and signs.
+        const promise = EXPRESS_PROMISE.toLowerCase();
+        expect(body.split(page.slug === "white-label-form-5472-filing" ? promise.replace("for you", "for your client") : promise)).toHaveLength(2);
       });
 
       if (PARTNER_PRICE_PAGES.has(page.slug)) {
@@ -278,15 +297,15 @@ describe("services pages: on-page rules", () => {
           const priceCopy = page.faqs.find((faq) => faq.q === heading)?.a
             ?? page.sections.find((section) => section.heading === heading)!.body;
           const opening = firstBlock(page.intro);
-          expect(opening).toContain(`Approved partners pay ${formatPrice(partnerTotalPriceCents("standard", 1))} for Standard`);
-          expect(opening).toContain(`${formatPrice(partnerTotalPriceCents("express", 1))} for Express`);
-          expect(opening).toContain(`${formatPrice(MULTI_YEAR_ADDON_CENTS - PARTNER_DISCOUNT_PER_ITEM_CENTS)} per additional past tax year`);
+          // Each price must sit next to its own tier, so swapped tiers fail.
+          for (const copy of [opening, priceCopy]) {
+            expect(copy).toMatch(/\bpartners?\b/i);
+            expect(copy).toMatch(new RegExp(`\\${formatPrice(partnerTotalPriceCents("standard", 1))} (?:for (?:a )?|on )Standard\\b`));
+            expect(copy).toMatch(new RegExp(`\\${formatPrice(partnerTotalPriceCents("express", 1))} (?:for |on )Express\\b`));
+          }
           if (page.slug !== "white-label-form-5472-filing") {
-            expect(opening).toContain("[retail prices](/pricing)");
             expect(priceCopy).toContain("[retail prices](/pricing)");
           }
-          expect(priceCopy).toContain(formatPrice(partnerTotalPriceCents("standard", 1)));
-          expect(priceCopy).toContain(formatPrice(partnerTotalPriceCents("express", 1)));
           expect(priceCopy).toContain(formatPrice(MULTI_YEAR_ADDON_CENTS - PARTNER_DISCOUNT_PER_ITEM_CENTS));
           expect(servicePlainBody(page)).not.toMatch(/volume pricing|same (per filing )?as direct/i);
         });
@@ -343,6 +362,36 @@ describe("services pages: on-page rules", () => {
       });
     });
   }
+
+  it("openings are 40-60 words, name Form5472 Prep once and share no sentence", () => {
+    const seen = new Map<string, string>();
+    for (const page of SERVICE_PAGES) {
+      const opening = toPlainText(firstBlock(page.intro));
+      expect(wordCount(opening), page.slug).toBeGreaterThanOrEqual(40);
+      expect(wordCount(opening), page.slug).toBeLessThanOrEqual(60);
+      expect(opening.match(/Form5472 Prep/g), page.slug).toHaveLength(1);
+      const sentences = opening.split(/(?<=[.!?])\s+/);
+      expect(sentences.length, page.slug).toBeGreaterThanOrEqual(2);
+      expect(sentences.length, page.slug).toBeLessThanOrEqual(3);
+      for (const sentence of sentences.map(norm)) {
+        expect(seen.get(sentence), `${page.slug}: ${sentence}`).toBeUndefined();
+        seen.set(sentence, page.slug);
+      }
+    }
+  });
+
+  it.each(Object.entries(BUYER_QUESTIONS))("%s answers its buyer question once, in at most 90 words", (slug, heading) => {
+    const matches = getServicePage(slug)!.sections.filter((s) => s.heading === heading);
+    expect(matches).toHaveLength(1);
+    expect(wordCount(toPlainText(matches[0].body))).toBeLessThanOrEqual(90);
+  });
+
+  it.each(SERVICE_PAGES)("$slug states the scope limits and that there is no subscription", (page) => {
+    const body = servicePlainBody(page);
+    for (const fact of [/not a CPA firm/, /tax advice/i, /planning|plan (your|their) taxes/, /IRS representation|before the IRS/, /subscription/, /foreign-owned (US )?single-member LLC/, /pro forma 1120/]) {
+      expect(body, String(fact)).toMatch(fact);
+    }
+  });
 
   it("titles and meta descriptions are unique", () => {
     expect(new Set(SERVICE_PAGES.map((p) => p.title)).size).toBe(SERVICE_PAGES.length);
@@ -433,12 +482,12 @@ describe("services hub", () => {
     const base = new Date("2026-10-01T00:00:00Z");
     const rows = serviceSitemapEntries("https://www.example.com", base);
     const at = (slug: string) => rows.find((r) => r.url.endsWith(`/services/${slug}`))?.lastModified.toISOString();
-    // Every page was rewritten on 2026-10-15 (docs/seo/service-pages-audit-2026-10-15.md);
+    // Every page was last changed on 2026-12-22 (docs/sessions/2026-12-22-ai-gap-service-pages.md);
     // a page without its own date falls back to the date sitemap.ts passes.
     for (const p of SERVICE_PAGES) {
       expect(at(p.slug), p.slug).toBe(p.lastModified ? `${p.lastModified}T00:00:00.000Z` : base.toISOString());
     }
-    expect(at("form-5472-filing-service")).toBe("2026-10-15T00:00:00.000Z");
+    expect(at("form-5472-filing-service")).toBe("2026-12-22T00:00:00.000Z");
     const newest = [base.toISOString().slice(0, 10), ...SERVICE_PAGES.map((p) => p.lastModified ?? "")].sort().at(-1);
     expect(rows[0].lastModified.toISOString()).toBe(`${newest}T00:00:00.000Z`);
   });
