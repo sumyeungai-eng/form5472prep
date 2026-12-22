@@ -1,3 +1,4 @@
+import { FIT_FONT_STEP, usableFieldWidth } from "./fitText";
 import { toFormText, type Ss4Options } from "./ss4Options";
 
 export type Ss4FitInput = { llcName: string; options: Ss4Options };
@@ -120,8 +121,30 @@ const LABELS: Record<Ss4TextFieldKey, string> = {
   applicantFax: "Applicant fax",
 };
 
+// Helvetica glyph widths (per 1000 em) for ASCII 32-126. Kept here so the admin panel can measure
+// text without bundling pdf-lib; ss4.test.ts checks them against pdf-lib's own metrics.
+const HELVETICA_WIDTHS = [
+  278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556, 556, 556,
+  556, 556, 278, 278, 584, 584, 584, 556, 1015, 667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556, 833, 722, 778,
+  667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 278, 278, 278, 469, 556, 333, 556, 556, 500, 556, 556, 278, 556,
+  556, 222, 222, 500, 222, 833, 556, 556, 556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500, 334, 260, 334, 584,
+];
+
+export function formTextWidth(text: string, fontSize = 9): number {
+  let units = 0;
+  for (const char of printableFormText(text).split("")) units += HELVETICA_WIDTHS[char.charCodeAt(0) - 32];
+  return (units * fontSize) / 1000;
+}
+
 export function fitsCell(text: string, widthPt: number, fontSize = 9): boolean {
-  return toFormText(text).length * (0.5 * fontSize) <= widthPt;
+  return formTextWidth(text, fontSize) <= usableFieldWidth(widthPt);
+}
+
+// Line 9a "Other": the IRS wording for Form 5472 filers is wider than the cell at 9 pt.
+export function entityOtherFontSize(text: string): number {
+  let size = 9;
+  while (size > 7 && !fitsCell(text, SS4_CELL_WIDTHS.entityOtherText, size)) size -= FIT_FONT_STEP;
+  return size;
 }
 
 export function ss4FitWarnings(input: Ss4FitInput): string[] {
@@ -130,7 +153,7 @@ export function ss4FitWarnings(input: Ss4FitInput): string[] {
     const width = SS4_CELL_WIDTHS[key];
     if (!width) continue;
     const text = printableFormText(value);
-    const fitCount = maxFitCharacters(key, width);
+    const fitCount = maxFitCharacters(key, text, width);
     if (text.length > fitCount) {
       warnings.push(`${LABELS[key]} may be cut off on the form (about ${fitCount} characters fit). Shorten it.`);
     }
@@ -198,8 +221,10 @@ function activeTextFields({ llcName, options: o }: Ss4FitInput): { key: Ss4TextF
   return fields.filter((field) => field.value.length > 0);
 }
 
-function maxFitCharacters(key: Ss4TextFieldKey, widthPt: number): number {
-  const byWidth = Math.floor(widthPt / (0.5 * 9));
+function maxFitCharacters(key: Ss4TextFieldKey, text: string, widthPt: number): number {
+  const fontSize = key === "entityOtherText" ? entityOtherFontSize(text) : 9;
+  let byWidth = text.length;
+  while (byWidth > 0 && !fitsCell(text.slice(0, byWidth), widthPt, fontSize)) byWidth--;
   const maxLength = SS4_FIELD_MAX_LENGTHS[key];
   return maxLength && maxLength > 0 ? Math.min(byWidth, maxLength) : byWidth;
 }

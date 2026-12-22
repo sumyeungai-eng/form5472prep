@@ -1,3 +1,5 @@
+import { normalizeUsStateCode, US_STATE_NAMES } from "./textFormat";
+
 export type Ss4EntityType = "sole_proprietor" | "partnership" | "corporation" | "other";
 export type Ss4Reason = "started_new_business" | "banking_purpose" | "compliance_withholding" | "hired_employees" | "other";
 export type Ss4Activity = "health_care" | "wholesale_agent" | "construction" | "rental_leasing" | "transportation" | "accommodation_food" | "wholesale_other" | "retail" | "real_estate" | "manufacturing" | "finance_insurance" | "other";
@@ -67,6 +69,10 @@ const FORM_TEXT_REPLACEMENTS: Record<string, string> = {
   "\u2212": "-",
 };
 
+// Exact line 9a wording from the Form SS-4 instructions for an EIN needed to file Form 5472.
+export const SS4_ENTITY_OTHER_TEXT = "Foreign-owned U.S. disregarded entity-Form 5472";
+const LEGACY_ENTITY_OTHER_TEXT = "Foreign-owned U.S. disregarded entity";
+
 const ENTITY_TYPES: readonly Ss4EntityType[] = ["sole_proprietor", "partnership", "corporation", "other"];
 const REASONS: readonly Ss4Reason[] = ["started_new_business", "banking_purpose", "compliance_withholding", "hired_employees", "other"];
 const ACTIVITIES: readonly Ss4Activity[] = [
@@ -122,7 +128,7 @@ const STRING_LIMITS: Partial<Record<(typeof STRING_KEYS)[number], number>> = {
   mailingCityStateZip: 300,
   streetAddressLine: 300,
   streetCityStateZip: 300,
-  reasonSpecify: 40,
+  reasonSpecify: 90,
   principalProducts: 300,
   designeeAddress: 300,
 };
@@ -186,6 +192,7 @@ const ENCODING_WARNING_FIELDS = {
 export function defaultSs4Options(app: Ss4Source): Ss4Options {
   const mailing = splitAddress(app.businessMailingAddress);
   const llcMembers = resolveMemberCount(app);
+  const formationState = normalizeUsStateCode(app.llcState);
   const isSingleMember = llcMembers === "1";
   const businessDescription = trimToMax(app.businessType ?? app.businessPurpose ?? "", 40);
   const businessType = clean(app.businessType ?? "");
@@ -205,8 +212,8 @@ export function defaultSs4Options(app: Ss4Source): Ss4Options {
     llcMembers,
     organizedInUs: true,
     entityType: isSingleMember ? "other" : "partnership",
-    entityOtherText: isSingleMember ? "Foreign-owned U.S. disregarded entity" : "",
-    incorporationState: "",
+    entityOtherText: isSingleMember ? SS4_ENTITY_OTHER_TEXT : "",
+    incorporationState: formationState ? US_STATE_NAMES[formationState] : "",
     incorporationCountry: "",
     reason: "started_new_business",
     reasonSpecify: businessDescription,
@@ -252,6 +259,7 @@ export function parseSs4Options(raw: unknown, app: Ss4Source): Ss4Options {
   if (isOneOf(input.entityType, ENTITY_TYPES)) out.entityType = input.entityType;
   if (isOneOf(input.reason, REASONS)) out.reason = input.reason;
   if (isOneOf(input.activity, ACTIVITIES)) out.activity = input.activity;
+  if (out.entityOtherText === LEGACY_ENTITY_OTHER_TEXT) out.entityOtherText = SS4_ENTITY_OTHER_TEXT;
   out.closingMonth = normalizeClosingMonth(out.closingMonth);
   out.llcMembers = normalizeDigits(out.llcMembers, "1");
   out.employeesAgricultural = normalizeDigits(out.employeesAgricultural, "0");

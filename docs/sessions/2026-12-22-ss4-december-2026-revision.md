@@ -2,8 +2,8 @@
 
 ## Ownership
 Worktree `~/Developer/f5472-wt/ss4`, branch `feat-ss4` (from `origin/main` bf345a0). Files: `public/forms/fss4.pdf`,
-`src/lib/pdf/ss4*.ts`, `src/components/admin/Ss4Panel.tsx`, `src/app/(marketing)/ein/page.tsx`, the EIN section of
-`src/lib/llms.ts`, `docs/reviews/ss4-field-map.md`. Not pushed or deployed at the time of writing.
+`src/lib/pdf/ss4*.ts`, `src/components/admin/Ss4Panel.tsx`, `src/app/(marketing)/ein/**`, `src/lib/einApplicationFaq.ts`,
+the EIN lines of `src/lib/llms.ts`, `docs/reviews/ss4-field-map.md`. Not pushed or deployed at the time of writing.
 
 ## What changed
 - New official template and full field remap. The IRS reused old field names for different boxes.
@@ -21,14 +21,16 @@ Worktree `~/Developer/f5472-wt/ss4`, branch `feat-ss4` (from `origin/main` bf345
 
 ## Open: owner decisions
 1. The instructions say a stamped or electronic signature is not accepted and a handwritten one is required.
-2. Line 9b: prefill the state from the LLC's formation state? Today it is blank with a warning.
-3. Lines 9a and 10: the IRS gives exact wording for Form 5472 filers ("Foreign-owned U.S. disregarded entity-Form
-   5472"; line 10 Other, "Foreign-owned U.S. disregarded entity filing Form 5472"). The 9a wording is about 201 pt
-   at 9 pt and the cell is 180 pt, so it needs a smaller font. The line 10 text is over our 40-character limit.
-4. Line 15: the IRS says "N/A" when no employees are planned. We leave it blank.
-5. The instructions limit phone applications to entities formed outside the US; our pages still offer phone.
-6. Forms already generated on the December 2025 revision stay as they are until staff press Generate again, which
+2. Forms already generated on the December 2025 revision stay as they are until staff press Generate again, which
    discards any customer signature.
 
-## Follow-up
-The fit warning assumes average-width letters, so a long ALL-CAPS name can clip without a warning (existing limit).
+## Second commit: entries the December 2026 instructions ask for
+- 9a default is the exact IRS text for Form 5472 filers, printed in a smaller font (that field only, 7 pt floor).
+  The old default is upgraded when saved options load; other saved text is untouched.
+- 9b is prefilled from a recognised `llcState` only, never from an address. Options saved earlier with a blank 9b
+  stay blank and show the warning.
+- 15 prints "N/A" at generation when all line 13 counts are 0 and no date is entered.
+- Line 10 text limit is 90 characters. "Started new business" is still the default.
+- Fit warnings use Helvetica glyph widths, so ALL-CAPS names are covered.
+- EIN pages, EIN FAQ and `llms.ts` no longer offer phone applications for US LLCs. Still to fix:
+  `src/components/blog/BlogOrderCta.tsx:33`, `src/lib/faq.ts` and `src/i18n/marketing/*`.

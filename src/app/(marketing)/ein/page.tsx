@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { CheckCircle2, ShieldCheck, Phone, FileText, ArrowRight } from "lucide-react";
+import { CheckCircle2, ShieldCheck, Send, FileText, ArrowRight } from "lucide-react";
 import { EinItinTable } from "@/components/EinItinTable";
 import { HowToSummary } from "@/components/HowToSummary";
 import { JsonLd } from "@/components/JsonLd";
@@ -33,7 +33,7 @@ const serviceFaq = [
   },
   {
     q: "Can't I just apply myself on the IRS website?",
-    a: "The online EIN application (irs.gov) is only available if you have a US Social Security Number or ITIN. Foreign nationals without a US tax ID cannot use the online tool. The only option is to file Form SS-4 by fax or phone, which we handle on your behalf.",
+    a: "The online EIN application (irs.gov) is only available if you have a US Social Security Number or ITIN. Foreign nationals without a US tax ID cannot use the online tool. For a US LLC, the remaining option is to file Form SS-4 by fax or mail, which we handle on your behalf. The IRS takes phone applications only from entities formed outside the US.",
   },
   {
     q: "Do I need to mail my passport or get documents certified for an EIN?",
@@ -45,7 +45,7 @@ const serviceFaq = [
   },
   {
     q: "How long does it take to get the EIN?",
-    a: "Typically 1–5 business days once we have your documents. We call the IRS Business & Specialty Tax Line on your behalf and can often obtain the EIN on the call. Complex cases (e.g., trusts as members) may take slightly longer.",
+    a: "Typically 1–5 business days once we have your documents. We fax Form SS-4 to the IRS on your behalf; the IRS says faxed applications generally receive the EIN within 4 business days. Complex cases (e.g., trusts as members) may take slightly longer.",
   },
   {
     q: "What do I receive at the end?",
@@ -77,10 +77,10 @@ const steps = [
     body: "We complete Form SS-4 from your answers. For a responsible party without a US Social Security Number or ITIN, line 7d is entered as \"Foreign\" — that is the entire identity requirement, so nothing is certified and nothing is mailed. You do not need to read the form line by line; if anything in your answers is unclear, we email you before the form goes to the IRS.",
   },
   {
-    icon: Phone,
+    icon: Send,
     title: "Let us contact the IRS",
     anchor: "#step-3",
-    body: "Let us submit the SS-4 and contact the IRS by fax or phone on your behalf. Foreign nationals without a US tax ID cannot use the online EIN application, so the paper or phone route is the available path. Once we have everything needed, EIN timing is typically 1-5 business days.",
+    body: "Let us submit the SS-4 to the IRS by fax or mail on your behalf. Foreign nationals without a US tax ID cannot use the online EIN application, so fax or mail is the available path. Once we have everything needed, EIN timing is typically 1-5 business days.",
   },
   {
     icon: CheckCircle2,
@@ -98,7 +98,7 @@ const steps = [
 
 const HOW_TO_META = {
   totalTime: "PT10M", // Customer hands-on time for intake and review, not IRS processing time.
-  tools: ["Form SS-4", "IRS fax or phone application route"],
+  tools: ["Form SS-4", "IRS fax or mail application route"],
   supplies: ["LLC formation document", "Responsible party name and country", "Business activity description"],
   cost: { currency: "USD", value: String(EIN_PRICE_CENTS / 100) },
 };
@@ -131,7 +131,7 @@ export default function EinPage() {
             <p data-speakable className="mt-6 text-lg leading-relaxed text-slate-300 max-w-xl">
               Foreign founders can&apos;t use the IRS online EIN tool — it requires a US Social Security
               Number or ITIN. We prepare <strong className="text-white">Form SS-4</strong> and obtain your EIN directly from
-              the IRS by fax or phone. No SSN, no ITIN, and no passport mailing — the EIN itself never
+              the IRS by fax or mail. No SSN, no ITIN, and no passport mailing — the EIN itself never
               requires one.
             </p>
             <ul className="mt-6 space-y-2">
@@ -171,7 +171,7 @@ export default function EinPage() {
               {[
                 "No SSN, ITIN, or passport required",
                 "Form SS-4 prepared for you",
-                "IRS fax / phone application handled by us",
+                "IRS fax or mail application handled by us",
                 "EIN by email in 1–5 business days",
                 "Completed Form SS-4 included",
               ].map((item) => (
@@ -232,12 +232,12 @@ export default function EinPage() {
               <li>Apply for an ITIN (the ITIN application requires an EIN)</li>
             </ul>
             <p>
-              The IRS issues EINs by phone, fax, or mail via Form SS-4. For foreign-owned entities, the
-              online portal is unavailable — you must go through the paper/phone process. We handle this
+              For a US LLC, the IRS issues EINs by fax or mail via Form SS-4. For owners with no SSN or ITIN, the
+              online portal is unavailable — you must go through the fax or mail process. We handle this
               for you.
             </p>
             <p>
-              Form5472 Prep&apos;s EIN service prepares Form SS-4 from your answers and makes the fax or phone
+              Form5472 Prep&apos;s EIN service prepares Form SS-4 from your answers and makes the fax or mail
               application to the IRS for you. The review by a tax accountant who holds an IRS PTIN is part of our{" "}
               <Link href="/services/form-5472-filing-service" className="text-accent underline">Form 5472 filing service</Link>:
               if you also order that filing, its package is reviewed before you sign it.
@@ -262,9 +262,8 @@ export default function EinPage() {
               most non-resident LLC owners — the online route is simply unavailable to you.
             </p>
             <p className="text-slate-600 leading-relaxed mb-4">
-              The only paths left are <strong>Form SS-4 by fax or phone</strong>. Both are slower,
-              easy to get wrong (a single mis-entered line can bounce the application), and the
-              international phone line has long holds. We handle the form and the IRS contact for you.
+              The only paths left are <strong>Form SS-4 by fax or mail</strong>. Both are slower and
+              easy to get wrong (a single mis-entered line can bounce the application). We handle the form and the IRS contact for you.
             </p>
             <p className="text-slate-600 leading-relaxed">
               No SSN, no ITIN, and no passport are required for the EIN itself — on Form SS-4 the
@@ -278,7 +277,7 @@ export default function EinPage() {
                 <ul className="space-y-1 list-disc pl-3">
                   <li>Online tool blocked without SSN/ITIN</li>
                   <li>Decode Form SS-4 line by line</li>
-                  <li>Long international IRS phone holds</li>
+                  <li>Find the right IRS fax number or address</li>
                   <li>One wrong entry = rejection &amp; restart</li>
                 </ul>
               </div>
@@ -286,7 +285,7 @@ export default function EinPage() {
                 <p className="font-semibold mb-2 text-emerald-800">With Form5472 Prep</p>
                 <ul className="space-y-1 list-disc pl-3">
                   <li>SS-4 prepared correctly for you</li>
-                  <li>We apply by fax / phone for you</li>
+                  <li>We apply by fax or mail for you</li>
                   <li>No passport or ID to send</li>
                   <li>EIN by email in 1–5 business days</li>
                 </ul>
@@ -357,7 +356,7 @@ function EinStructuredData() {
       audienceType: "Foreign founders of US LLCs without a US Social Security Number or ITIN",
     },
     description:
-      "Form SS-4 preparation and EIN acquisition for foreign-owned US LLCs whose owners have no SSN or ITIN. We prepare the form and obtain the EIN directly from the IRS by fax or phone — no online tool, no passport required.",
+      "Form SS-4 preparation and EIN acquisition for foreign-owned US LLCs whose owners have no SSN or ITIN. We prepare the form and obtain the EIN directly from the IRS by fax or mail — no online tool, no passport required.",
     offers: {
       "@type": "Offer",
       name: "EIN Acquisition — flat fee",

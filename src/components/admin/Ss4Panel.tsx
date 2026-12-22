@@ -3,8 +3,8 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
-import { fitsCell, SS4_CELL_WIDTHS, ss4FitWarnings } from "@/lib/pdf/ss4Fit";
-import { ss4Warnings, toFormText, unencodableChars, type Ss4Options } from "@/lib/pdf/ss4Options";
+import { ss4FitWarnings } from "@/lib/pdf/ss4Fit";
+import { ss4Warnings, unencodableChars, type Ss4Options } from "@/lib/pdf/ss4Options";
 
 type Props = {
   id: string;
@@ -77,11 +77,6 @@ export function Ss4Panel({ id, llcName, options, hasPrepared, preparedSource, ha
   const [serverWarnings, setServerWarnings] = useState<string[]>([]);
   const warnings = useMemo(() => {
     const fitWarnings = ss4FitWarnings({ llcName, options: current });
-    const line1Text = toFormText(llcName);
-    if (!fitsCell(line1Text, SS4_CELL_WIDTHS.line1) && !fitWarnings.some((warning) => warning.startsWith("Line 1 "))) {
-      const line1Capacity = Math.floor(SS4_CELL_WIDTHS.line1 / (0.5 * 9));
-      fitWarnings.unshift(`Line 1 may be cut off on the form (about ${line1Capacity} characters fit). Shorten it.`);
-    }
     const line1Unencodable = unencodableChars(llcName);
     const line1Warnings = line1Unencodable
       ? [`Line 1 contains characters the form cannot print: ${line1Unencodable.split("").join(" ")}. Replace them with Latin letters.`]
@@ -177,7 +172,7 @@ export function Ss4Panel({ id, llcName, options, hasPrepared, preparedSource, ha
         <TextInput label="Household employees" value={current.employeesHousehold} onChange={(value) => setText("employeesHousehold", value)} />
         <TextInput label="Other employees" value={current.employeesOther} onChange={(value) => setText("employeesOther", value)} />
         <CheckInput label="Form 944 box" checked={current.form944} onChange={(value) => setBoolean("form944", value)} />
-        <TextInput label="First wages date" value={current.firstWagesDate} onChange={(value) => setText("firstWagesDate", value)} />
+        <TextInput label="First wages date (blank prints N/A if no employees)" value={current.firstWagesDate} onChange={(value) => setText("firstWagesDate", value)} />
       </FieldGroup>
 
       <FieldGroup title="Activity">

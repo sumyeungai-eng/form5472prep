@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { PDFCheckBox, PDFDocument, PDFTextField } from "pdf-lib";
 import { check } from "./fillForm";
-import { printableFormText, startedBusinessSpecifyTarget } from "./ss4Fit";
+import { entityOtherFontSize, printableFormText, startedBusinessSpecifyTarget } from "./ss4Fit";
 import type { Ss4Options } from "./ss4Options";
 export { SS4_CELL_WIDTHS, fitsCell, ss4FitWarnings } from "./ss4Fit";
 
@@ -116,7 +116,7 @@ export function ss4FieldValues(input: Ss4FillInput): { text: Record<string, stri
     [F.employeesAgricultural]: formText(o.employeesAgricultural),
     [F.employeesHousehold]: formText(o.employeesHousehold),
     [F.employeesOther]: formText(o.employeesOther),
-    [F.firstWagesDate]: formText(o.firstWagesDate),
+    [F.firstWagesDate]: formText(o.firstWagesDate) || (noEmployees(o) ? "N/A" : ""),
     [F.principalProducts]: formText(o.principalProducts),
     [F.applicantNameAndTitle]: formText(o.applicantNameAndTitle),
     [F.applicantPhone]: formText(o.applicantPhone),
@@ -162,6 +162,8 @@ export async function generateSs4Pdf(input: Ss4FillInput): Promise<Uint8Array> {
   const values = ss4FieldValues(input);
   uncheckExclusiveGroups(form);
   for (const [name, value] of Object.entries(values.text)) setTextField(form, name, value);
+  const entityOther = values.text[F.entityOtherText];
+  if (entityOther) form.getTextField(F.entityOtherText).setFontSize(entityOtherFontSize(entityOther));
   for (const name of values.check) check(form, name);
   form.updateFieldAppearances();
   form.flatten();
@@ -184,6 +186,11 @@ function uncheckExclusiveGroups(form: ReturnType<PDFDocument["getForm"]>) {
       }
     }
   }
+}
+
+// Line 15 instructions: enter "N/A" if the business doesn't plan to have employees.
+function noEmployees(o: Ss4Options): boolean {
+  return [o.employeesAgricultural, o.employeesHousehold, o.employeesOther].every((count) => Number(count) === 0);
 }
 
 function formText(value: string): string {

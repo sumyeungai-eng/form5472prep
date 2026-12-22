@@ -562,7 +562,7 @@ export default function EinApplyPage() {
                 <li className="grid grid-cols-[auto_1fr] gap-3 text-sm leading-6 text-slate-600">
                   <span className="mt-0.5 flex h-6 w-6 items-center justify-center rounded-full bg-accent-50 font-mono text-[11px] font-semibold text-accent">4</span>
                   <span>
-                    <strong className="block text-slate-900">We prepare Form SS-4 and contact the IRS by phone or fax</strong>
+                    <strong className="block text-slate-900">We prepare Form SS-4 and submit it to the IRS by fax or mail</strong>
                     Nothing is sent until you have paid and approved.
                   </span>
                 </li>

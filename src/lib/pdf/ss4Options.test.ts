@@ -86,7 +86,7 @@ describe("defaultSs4Options", () => {
     const options = defaultSs4Options(source);
     expect(options.llcMembers).toBe("1");
     expect(options.entityType).toBe("other");
-    expect(options.entityOtherText).toBe("Foreign-owned U.S. disregarded entity");
+    expect(options.entityOtherText).toBe("Foreign-owned U.S. disregarded entity-Form 5472");
   });
 
   it("defaults a 3-member LLC source to partnership", () => {
@@ -138,6 +138,14 @@ describe("defaultSs4Options", () => {
     expect(inferredOptions.entityType).toBe("partnership");
   });
 
+  it("prefills line 9b only from a recognised formation state", () => {
+    const state = (llcState: string | null) => defaultSs4Options({ ...source, llcState }).incorporationState;
+    expect(state("Wyoming")).toBe("Wyoming");
+    expect(state("nm")).toBe("New Mexico");
+    expect(state("Ontario")).toBe("");
+    expect(state(null)).toBe(""); // the mailing address is in Wyoming and must not be used
+  });
+
   it("carries responsible party TIN through", () => {
     const options = defaultSs4Options({ ...source, responsiblePartyTin: "123-45-6789" });
     expect(options.responsiblePartyTin).toBe("123-45-6789");
@@ -149,6 +157,13 @@ describe("parseSs4Options", () => {
     const saved = { ...defaultSs4Options(source), responsibleParty: "Ana Test", responsiblePartyTin: "Foreign" };
     expect(parseSs4Options(JSON.parse(JSON.stringify(saved)), source)).toEqual(saved);
     expect(defaultSs4Options(source).responsiblePartyTin).toBe("");
+  });
+
+  it("upgrades only the old default line 9a text", () => {
+    const load = (entityOtherText: string) => parseSs4Options({ entityOtherText }, source).entityOtherText;
+    expect(load("Foreign-owned U.S. disregarded entity")).toBe("Foreign-owned U.S. disregarded entity-Form 5472");
+    expect(load("Foreign-owned U.S. disregarded entity (test)")).toBe("Foreign-owned U.S. disregarded entity (test)");
+    expect(load("")).toBe("");
   });
 
   it("survives garbage input", () => {
@@ -183,7 +198,7 @@ describe("parseSs4Options", () => {
     );
     expect(parsed.tradeName).toHaveLength(200);
     expect(parsed.principalProducts).toHaveLength(300);
-    expect(parsed.reasonSpecify).toHaveLength(40);
+    expect(parsed.reasonSpecify).toHaveLength(90);
     expect(parsed.careOf).toBe("Line one Line two");
     expect(parsed.closingMonth).toBe("December");
     expect(parsed.llcMembers).toBe("1");
@@ -208,6 +223,7 @@ describe("ss4Warnings", () => {
     const options = {
       ...defaultSs4Options(source),
       countyAndState: "",
+      incorporationState: "",
       responsiblePartyTin: "",
       businessStartDate: "",
       reason: "other" as const,
@@ -229,7 +245,6 @@ describe("ss4Warnings", () => {
     const options = {
       ...defaultSs4Options(source),
       responsiblePartyTin: "000-00-0000",
-      incorporationState: "Wyoming",
       activityOtherText: "Retail",
     };
     expect(ss4Warnings(options)).toEqual([]);

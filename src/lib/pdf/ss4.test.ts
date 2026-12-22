@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
-import { PDFCheckBox, PDFDocument } from "pdf-lib";
+import { PDFCheckBox, PDFDocument, StandardFonts } from "pdf-lib";
 import { describe, expect, it } from "vitest";
 import { defaultSs4Options, type Ss4Options, type Ss4Source } from "./ss4Options";
 import { generateSs4Pdf, ss4FieldValues } from "./ss4";
-import { SS4_CELL_WIDTHS, ss4FitWarnings, type Ss4TextFieldKey } from "./ss4Fit";
+import { entityOtherFontSize, fitsCell, formTextWidth, SS4_CELL_WIDTHS, ss4FitWarnings, type Ss4TextFieldKey } from "./ss4Fit";
 
 const source: Ss4Source = {
   fullName: "Alex Rivera",
@@ -95,7 +95,44 @@ describe("generateSs4Pdf", () => {
   });
 });
 
+describe("line 15", () => {
+  const line15 = (options: Partial<Ss4Options>) =>
+    ss4FieldValues({ llcName: "", options: { ...baseOptions, ...options } }).text["topmostSubform[0].Page1[0].f1_36[0]"];
+
+  it("prints N/A only when no employees are planned and no date is entered", () => {
+    expect(line15({})).toBe("N/A");
+    expect(line15({ firstWagesDate: "02/01/2027" })).toBe("02/01/2027");
+    expect(line15({ employeesOther: "3" })).toBe("");
+  });
+});
+
 describe("ss4FitWarnings", () => {
+  it("measures text with pdf-lib's Helvetica glyph widths", async () => {
+    const font = await (await PDFDocument.create()).embedFont(StandardFonts.Helvetica);
+    for (let code = 32; code < 127; code++) {
+      const char = String.fromCharCode(code);
+      // Bracketed because form text is trimmed.
+      expect(formTextWidth(`|${char}|`), char).toBeCloseTo(font.widthOfTextAtSize(char, 9) + 2 * font.widthOfTextAtSize("|", 9), 3);
+    }
+  });
+
+  it("warns when a long ALL-CAPS name would clip on line 7c", () => {
+    const name = "MARIA FERNANDA DE LOS ANGELES GONZALEZ-MARTINEZ";
+    const warnings = (responsibleParty: string) =>
+      ss4FitWarnings({ llcName: "", options: { ...baseOptions, responsibleParty } }).filter((w) => w.startsWith("Line 7c"));
+    expect(warnings(name)).toHaveLength(1);
+    expect(warnings("Maria Fernanda de los Angeles Gonzalez-Martinez")).toEqual([]);
+  });
+
+  it("fits the exact IRS wording on line 9a and line 10 Other", () => {
+    const options = { ...baseOptions, reason: "other" as const, reasonSpecify: "Foreign-owned U.S. disregarded entity filing Form 5472" };
+    expect(ss4FitWarnings({ llcName: "", options })).toEqual([]);
+    const size = entityOtherFontSize(options.entityOtherText);
+    expect(size).toBeGreaterThanOrEqual(7.5);
+    expect(fitsCell(options.entityOtherText, SS4_CELL_WIDTHS.entityOtherText, size)).toBe(true);
+    expect(entityOtherFontSize("Trust")).toBe(9);
+  });
+
   it("warns when a long LLC name may not fit line 1", () => {
     expect(ss4FitWarnings({ llcName: "x".repeat(120), options: baseOptions })).toContain(
       "Line 1 may be cut off on the form (about 116 characters fit). Shorten it.",

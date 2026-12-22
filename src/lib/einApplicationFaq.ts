@@ -3,7 +3,7 @@ export type FaqItem = { q: string; a: string };
 export const EIN_APPLICATION_FAQ: FaqItem[] = [
   {
     q: "How long does it take to get the EIN?",
-    a: "Typically 1–5 business days once we have your documents. We call the IRS Business & Specialty Tax Line on your behalf and can often obtain the EIN on the call. Complex cases (e.g., trusts as members) may take slightly longer.",
+    a: "Typically 1–5 business days once we have your documents. We fax Form SS-4 to the IRS on your behalf; the IRS says faxed applications generally receive the EIN within 4 business days. Complex cases (e.g., trusts as members) may take slightly longer.",
   },
   {
     q: "What do I receive at the end?",
