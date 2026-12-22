@@ -810,6 +810,8 @@
     "transaction": "Transaktion",
     "transactions": "Transaktionen",
     "onlyEnterALoanHereIfIt": " — geben Sie hier nur ein Darlehen ein, wenn es dort noch nicht aufgeführt ist.",
+    "loanAlreadyRepaidInRows": "Ihre Transaktionen enthalten bereits {v0} an Rückzahlungen auf dieses Darlehen. Geben Sie nur Rückzahlungen ein, die dort nicht aufgeführt sind.",
+    "loanSameMoney": "Das könnte dasselbe Geld wie dieses Darlehen sein: {v0}. Wenn ja, ändern Sie diese Transaktion auf die passende Darlehensart und lassen Sie den Betrag hier leer, damit er nur einmal gezählt wird.",
     "amountUSD": "Betrag (USD)",
     "date": "Datum",
     "anythingElseBetweenYouAndTheLLC": "Gab es weitere Transaktionen zwischen Ihnen und der LLC (Verkäufe, Leistungen, Miete, Lizenzgebühren)?",

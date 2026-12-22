@@ -57,6 +57,17 @@
     "contributions": "出資",
     "distributions": "分配",
     "partVTransactionsFor": "{year} 年度 Part V 交易",
+    "rowCategory": {
+      "contribution": "出資（Part V）",
+      "distribution": "分配（Part V）",
+      "loan_from_owner": "您借款給LLC（Part IV）",
+      "loan_from_owner_opening": "您給LLC的借款：年初未還餘額（Part IV）",
+      "loan_from_owner_repaid": "LLC已償還您的借款（Part IV）",
+      "loan_to_owner": "LLC借款給您（Part IV）",
+      "loan_to_owner_opening": "LLC給您的借款：年初未還餘額（Part IV）",
+      "loan_to_owner_repaid": "您已償還LLC的借款（Part IV）",
+      "other": "與您的其他交易（Part V）"
+    },
     "description": "說明",
     "amount": "金額",
     "otherTransactions": "其他交易：",

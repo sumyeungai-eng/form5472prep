@@ -57,6 +57,17 @@
     "contributions": "Apports",
     "distributions": "Distributions",
     "partVTransactionsFor": "Transactions de la Part V pour {year}",
+    "rowCategory": {
+      "contribution": "Apport (Part V)",
+      "distribution": "Distribution (Part V)",
+      "loan_from_owner": "Prêt de votre part à la LLC (Part IV)",
+      "loan_from_owner_opening": "Votre prêt à la LLC : solde dû en début d’année (Part IV)",
+      "loan_from_owner_repaid": "La LLC a remboursé votre prêt (Part IV)",
+      "loan_to_owner": "Prêt de la LLC à votre intention (Part IV)",
+      "loan_to_owner_opening": "Prêt de la LLC à vous : solde dû en début d’année (Part IV)",
+      "loan_to_owner_repaid": "Vous avez remboursé le prêt de la LLC (Part IV)",
+      "other": "Autre transaction avec vous (Part V)"
+    },
     "description": "Description",
     "amount": "Montant",
     "otherTransactions": "Autres transactions :",

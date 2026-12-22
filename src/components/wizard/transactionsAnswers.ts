@@ -324,6 +324,19 @@ export function loanError(loan: LoanDraft, taxYear: number): string | null {
   return null;
 }
 
+// The loan category a pasted type names, or null when it does not say who lent
+// or who repaid ("loan repaid"): the wrong direction would be worse than asking.
+export function pastedLoanCategory(type: string): LoanSide | `${LoanSide}_repaid` | null {
+  const text = type.toLowerCase();
+  const llc = "(?:the )?(?:llc|company)", owner = "(?:the )?owner";
+  const has = (pattern: string) => new RegExp(pattern).test(text);
+  const repaid = "(?:repa\\w*|pa(?:id|y\\w*) ?back)";
+  if (!has(repaid)) return has(`to ${owner}|from ${llc}`) ? "loan_to_owner" : "loan_from_owner";
+  const byOwner = has(`^${owner} ${repaid}|${repaid}.*(?:(?:from|by) ${owner}|to ${llc})|${repaid} ${llc}\\b|loan (?:to ${owner}|from ${llc})`);
+  const byLlc = has(`^${llc} ${repaid}|${repaid}.*(?:(?:from|by) ${llc}|to ${owner})|${repaid} ${owner}\\b|loan (?:from ${owner}|to ${llc})`);
+  return byOwner === byLlc ? null : byOwner ? "loan_to_owner_repaid" : "loan_from_owner_repaid";
+}
+
 // An opening balance or a repaid total: the amount only, no date needed.
 export function loanBalanceError(loan: LoanDraft | undefined): string | null {
   if (!loan?.amountUsd.trim()) return null;

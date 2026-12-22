@@ -13,7 +13,7 @@ import {
   nonCashTransferSchema, storedDateOnly, validateDissolvedAt,
   transactionDraftWarnings,
 } from "@/lib/schemas";
-import { CONVERTED_TOTAL_RULE, hasInvalidLoanAmount, hasRepeatedLeadingZeros, toPartVRows, type PartVRow } from "@/lib/partV";
+import { CONVERTED_TOTAL_RULE, hasInvalidLoanAmount, hasRepeatedLeadingZeros, LOAN_QUESTION_RULE, loanSafeHavenOf, toPartVRows, type PartVRow } from "@/lib/partV";
 
 type NullablePartial<T> = { [K in keyof T]?: T[K] | null };
 
@@ -298,7 +298,8 @@ function parseZeroConfirmations(value: unknown): ZeroConfirmations {
   ] as const) {
     if (raw[key] === true) out[key] = true;
   }
-  return out;
+  const loanSafeHaven = loanSafeHavenOf(value);
+  return loanSafeHaven ? { ...out, loanSafeHaven } : out;
 }
 
 function requiredString(value: string | null | undefined): string {
@@ -320,7 +321,7 @@ function reportableTransaction(row: PartVRow): ReportableTxInput {
     amountCents: row.amountInputTruncated ? null : row.amountCents ?? 0,
     category: row.category,
     ...(row.amountCents === null ? { amountMissing: true } : {}),
-    ...(row.rule === CONVERTED_TOTAL_RULE ? { totalOnly: true } : {}),
+    ...(row.rule === CONVERTED_TOTAL_RULE || row.rule === LOAN_QUESTION_RULE ? { totalOnly: true } : {}),
     ...(row.paidVia ? { paidVia: row.paidVia } : {}),
     ...(row.currency ? { currency: row.currency } : {}),
     ...(row.originalAmount != null ? { originalAmount: row.originalAmount } : {}),

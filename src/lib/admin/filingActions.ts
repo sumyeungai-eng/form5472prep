@@ -20,7 +20,7 @@ import { publicUrl, put, putPdf, get as getStorageObject } from "@/lib/storage";
 import { env } from "@/lib/env";
 import { generatePackage, PackageDataError, type GeneratedPackage, type SignatureLocation } from "@/lib/pdf/generatePackage";
 import { filingToPackageInput } from "@/lib/pdf/packageInput";
-import { clipPartVRowAmounts, convertLegacyCosts, isIsoDate, isLoanBalanceCategory, MAX_USD_CENTS, PAID_VIA, PART_V_CATEGORIES, parseDecimalAmount, parseUsdCents, toPartVRow, toPartVRows } from "@/lib/partV";
+import { clipPartVRowAmounts, convertLegacyCosts, isIsoDate, isLoanBalanceCategory, keepLoanSafeHaven, LOAN_SAFE_HAVEN, loanSafeHavenOf, MAX_USD_CENTS, PAID_VIA, PART_V_CATEGORIES, parseDecimalAmount, parseUsdCents, toPartVRow, toPartVRows } from "@/lib/partV";
 import { assignYearRowIds, storedYearRowsById, unchangedYearField, withLegacyYearRowIds, yearTextTruncation } from "@/lib/yearJsonRows";
 import { formationYearOf, line1jYear, periodEndFor } from "@/lib/pdf/generatePackage";
 import { normalizeUsStateCode } from "@/lib/pdf/textFormat";
@@ -555,6 +555,8 @@ export const ADMIN_EDITABLE_YEAR_FIELDS = [
   "nonCashTransfers",
   "ownerPaidCosts",
   "zeroConfirmations",
+  // Staff's lines 42a/42b answer; stored inside zeroConfirmations.
+  "loanSafeHaven",
 ] as const;
 
 // Columns updateField may change as a side effect of an edit (cascade or
@@ -2566,6 +2568,12 @@ export async function runFilingAction(
         }
         after = raw;
         writeValue = raw;
+      } else if (field === "loanSafeHaven") {
+        const raw = String(body.value ?? "").trim();
+        after = LOAN_SAFE_HAVEN.find((choice) => choice === raw) ?? null;
+        if (raw && !after) {
+          throw new FilingActionError(400, "invalid_value", `loanSafeHaven must be one of ${LOAN_SAFE_HAVEN.join(", ")}`);
+        }
       } else if (field === "rcsVerbatimText") {
         // Printed as written (WinAnsi; anything else becomes "?" and fails A37),
         // so no PDF-encodable refusal here. Line breaks are kept.
@@ -2668,10 +2676,17 @@ export async function runFilingAction(
       } else if (field === "reportableTransactions" && Array.isArray(after)) {
         after = editAdminPartVRows(after, year.reportableTransactions, taxYear);
         writeValue = yearJsonWriteValue(after);
+      } else if (field === "zeroConfirmations") {
+        after = keepLoanSafeHaven(after as object | null, year.zeroConfirmations);
+        writeValue = yearJsonWriteValue(after);
+      } else if (field === "loanSafeHaven") {
+        // undefined is dropped by the JSON write, which clears the answer.
+        writeValue = yearJsonWriteValue({ ...(year.zeroConfirmations as object | null), loanSafeHaven: after ?? undefined });
       }
-      const rawBefore = (year as unknown as Record<string, unknown>)[field] ?? null;
+      const rawBefore = field === "loanSafeHaven" ? loanSafeHavenOf(year.zeroConfirmations) ?? null
+        : (year as unknown as Record<string, unknown>)[field] ?? null;
       const before = rawBefore instanceof Date ? rawBefore.toISOString().slice(0, 10) : rawBefore;
-      const data: Record<string, unknown> = { [field]: writeValue };
+      const data: Record<string, unknown> = { [field === "loanSafeHaven" ? "zeroConfirmations" : field]: writeValue };
       // Spec item 7: owner-paid costs entered by an admin are reportable Part V
       // contributions, so the customer's display-only "no reportable
       // transactions" declaration for that year no longer holds. Cleared in the

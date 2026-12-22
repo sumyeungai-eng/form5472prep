@@ -37,7 +37,7 @@ const ids = (issues: Array<{ id: string }>) => issues.map((i) => i.id);
 
 describe("P0-4 Part V line items", () => {
   it("the spec fixture: 7 items (one EUR) → 6 Part V rows + 1 Part IV loan, 1f = 1h = statement total, FX sentence, A41 passes", async () => {
-    const pkg = await pkgFor({ reportableTransactions: [...SEVEN_ITEMS, ...LOAN_BALANCES] });
+    const pkg = await pkgFor({ reportableTransactions: [...SEVEN_ITEMS, ...LOAN_BALANCES], zeroConfirmations: { loanSafeHaven: "not_applicable" } });
     const year = pkg.record.taxYears[0];
     expect(year.partVRows).toHaveLength(6);
     expect(year.loans).toMatchObject([{ side: "loan_from_owner", openingCents: 0, closingCents: 2_000_00 }]);

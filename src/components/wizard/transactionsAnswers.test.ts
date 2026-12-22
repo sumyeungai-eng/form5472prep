@@ -12,6 +12,7 @@ import {
   EMPTY_LOAN,
   extractSimpleLoans,
   LOAN_DESCRIPTIONS,
+  pastedLoanCategory,
   loanError,
   usdToCents,
   yesAnswerErrors,
@@ -439,6 +440,15 @@ describe("P0-4 line items in the wizard", () => {
     const fee = checklistRow(OWNER_PAID_CHECKLIST.find((i) => i.key === "registered_agent")!);
     expect(fee).toMatchObject({ category: "contribution", paidVia: "OWNER_PAID_PERSONALLY", amountMissing: true, date: "" });
     expect(checklistRow(OWNER_PAID_CHECKLIST.find((i) => i.key === "bank_funding")!).paidVia).toBe("TRANSFER");
+  });
+
+  it("reads who repaid a pasted loan, and does not guess when it is unclear", () => {
+    for (const [type, category] of [
+      ["Owner repaid loan", "loan_to_owner_repaid"], ["loan repayment from owner", "loan_to_owner_repaid"], ["loan to owner repaid", "loan_to_owner_repaid"],
+      ["LLC repaid loan", "loan_from_owner_repaid"], ["loan repaid to owner", "loan_from_owner_repaid"], ["loan from owner repaid", "loan_from_owner_repaid"],
+      ["loan repaid", null], ["owner loan repayment", null], ["repaid loan to owner", null],
+      ["loan", "loan_from_owner"], ["loan to owner", "loan_to_owner"],
+    ] as const) expect(pastedLoanCategory(type), type).toBe(category);
   });
 
   it("reads USD formatting and keeps malformed amounts as draft text", () => {

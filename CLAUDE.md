@@ -108,4 +108,5 @@
   (`src/lib/partV.ts`) — a missing amount is A38, never $0 (A38, W43–W45).
 - **Generator 2.6.0** (`docs/sessions/2026-12-22-owner-loans-part-iv.md`): owner loans go in
   Form 5472 Part IV (17a/b, 31a/b, 22, 36), never the Part V total. Balances live in
-  `src/lib/pdf/loanBalances.ts`; an unconfirmed opening balance or repayment is A55 (staff only).
+  `src/lib/pdf/loanBalances.ts`; an unconfirmed opening balance or repayment is A55, money that may be
+  counted twice is A57, and lines 42a/42b need a staff choice (`loanSafeHaven`, A58). All staff only.

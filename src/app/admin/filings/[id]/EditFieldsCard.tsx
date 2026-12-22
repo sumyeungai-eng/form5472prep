@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { PAID_VIA, rowAmountInputForSave, toPartVRow, type PartVRow } from "@/lib/partV";
+import { loanSafeHavenOf, PAID_VIA, rowAmountInputForSave, toPartVRow, type PartVRow } from "@/lib/partV";
 import { newRowId, yearJsonRow } from "@/lib/yearJsonRows";
 import { Loader2 } from "lucide-react";
 
@@ -151,6 +151,18 @@ const YEAR_FIELDS: ReadonlyArray<{
     kind: "lineItems",
     hint: "One row per payment. A row without a USD amount fails A38; a non-USD row needs the currency and original amount (W45).",
   },
+  {
+    key: "loanSafeHaven",
+    label: "Loan interest (lines 42a and 42b)",
+    kind: "select",
+    options: [
+      { value: "", label: "Not recorded" },
+      { value: "in_range", label: "Safe-haven rules apply, rate within 100% to 130% of AFR (42a Yes, 42b No)" },
+      { value: "outside_range", label: "Safe-haven rules apply, rate outside that range or interest-free (42a No, 42b Yes)" },
+      { value: "not_applicable", label: "Safe-haven rules do not apply (both No)" },
+    ],
+    hint: "Needed for every year with a loan, also one only owed or repaid (A58). The rules are in Reg. 1.482-2(a)(2)(iii)(B); AFR is the Applicable Federal Rate for the loan's term. Ignored when the year has no loan.",
+  },
   { key: "nonCashTransfers", label: "Non-cash transfers", kind: "json" },
   { key: "ownerPaidCosts", label: "Owner-paid costs", kind: "json" },
   { key: "zeroConfirmations", label: "Zero confirmations", kind: "json" },
@@ -164,6 +176,7 @@ type YearFieldKey =
   | "rcsSmallCorpParagraph"
   | "rcsNoIrsNoticeConfirmed"
   | "reportableTransactions"
+  | "loanSafeHaven"
   | "nonCashTransfers"
   | "ownerPaidCosts"
   | "zeroConfirmations";
@@ -888,10 +901,12 @@ function yearDisplayValue(
   year: Props["years"][number],
   field: YearFieldKey,
 ): string {
+  if (field === "loanSafeHaven") return loanSafeHavenOf(year.zeroConfirmations) ?? "";
   const value = year[field];
   if (value === null || value === undefined) return "";
   if (field === "nonCashTransfers" || field === "ownerPaidCosts" || field === "zeroConfirmations") {
-    return JSON.stringify(value, null, 2);
+    // loanSafeHaven has its own field; the server keeps it when this JSON is saved.
+    return JSON.stringify(value, (key, item) => (key === "loanSafeHaven" ? undefined : item), 2);
   }
   if (field === "reportableTransactions") return JSON.stringify(Array.isArray(value) ? value.map(lineItemDraft) : []);
   if (value instanceof Date) return value.toISOString().slice(0, 10);

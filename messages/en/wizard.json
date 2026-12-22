@@ -810,6 +810,8 @@
     "transaction": "transaction",
     "transactions": "transactions",
     "onlyEnterALoanHereIfIt": " — only enter a loan here if it isn't listed there.",
+    "loanAlreadyRepaidInRows": "Your transactions already include {v0} repaid on this loan. Enter only repayments that are not listed there.",
+    "loanSameMoney": "This may be the same money as this loan: {v0}. If it is, change that transaction to the matching loan type and leave the amount here empty, so it is counted once.",
     "amountUSD": "Amount (USD)",
     "date": "Date",
     "anythingElseBetweenYouAndTheLLC": "Anything else between you and the LLC (sales, services, rent, royalties)?",

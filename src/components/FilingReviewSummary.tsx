@@ -1,4 +1,5 @@
 import { useTranslations, useLocale } from "next-intl";
+import { PART_V_CATEGORIES } from "@/lib/partV";
 // "In review" summary on /filings/[id] (release gate, PR 1): before staff
 // release the package the client sees what they told us — not the PDF — so
 // they can spot a mistake and send a correction. Values are shown as stored.
@@ -48,6 +49,9 @@ export function FilingReviewSummary({ filing }: { filing: FilingReviewSummaryFil
   const usd = (n: number) => n.toLocaleString(locale, { style: "currency", currency: "USD" });
   const dollars = (v: Money) => usd(Number(v ?? 0) || 0);
   const cents = (v: unknown) => usd((typeof v === "number" && Number.isFinite(v) ? v : 0) / 100);
+  // Fixed keys only: an unknown stored code is shown without underscores.
+  const categoryLabel = (category: string) =>
+    PART_V_CATEGORIES.some((known) => known === category) ? t(`portal.filing.rowCategory.${category}`) : category.replace(/_/g, " ");
   const ownerAddress =
     join([
       filing.ownerAddressStreet,
@@ -99,7 +103,7 @@ export function FilingReviewSummary({ filing }: { filing: FilingReviewSummaryFil
                       <tr key={`t${i}`}>
                         <td className="py-1 pr-3 whitespace-nowrap">{str(transaction.date) || str(transaction.dateInput)}</td>
                         <td className="py-1 pr-3">
-                          {join([str(transaction.category), str(transaction.description), str(transaction.counterparty)])}
+                          {join([categoryLabel(str(transaction.category)), str(transaction.description), str(transaction.counterparty)])}
                           {str(transaction.currency) && str(transaction.currency) !== "USD" ? ` (${str(transaction.originalAmountInput) || String(transaction.originalAmount ?? "")} ${str(transaction.currency)})` : ""}
                         </td>
                         <td className="py-1 text-right whitespace-nowrap">

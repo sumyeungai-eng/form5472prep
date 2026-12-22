@@ -810,6 +810,8 @@
     "transaction": "transaction",
     "transactions": "transactions",
     "onlyEnterALoanHereIfIt": " — n’ajoutez un prêt ici que s’il n’y figure pas déjà.",
+    "loanAlreadyRepaidInRows": "Vos transactions comprennent déjà {v0} de remboursements de ce prêt. Indiquez uniquement les remboursements qui n’y figurent pas.",
+    "loanSameMoney": "Il peut s’agir du même argent que ce prêt : {v0}. Si c’est le cas, choisissez pour cette transaction le type de prêt correspondant et laissez le montant vide ici, afin qu’il ne soit compté qu’une fois.",
     "amountUSD": "Montant (USD)",
     "date": "Date",
     "anythingElseBetweenYouAndTheLLC": "D’autres opérations entre vous et la LLC (ventes, services, loyers, redevances) ?",

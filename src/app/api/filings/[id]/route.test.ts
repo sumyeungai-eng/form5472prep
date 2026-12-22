@@ -711,6 +711,22 @@ describe("filing PATCH Form 7004 extension fields", () => {
     );
   });
 
+  it("a customer save neither sets, clears nor is blocked by staff's loan interest answer", async () => {
+    const saved = await session.getOwnedFiling();
+    const save = async (stored: unknown, sent: unknown) => {
+      db.upsert.mockClear();
+      session.getOwnedFiling.mockResolvedValueOnce({ ...saved, yearData: [{ taxYear: 2025, zeroConfirmations: stored }] });
+      const res = await PATCH(
+        new Request("https://example.test/api/filings/filing_1", { method: "PATCH", body: JSON.stringify({ yearData: [{ taxYear: 2025, zeroConfirmations: sent }] }) }),
+        { params: { id: "filing_1" } },
+      );
+      expect(res.status).toBe(200);
+      return db.upsert.mock.calls[0][0].update.zeroConfirmations;
+    };
+    expect(await save({ loanSafeHaven: "in_range" }, { distributions: true })).toEqual({ distributions: true, loanSafeHaven: "in_range" });
+    expect(await save({}, { distributions: true, loanSafeHaven: "in_range" })).toEqual({ distributions: true });
+  });
+
   it("rejects owner-paid costs outside the saved tax year", async () => {
     const res = await PATCH(
       new Request("https://example.test/api/filings/filing_1", {

@@ -385,7 +385,7 @@ describe("generatePackage regressions", () => {
                 amountCents: 150_00,
               },
             ],
-            zeroConfirmations: {},
+            zeroConfirmations: { loanSafeHaven: "not_applicable" },
           },
         ],
       },

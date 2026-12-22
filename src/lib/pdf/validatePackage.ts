@@ -17,7 +17,7 @@ import { describePbaCode, isValidPbaCode } from "@/lib/irsCodes";
 import { BUSINESS_ACTIVITIES } from "@/lib/irsCodes/presets";
 import { form5472CoveredDebtFields, form5472PartVIIQuestions, selectForm5472Template } from "./fieldMaps";
 import { drawnTextWidth } from "./fitText";
-import { form1120MapForRevision, recordLine1jYear, type PackageRecord, type PackageRecordYear } from "./generatePackage";
+import { form1120MapForRevision, partVIIAnswer, recordLine1jYear, type PackageRecord, type PackageRecordYear } from "./generatePackage";
 import { US_STATE_NAMES } from "./textFormat";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -521,11 +521,13 @@ export async function validatePackage(bytes: Uint8Array, record: PackageRecord):
 
     // Confirm the printed Rev. 2026 answers. Old-map writes can still land
     // on valid widgets but tick the wrong questions.
-    if ("q38b_importCosts_yes" in m) {
+    if ("q38b_importCosts_yes" in m || year.loans?.length) {
       const { required, conditional } = form5472PartVIIQuestions(m);
       for (const [line, yes, no] of required) {
-        if ((await read5472(yes))?.checked || !(await read5472(no))?.checked) {
-          fail("A43", `Tax year ${ty}: Form 5472 line ${line} must print only No.`);
+        // Lines 42a/42b follow staff's recorded choice; blank until then (A58).
+        const answer = partVIIAnswer(line, year);
+        if (!!(await read5472(yes))?.checked !== (answer === "yes") || !!(await read5472(no))?.checked !== (answer === "no")) {
+          fail("A43", `Tax year ${ty}: Form 5472 line ${line} must ${answer ? `print only ${answer === "yes" ? "Yes" : "No"}` : "be blank until the loan interest answer is recorded"}.`);
         }
       }
       for (const [line, yes, no] of conditional) {
@@ -627,7 +629,7 @@ export async function validatePackage(bytes: Uint8Array, record: PackageRecord):
       const previousEnding = printedEndings.get(`${ty - 1}-${line}`);
       if (total !== (ending || "0") || beginning !== dollars(detailBeginning) || ending !== dollars(detailEnding) ||
           (amounts && amounts.reduce((a, b) => a + b, 0) !== detailEnding) ||
-          (previousEnding !== undefined && (beginning || "0") !== previousEnding)) {
+          (previousEnding !== undefined && statementLines[from + 1] !== "MISSING" && (beginning || "0") !== previousEnding)) {
         fail("A56", `Tax year ${ty}: Form 5472 line ${line}a (${beginning || "blank"}), line ${line}b (${ending || "blank"}) and line ${totalLine} (${total || "blank"}) do not agree with the loan detail in the statement${previousEnding === undefined ? "" : ` or with the ${ty - 1} ending balance (${previousEnding})`}.`);
       }
       printedEndings.set(`${ty}-${line}`, ending || "0");

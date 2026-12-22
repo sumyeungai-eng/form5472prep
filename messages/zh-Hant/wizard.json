@@ -810,6 +810,8 @@
     "transaction": "筆交易",
     "transactions": "筆交易",
     "onlyEnterALoanHereIfIt": " —僅在該處未列出時，才在此填寫借貸。",
+    "loanAlreadyRepaidInRows": "您的交易記錄已包含此借款的還款 {v0}。請只填寫未列在其中的還款。",
+    "loanSameMoney": "這可能與此借款是同一筆錢：{v0}。如果是，請將該交易改為對應的借款類型，並將此處金額留空，以免重複計算。",
     "amountUSD": "金額（USD）",
     "date": "日期",
     "anythingElseBetweenYouAndTheLLC": "您與LLC之間是否有其他交易（銷售、服務、租金、權利金）？",

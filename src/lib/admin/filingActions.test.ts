@@ -1368,6 +1368,21 @@ describe("updateYearField", () => {
     await expect(save("loan_from_owner")).rejects.toThrow("reportableTransactions has an invalid date");
   });
 
+  it("records staff's lines 42a/42b choice inside zeroConfirmations, and keeps it when that JSON is edited", async () => {
+    db.findUnique.mockResolvedValue(filing);
+    db.yearFindUnique.mockResolvedValue({ id: "year_2025", zeroConfirmations: { distributions: true, loanSafeHaven: "in_range" } });
+    const save = async (field: string, value: unknown) => {
+      db.yearUpdate.mockClear();
+      await runFilingAction("filing_1", "updateYearField", { taxYear: 2025, field, value }, { adminId: "admin_1" });
+      return JSON.parse(JSON.stringify((db.yearUpdate.mock.calls[0][0] as { data: unknown }).data));
+    };
+    expect(await save("loanSafeHaven", "outside_range")).toEqual({ zeroConfirmations: { distributions: true, loanSafeHaven: "outside_range" } });
+    expect(db.createLog.mock.calls.at(-1)![0]).toMatchObject({ data: { field: "year:2025:loanSafeHaven", beforeJson: "in_range", afterJson: "outside_range" } });
+    expect(await save("loanSafeHaven", "")).toEqual({ zeroConfirmations: { distributions: true } });
+    expect(await save("zeroConfirmations", { contributions: true })).toEqual({ zeroConfirmations: { contributions: true, loanSafeHaven: "in_range" } });
+    await expect(save("loanSafeHaven", "yes")).rejects.toThrow("loanSafeHaven must be one of");
+  });
+
   it("checks new and changed Part V fields, while keeping an invalid legacy amount verbatim", async () => {
     db.findUnique.mockResolvedValue(filing);
     const legacy = {

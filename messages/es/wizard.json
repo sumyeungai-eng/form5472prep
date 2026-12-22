@@ -810,6 +810,8 @@
     "transaction": "transacción",
     "transactions": "transacciones",
     "onlyEnterALoanHereIfIt": " — introduzca un préstamo aquí solo si no figura allí.",
+    "loanAlreadyRepaidInRows": "Sus transacciones ya incluyen {v0} devueltos de este préstamo. Introduzca solo las devoluciones que no figuren allí.",
+    "loanSameMoney": "Puede ser el mismo dinero que este préstamo: {v0}. Si lo es, cambie esa transacción al tipo de préstamo correspondiente y deje vacío el importe aquí, para que se cuente una sola vez.",
     "amountUSD": "Importe (USD)",
     "date": "Fecha",
     "anythingElseBetweenYouAndTheLLC": "¿Hubo otras operaciones entre usted y la LLC (ventas, servicios, alquileres, regalías)?",

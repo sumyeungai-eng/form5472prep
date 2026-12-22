@@ -59,7 +59,7 @@ import {
   isYearDelinquent,
   type ExtensionFacts,
 } from "@/lib/schemas";
-import { clipRowAmountInput, hasInvalidLoanAmount, MAX_AMOUNT_INPUT_LENGTH, MAX_USD_CENTS, parseDecimalAmount, parseUsdCents, savePartVRow, type PartVRow } from "@/lib/partV";
+import { clipRowAmountInput, hasInvalidLoanAmount, keepLoanSafeHaven, MAX_AMOUNT_INPUT_LENGTH, MAX_USD_CENTS, parseDecimalAmount, parseUsdCents, savePartVRow, type PartVRow } from "@/lib/partV";
 import { assignYearRowIds, hydrateYearRowIds, storedYearRowsById, unchangedYearField, yearJsonRow, yearTextTruncation } from "@/lib/yearJsonRows";
 
 const stripNul = (value: string) => value.replaceAll("\0", "");
@@ -878,6 +878,8 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
       }
       let cleanZeroConfirmations: z.infer<typeof zeroConfirmationsSchema> | undefined;
       if (yHasKey("zeroConfirmations")) {
+        // The wizard echoes staff's loanSafeHaven back: ignore it, keep the stored one.
+        if (y.zeroConfirmations && typeof y.zeroConfirmations === "object") delete y.zeroConfirmations.loanSafeHaven;
         const zv = zeroConfirmationsSchema.safeParse(y.zeroConfirmations ?? {});
         if (!zv.success) {
           return NextResponse.json(
@@ -888,7 +890,7 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
             { status: 400 },
           );
         }
-        cleanZeroConfirmations = zv.data;
+        cleanZeroConfirmations = keepLoanSafeHaven(zv.data, savedYear?.zeroConfirmations);
       }
       resolvedYearData.push({
         taxYear: yv.data.taxYear,

@@ -25,6 +25,42 @@ export type LoanCategory = (typeof LOAN_CATEGORIES)[number];
 export const PART_V_CATEGORIES = ["contribution", "distribution", ...LOAN_CATEGORIES, "other"] as const;
 export const isLoanCategory = (category: string) => (LOAN_CATEGORIES as readonly string[]).includes(category);
 export const isLoanBalanceCategory = (category: string) => isLoanCategory(category) && !(LOAN_SIDES as readonly string[]).includes(category);
+// Staff's answer to Form 5472 lines 42a/42b for a year with a loan. Kept in the
+// year's zeroConfirmations JSON; customers can neither send nor clear it.
+export const LOAN_SAFE_HAVEN = ["in_range", "outside_range", "not_applicable"] as const;
+export type LoanSafeHaven = (typeof LOAN_SAFE_HAVEN)[number];
+export function loanSafeHavenOf(zeroConfirmations: unknown): LoanSafeHaven | undefined {
+  const value = (zeroConfirmations as Record<string, unknown> | null | undefined)?.loanSafeHaven;
+  return LOAN_SAFE_HAVEN.find((choice) => choice === value);
+}
+// The confirmations to store when someone saves the other keys.
+export function keepLoanSafeHaven<T extends object | null>(next: T, stored: unknown) {
+  const loanSafeHaven = loanSafeHavenOf(stored);
+  return loanSafeHaven ? { ...next, loanSafeHaven } : next;
+}
+
+// Part V rows that may be the same money as a loan row: same direction, and one
+// amount (or either side's total) equals the other.
+// shortcut: exact cents only, add a tolerance if bank fees ever hide a real match.
+export function possibleLoanDuplicates<T extends { category: string; amountCents: number | null }>(
+  loanRows: Array<{ category: string; amountCents: number | null }>,
+  partVRows: T[],
+): T[] {
+  const cents = (row: { amountCents: number | null }) => Math.abs(row.amountCents ?? 0);
+  const total = (rows: Array<{ amountCents: number | null }>) => rows.reduce((sum, row) => sum + cents(row), 0);
+  const found = new Set<T>();
+  for (const category of LOAN_CATEGORIES) {
+    if (category.endsWith("_opening")) continue;
+    const loans = loanRows.filter((row) => row.category === category);
+    const amounts = new Set([...loans.map(cents), total(loans)].filter((amount) => amount > 0));
+    const sameWay = partVRows.filter((row) => row.category === (OUTFLOW.has(category) ? "distribution" : "contribution"));
+    const matches = amounts.has(total(sameWay)) ? sameWay
+      : [...sameWay, ...partVRows.filter((row) => row.category === "other")].filter((row) => amounts.has(cents(row)));
+    matches.forEach((row) => found.add(row));
+  }
+  return partVRows.filter((row) => found.has(row));
+}
+
 export const PAID_VIA = ["OWNER_PAID_PERSONALLY", "TRANSFER", "OTHER"] as const;
 export type PaidVia = (typeof PAID_VIA)[number];
 

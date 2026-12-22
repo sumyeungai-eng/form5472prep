@@ -1307,6 +1307,21 @@ describe("permissive intake", () => {
     expect(Buffer.byteLength(body)).toBeLessThan(1024 * 1024);
   });
 
+  it("points out money typed as a repayment that is also listed, and asks for an opening balance after an unanswered year", async () => {
+    row.taxYears = [2024, 2025];
+    row.llcDateIncorporated = new Date("2020-01-01");
+    row.yearData = [
+      { ...savedLoanYear, taxYear: 2024, noReportableTransactions: false, reportableTransactions: [], zeroConfirmations: {} },
+      { ...savedLoanYear, reportableTransactions: [
+        { category: "loan_from_owner_repaid", description: "Total repaid during the year", date: "", amountCents: -200000, amountInput: "2000", rule: "Loan question" },
+        { date: "2025-06-01", description: "Transfer to owner", category: "distribution", amountCents: -200000, amountInput: "2000" },
+      ] },
+    ];
+    const { html } = renderStep("transactions", await loadDraft());
+    expect(html).toMatch(/may be the same money as this loan: Transfer to owner \$2,000\.00/);
+    expect(html).toContain("Still owed at the start of 2025");
+  });
+
   it("preserves legacy totals with unknown provenance and warns when their detailed rows disagree, including zero", async () => {
     row.yearData = [{
       ...savedLoanYear, contributions: "0", distributions: "500",

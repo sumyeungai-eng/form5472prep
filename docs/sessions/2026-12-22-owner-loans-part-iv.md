@@ -1,7 +1,7 @@
 # Owner loans in Form 5472 Part IV (generator 2.6.0), 2026-12-22
 
 Branch `feat-loans`, worktree `~/Developer/f5472-wt/loans`, from `origin/main` bf345a0.
-Local commit only: not pushed, not deployed. No migration.
+Two local commits only: not pushed, not deployed. No migration.
 
 ## Ownership
 | Area | Files |
@@ -19,8 +19,17 @@ Local commit only: not pushed, not deployed. No migration.
 
 Evidence: `src/lib/pdf/loansPartIV.test.ts`; a two-year sample (Rev. 12-2023 and Rev. 12-2026) rendered and read by eye.
 
+## Second commit: fixes from the independent tax review
+- A57 blocks release when the same money may sit in Part V and in a loan, or in a typed total and in itemised rows. The wizard says so too (no block).
+- An earlier year fixes the next opening balance only if it is the year immediately before and is the formation year or has confirmed figures. The wizard asks for the opening balance in every other case (`loanOpeningKnown` runs the generator's own rule).
+- Lines 42a and 42b follow a staff choice (`loanSafeHaven`), A58 until chosen.
+- A converted opening balance shows its exchange rate and triggers W45.
+- Customer review page shows readable row types in six languages. Bulk paste reads "Owner repaid loan" correctly; an unclear repayment stays in the paste box, which is saved and shown to staff.
+
 ## Contracts
-- A blank opening balance or repayment is never 0. It is derived (formation year, previous packaged year), entered, or A55.
+- `loanSafeHaven` lives in `zeroConfirmations` but is staff-only: the customer route drops what the browser sends and keeps the stored value. The customer schema stays strict.
+- With no loan in the year, lines 42a and 42b are `No` whatever is stored.
+- A blank opening balance or repayment is never 0. It is derived (formation year, confirmed year immediately before), entered, or A55.
 - "No money moved" with no rows confirms "nothing repaid". Nothing else does.
 - `PART_V_CATEGORIES` is every row the generator reads; `isLoanCategory` splits Part IV from Part V.
 - A55 texts name the labels in `LINE_ITEM_CATEGORIES`. Change both together.
@@ -34,9 +43,11 @@ Evidence: `src/lib/pdf/loansPartIV.test.ts`; a two-year sample (Rev. 12-2023 and
 - Interest on loans (lines 18 and 32) is not captured.
 
 ## Open: follow-ups
+- A57 matches exact amounts only. A transfer less a bank fee is not matched.
+- `src/lib/faq.ts` (what counts as a reportable transaction) says most owner-to-LLC payments go in Part V: loans go in Part IV.
 - A customer who answers "No money moved" while an older loan is unpaid cannot be detected.
 - A loan mentioned only in the free-text "other transactions" note is not flagged.
 - The wizard fields were tested in code, not clicked through in a browser.
 
 ## Lane notes
-Claude Opus built it. No independent review yet: run the read-only Codex review (tax logic) before merging.
+Claude Opus built it. An independent tax review found the points fixed in the second commit; that commit itself still needs a read-only review before merging.

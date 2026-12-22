@@ -21,10 +21,10 @@ import {
   form1120_2025FieldMap,
   form1120PaidPreparerFieldMaps,
 } from "./fieldMaps";
-import { formationYearOf, partIVDollars, recordLine1jYear, type PackageRecord, type PackageRecordYear } from "./generatePackage";
+import { formationYearOf, partIVDollars, partVIIAnswer, recordLine1jYear, type PackageRecord, type PackageRecordYear } from "./generatePackage";
 import { isValidPbaCode } from "@/lib/irsCodes";
 import { validatePackage } from "./validatePackage";
-import { hasFxProblem } from "@/lib/partV";
+import { hasFxProblem, possibleLoanDuplicates } from "@/lib/partV";
 
 export type PreflightIssue = { id: string; message: string };
 export type PreflightResult = {
@@ -112,6 +112,8 @@ export async function runPreflight(
   checkW44(record, result);
   checkW45(record, result);
   checkA55(record, result);
+  checkA57(record, result);
+  checkA58(record, result);
   checkW49(record, result);
   await checkA28(pdfBytes, result);
   await checkA30(pdfBytes, record, result);
@@ -133,8 +135,9 @@ async function checkRenderedPackage(record: PackageRecord, pdfBytes: Uint8Array,
   }
 }
 
-// Loan rows (money lent and repaid) are reported in Part IV, not in partVRows.
-const loanRows = (year: PackageRecordYear) => (year.loans ?? []).flatMap((loan) => [...loan.lent, ...loan.repaid]);
+// Loan rows (opening, lent, repaid) are reported in Part IV, not in partVRows.
+const loanRows = (year: PackageRecordYear) =>
+  (year.loans ?? []).flatMap((loan) => [...loan.opening, ...loan.lent, ...loan.repaid]);
 
 // Line 1f: lines 22 + 36 as entered on the form, plus Part V and Part VI.
 const expectedLine1f = (year: PackageRecordYear) =>
@@ -211,8 +214,16 @@ function checkA04(record: PackageRecord, result: MutableResult) {
     const { required, conditional } = form5472PartVIIQuestions(m);
     const fields = year.form5472.fields;
     const missing = required
-      .filter(([, yesField, noField]) => !hasChecked(fields, yesField) && !hasChecked(fields, noField))
+      // A58 owns lines 42a/42b while staff have not chosen.
+      .filter(([line, yesField, noField]) =>
+        partVIIAnswer(line, year) !== null && !hasChecked(fields, yesField) && !hasChecked(fields, noField))
       .map(([line]) => line);
+    const wrong42 = required.filter(([line, yesField, noField]) => line.startsWith("42") && year.loans?.length &&
+      (hasChecked(fields, yesField) !== (partVIIAnswer(line, year) === "yes") ||
+        hasChecked(fields, noField) !== (partVIIAnswer(line, year) === "no")));
+    if (wrong42.length > 0) {
+      fail(result, "A04", `Tax year ${year.taxYear}: Form 5472 lines ${wrong42.map(([line]) => line).join(", ")} do not match the recorded loan interest answer.`);
+    }
     if (missing.length > 0) {
       fail(result, "A04", `Tax year ${year.taxYear}: Form 5472 lines ${missing.join(", ")} are not answered.`);
     }
@@ -960,6 +971,40 @@ function checkA55(record: PackageRecord, result: MutableResult) {
     for (const issue of (year.loans ?? []).flatMap((loan) => loan.issues)) {
       fail(result, "A55", `Tax year ${year.taxYear} loan (Form 5472 Part IV): ${issue}. Use the line items in Edit filing fields.`);
     }
+  }
+}
+
+// A57: money that may be counted twice: once in Part V and once in a loan, or
+// once in a typed total and again row by row. Nothing is removed automatically.
+function checkA57(record: PackageRecord, result: MutableResult) {
+  const name = (row: { date: string; description: string; amountCents: number }) => `${rowLabel(row)} ${formatCents(Math.abs(row.amountCents))}`;
+  const clear = "If it is the same money, keep it in one place only. If the payments are separate, override with that reason.";
+  for (const year of record.taxYears) {
+    const moved = (year.loans ?? []).flatMap((loan) => [...loan.lent, ...loan.repaid]);
+    const duplicates = possibleLoanDuplicates(moved, year.partVRows);
+    if (duplicates.length > 0) {
+      fail(result, "A57", `Tax year ${year.taxYear}: Part V has ${duplicates.map(name).join("; ")}, the same amount as money in this year's loan rows (${moved.map(name).join("; ")}). ${clear}`);
+    }
+    for (const rows of (year.loans ?? []).flatMap((loan) => [loan.opening, loan.lent, loan.repaid])) {
+      if (rows.length > 1 && rows.some((row) => row.totalOnly || (!row.date && row.category.endsWith("_repaid")))) {
+        fail(result, "A57", `Tax year ${year.taxYear}: a loan total is entered beside itemised rows and both are counted: ${rows.map(name).join("; ")}. ${clear}`);
+      }
+    }
+  }
+}
+
+// A58: lines 42a/42b ask about loan interest; only staff can answer them.
+function checkA58(record: PackageRecord, result: MutableResult) {
+  for (const year of record.taxYears) {
+    if (partVIIAnswer("42a", year) !== null) continue;
+    fail(
+      result,
+      "A58",
+      `Tax year ${year.taxYear} has a loan: record "Loan interest (lines 42a and 42b)" in Edit filing fields. IRS instructions: ` +
+        '42a is Yes if there were loans "to which the safe-haven rate rules of Regulations section 1.482-2(a)(2)(iii)(B) are applicable" ' +
+        'at a rate "within the relevant safe-haven range (100% to 130% of the Applicable Federal Rate (AFR) for the relevant term)"; ' +
+        '42b is Yes if the rate was "outside the relevant safe-haven range", which includes interest-free. Both are No if those rules do not apply.',
+    );
   }
 }
 

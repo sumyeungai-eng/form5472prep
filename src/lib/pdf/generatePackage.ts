@@ -1,5 +1,5 @@
 import { toPdfSafe, toWinAnsiVerbatim } from "../pdfText";
-import { fxSentence, isLoanCategory, OUTFLOW, PART_V_CATEGORIES, type LoanSide, type PaidVia } from "../partV";
+import { fxSentence, isLoanCategory, OUTFLOW, PART_V_CATEGORIES, type LoanSafeHaven, type LoanSide, type PaidVia } from "../partV";
 import { loanBalances, type LoanBalance } from "./loanBalances";
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -181,7 +181,8 @@ export type ReportableTx = {
   category: string; // one of PART_V_CATEGORIES
   // P0-4 line items. amountMissing: no valid USD amount was given; amountCents
   // is then 0, the row prints "MISSING", is left out of every total and fails
-  // A38 (staff-blocking). totalOnly: a row synthesised from a bare year total (W44).
+  // A38 (staff-blocking). totalOnly: a row synthesised from a bare year total
+  // (W44), or the wizard's single loan answer (A57).
   amountMissing?: boolean;
   totalOnly?: boolean;
   // A legacy ownerPaidCosts entry rendered as today (never written for new orders).
@@ -220,7 +221,7 @@ export type ZeroConfirmations = Partial<{
   loansFromOwner: true;
   loansToOwner: true;
   ownerPaidCosts: true;
-}>;
+}> & { loanSafeHaven?: LoanSafeHaven };
 
 export type AuthoredDocumentRecord = {
   kind: "coverLetter" | "partVStatement" | "partVIStatement" | "reasonableCauseStatement";
@@ -542,6 +543,18 @@ function loansForPackage(f: Filing): Map<number, LoanBalance[]> {
 // Part IV line, so each total equals its loan's ending balance.
 export function partIVDollars(loans: LoanBalance[] | undefined, side: LoanSide): number {
   return roundedCentsToDollars(loans?.find((loan) => loan.side === side)?.closingCents ?? 0);
+}
+
+// The answer to print in Part VII: "no", except lines 42a/42b in a year with a
+// loan, which follow staff's recorded choice (blank until there is one, A58).
+export function partVIIAnswer(
+  line: string,
+  year: { loans?: LoanBalance[]; zeroConfirmations?: ZeroConfirmations },
+): "yes" | "no" | null {
+  if (!line.startsWith("42") || !year.loans?.length) return "no";
+  const choice = year.zeroConfirmations?.loanSafeHaven;
+  if (!choice) return null;
+  return choice === (line === "42a" ? "in_range" : "outside_range") ? "yes" : "no";
 }
 
 function partVRowsForYear(f: Filing, year: number): ReportableTx[] {
@@ -1181,8 +1194,10 @@ function fillForm5472(
 
   // Line 37 is No for these DEs, so lines 38a–38c stay blank. Lines 43a
   // and 43b also stay blank for a DE.
-  for (const [, , no] of form5472PartVIIQuestions(m).required) {
-    check(form, no, recorder);
+  const zeroConfirmations = f.yearData.find((y) => y.taxYear === year)?.zeroConfirmations;
+  for (const [line, yes, no] of form5472PartVIIQuestions(m).required) {
+    const answer = partVIIAnswer(line, { loans, zeroConfirmations });
+    if (answer) check(form, answer === "yes" ? yes : no, recorder);
   }
 
   flatten(form);
@@ -1720,7 +1735,7 @@ async function buildSupportingStatement(
   }
 
   // ---- P0-4: currency conversions and the no-distributions sentence ----
-  const fx = [...allTx, ...loans.flatMap((loan) => [...loan.lent, ...loan.repaid])].map((tx) => fxSentence(tx)).filter((t): t is string => t !== null);
+  const fx = [...allTx, ...loans.flatMap((loan) => [...loan.opening, ...loan.lent, ...loan.repaid])].map((tx) => fxSentence(tx)).filter((t): t is string => t !== null);
   if (fx.length > 0) {
     ensureSpace(20);
     drawParagraph(`Amounts paid in another currency were converted to US dollars as follows. ${fx.join(" ")}`);

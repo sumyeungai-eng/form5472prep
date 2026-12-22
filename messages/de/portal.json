@@ -57,6 +57,17 @@
     "contributions": "Einlagen",
     "distributions": "Ausschüttungen",
     "partVTransactionsFor": "Transaktionen in Part V für {year}",
+    "rowCategory": {
+      "contribution": "Einlage (Part V)",
+      "distribution": "Ausschüttung (Part V)",
+      "loan_from_owner": "Darlehen von Ihnen an die LLC (Part IV)",
+      "loan_from_owner_opening": "Ihr Darlehen an die LLC: Saldo zu Jahresbeginn (Part IV)",
+      "loan_from_owner_repaid": "Die LLC hat Ihr Darlehen zurückgezahlt (Part IV)",
+      "loan_to_owner": "Darlehen der LLC an Sie (Part IV)",
+      "loan_to_owner_opening": "Darlehen der LLC an Sie: Saldo zu Jahresbeginn (Part IV)",
+      "loan_to_owner_repaid": "Sie haben das Darlehen der LLC zurückgezahlt (Part IV)",
+      "other": "Andere Transaktion mit Ihnen (Part V)"
+    },
     "description": "Beschreibung",
     "amount": "Betrag",
     "otherTransactions": "Sonstige Transaktionen:",

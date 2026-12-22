@@ -8,12 +8,13 @@ import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/input";
 import type { CategorizedTransaction, Category } from "@/lib/bank/categorize";
 import { formatUsd } from "@/lib/utils";
-import { LOAN_CATEGORIES, PAID_VIA, parseDecimalAmount, parseUsdCents, partVRowWarnings, rowAmountInputForSave, toPartVRow, type LoanCategory, type LoanSide, type PaidVia, type PartVRow } from "@/lib/partV";
+import { LOAN_CATEGORIES, PAID_VIA, parseDecimalAmount, parseUsdCents, partVRowWarnings, possibleLoanDuplicates, rowAmountInputForSave, toPartVRow, type LoanCategory, type LoanSide, type PaidVia, type PartVRow } from "@/lib/partV";
 import {
   ANNUAL_AMOUNT_FIELDS, ANNUAL_AMOUNT_RANGE_MESSAGE, BULK_PASTE_MAX, INTAKE_AMOUNT_FORMAT_MESSAGE, INTAKE_AMOUNT_TRUNCATED_MESSAGE,
   clipNonCashTransferText, MAX_ANNUAL_AMOUNT, MAX_INTAKE_PATCH_BYTES, NON_CASH_TRANSFER_TEXT_TRUNCATED_MESSAGE,
   TRANSACTION_DRAFT_TRUNCATED_MESSAGE, transactionDraftWarnings, type NonCashTransferTextField, type TransactionDraft,
 } from "@/lib/schemas";
+import { loanOpeningKnown, type LoanYear } from "@/lib/pdf/loanBalances";
 import { newRowId, yearJsonRow } from "@/lib/yearJsonRows";
 import {
   buildLoanRow,
@@ -32,6 +33,7 @@ import {
   loanBalanceError,
   isDateInTaxYear,
   isReportableCategory,
+  pastedLoanCategory,
   yesAnswerErrors,
   yesErrorMessages,
   WIZARD_AMOUNT_MAX,
@@ -326,6 +328,18 @@ function transactionFields(year: YearState) {
     }
   }
   return fields;
+}
+
+// The loan rows this year will save, as the generator will read them.
+function loanYear(year: YearState): LoanYear {
+  const rows = year.moneyMoved === "yes"
+    ? [...year.transactions, ...LOAN_CATEGORIES.flatMap((category) => buildLoanRow(category, year.loans[category]) ?? [])] : [];
+  return {
+    taxYear: year.taxYear,
+    noMoneyMoved: year.moneyMoved === "no",
+    rows: rows.map(({ date, description, category, amountCents }) =>
+      ({ date, description, category, amountCents: amountCents ?? 0, ...(amountCents === null ? { amountMissing: true } : {}) })),
+  };
 }
 
 function manualTransaction({ date, description, amountUsd, category, amountInputTruncated }: ManualEntry): WizardTransaction {
@@ -758,13 +772,14 @@ export function TransactionsReview({
       }
       let category: ManualEntry["category"] = "contribution";
       const typeHint = type.toLowerCase();
-      if (typeHint.includes("loan") && typeHint.includes("repa")) {
-        category = /repa\w*.*(?:from owner|to llc)|loan (?:to owner|from llc).*repa/.test(typeHint)
-          ? "loan_to_owner_repaid" : "loan_from_owner_repaid";
-      } else if (typeHint.includes("loan") && (typeHint.includes("to owner") || typeHint.includes("from llc"))) {
-        category = "loan_to_owner";
-      } else if (typeHint.includes("loan")) {
-        category = "loan_from_owner";
+      if (typeHint.includes("loan")) {
+        const loanCategory = pastedLoanCategory(type);
+        if (!loanCategory) {
+          // Stays in the paste box, which is saved and shown to staff.
+          remaining.push(line);
+          continue;
+        }
+        category = loanCategory;
       } else if (typeHint.includes("dist") || typeHint.includes("out")) {
         category = "distribution";
       }
@@ -1347,6 +1362,10 @@ export function TransactionsReview({
                           const statementRows = y.transactions.filter(
                             (tx) => tx.category === direction,
                           );
+                          const repaidRows = y.transactions.filter((tx) => tx.category === `${direction}_repaid`);
+                          const typedRows = ([direction, `${direction}_repaid`] as const)
+                            .flatMap((category) => buildLoanRow(category, y.loans[category]) ?? []);
+                          const sameMoney = possibleLoanDuplicates([...statementRows, ...repaidRows, ...typedRows], y.transactions);
                           const error = errors.loans[direction];
                           return (
                             <div key={direction}>
@@ -1359,6 +1378,18 @@ export function TransactionsReview({
                                   )}{" "}
                                   {w("from ")}{statementRows.length}{" "}
                                   {statementRows.length === 1 ? w("transaction") : w("transactions")} {w(" — only enter a loan here if it isn't listed there.")}</p>
+                              )}
+                              {repaidRows.length > 0 && (
+                                <p className="mt-1 text-xs text-slate-500">
+                                  {w("Your transactions already include {v0} repaid on this loan. Enter only repayments that are not listed there.", {
+                                    v0: formatUsd(repaidRows.reduce((s, tx) => s + Math.abs(tx.amountCents), 0)),
+                                  })}</p>
+                              )}
+                              {sameMoney.length > 0 && (
+                                <p className="mt-1 text-xs text-amber-700">
+                                  {w("This may be the same money as this loan: {v0}. If it is, change that transaction to the matching loan type and leave the amount here empty, so it is counted once.", {
+                                    v0: sameMoney.map((tx) => `${tx.description.trim() || w(CATEGORY_LABELS[tx.category])} ${formatUsd(Math.abs(tx.amountCents))}`).join("; "),
+                                  })}</p>
                               )}
                               <div className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <label className="block text-xs font-medium text-slate-600">
@@ -1389,9 +1420,9 @@ export function TransactionsReview({
                                   [`${direction}_repaid`, w("Repaid during {v0}", { v0: y.taxYear })],
                                 ] as const).map(([category, balanceLabel]) => {
                                   const balance = y.loans[category] ?? EMPTY_LOAN;
-                                  // Not asked when the generator works it out (first year, or the year before is here too).
+                                  // Not asked when the generator already knows it (first year, or confirmed figures for the year before).
                                   if (category.endsWith("_opening") && !balance.amountUsd &&
-                                      (isFormationYear || years.some((other) => other.taxYear === y.taxYear - 1))) return null;
+                                      loanOpeningKnown(years.map(loanYear), formationYear, y.taxYear, direction)) return null;
                                   return (
                                     <label key={category} className="block text-xs font-medium text-slate-600">
                                       {balanceLabel}<Input
