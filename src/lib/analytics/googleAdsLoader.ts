@@ -1,4 +1,4 @@
-import { PORTAL_HOSTNAME } from "@/lib/partner/portalHost";
+import { PORTAL_HOST_PATTERN } from "@/config/partner-hosts.mjs";
 // Inline bootstrap for the Google Ads tag (gtag.js), rendered once from
 // src/app/layout.tsx via <Script strategy="afterInteractive">.
 //
@@ -24,13 +24,13 @@ export const GTAG_FCP_FALLBACK_MS = 6000;
 
 export function googleAdsBootstrapScript(tagId: string): string {
   const src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(tagId)}`;
-  const notPortal = PORTAL_HOSTNAME ? `location.hostname !== ${JSON.stringify(PORTAL_HOSTNAME)}` : "true";
+  const notPortal = `!new RegExp(${JSON.stringify(`^${PORTAL_HOST_PATTERN}$`)}).test(location.hostname)`;
   return `
 window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
 window.gtag = gtag;
 gtag('js', new Date());
-// Partner clients' portal domain: no ad tag at all (gtag stays a stub).
+// Partner clients' portal domains: no ad tag at all (gtag stays a stub).
 if (${notPortal}) {
 // Embeddable tools run inside third-party pages: no ad tag there.
 if (!location.pathname.startsWith('/embed/')) gtag('config', ${JSON.stringify(tagId)});

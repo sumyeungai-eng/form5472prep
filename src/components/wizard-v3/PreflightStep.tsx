@@ -74,15 +74,15 @@ function PreflightQuestionRow({
           aria-label={`Explain: ${q.text}`}
           className={`inline-flex h-5 w-5 items-center justify-center rounded-full border transition-colors ${
             open
-              ? "bg-blue-900 border-blue-900 text-white"
-              : "bg-blue-50 border-blue-200 text-blue-900 hover:bg-blue-100"
+              ? "bg-accent border-accent text-white"
+              : "bg-accent-50 border-accent/20 text-accent hover:bg-accent-100"
           }`}
         >
           <HelpCircle className="h-3 w-3" />
         </button>
       </div>
       {open && (
-        <div className="mt-2 rounded-md border border-blue-200 bg-blue-50 px-3 py-2 text-xs leading-relaxed text-slate-700">
+        <div className="mt-2 rounded-md border border-accent/20 bg-accent-50 px-3 py-2 text-xs leading-relaxed text-slate-700">
           {hidePrices ? (q.plainExplainer ?? q.explainer) : q.explainer}
         </div>
       )}
@@ -92,7 +92,7 @@ function PreflightQuestionRow({
           aria-pressed={value === true}
           onClick={() => onChange(true)}
           className={`rounded-full px-4 py-1 transition-colors ${
-            value === true ? "bg-blue-900 text-white" : "text-slate-500 hover:text-slate-900"
+            value === true ? "bg-accent text-white" : "text-slate-500 hover:text-slate-900"
           }`}
         >
           Yes
@@ -102,7 +102,7 @@ function PreflightQuestionRow({
           aria-pressed={value === false}
           onClick={() => onChange(false)}
           className={`rounded-full px-4 py-1 transition-colors ${
-            value === false ? "bg-blue-900 text-white" : "text-slate-500 hover:text-slate-900"
+            value === false ? "bg-accent text-white" : "text-slate-500 hover:text-slate-900"
           }`}
         >
           No
@@ -112,7 +112,7 @@ function PreflightQuestionRow({
           aria-pressed={value === "not_sure"}
           onClick={() => onChange("not_sure")}
           className={`rounded-full px-4 py-1 transition-colors ${
-            value === "not_sure" ? "bg-blue-900 text-white" : "text-slate-500 hover:text-slate-900"
+            value === "not_sure" ? "bg-accent text-white" : "text-slate-500 hover:text-slate-900"
           }`}
         >
           {w("Don't know")}
@@ -185,7 +185,7 @@ export function PreflightStep({
 
   return (
     <div className="bg-white rounded-lg border border-slate-200 p-5 sm:p-8">
-      <div className="text-xs font-semibold tracking-wider text-blue-900 uppercase">Step 1</div>
+      <div className="text-xs font-semibold tracking-wider text-accent uppercase">Step 1</div>
       <h1 className="mt-2 text-2xl font-semibold text-slate-900 tracking-tight">
         Quick eligibility check
       </h1>
@@ -208,13 +208,13 @@ export function PreflightStep({
       </div>
 
       {blocked && code === "no-ein" && reason && (
-        <div role="status" className="mt-4 rounded-lg bg-blue-50 border border-blue-200 px-4 py-3 text-sm text-slate-700">
+        <div role="status" className="mt-4 rounded-lg bg-accent-50 border border-accent/20 px-4 py-3 text-sm text-slate-700">
           <strong className="text-slate-900">{w(reason)}</strong>{" "}{w("Every U.S. LLC needs one before we can prepare the return.")}
           {!hidePrices && (
           <div className="mt-3">
             <a
               href="/ein"
-              className="inline-flex items-center gap-1.5 rounded-full bg-blue-900 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-950"
+              className="inline-flex items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent-700"
             >
               We can get your EIN for you — $149 <ArrowRight className="h-4 w-4" />
             </a>
@@ -259,7 +259,7 @@ export function PreflightStep({
         <button
           type="button"
           onClick={onContinue}
-          className="inline-flex items-center gap-1.5 rounded-full bg-blue-900 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-950"
+          className="inline-flex items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent-700"
         >
           Continue to filing <ArrowRight className="h-4 w-4" />
         </button>

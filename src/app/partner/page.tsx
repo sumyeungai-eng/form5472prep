@@ -9,7 +9,8 @@ import { PartnerHero } from "./PartnerHero";
 import { PartnerStatCards } from "./PartnerStatCards";
 import { PartnerFilingRow } from "./PartnerFilingRow";
 import { PartnerBrandCard } from "./PartnerBrandCard";
-import { portalOrigin } from "@/lib/partner/portalHost";
+import { partnerDisplayName } from "@/lib/partner/displayName";
+import { partnerPortalOrigin } from "@/lib/partner/portalHost";
 import { PARTNER_PAGE_SIZE, pageCount, parsePartnerQuery, partnerFilingWhere } from "@/lib/partner/filingList";
 import { COURT_STATUSES, responsibilityFor, type Court } from "@/lib/partner/responsibility";
 import { clientFilingStatus } from "@/lib/fax/clientStatus";
@@ -117,9 +118,8 @@ export default async function PartnerDashboard({
       <div className="mx-auto max-w-6xl px-6 py-8">
         <div className="mb-6">
           <PartnerBrandCard
-            brandName={partner.brandName}
-            fallbackName={(partner.company || partner.name).trim()}
-            portalActive={portalOrigin() !== null}
+            displayName={partnerDisplayName(partner)}
+            clientHost={partnerPortalOrigin(partner)?.replace(/^https?:\/\//, "") ?? null}
           />
         </div>
 

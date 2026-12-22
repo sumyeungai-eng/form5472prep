@@ -13,6 +13,8 @@ type Partner = {
   whiteLabelEnabled: boolean;
   brandName: string | null;
   brandReplyTo: string | null;
+  portalDomain: string | null;
+  portalDomainConnected: boolean;
   active: boolean;
   filingCount: number;
   createdAt: string;
@@ -134,6 +136,17 @@ function PartnerRow({
   const [status, setStatus] = useState<SaveStatus>(null);
   const showBrandWarning = whiteLabelEnabled && !brandName.trim();
 
+  async function releaseDomain() {
+    if (!confirm(`Remove ${p.portalDomain} from ${p.name}? Client links already sent on it stop working.`)) return;
+    const res = await fetch("/api/admin/partners", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: p.id, releasePortalDomain: p.portalDomain }),
+    });
+    if (!res.ok) alert("Could not remove the address. It may have just changed; check it and try again.");
+    onSaved();
+  }
+
   async function saveWhiteLabel() {
     setSaving(true);
     setStatus(null);
@@ -186,6 +199,13 @@ function PartnerRow({
           <p className="text-xs text-slate-400 mt-0.5">
             {p.filingCount} filing{p.filingCount === 1 ? "" : "s"} · added {p.createdAt}
           </p>
+          {p.portalDomain ? (
+            <p className="text-xs text-slate-600 mt-0.5">
+              Web address: <span className="font-mono">{p.portalDomain}</span>{" "}
+              {p.portalDomainConnected ? "(connected)" : "(not connected: add it to the Vercel project's domains)"}{" "}
+              <button type="button" onClick={releaseDomain} className="underline hover:text-slate-900">Remove</button>
+            </p>
+          ) : null}
         </div>
         <div className="flex items-center gap-3 flex-none">
           <span

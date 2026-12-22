@@ -67,7 +67,8 @@
 ## Update log (newest first)
 
 ### 22 December 2026
-- **Partner dashboard wording:** the "Your clients deal only with you" card no longer says clients never see our name. Partners' clients still open their links on form5472prep.com, with our name and logo. Do not tell partners otherwise until the neutral domain is on. We still never email a partner's client about their filing or show them our prices.
+- **Partner branding page:** partners can now set their own logo, name, button colour, contact email and phone at https://www.form5472prep.com/partner/branding (partner sign-in needed). Their clients see these on the intake and signing pages instead of our logo.
+- **Partner's own web address:** on the same page a partner can enter an address on their own domain, such as sign.theirfirm.com. They add a DNS record, we add the address to our hosting, then they press "Check connection". Until it says Connected, their client links still open on form5472prep.com, so do not promise otherwise. We still never email a partner's clients about their filings.
 - **Video pages:** there is now a page for each video at `/videos`, with the key points, chapters and full transcript. The website footer links to it. New videos appear there by themselves, usually within an hour or so of going public.
 - **Privacy policy:** on the video pages, YouTube's player loads when the page opens, so YouTube receives data such as the visitor's IP address then. On all other pages, nothing goes to YouTube until the visitor presses play or picks a chapter. The privacy page now says this (owner decision).
 - **YouTube videos:** two guides are public on our channel (Form5472 Prep): "How to File Form 5472" and "Late Form 5472". They also play on `/file-form-5472` and `/late-form-5472`. Eight more go public by 21 January 2027, on Tuesdays and Thursdays, and each then appears on its guide page by itself.

@@ -32,6 +32,8 @@ export default async function AdminPartnersPage() {
           whiteLabelEnabled: p.whiteLabelEnabled,
           brandName: p.brandName,
           brandReplyTo: p.brandReplyTo,
+          portalDomain: p.portalDomain,
+          portalDomainConnected: p.portalDomainVerifiedAt !== null,
           active: p.active,
           filingCount: p._count.filings,
           createdAt: p.createdAt.toLocaleDateString("en-US", {

@@ -81,7 +81,12 @@ model Partner {
   wantsWhiteLabel Boolean @default(false) // applicant wants white-label delivery options
   whiteLabelEnabled Boolean @default(false) // admin-granted; distinct from wantsWhiteLabel (interest)
   brandName         String? // client-facing sender/wordmark, required in practice when enabled
-  brandReplyTo      String? // client replies go here when set (falls back to our support address)
+  brandReplyTo      String? // client replies go here when set (falls back to our support address); also the contact email clients see
+  logoKey                String? // storage key of the logo clients see
+  accentColor            String? // #rrggbb
+  contactPhone           String? // shown to clients
+  portalDomain           String?   @unique // the partner's own address for client pages, e.g. sign.firm.com
+  portalDomainVerifiedAt DateTime? // set while the address is proven to reach this app
   active          Boolean  @default(true) // admin can deactivate to revoke access
   createdAt       DateTime @default(now())
   notes           String? // admin-only notes about this partner

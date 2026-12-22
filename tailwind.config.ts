@@ -14,11 +14,13 @@ const config: Config = {
       },
       colors: {
         accent: {
-          DEFAULT: "#1e3a8a",
-          50: "#eff3fb",
-          100: "#dbe4f5",
-          600: "#1e3a8a",
-          700: "#16295e",
+          // Variables (globals.css) so a partner's client pages can use the
+          // partner's colour; see src/lib/partner/accent.ts.
+          DEFAULT: "rgb(var(--accent) / <alpha-value>)",
+          50: "rgb(var(--accent-50) / <alpha-value>)",
+          100: "rgb(var(--accent-100) / <alpha-value>)",
+          600: "rgb(var(--accent) / <alpha-value>)",
+          700: "rgb(var(--accent-700) / <alpha-value>)",
         },
         // Deep navy-black — hero band background + primary display text.
         ink: {

@@ -49,6 +49,12 @@ export async function PATCH(req: Request) {
   if (typeof body.name === "string" && body.name.trim()) data.name = body.name.trim();
   if (typeof body.company === "string") data.company = body.company.trim() || null;
   if (typeof body.notes === "string") data.notes = body.notes.trim() || null;
+  // Staff can only release an address (say, one an inactive partner holds).
+  // Partners set their own on /partner/branding.
+  if (typeof body.releasePortalDomain === "string") {
+    data.portalDomain = null;
+    data.portalDomainVerifiedAt = null;
+  }
   if (hasOwn(body, "whiteLabelEnabled")) {
     if (typeof body.whiteLabelEnabled !== "boolean") {
       return NextResponse.json({ error: "whiteLabelEnabled must be a boolean" }, { status: 400 });
@@ -87,8 +93,15 @@ export async function PATCH(req: Request) {
   // auto-send the partner their sign-in link the moment they're approved.
   const before = await prisma.partner.findUnique({ where: { id } });
   if (!before) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  if (typeof body.releasePortalDomain === "string" && body.releasePortalDomain !== before.portalDomain) {
+    return NextResponse.json({ error: "The address has changed" }, { status: 409 });
+  }
 
-  const partner = await prisma.partner.update({ where: { id }, data });
+  const partner = await prisma.partner.update({
+    // Only the address staff confirmed, even if the partner changes it right now.
+    where: { id, ...(typeof body.releasePortalDomain === "string" ? { portalDomain: body.releasePortalDomain } : {}) },
+    data,
+  });
 
   const justActivated = before.active === false && partner.active === true;
   if (justActivated) {

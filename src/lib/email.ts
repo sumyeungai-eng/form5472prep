@@ -2792,6 +2792,21 @@ export async function sendAdminLoginEmail(args: {
   });
 }
 
+// Sent when a partner saves their own web address: someone has to add it to the
+// Vercel project before it can connect.
+export async function sendPartnerDomainAdminEmail(args: {
+  adminEmail: string; partnerName: string; domain: string; adminPartnersUrl: string;
+}) {
+  const text = `${args.partnerName} wants their clients' pages on ${args.domain}. Add that domain to the form5472prep project in Vercel (Settings, Domains). Then the partner can press "Check connection" on their Branding page.`;
+  return sendEmail({
+    log: { kind: "admin_partner_domain" },
+    to: args.adminEmail,
+    subject: `[Partner web address] ${args.partnerName}: ${args.domain}`,
+    text: `${text}\n\n${args.adminPartnersUrl}`,
+    html: `<p>${escapeHtml(text)}</p><p><a href="${escapeHtml(args.adminPartnersUrl)}">Open Partners</a></p>`,
+  });
+}
+
 export function sendPartnerApplicationAdminEmail(args: {
   adminEmail: string;
   name: string;

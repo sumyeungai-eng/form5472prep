@@ -44,6 +44,10 @@
     {
       "path": "/api/cron/outbox",
       "schedule": "*/5 * * * *"
+    },
+    {
+      "path": "/api/cron/partner-domains",
+      "schedule": "42 * * * *"
     }
   ]
 }

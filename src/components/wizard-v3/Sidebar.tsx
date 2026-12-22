@@ -62,12 +62,12 @@ export function Sidebar({
       <div className="rounded-2xl border border-slate-200 bg-white px-5 py-5">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <div className="text-xs font-semibold tracking-wider text-blue-900 uppercase">
+            <div className="text-xs font-semibold tracking-wider text-accent uppercase">
               {w("Progress")}</div>
             <p className="mt-1.5 text-xs text-slate-500 leading-snug">
               {w("Move in order. The review step assumes the earlier sections are complete.")}</p>
           </div>
-          <div className="shrink-0 rounded-full bg-blue-50 border border-blue-100 px-2.5 py-1 text-xs font-semibold text-blue-900">
+          <div className="shrink-0 rounded-full bg-accent-50 border border-accent-100 px-2.5 py-1 text-xs font-semibold text-accent">
             {Math.round(progressPct)}%
           </div>
         </div>
@@ -86,7 +86,7 @@ export function Sidebar({
       </div>
 
       <div className="rounded-2xl border border-slate-200 bg-white px-5 py-5 text-xs text-slate-500 leading-relaxed">
-        <div className="text-blue-900 font-semibold tracking-wider uppercase mb-2">
+        <div className="text-accent font-semibold tracking-wider uppercase mb-2">
           {w("Filing reminders")}</div>
         <p>
           {w("Foreign-owned U.S. disregarded entities file a pro forma Form 1120 with Form 5472 attached. This workflow does not e-file.")}</p>
@@ -119,9 +119,9 @@ function SidebarStep({
   const Icon = STEP_ICONS[step.key] ?? HelpCircle;
 
   const iconTone = active
-    ? "bg-blue-900 text-white border-blue-900"
+    ? "bg-accent text-white border-accent"
     : status === "complete"
-      ? "bg-blue-100 text-blue-900 border-blue-200"
+      ? "bg-accent-100 text-accent border-accent/20"
       : status === "missing" || status === "check"
         ? "bg-amber-50 text-amber-700 border-amber-200"
         : "bg-slate-100 text-slate-400 border-slate-200";
@@ -133,7 +133,7 @@ function SidebarStep({
         onClick={onClick}
         className={`w-full text-left rounded-xl border px-3 py-3 transition-colors ${
           active
-            ? "border-blue-200 bg-blue-50/60"
+            ? "border-accent/20 bg-accent-50/60"
             : "border-slate-200 bg-white hover:bg-slate-50"
         }`}
       >
@@ -148,7 +148,7 @@ function SidebarStep({
               <span className={`text-sm font-semibold ${active ? "text-slate-900" : "text-slate-800"}`}>
                 {w(step.title)}
               </span>
-              <span className="shrink-0 rounded-full bg-blue-50 border border-blue-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-blue-900">
+              <span className="shrink-0 rounded-full bg-accent-50 border border-accent-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-accent">
                 {w("Step ")}{step.number}
               </span>
             </div>
@@ -172,7 +172,7 @@ function StatusBadge({ status }: { status: StepStatus }) {
   const w = useWizardText();
   if (status === "complete") {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 border border-blue-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-blue-900">
+      <span className="inline-flex items-center gap-1 rounded-full bg-accent-50 border border-accent-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-accent">
         <Check className="h-3 w-3" /> {w(" Complete")}</span>
     );
   }

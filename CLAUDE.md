@@ -92,11 +92,15 @@
   a partner's end client never hears from or sees us. All client mail goes
   through `sendEmail()` with `log: { kind, filingId }`; the guard in
   `src/lib/partner/clientMail.ts` redirects it to the partner or drops it
-  (new kinds redirect by default; it fails closed). The neutral portal domain
-  is `NEXT_PUBLIC_PARTNER_PORTAL_HOST`, parsed in BOTH `portalHost.ts` and
-  `next.config.mjs`; only invite/intake/sign + `/api` exist there, and any new
-  root-layout tracker/brand must check `onPortalHost()`. Only the owning
-  partner can pay for a partner filing.
+  (new kinds redirect by default; it fails closed). Partners set their logo,
+  name, colour, contact details and own web address on `/partner/branding`
+  (`docs/sessions/2026-12-22-partner-branding.md`). Which hosts are partner
+  portals is decided only in `src/config/partner-hosts.mjs` (address prefix, plus
+  the neutral `NEXT_PUBLIC_PARTNER_PORTAL_HOST`), and `hostServesPartner()` ties
+  a host to its own partner's filings. Only invite/intake/sign + `/api` exist
+  there, and any new root-layout tracker/brand must check `onPortalHost()`.
+  Colour intake UI with `accent`, not `blue-*`. Only the owning partner can pay
+  for a partner filing.
 - **Generator 2.4.0** (`docs/sessions/2026-11-02-generator-fix-spec.md`): the RCS
   formation state comes ONLY from `Filing.llcFormationState` (never an address
   field; omitted when missing; optional for customers). Pre-flight ends with the

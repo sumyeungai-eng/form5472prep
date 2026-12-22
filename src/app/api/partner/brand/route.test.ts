@@ -6,6 +6,10 @@ vi.mock("@/lib/prisma", () => ({ prisma: { partner: { update: db.partnerUpdate }
 const partnerAuth = vi.hoisted(() => ({ getCurrentPartner: vi.fn() }));
 vi.mock("@/lib/partner/auth", () => ({ getCurrentPartner: partnerAuth.getCurrentPartner }));
 
+const email = vi.hoisted(() => ({ sendPartnerDomainAdminEmail: vi.fn() }));
+vi.mock("@/lib/email", () => email);
+
+import { Prisma } from "@prisma/client";
 import { PATCH } from "./route";
 
 const req = (body: unknown) =>
@@ -14,6 +18,7 @@ const req = (body: unknown) =>
 describe("partner brand route", () => {
   beforeEach(() => {
     db.partnerUpdate.mockReset();
+    email.sendPartnerDomainAdminEmail.mockReset().mockResolvedValue(undefined);
     partnerAuth.getCurrentPartner.mockReset().mockResolvedValue({ id: "p1", name: "Pat", company: "Acme LLC" });
   });
 
@@ -45,5 +50,44 @@ describe("partner brand route", () => {
     expect((await PATCH(req({}))).status).toBe(400);
     expect((await PATCH(req({ brandName: "x".repeat(121) }))).status).toBe(400);
     expect(db.partnerUpdate).not.toHaveBeenCalled();
+  });
+
+  const saved = { brandName: null, company: "Acme LLC", name: "Pat" };
+
+  it("saves colour and contact details, and only the fields sent", async () => {
+    db.partnerUpdate.mockResolvedValue(saved);
+    await PATCH(req({ accentColor: "#AA0000", contactEmail: "desk@acme.test", contactPhone: "+44 20 7946 0000" }));
+    expect(db.partnerUpdate.mock.calls[0][0].data).toEqual({
+      accentColor: "#aa0000", brandReplyTo: "desk@acme.test", contactPhone: "+44 20 7946 0000",
+    });
+  });
+
+  it.each([
+    { accentColor: "red}</style>" }, { contactEmail: "not-an-email" }, { contactPhone: "<b>1</b>" },
+    { portalDomain: "www.acme.com" }, { portalDomain: "sign.form5472prep.com" },
+  ])("rejects %j", async (body) => {
+    expect((await PATCH(req(body))).status).toBe(400);
+    expect(db.partnerUpdate).not.toHaveBeenCalled();
+  });
+
+  it("a new web address starts unverified and tells staff", async () => {
+    db.partnerUpdate.mockResolvedValue(saved);
+    expect((await PATCH(req({ portalDomain: "https://Sign.Acme.com/" }))).status).toBe(200);
+    expect(db.partnerUpdate.mock.calls[0][0].data).toEqual({ portalDomain: "sign.acme.com", portalDomainVerifiedAt: null });
+    expect(email.sendPartnerDomainAdminEmail).toHaveBeenCalledWith(expect.objectContaining({ domain: "sign.acme.com" }));
+  });
+
+  it("saving the same address again keeps it verified and sends nothing", async () => {
+    partnerAuth.getCurrentPartner.mockResolvedValue({ id: "p1", name: "Pat", company: null, portalDomain: "sign.acme.com" });
+    db.partnerUpdate.mockResolvedValue(saved);
+    expect((await PATCH(req({ portalDomain: "sign.acme.com" }))).status).toBe(200);
+    expect(db.partnerUpdate.mock.calls[0][0].data).toEqual({});
+    expect(email.sendPartnerDomainAdminEmail).not.toHaveBeenCalled();
+  });
+
+  it("says so when another partner has the address", async () => {
+    db.partnerUpdate.mockRejectedValue(new Prisma.PrismaClientKnownRequestError("dup", { code: "P2002", clientVersion: "x" }));
+    expect((await PATCH(req({ portalDomain: "sign.acme.com" }))).status).toBe(409);
+    expect(email.sendPartnerDomainAdminEmail).not.toHaveBeenCalled();
   });
 });

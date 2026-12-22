@@ -3,7 +3,10 @@
 @tailwind utilities;
 
 :root {
-  --accent: #1e3a8a;
+  --accent: 30 58 138;
+  --accent-50: 239 243 251;
+  --accent-100: 219 228 245;
+  --accent-700: 22 41 94;
 }
 
 @layer utilities {

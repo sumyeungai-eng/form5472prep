@@ -51,7 +51,7 @@ const faq = [
   },
   {
     q: "Do my clients see Form5472 Prep or my brand?",
-    a: "Every partner filing is white-label: Form5472 Prep never emails your clients. You copy each intake and signing link from your dashboard and send it yourself, and emails about a client's filing come to you. The name you set on your dashboard appears in your client's intake and on the IRS fax receipt. Client pages currently open on form5472prep.com.",
+    a: "Every partner filing is white-label: Form5472 Prep never emails your clients. You copy each intake and signing link from your dashboard and send it yourself, and emails about a client's filing come to you. The name, logo and contact details you set on your dashboard appear on your client's intake and signing pages, and your name is on the IRS fax receipt. Client pages open on form5472prep.com unless you connect a web address on your own domain.",
   },
 ];
 

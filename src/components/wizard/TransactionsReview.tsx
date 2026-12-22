@@ -2203,7 +2203,7 @@ function UploadedFilesList({
               className={`flex-none rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase ${
                 f.type === "excel"
                   ? "bg-emerald-100 text-emerald-700"
-                  : "bg-blue-100 text-blue-700"
+                  : "bg-accent-100 text-accent"
               }`}
             >
               {f.type}

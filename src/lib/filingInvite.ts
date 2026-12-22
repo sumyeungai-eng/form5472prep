@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { env } from "./env";
 import { prisma } from "./prisma";
-import { portalOrigin } from "./partner/portalHost";
+import { partnerPortalOrigin } from "./partner/portalHost";
 
 export type InviteScope = "edit" | "sign";
 export const INVITE_TTL_DAYS = 14;
@@ -70,7 +70,7 @@ export async function createFilingInvite(
   const expiresAt = new Date(Date.now() + INVITE_TTL_DAYS * 24 * 60 * 60 * 1000);
   const normalizedEmail = email.trim().toLowerCase();
 
-  const { partnerId } = await prisma.filing.update({
+  const { partnerId, partner } = await prisma.filing.update({
     where: { id: filingId },
     data: {
       inviteTokenHash: tokenHash,
@@ -79,11 +79,12 @@ export async function createFilingInvite(
       inviteExpiresAt: expiresAt,
       inviteCreatedAt: new Date(),
     },
-    select: { partnerId: true },
+    select: { partnerId: true, partner: { select: { portalDomain: true, portalDomainVerifiedAt: true } } },
   });
 
-  // A partner's client opens the link on the neutral portal domain when set.
-  const origin = (partnerId && portalOrigin()) || env.appUrl;
+  // A partner's client opens the link on the partner's own address or the
+  // neutral portal domain, when there is one.
+  const origin = (partnerId && partnerPortalOrigin(partner)) || env.appUrl;
   return { url: `${origin}/invite/${encodeURIComponent(token)}`, expiresAt };
 }
 

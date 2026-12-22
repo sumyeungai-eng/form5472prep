@@ -854,9 +854,9 @@ We fax eligible missed years together in one package, with a reasonable-cause st
       },
       {
         heading: "What is white label Form 5472 filing not?",
-        body: `It changes who your clients deal with. It is not a website on your own domain, not tax advice for your clients, and not a wider scope or an outcome promise.
+        body: `It changes who your clients deal with. It is not a full website of your own, not tax advice for your clients, and not a wider scope or an outcome promise.
 
-- **Not your own website.** Client pages open on form5472prep.com, and the fax reaches the IRS through our fax service.
+- **Not your own website.** Client pages carry your name and logo. They open on form5472prep.com unless you connect a web address on your own domain, such as sign.yourfirm.com. The fax reaches the IRS through our fax service.
 - **Not client advice.** We prepare and submit forms from the information entered. We do not give tax advice to your clients, plan their taxes or represent them before the IRS. We are not a CPA firm.
 - **Not a wider scope.** Each client must be a foreign-owned single-member LLC that files a pro forma 1120: no Form 1065, no full Form 1120 for LLCs taxed as corporations and no bookkeeping. A [Form 7004 extension](/form-7004-extension) is a separate order.
 - **Not an outcome promise.** For late years, nobody can promise the IRS will waive penalties.`,
@@ -883,7 +883,7 @@ You pay these partner prices for each filing at checkout, and what you charge yo
     faqs: [
       {
         q: "Do my clients know Form5472 Prep is involved?",
-        a: "We never email your clients. Their intake and signing pages currently open on form5472prep.com, and the IRS fax receipt carries the name you set. The IRS forms are the client LLC's own and are signed by its authorized signer.",
+        a: "We never email your clients. Their intake and signing pages show your name and logo, and open on form5472prep.com unless you connect your own address. The IRS fax receipt carries your name. The IRS forms are the client LLC's own and are signed by its authorized signer.",
       },
       {
         q: "Who signs each client's filing?",

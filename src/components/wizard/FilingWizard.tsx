@@ -816,7 +816,7 @@ function EntityStep({
           {w("Use the legal name and address registered with your state.")}</p>
       </div>
       {isPrefilled && (
-        <div className="rounded-md border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900">
+        <div className="rounded-md border border-accent/20 bg-accent-50 p-3 text-sm text-accent">
           <strong>{w("Pre-filled from your previous filing.")}</strong> {w(" Review each field and update anything that's changed since last year — address, EIN, owner details, etc.")}</div>
       )}
       <Field label={w("LLC legal name")} error={errors.llcName?.message}>
@@ -1049,7 +1049,7 @@ function EntityStep({
                     role="option"
                     aria-selected={index === activeCodeIndex}
                     className={`cursor-pointer px-3 py-2 text-sm ${
-                      index === activeCodeIndex ? "bg-blue-50 text-blue-950" : "text-slate-800"
+                      index === activeCodeIndex ? "bg-accent-50 text-accent-700" : "text-slate-800"
                     }`}
                     onMouseEnter={() => setActiveCodeIndex(index)}
                     onMouseDown={(e) => {
@@ -1913,7 +1913,7 @@ export function YearsStep({
       </div>
       <input type="hidden" {...register("taxYears", { valueAsNumber: false })} />
       {noFilableYearYet && (
-        <div role="status" className="rounded-md border border-blue-200 bg-blue-50 p-4 text-sm text-blue-900 space-y-2">
+        <div role="status" className="rounded-md border border-accent/20 bg-accent-50 p-4 text-sm text-accent space-y-2">
           <p className="font-medium">{w("There's no tax year to file yet.")}</p>
           <p>
             {w("You told us your LLC was formed on ")}{formationDateLabel ?? w("a date this year")}{w(". Form 5472 is filed after a tax year ends, so your first return covers ")}{formationYear ?? currentYear} {w(" and can be filed from January ")}{(formationYear ?? currentYear) + 1}.
