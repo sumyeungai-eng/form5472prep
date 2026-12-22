@@ -73,11 +73,11 @@ guide with an embedded video does not count.
   out of range gives the plain embed URL; an unreleased slug is 404.
 
 ## Open
-- Check both live watch pages, `/videos` and the sitemap after the deployment.
-- Submit the watch pages in Search Console.
+- Done after deployment (`6afa7efa`): both live watch pages, `/videos`, the sitemap and an
+  unreleased 404 checked on the live site; indexing requested in Search Console for all three.
 - The hub, the guides and the "More videos" links on watch pages: the hub and guides
   can lag a release by about an hour (ISR). Watch pages switch at once.
-- Not checked: whether scheduled blog posts (ISR, 60 s) can hit the same stuck 404 when
-  a post's URL is opened before its publish time.
+- Scheduled blog posts are ISR too, but the daily `blog-release` cron calls `revalidatePath`
+  for each released post.
 - Next 14.2 has no `videos` field for sitemaps, so there are no video sitemap tags. Add
   them when Next is upgraded to a version that supports it.
