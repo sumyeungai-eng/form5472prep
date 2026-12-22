@@ -31,6 +31,8 @@ import {
 } from "@/lib/seo";
 import { serviceForLanding } from "@/lib/service-links";
 import { ServiceCard } from "@/components/seo/ServiceCard";
+import { VideoGuide } from "@/components/VideoGuide";
+import { getVideoForPath, videoJsonLd } from "@/lib/videos";
 
 // Lock the route to only the known slugs — anything else 404s.
 export const dynamicParams = false;
@@ -171,6 +173,7 @@ export default function SeoLandingPage({ params }: { params: { seoSlug: string }
   if (!page) notFound();
   const derived = deriveHowTo(page);
   const headingIds = headingIdsFor(page.sections);
+  const video = getVideoForPath(`/${page.slug}`);
   const reviewed = page.updated ?? CONTENT_LAST_REVIEWED;
   const reviewedLabel = new Date(reviewed).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
   const updatedLine = (
@@ -212,6 +215,7 @@ export default function SeoLandingPage({ params }: { params: { seoSlug: string }
   return (
     <>
       <ArticleStructuredData page={page} />
+      {video && <JsonLd data={{ "@context": "https://schema.org", ...videoJsonLd(video) }} />}
 
       <article className="bg-white">
         {/* Hero — variant assignment is deterministic per slug. */}
@@ -280,6 +284,7 @@ export default function SeoLandingPage({ params }: { params: { seoSlug: string }
         {/* Body sections */}
         <section className="border-b border-slate-200">
           <div className="max-w-3xl mx-auto px-6 py-16 space-y-10">
+            {video && <VideoGuide video={video} />}
             {/* In-page Table of Contents — only on pages with 4+ sections
                 (anything shorter doesn't benefit from a TOC and clutters the
                 fold). Links point to slugified section heading ids. */}

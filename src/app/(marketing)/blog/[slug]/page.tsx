@@ -33,6 +33,8 @@ import { serviceForBlogTags } from "@/lib/service-links";
 import { relatedPosts } from "@/lib/related-posts";
 import { COUNTRY_HUB_PATH, isCountryHubPost } from "@/lib/blog-countries";
 import { ServiceCard } from "@/components/seo/ServiceCard";
+import { VideoGuide } from "@/components/VideoGuide";
+import { getVideoForPath, videoJsonLd } from "@/lib/videos";
 import { seoTitle } from "@/lib/seo-title";
 import { formatTag, indexableTagSlugs, tagHref, tagSlug } from "@/lib/blog-tags";
 
@@ -130,6 +132,8 @@ export default async function BlogPostPage({ params }: { params: { slug: string 
     ],
   };
   let leadMarked = false;
+  const video = getVideoForPath(`/blog/${post.slug}`);
+  let videoPlaced = false;
   // No FAQ section: fall back to the post's visible question-form H2s.
   const sectionFaqs = extractFaqs(post.body);
   const faqs = sectionFaqs.length > 0 ? sectionFaqs : extractQuestionHeadings(post.body);
@@ -170,6 +174,7 @@ export default async function BlogPostPage({ params }: { params: { slug: string 
       breadcrumbJsonLd,
       ...(faqJsonLd ? [faqJsonLd] : []),
       ...(howToJsonLd ? [howToJsonLd] : []),
+      ...(video ? [videoJsonLd(video)] : []),
     ],
   };
 
@@ -290,6 +295,17 @@ export default async function BlogPostPage({ params }: { params: { slug: string 
                         return <p data-speakable="" {...props}>{children}</p>;
                       }
                       return <p {...props}>{children}</p>;
+                    },
+                    // The walkthrough sits between the intro and the first H2.
+                    h2: ({ children, node: _node, ...props }) => {
+                      const first = !videoPlaced;
+                      videoPlaced = true;
+                      return (
+                        <>
+                          {first && video && <VideoGuide video={video} />}
+                          <h2 {...props}>{children}</h2>
+                        </>
+                      );
                     },
                     a: ({ href, children, node: _node, ...props }) => {
                       const slug = blogSlugFromHref(href);
