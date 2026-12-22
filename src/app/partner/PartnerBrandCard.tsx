@@ -47,7 +47,10 @@ export function PartnerBrandCard({
     <section className="rounded-2xl border border-slate-200 bg-white p-6">
       <h2 className="text-lg font-semibold text-slate-900">Your clients deal only with you</h2>
       <p className="mt-1 text-sm text-slate-600">
-        Set the name your clients see. We never contact your clients or show them our name or prices.
+        Set the name your clients see.{" "}
+        {portalActive
+          ? "We never contact your clients about these filings or show them our name or prices."
+          : "We never contact your clients about these filings or show them our prices. For now, their intake and signing pages still carry the Form5472 Prep name and logo."}
       </p>
 
       <form onSubmit={save} className="mt-4 flex flex-wrap items-end gap-3">
@@ -78,7 +81,7 @@ export function PartnerBrandCard({
       <ul className="mt-5 space-y-2 text-sm text-slate-700">
         <li>
           <strong>Links:</strong> copy each intake or sign link from a filing below and send it from your own email.
-          We never email your clients.
+          We never email your clients about these filings.
         </li>
         <li>
           <strong>Emails about a client&apos;s filing</strong> (fax confirmation, messages from our team) come to you,
