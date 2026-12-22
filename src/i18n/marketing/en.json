@@ -308,7 +308,7 @@
       },
       "1": {
         "heading": "Which service do I need for a missed, dormant or final year?",
-        "description": "We prepare preventative filings with a reasonable-cause statement for missed tax years without an IRS penalty notice. A dormant LLC with no activity can still have a reportable transaction, and a dissolved LLC files a final short-year return. Each situation has its own page."
+        "description": "We prepare preventative filings with a reasonable-cause statement for missed tax years without an IRS penalty notice. A dormant LLC with no activity can still have a reportable transaction, and a dissolved LLC with reportable transactions in its last year files a final short-year return. Each situation has its own page."
       },
       "2": {
         "heading": "Which service is for accountants, bookkeepers, formation agents and registered agents?",
@@ -506,7 +506,7 @@
       },
       "what-counts-as-reportable-transaction": {
         "q": "What counts as a reportable transaction?",
-        "a": "Reportable transactions are defined broadly and can include capital in, distributions out, any payment between you and the LLC, any loan, and any related-party transaction. Form 5472 reports those related-party transactions in dollar amounts, and Part V is where capital contributions, distributions, and most owner-to-LLC payments are reported."
+        "a": "Reportable transactions are defined broadly and can include capital in, distributions out, any payment between you and the LLC, any loan, and any related-party transaction. Form 5472 reports those related-party transactions in dollar amounts. Capital contributions, distributions and costs you paid for the LLC go in Part V. Loans go in Part IV as balances."
       },
       "capital-contributions-owner-reimbursements": {
         "q": "Do capital contributions and owner reimbursements count as reportable transactions?",

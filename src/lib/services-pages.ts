@@ -1818,7 +1818,7 @@ export function serviceHubCategories(): HubCategory[] {
     {
       heading: "Which service do I need for a missed, dormant or final year?",
       description:
-        "We prepare preventative filings with a reasonable-cause statement for missed tax years without an IRS penalty notice. A dormant LLC with no activity can still have a reportable transaction, and a dissolved LLC files a final short-year return. Each situation has its own page.",
+        "We prepare preventative filings with a reasonable-cause statement for missed tax years without an IRS penalty notice. A dormant LLC with no activity can still have a reportable transaction, and a dissolved LLC with reportable transactions in its last year files a final short-year return. Each situation has its own page.",
       links: servicesIn("situations"),
     },
     {

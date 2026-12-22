@@ -188,12 +188,17 @@ describe("Part IV loans", () => {
     const recategorised = await build({ 2025: { rows: [...typed, row("loan_from_owner_repaid", "2000", "2025-06-01", "Transfer to owner")] } });
     expect((await printed(recategorised, 2025)).slice(0, 2)).toEqual(["5000", "1000"]);
     expect(messages(recategorised, "A57")).toEqual([expect.stringMatching(/total is entered beside itemised rows.*"Total repaid during the year".*"Transfer to owner"/)]);
+    // Repaid in instalments among ordinary draws: no equal amount, so staff get a warning.
+    const instalments = await build({ 2025: { rows: [...typed, row("distribution", "1200", "2025-03-01"), row("distribution", "800", "2025-06-01"), row("distribution", "500", "2025-07-01")] } });
+    expect(messages(instalments, "A57")).toEqual([]);
+    expect(messages(instalments, "W50")).toEqual([expect.stringMatching(/"Total repaid during the year".*\$1,200\.00.*\$800\.00.*\$500\.00/)]);
     // Different amounts, and itemised rows only, are fine.
     const separate = await build({ 2025: { rows: [
       row("loan_from_owner_opening", "3000"), row("loan_from_owner_opening", "2000", "", "Second loan"), row("loan_from_owner_repaid", "1500", "2025-03-01"), row("loan_from_owner_repaid", "500", "2025-06-01"),
       row("distribution", "700", "2025-06-01"), row("contribution", "2000", "2025-07-01"),
     ] } });
     expect(messages(separate, "A57")).toEqual([]);
+    expect(messages(separate, "W50")).toEqual([]);
   }, PDF_TIMEOUT);
 
   it("review case 2: an unanswered earlier year is not a zero balance", async () => {

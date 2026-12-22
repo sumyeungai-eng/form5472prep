@@ -265,7 +265,7 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
     category: "the-filing",
     question: "What counts as a reportable transaction?",
     answer:
-      "Reportable transactions are defined broadly and can include capital in, distributions out, any payment between you and the LLC, any loan, and any related-party transaction. Form 5472 reports those related-party transactions in dollar amounts, and Part V is where capital contributions, distributions, and most owner-to-LLC payments are reported.",
+      "Reportable transactions are defined broadly and can include capital in, distributions out, any payment between you and the LLC, any loan, and any related-party transaction. Form 5472 reports those related-party transactions in dollar amounts. Capital contributions, distributions and costs you paid for the LLC go in Part V. Loans go in Part IV as balances.",
     source: "src/lib/landing-pages.ts:432 (slug: form-5472-instructions); src/lib/landing-pages.ts:728 (slug: form-5472-vs-1120)",
   },
   {

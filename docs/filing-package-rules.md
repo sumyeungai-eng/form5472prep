@@ -175,6 +175,7 @@ Implementation status is based on reading `src/lib/pdf/preflight.ts`: `runPrefli
 | W40 | The admin forced the small-corporation paragraph On while some of its conditions (rule H8) are not met. | `Tax year X: the small-corporation paragraph is switched On but these conditions are not met: …` |
 | W41 | "May the IRS discuss with the preparer?" is answered but no preparer is shown, or a preparer field printed below 6pt. | `"May the IRS discuss with the preparer?" is set to …` |
 | W49 | A Part V row's description reads like a loan or repayment (orders before 2.6.0 had no repayment line). | `Tax year X: Part V row may be a loan or a loan repayment: …` |
+| W50 | A typed loan or repaid total sits beside same-direction Part V rows of other amounts (for example a loan repaid in instalments, imported as distributions). Warning only. | `Tax year X: … is a typed loan total. Check that none of it is also in Part V as …` |
 
 W02 is implemented in `src/lib/pdf/preflight.ts` as a warning, not a blocking assertion.
 

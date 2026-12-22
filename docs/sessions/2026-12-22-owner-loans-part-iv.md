@@ -51,3 +51,9 @@ Evidence: `src/lib/pdf/loansPartIV.test.ts`; a two-year sample (Rev. 12-2023 and
 
 ## Lane notes
 Claude Opus built it. An independent tax review found the points fixed in the second commit; that commit itself still needs a read-only review before merging.
+
+## Third pass (orchestrator)
+- W50 (staff warning): a typed loan total beside same-direction Part V rows. Covers instalments, which A57's exact match cannot see.
+- Customer step clicked through in a browser on a throwaway page with made-up data: 2025 asks for the opening balance when 2024 loans were not answered; incomplete loan answers still save and continue.
+- Public copy: the FAQ (en, de, zh-Hans) now says loans go in Part IV; the services hub says a dissolved LLC files a final return when its last year has reportable transactions.
+- Reviewer: Opus, because Codex had no credits. The staff admin screen was not clicked through.

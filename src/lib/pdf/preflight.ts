@@ -24,7 +24,7 @@ import {
 import { formationYearOf, partIVDollars, partVIIAnswer, recordLine1jYear, type PackageRecord, type PackageRecordYear } from "./generatePackage";
 import { isValidPbaCode } from "@/lib/irsCodes";
 import { validatePackage } from "./validatePackage";
-import { hasFxProblem, possibleLoanDuplicates } from "@/lib/partV";
+import { hasFxProblem, OUTFLOW, possibleLoanDuplicates } from "@/lib/partV";
 
 export type PreflightIssue = { id: string; message: string };
 export type PreflightResult = {
@@ -115,6 +115,7 @@ export async function runPreflight(
   checkA57(record, result);
   checkA58(record, result);
   checkW49(record, result);
+  checkW50(record, result);
   await checkA28(pdfBytes, result);
   await checkA30(pdfBytes, record, result);
   await checkRenderedPackage(record, pdfBytes, result);
@@ -1015,6 +1016,21 @@ function checkW49(record: PackageRecord, result: MutableResult) {
     const rows = year.partVRows.filter((row) => /\b(?:loans?|lent|lend|borrow(?:ed)?|repa(?:id|y|yment|yments))\b/i.test(row.description));
     if (rows.length === 0) continue;
     warn(result, "W49", `Tax year ${year.taxYear}: Part V row${rows.length === 1 ? "" : "s"} may be a loan or a loan repayment: ${rows.map(rowLabel).join("; ")}. Loans go in Part IV: change the category if so.`);
+  }
+}
+
+// W50: a typed loan total beside Part V rows that moved the same way. A57 only
+// sees equal amounts, so a loan repaid in instalments among draws needs a person.
+function checkW50(record: PackageRecord, result: MutableResult) {
+  for (const year of record.taxYears) {
+    for (const rows of (year.loans ?? []).flatMap((loan) => [loan.lent, loan.repaid])) {
+      const typed = rows.filter((row) => row.totalOnly || (!row.date && row.category.endsWith("_repaid")));
+      if (typed.length === 0 || possibleLoanDuplicates(rows, year.partVRows).length > 0) continue;
+      const sameWay = year.partVRows.filter((row) => row.category === (OUTFLOW.has(rows[0].category) ? "distribution" : "contribution"));
+      if (sameWay.length === 0) continue;
+      const name = (row: { date: string; description: string; amountCents: number }) => `${rowLabel(row)} ${formatCents(Math.abs(row.amountCents))}`;
+      warn(result, "W50", `Tax year ${year.taxYear}: ${typed.map(name).join("; ")} is a typed loan total. Check that none of it is also in Part V as ${sameWay.map(name).join("; ")}. Loan money goes in Part IV only.`);
+    }
   }
 }
 

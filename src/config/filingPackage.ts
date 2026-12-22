@@ -71,7 +71,7 @@ export const FAX_RENDER_DPI = 300;
 // formation year.
 // 2.6.0 (2026-12-22): loans between the owner and the LLC move from the Part V
 // statement to Form 5472 Part IV (lines 17a/17b, 31a/31b, 22, 36; outstanding
-// balance method); the statement keeps a separate Part IV loan detail (A55, A56, W49).
+// balance method); the statement keeps a separate Part IV loan detail (A55, A56, W49, W50).
 // Lines 42a/42b print staff's recorded choice in a year with a loan (A57, A58).
 export const GENERATOR_VERSION = "2.6.0";
 // The IRS-required marking written across the top of the pro forma Form 1120

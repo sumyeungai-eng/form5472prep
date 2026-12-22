@@ -308,7 +308,7 @@
       },
       "1": {
         "heading": "Welche Leistung passt für versäumte Jahre, ruhende oder aufgelöste LLCs?",
-        "description": "Ein versäumtes Jahr braucht eine verspätete Einreichung mit Begründung. Auch eine ruhende LLC kann meldepflichtige Transaktionen haben. Eine aufgelöste LLC reicht eine letzte Erklärung für das Rumpfjahr ein. Jede Situation hat eine eigene Seite."
+        "description": "Ein versäumtes Jahr braucht eine verspätete Einreichung mit Begründung. Auch eine ruhende LLC kann meldepflichtige Transaktionen haben. Eine aufgelöste LLC mit meldepflichtigen Transaktionen im letzten Jahr reicht eine letzte Erklärung für das Rumpfjahr ein. Jede Situation hat eine eigene Seite."
       },
       "2": {
         "heading": "Welche Leistung passt für Buchhaltungsfirmen, Gründungs- und registrierte Agenturen?",
@@ -506,7 +506,7 @@
       },
       "what-counts-as-reportable-transaction": {
         "q": "Was zählt als meldepflichtige Transaktion?",
-        "a": "Die Definition ist weit: Einlagen, Ausschüttungen, Zahlungen zwischen Ihnen und der LLC, Darlehen und andere Transaktionen mit verbundenen Personen können dazugehören. Form 5472 meldet Beträge in Dollar. Part V erfasst Einlagen, Ausschüttungen und die meisten Zahlungen zwischen Inhaber und LLC."
+        "a": "Die Definition ist weit: Einlagen, Ausschüttungen, Zahlungen zwischen Ihnen und der LLC, Darlehen und andere Transaktionen mit verbundenen Personen können dazugehören. Form 5472 meldet Beträge in Dollar. Einlagen, Ausschüttungen und Kosten, die Sie für die LLC bezahlt haben, gehören in Part V. Darlehen werden als Salden in Part IV gemeldet."
       },
       "capital-contributions-owner-reimbursements": {
         "q": "Zählen Einlagen und Erstattungen an den Inhaber als meldepflichtig?",
