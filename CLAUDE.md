@@ -63,6 +63,10 @@
   live-verified evidence), contracts a future editor must respect, what is
   still open (owner decisions vs. follow-ups), and lane notes. This is how
   concurrent sessions avoid overwriting each other.
+- **Update `docs/COWORK-UPDATES.md` in the same commit** when a release changes what
+  customers or staff see or do (owner, 2026-12-22). Claude Cowork reads it for the
+  current state: fix "Live now" and any instruction that is now wrong, then add a log
+  entry. Plain English. The repo is public: no customer data and no security gaps.
 - Never commit secrets. A remote URL containing a `ghp_…` token was found in
   one checkout's `.git/config` — use SSH remotes.
 
