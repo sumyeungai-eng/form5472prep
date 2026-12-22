@@ -15,7 +15,8 @@
 | Item | Now |
 |---|---|
 | New order (`/start`) | Standard $149, ready in 5-7 business days. Express $199, ready to sign in under 3 days |
-| Extra tax year or amended return (`/pay/additional-year`) | $99, for returning customers |
+| Extra return for an existing customer (`/pay/additional-year`) | $99. **For 2026: only when the LLC has closed or is closing.** Also for an earlier tax year or an amended return, when our team has confirmed it |
+| Returning customer whose LLC is staying open | Normal price at `/start`. There is no returning-customer discount |
 | Tax years that can be finished now | 2025 and earlier |
 | Tax year 2026 | **Pre-order**: pay now, finish in January |
 | When customers see their forms | Only after our team has checked and released them |
@@ -27,14 +28,16 @@
 **Why they wait:** the IRS has not released the 2026 Form 1120, and the tax year is not over.
 
 ### Tell customers
-1. **Returning customer:** pay $99 at https://www.form5472prep.com/pay/additional-year. Use the same email and LLC name as the last order, then choose "An extra tax year" and 2026. We copy the details into a new draft and email the link. The email is called "Your 2026 pre-order is confirmed".
-2. **New customer:** start at https://www.form5472prep.com/start and choose 2026.
+1. **LLC staying open (new or returning customer):** order at https://www.form5472prep.com/start and choose 2026. The price is $149 or $199.
+2. **Existing customer closing their LLC in 2026:** pay $99 at https://www.form5472prep.com/pay/additional-year. Use the same email and LLC name as the last order, choose "An extra tax year" and 2026, and tick the box to confirm the LLC has closed or will close in 2026. We copy the details into a new draft and email the link. The email is called "Your 2026 pre-order is confirmed".
 3. We email in January, once the IRS releases the 2026 form. The customer confirms the final figures. There is nothing more to pay.
 4. We prepare and check the return, the customer signs, and we fax it to the IRS.
 
 **LLC closed before 31 December 2026?** No need to wait. In the draft, tick final return, add the closing date and submit. A closing date of 31 December waits for January like the others.
 
-**2025 and 2026 together?** Order 2025 first, then add 2026 for $99. If the LLC closed before 31 December 2026 and the closing date is filled in, both years can go in one order.
+**Never offer $99 for 2026 to a returning customer just because they ordered before.** The LLC must be closing.
+
+**2025 and 2026 together?** Order 2025 first, then order 2026 separately at `/start`. If the LLC closed before 31 December 2026 and the closing date is filled in, both years can go in one order.
 
 **No email after paying $99?** Check spam, then reply to us with the LLC name. The payment is safe.
 
@@ -47,7 +50,7 @@
 | `preorder_mixed_years` | Paid for 2026 together with a year we can do now | Split the order: 2026 cannot be prepared yet |
 | `extra_payment_unmatched` | A $99 payment could not be linked to an earlier order, or was for an amended return | Link it by hand |
 | `duplicate_charge` | A second payment arrived for the same order | Check Stripe. The owner decides on a refund |
-| `prepaid_year_mismatch`, `prepaid_identity_changed`, `prepaid_tier_changed` | The customer changed the tax year, the EIN or the service level after paying | Look at the order before faxing |
+| `prepaid_year_mismatch`, `prepaid_identity_changed`, `prepaid_tier_changed` | The customer changed the tax year, the EIN or the service level after paying | Look at the order before faxing. If a $99 order was changed to 2026 and the LLC is staying open, ask the owner about the price difference |
 
 ## Wording rules for customers
 - Say "January". Never promise an exact date for the 2026 form.
@@ -65,6 +68,7 @@
 
 ### 22 December 2026
 - **YouTube videos:** two guides are public on our channel (Form5472 Prep): "How to File Form 5472" and "Late Form 5472". They also play on `/file-form-5472` and `/late-form-5472`. Eight more go public by 21 January 2027, on Tuesdays and Thursdays, and each then appears on its guide page by itself.
+- **Correction, $99 price:** for 2026 it is only for an existing customer whose LLC has closed or is closing. The page now asks them to confirm this. Everyone else pays the normal price.
 - **2026 pre-orders opened** (see above).
 - **Order wording:** the order page and confirmation email now say our team checks the forms before the customer sees them.
 - **Owner loans** now go in Part IV of Form 5472 (generator 2.6.0), no longer in the Part V total.

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { env } from "@/lib/env";
-import { EXTRA_YEAR_OR_AMENDMENT_CENTS, EXTRA_YEAR_OR_AMENDMENT_LABEL } from "@/lib/pricing";
+import { EXTRA_YEAR_CLOSING_ONLY_FROM, EXTRA_YEAR_OR_AMENDMENT_CENTS, EXTRA_YEAR_OR_AMENDMENT_LABEL } from "@/lib/pricing";
 import { clientIp, rateLimit, tooManyRequests } from "@/lib/rateLimit";
 import { checkoutEmailSchema } from "@/lib/schemas";
 import { stripe } from "@/lib/stripe";
@@ -13,6 +13,7 @@ const checkoutInput = z.object({
   orderRef: z.string().trim().max(64).default(""),
   purpose: z.enum(["extra_year", "amendment"]),
   taxYear: z.number().int().min(2018).refine((year) => year <= new Date().getUTCFullYear()).optional(),
+  closing: z.boolean().optional(),
 }).refine((data) => data.purpose !== "extra_year" || data.taxYear !== undefined, { path: ["taxYear"] });
 
 export async function POST(req: Request) {
@@ -27,7 +28,14 @@ export async function POST(req: Request) {
     );
   }
 
-  const { email, llcName, orderRef, purpose, taxYear } = parsed.data;
+  const { email, llcName, orderRef, purpose, taxYear, closing } = parsed.data;
+  const closingOnly = purpose === "extra_year" && taxYear !== undefined && taxYear >= EXTRA_YEAR_CLOSING_ONLY_FROM;
+  if (closingOnly && !closing) {
+    return NextResponse.json(
+      { error: `For tax year ${taxYear}, this price is only for an LLC that has closed or is closing. If yours is, refresh this page and tick the box. If it is staying open, order at ${env.appUrl}/start.` },
+      { status: 400 },
+    );
+  }
   const returnUrl = `${env.appUrl}/pay/additional-year`;
   try {
     const session = await createBrandedSession({
@@ -47,6 +55,7 @@ export async function POST(req: Request) {
       metadata: {
         kind: "extra_payment", product: "additional_year_or_amendment", llcName, orderRef, purpose,
         ...(purpose === "extra_year" ? { taxYear: String(taxYear) } : {}),
+        ...(closingOnly ? { closing: "yes" } : {}),
       },
       success_url: `${returnUrl}/thanks?for=${purpose === "extra_year" ? "year" : "amendment"}`,
       cancel_url: returnUrl,

@@ -85,6 +85,9 @@ it("finds the unavailable year only in an order that also has finished years", (
     expect(mixedPreorderYear({ ...order, ...change }, december)).toBeNull();
   }
   expect(preorderMixedNotice(2026, { isFinalReturn: true })).toMatch(/Remove 2026 and add it later for \$99 .*closed before 31 December 2026, add the closing date/);
+  const open = preorderMixedNotice(2026, { isFinalReturn: false });
+  expect(open).toContain("Remove 2026 and order it separately at /start.");
+  expect(open).not.toContain("$99");
 });
 
 it("moves the first pre-order year on only when the form is out and the year has ended", () => {

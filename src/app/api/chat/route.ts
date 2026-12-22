@@ -160,8 +160,12 @@ ${isPreorderYear(PREORDER_TAX_YEAR) ? `PRE-ORDERS (tax year ${PREORDER_TAX_YEAR}
   figures. Then we prepare the return, the customer signs, and we fax it. There is
   nothing more to pay. Never promise an exact date.
 - The Standard or Express turnaround starts when the final figures are submitted.
-- ${PREORDER_TAX_YEAR} cannot be in the same order as earlier years. Order the earlier years
-  first, then add ${PREORDER_TAX_YEAR} for ${formatPrice(EXTRA_YEAR_OR_AMENDMENT_CENTS)} at /pay/additional-year.
+- Unless the LLC closed before 31 December ${PREORDER_TAX_YEAR} (see below), ${PREORDER_TAX_YEAR} cannot be in
+  the same order as earlier years. Order the earlier years
+  first, then order ${PREORDER_TAX_YEAR} separately at /start.
+- Returning customers whose LLC is staying open pay the normal price at /start.
+  For tax year ${PREORDER_TAX_YEAR}, the ${formatPrice(EXTRA_YEAR_OR_AMENDMENT_CENTS)} price at /pay/additional-year is only for a customer who has
+  already ordered from us and whose LLC has closed, or is closing, in ${PREORDER_TAX_YEAR}.
 - An LLC that closed before 31 December ${PREORDER_TAX_YEAR} does not have to wait: tick final
   return and enter the closing date to file now. A closing date of 31 December
   still has to wait for the form.

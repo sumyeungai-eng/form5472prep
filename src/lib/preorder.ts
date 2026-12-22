@@ -17,7 +17,9 @@ export const preorderIntro = (year: number, isFinalReturn = false) =>
 export const preorderMixedNotice = (year: number, filing: Pick<PaidFiling, "isFinalReturn" | "prepaidPaymentRef" | "prepaidTaxYear">) =>
   `We can't prepare ${year} until the IRS releases the ${year} Form 1120. ${filing.prepaidPaymentRef
     ? `Keep only the year you paid for${filing.prepaidTaxYear ? ` (${filing.prepaidTaxYear})` : ""} and remove the others.`
-    : `Remove ${year} and add it later for ${formatPrice(EXTRA_YEAR_OR_AMENDMENT_CENTS)} at /pay/additional-year. ${preorderFinishNow(year, !!filing.isFinalReturn)}`}`;
+    : `Remove ${year} and ${filing.isFinalReturn
+      ? `add it later for ${formatPrice(EXTRA_YEAR_OR_AMENDMENT_CENTS)} at /pay/additional-year`
+      : "order it separately at /start"}. ${preorderFinishNow(year, !!filing.isFinalReturn)}`}`;
 
 /** Written in the FilingChangeLog reason at payment, so the ready-email job knows the year was not open yet. */
 export const preorderLogMarker = (year: number) => `${year} Form 1120 not out when paid`;

@@ -98,7 +98,7 @@ describe("YearsStep year picker", () => {
     // The last completed year stays the default.
     expect(html).toMatch(/checked=""[^>]*\/>2025</);
     expect(html).not.toMatch(/checked=""[^>]*\/>2026/);
-    expect(html).toContain("2026 is a separate pre-order. Order your earlier years first, then add 2026 for $99 at /pay/additional-year.");
+    expect(html).toContain("2026 is a separate pre-order. Order your earlier years first, then order 2026 at /start.");
     expect(html).not.toContain("pay now to reserve");
   });
 

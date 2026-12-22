@@ -20,9 +20,8 @@ import {
   tierInfo,
   totalPriceCents,
   promoTotalCents,
-  EXTRA_YEAR_OR_AMENDMENT_CENTS,
 } from "@/lib/pricing";
-import { formatPrice, formatUsd } from "@/lib/utils";
+import { formatUsd } from "@/lib/utils";
 import { fireMetaInitiateCheckout } from "@/lib/analytics/meta";
 import { ReviewStep } from "@/components/wizard/review/ReviewStep";
 import { DeterminationFlag } from "@/components/wizard/DeterminationFlag";
@@ -1955,7 +1954,7 @@ export function YearsStep({
             : selected.length > 0 && selected.every(isPreorder) && <p>{w(preorderIntro(Math.max(...selected), isFinalReturn))}</p>}
           {mixedYear !== null && <p className="text-amber-800">{w(preorderMixedNotice(mixedYear, yearFacts))}</p>}
           {!filing.prepaidPaymentRef && !isFinalReturn && allYears.some((year) => !isPreorder(year)) && (
-            <p>{w("{v0} is a separate pre-order. Order your earlier years first, then add {v0} for {v1} at /pay/additional-year.", { v0: PREORDER_TAX_YEAR, v1: formatPrice(EXTRA_YEAR_OR_AMENDMENT_CENTS) })}</p>
+            <p>{w("{v0} is a separate pre-order. Order your earlier years first, then order {v0} at /start.", { v0: PREORDER_TAX_YEAR })}</p>
           )}
         </div>
       )}

@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/input";
 import { isPreorderYear, preorderEmailPromise } from "@/lib/preorder";
+import { EXTRA_YEAR_CLOSING_ONLY_FROM } from "@/lib/pricing";
 
 const checkoutError = "Could not open checkout. Please try again.";
 
@@ -26,7 +27,7 @@ export function AdditionalYearForm({ price }: { price: string }) {
       const response = await fetch("/api/pay/additional-year", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...data, ...(purpose === "extra_year" ? { taxYear: Number(data.taxYear) } : {}) }),
+        body: JSON.stringify({ ...data, ...(purpose === "extra_year" ? { taxYear: Number(data.taxYear), closing: data.closing === "yes" } : {}) }),
       });
       const result = await response.json();
       if (response.ok && typeof result.url === "string" && result.url) {
@@ -69,11 +70,19 @@ export function AdditionalYearForm({ price }: { price: string }) {
           </select>
         </Field>
       )}
+      {purpose === "extra_year" && Number(taxYear) >= EXTRA_YEAR_CLOSING_ONLY_FROM && (
+        <label key={taxYear} className="flex items-start gap-2 text-sm">
+          <input type="checkbox" name="closing" value="yes" required className="mt-1" />
+          <span>
+            My LLC has closed, or will close, in {taxYear}. For {taxYear}, the {price} price is only for a final return.
+          </span>
+        </label>
+      )}
       {purpose === "extra_year" && taxYear && isPreorderYear(Number(taxYear)) && (
         <p role="status" className="text-sm leading-relaxed text-slate-600">
-          {taxYear} is a pre-order. Once we match your payment to your account, we copy your LLC and owner details into a new
-          draft and email you a link to it. {preorderEmailPromise(Number(taxYear))} If your LLC closed before 31 December {taxYear},
-          open that draft, tick final return and add the closing date to finish now.
+          Once we match your payment to your account, we copy your LLC and owner details into a new draft and email you a link
+          to it. If your LLC closed before 31 December {taxYear}, open that draft, tick final return and add the closing date to
+          finish now. If it closes on 31 December, {preorderEmailPromise(Number(taxYear)).replace(/^We/, "we")}
         </p>
       )}
       <Field label="Order or filing reference (optional)">

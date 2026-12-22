@@ -62,7 +62,26 @@ describe("additional year Checkout", () => {
       vi.setSystemTime(new Date("2026-12-31T23:59:59Z"));
       expect((await POST(request({ ...input, taxYear: 2027 }))).status).toBe(400);
       vi.setSystemTime(new Date("2027-01-01T00:00:00Z"));
-      expect((await POST(request({ ...input, taxYear: 2027 }))).status).toBe(200);
+      expect((await POST(request({ ...input, taxYear: 2027, closing: true }))).status).toBe(200);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("sells 2026 onwards for $99 only when the customer says the LLC is closing", async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2027-02-01T00:00:00Z") });
+    try {
+      for (const taxYear of [2026, 2027]) {
+        for (const closing of [undefined, false]) {
+          const refused = await POST(request({ ...input, taxYear, closing }));
+          expect(refused.status).toBe(400);
+          expect((await refused.json()).error).toContain("order at https://example.test/start");
+        }
+      }
+      expect((await POST(request({ ...input, taxYear: 2026, closing: "yes" }))).status).toBe(400);
+      expect(mocks.create).not.toHaveBeenCalled();
+      expect((await POST(request({ ...input, taxYear: 2026, closing: true }))).status).toBe(200);
+      expect(mocks.create.mock.calls[0][0].metadata).toMatchObject({ taxYear: "2026", closing: "yes" });
     } finally {
       vi.useRealTimers();
     }

@@ -99,6 +99,9 @@ export const MULTI_YEAR_ADDON_LABEL = "Additional past tax year";
 
 export const EXTRA_YEAR_OR_AMENDMENT_CENTS = 9900;
 export const EXTRA_YEAR_OR_AMENDMENT_LABEL = "Additional tax year or amended filing";
+// Owner decision 2026-12-22: from this tax year, the $99 page is only for an existing customer
+// adding the final return of an LLC that is closing. An LLC staying open pays the normal price.
+export const EXTRA_YEAR_CLOSING_ONLY_FROM = 2026;
 
 // Owner decision 2026-11-29: every partner gets $50 off the tier base and
 // each additional past tax year. Form 7004, EIN and ITIN prices are unchanged.
