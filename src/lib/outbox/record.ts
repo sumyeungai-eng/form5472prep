@@ -4,8 +4,9 @@ import { prisma } from "@/lib/prisma";
 import { logFilingChange } from "@/lib/admin/mutations";
 import { requiresReasonableCause } from "@/lib/completeness";
 import { EXTRA_YEAR_OR_AMENDMENT_CENTS, EXTRA_YEAR_OR_AMENDMENT_LABEL, partnerTotalPriceCents, promoDiscountCents, totalPriceCents } from "@/lib/pricing";
+import { firstPreorderYear, isExtraYearPrepayment, isPreorderOrder, mixedPreorderYear, preorderHeldMessage, preorderLogMarker } from "@/lib/preorder";
 import { legacySelect, legacyWhere, insertBackfillTasks, type BackfillTask } from "./legacy";
-import { applicationType, FILING_TASKS, insertFilingPaymentTasks, isPaidCheckout, paymentAlert, paymentReference, paymentTask, validatedCheckoutEmail } from "./tasks";
+import { applicationType, FILING_TASKS, insertFilingPaymentTasks, isPaidCheckout, paymentAlert, paymentReference, paymentTask, PREORDER_TASKS, validatedCheckoutEmail } from "./tasks";
 
 export const PAYMENT_TRANSACTION_OPTIONS = { maxWait: 8_000, timeout: 10_000 };
 const PAYABLE_STATUSES: ("RECEIVED" | "PAYMENT_PENDING")[] = ["RECEIVED", "PAYMENT_PENDING"];
@@ -52,11 +53,14 @@ export async function recordExtraCheckoutPayment(session: Stripe.Checkout.Sessio
   return prisma.$transaction((tx) => finish(tx, false, tasks), PAYMENT_TRANSACTION_OPTIONS);
 }
 
+class PreorderHeldError extends Error {}
+
+/** `held` tells the customer why their paid pre-order cannot be submitted yet; nothing was written. */
 export async function recordPrepaidFilingPayment(
   filingId: string,
   admin?: { adminId: string | null; reason?: string; expectedPrepaidRef?: string; expectedStatus?: string },
   expectedPrepaidRef?: string,
-): Promise<RecordResult & { paymentRef?: string }> {
+): Promise<RecordResult & { paymentRef?: string; held?: string }> {
   return prisma.$transaction(async (tx) => {
     const where = { id: filingId };
     const filing = await tx.filing.findUnique({ where });
@@ -88,9 +92,13 @@ export async function recordPrepaidFilingPayment(
         : { claimed: false, tasksEnqueued: 0 };
     }
     const current = await tx.filing.findUniqueOrThrow({ where, include: { user: { select: { email: true } } } });
+    // Checked under the claim's row lock, so a concurrent year edit cannot slip past; throwing undoes the claim.
+    const held = admin ? null : preorderHeldMessage(current);
+    if (held) throw new PreorderHeldError(held);
     const alerts = current.taxYears.length === 1 && current.taxYears[0] === current.prepaidTaxYear
       ? [] : [paymentAlert(paymentRef, { filingId }, "prepaid_year_mismatch")];
-    if (current.tier !== "standard") alerts.push(paymentAlert(paymentRef, { filingId }, "prepaid_tier_changed"));
+    // $99 drafts are always Standard. A pre-order's price was checked when it was paid.
+    if (isExtraYearPrepayment(current) && current.tier !== "standard") alerts.push(paymentAlert(paymentRef, { filingId }, "prepaid_tier_changed"));
     if (current.prepaidSourceFilingId) {
       const source = await tx.filing.findUnique({ where: { id: current.prepaidSourceFilingId }, select: { llcEin: true } });
       if (source && (source.llcEin ?? "").replace(/\D/g, "") !== (current.llcEin ?? "").replace(/\D/g, "")) {
@@ -112,7 +120,10 @@ export async function recordPrepaidFilingPayment(
       });
     }
     return { claimed: true, filingId, paymentRef, tasksEnqueued: enqueued.length };
-  }, PAYMENT_TRANSACTION_OPTIONS);
+  }, PAYMENT_TRANSACTION_OPTIONS).catch((error) => {
+    if (error instanceof PreorderHeldError) return { claimed: false, tasksEnqueued: 0, held: error.message };
+    throw error;
+  });
 }
 
 export async function recordCheckoutPayment(input: {
@@ -201,22 +212,23 @@ export async function recordCheckoutPayment(input: {
       where,
       select: {
         stripePaymentId: true, stripeSessionId: true, paidAt: true, tier: true, taxYears: true,
-        funnelSource: true, linkedToFilingId: true,
+        funnelSource: true, linkedToFilingId: true, prepaidPaymentRef: true, amountPaid: true,
       },
     });
-    if (filing?.stripePaymentId === paymentRef) return finish(tx, false, [], filingId);
+    if (filing?.stripePaymentId === paymentRef || filing?.prepaidPaymentRef === paymentRef) return finish(tx, false, [], filingId);
 
     const decline = (code: "orphaned_payment" | "duplicate_charge" | "stale_session") => legacySince
       ? { claimed: false, tasksEnqueued: 0 }
       : finish(tx, false, [paymentAlert(paymentRef, subject, code, details)], filingId);
     if (!filing) return decline("orphaned_payment");
-    if (filing.stripePaymentId) return decline("duplicate_charge");
+    if (filing.stripePaymentId || filing.prepaidPaymentRef) return decline("duplicate_charge");
     if (filing.stripeSessionId !== session.id || filing.linkedToFilingId) return decline("stale_session");
 
     const claim = await tx.filing.updateMany({
       where: {
         ...(legacySince ? legacyWhere(legacySince, "redirect") : {}),
-        ...where, stripePaymentId: null, stripeSessionId: session.id, linkedToFilingId: null,
+        // A paid pre-order keeps stripePaymentId null, so prepaidPaymentRef must block the second source.
+        ...where, stripePaymentId: null, prepaidPaymentRef: null, stripeSessionId: session.id, linkedToFilingId: null,
       },
       data: {
         ...payment, paidAt: filing.paidAt ?? payment.paidAt,
@@ -225,11 +237,35 @@ export async function recordCheckoutPayment(input: {
       },
     });
     if (!claim.count) {
-      const current = await tx.filing.findUnique({ where, select: { stripePaymentId: true } });
-      if (current?.stripePaymentId === paymentRef) return finish(tx, false, [], filingId);
-      return decline(!current ? "orphaned_payment" : current.stripePaymentId ? "duplicate_charge" : "stale_session");
+      const current = await tx.filing.findUnique({ where, select: { stripePaymentId: true, prepaidPaymentRef: true } });
+      if (current?.stripePaymentId === paymentRef || current?.prepaidPaymentRef === paymentRef) return finish(tx, false, [], filingId);
+      return decline(!current ? "orphaned_payment"
+        : current.stripePaymentId || current.prepaidPaymentRef ? "duplicate_charge" : "stale_session");
     }
-    const promoted = await tx.filing.updateMany({ where: { ...where, status: "DRAFT" }, data: { status: "PAID" } });
+    // Read again under the claim's row lock: the years may have been edited while checkout was open.
+    const paid = legacySince ? null : await tx.filing.findUnique({
+      where, select: { status: true, tier: true, taxYears: true, isFinalReturn: true, dissolvedAt: true, partnerId: true },
+    });
+    const preorderYear = paid?.status === "DRAFT" && isPreorderOrder(paid) ? Math.max(...paid.taxYears) : null;
+    if (preorderYear !== null) {
+      await tx.filing.update({
+        where,
+        data: {
+          // The order is submitted, and its turnaround starts, only when the customer confirms the final figures.
+          stripePaymentId: null, amountPaid: filing.amountPaid, paidAt: filing.paidAt,
+          prepaidPaymentRef: paymentRef, prepaidAmountCents: payment.amountPaid, prepaidTaxYear: preorderYear,
+          prepaidLivemode: session.livemode, prepaidAt: payment.paidAt,
+          // Set only on a revoked $99 draft, whose copied SSN was cleared on revocation.
+          prepaidSourceFilingId: null,
+        },
+      });
+      await logFilingChange({
+        tx, filingId, adminId: null, source: "system", field: "prepaidPaymentRef",
+        before: null, after: paymentRef, reason: `Pre-order paid (${preorderLogMarker(firstPreorderYear())})`,
+      });
+    }
+    const promoted = preorderYear !== null ? { count: 1 }
+      : await tx.filing.updateMany({ where: { ...where, status: "DRAFT" }, data: { status: "PAID" } });
 
     const stripeEmail = validatedCheckoutEmail(session);
     // The payment claim holds the filing row lock. Read the account and
@@ -249,6 +285,14 @@ export async function recordCheckoutPayment(input: {
     const partnerId = owner?.partnerId ?? null;
     const mail = { ...details, recipientUserId: owner?.userId ?? null, recipientEmail: owner?.user?.email ?? null };
     const alerts = [];
+    if (paid && preorderYear !== null) {
+      const retail = totalPriceCents(paid.tier, paid.taxYears.length);
+      // The tier or years were edited while checkout was open (0 = fully discounted).
+      if (payment.amountPaid > 0 && payment.amountPaid !== retail - promoDiscountCents(filing.funnelSource, retail)) {
+        alerts.push(paymentAlert(paymentRef, subject, "prepaid_tier_changed"));
+      }
+    }
+    if (paid && mixedPreorderYear(paid) !== null) alerts.push(paymentAlert(paymentRef, subject, "preorder_mixed_years"));
     if (partnerId && session.amount_total != null) {
       const yearCount = filing.taxYears.length || 1;
       const retail = totalPriceCents(filing.tier, yearCount);
@@ -271,8 +315,8 @@ export async function recordCheckoutPayment(input: {
     }
 
     const enqueued = await insertFilingPaymentTasks(tx, paymentRef, {
-      filingId, partnerId, kinds: FILING_TASKS,
-      mail: { ...mail, live: session.livemode }, alerts, stripeEmail,
+      filingId, partnerId, kinds: preorderYear === null ? FILING_TASKS : PREORDER_TASKS,
+      mail: { ...mail, live: session.livemode, ...(preorderYear === null ? {} : { preorderYear }) }, alerts, stripeEmail,
     });
     return { claimed: true, filingId, tasksEnqueued: enqueued.length };
   }, PAYMENT_TRANSACTION_OPTIONS);

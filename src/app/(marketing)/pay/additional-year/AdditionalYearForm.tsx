@@ -3,11 +3,13 @@
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/input";
+import { isPreorderYear, preorderEmailPromise } from "@/lib/preorder";
 
 const checkoutError = "Could not open checkout. Please try again.";
 
 export function AdditionalYearForm({ price }: { price: string }) {
   const [purpose, setPurpose] = useState<"extra_year" | "amendment" | "">("");
+  const [taxYear, setTaxYear] = useState("");
   const currentYear = new Date().getUTCFullYear();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
@@ -59,13 +61,20 @@ export function AdditionalYearForm({ price }: { price: string }) {
       </fieldset>
       {purpose === "extra_year" && (
         <Field label="Which tax year?">
-          <select name="taxYear" required defaultValue="" className="h-11 w-full rounded-md border border-slate-300 bg-white px-3 text-sm">
+          <select name="taxYear" required value={taxYear} onChange={(event) => setTaxYear(event.target.value)} className="h-11 w-full rounded-md border border-slate-300 bg-white px-3 text-sm">
             <option value="" disabled>Select a tax year</option>
             {Array.from({ length: currentYear - 2018 + 1 }, (_, i) => currentYear - i).map((year) => (
               <option key={year} value={year}>{year}</option>
             ))}
           </select>
         </Field>
+      )}
+      {purpose === "extra_year" && taxYear && isPreorderYear(Number(taxYear)) && (
+        <p role="status" className="text-sm leading-relaxed text-slate-600">
+          {taxYear} is a pre-order. Once we match your payment to your account, we copy your LLC and owner details into a new
+          draft and email you a link to it. {preorderEmailPromise(Number(taxYear))} If your LLC closed before 31 December {taxYear},
+          open that draft, tick final return and add the closing date to finish now.
+        </p>
       )}
       <Field label="Order or filing reference (optional)">
         <Input name="orderRef" maxLength={64} />

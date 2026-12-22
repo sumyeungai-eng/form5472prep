@@ -5,6 +5,7 @@ import { Inbox } from "lucide-react";
 import type { FilingStatus, Prisma } from "@prisma/client";
 import { displayStaffIdentity, isAdmin } from "@/lib/admin/auth";
 import { PAID_FILING_STATUSES } from "@/lib/admin/traffic";
+import { prepaidLabel } from "@/lib/preorder";
 import { prisma } from "@/lib/prisma";
 import { formatUsd } from "@/lib/utils";
 import { formatAttribution } from "@/lib/attribution";
@@ -558,7 +559,7 @@ export default async function AdminFilingsPage({
                   <td className="px-4 py-3"><PartnerCell filing={f} /></td>
                   <td className="px-4 py-3 text-right tabular-nums">
                     {f.status === "DRAFT" && f.prepaidPaymentRef != null && f.stripePaymentId == null
-                      ? <span className="text-sm text-slate-700">Prepaid {formatUsd(f.prepaidAmountCents ?? 0)} (unsubmitted)</span>
+                      ? <span className="text-sm text-slate-700">{prepaidLabel(f)} {formatUsd(f.prepaidAmountCents ?? 0)} (unsubmitted)</span>
                       : <PaidCell status={f.status} amountCents={f.amountPaid} />}
                   </td>
                   <td className="px-4 py-3 text-slate-500 text-xs whitespace-nowrap">

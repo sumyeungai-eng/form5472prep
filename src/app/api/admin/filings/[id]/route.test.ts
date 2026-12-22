@@ -100,7 +100,7 @@ describe("POST /api/admin/filings/[id] draft actions", () => {
   it("includes prepaid unsubmitted drafts in paid-only list and displays their prepaid amount", () => {
     const list = readFileSync(new URL("../../../../admin/filings/page.tsx", import.meta.url), "utf8");
     expect(list).toMatch(/if \(paidOnly\) \{[\s\S]*?OR: \[[\s\S]*?\{ status: "DRAFT", prepaidPaymentRef: \{ not: null \}, stripePaymentId: null \}/);
-    expect(list).toContain("Prepaid {formatUsd(f.prepaidAmountCents ?? 0)} (unsubmitted)");
+    expect(list).toContain("{prepaidLabel(f)} {formatUsd(f.prepaidAmountCents ?? 0)} (unsubmitted)");
     const detail = readFileSync(new URL("../../../../admin/filings/[id]/page.tsx", import.meta.url), "utf8");
     expect(detail).toContain("formatUsd(filing.prepaidAmountCents ?? 0)");
   });
@@ -116,6 +116,7 @@ describe("POST /api/admin/filings/[id] draft actions", () => {
     const actions = readFileSync(new URL("../../../../admin/filings/[id]/AdminActions.tsx", import.meta.url), "utf8");
     expect(actions).toContain('action: "setStatus", status: "PAID", expectedStatus: currentStatus, expectedPrepaidRef');
     expect(actions).toContain('action: "setStatus", status, expectedStatus: currentStatus, expectedPrepaidRef');
+    expect(actions).toContain('action: "revokePrepaid", reason, expectedPrepaidRef');
     const page = readFileSync(new URL("../../../../admin/filings/[id]/page.tsx", import.meta.url), "utf8");
     expect(page).toContain('filing.status === "DRAFT" && !filing.generatedPdfKey && !filing.reviewApprovedPdfKey && !filing.signedPdfKey && !filing.faxedPdfKey && hasInheritedSsn(filing) && <ClearInheritedSsnButton');
     expect(page).toContain('{filing.status !== "DRAFT" && hasInheritedSsn(filing) && <ConfirmInheritedSsnButton');

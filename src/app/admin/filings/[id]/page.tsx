@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { Mail, ExternalLink } from "lucide-react";
 import { displayStaffIdentity, isAdmin } from "@/lib/admin/auth";
+import { isExtraYearPrepayment, prepaidLabel } from "@/lib/preorder";
 import { prisma } from "@/lib/prisma";
 import { formatAttribution, hasAttribution } from "@/lib/attribution";
 import { formatUsd } from "@/lib/utils";
@@ -292,7 +293,7 @@ export default async function AdminFilingDetailPage({ params }: { params: { id: 
             <div className="text-right">
               <div className="text-xs text-slate-500">Amount paid</div>
               <div className="text-lg font-semibold tabular-nums">
-                {unsubmittedPrepaid ? `Prepaid ${formatUsd(filing.prepaidAmountCents ?? 0)} (unsubmitted)` : formatUsd(filing.amountPaid)}
+                {unsubmittedPrepaid ? `${prepaidLabel(filing)} ${formatUsd(filing.prepaidAmountCents ?? 0)} (unsubmitted)` : formatUsd(filing.amountPaid)}
               </div>
             </div>
           </div>
@@ -596,7 +597,7 @@ export default async function AdminFilingDetailPage({ params }: { params: { id: 
           <Field label="Stripe session" value={filing.stripeSessionId} mono />
           <Field label="Stripe payment intent" value={filing.stripePaymentId} mono />
           {filing.prepaidPaymentRef && (
-            <Field label="Prepaid ($99 page)" value={`${filing.prepaidPaymentRef} · Tax year ${filing.prepaidTaxYear ?? "unknown"}`} mono />
+            <Field label={isExtraYearPrepayment(filing) ? "Prepaid ($99 page)" : "Pre-order (checkout)"} value={`${filing.prepaidPaymentRef} · Tax year ${filing.prepaidTaxYear ?? "unknown"}`} mono />
           )}
           <Field label="Fax job ID" value={filing.faxJobId} mono />
           <Field label="Fax status" value={filing.faxStatus} />

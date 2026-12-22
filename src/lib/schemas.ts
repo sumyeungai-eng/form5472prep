@@ -7,6 +7,7 @@ import { z } from "zod";
 // locale explicitly from our own module so it survives tree-shaking.
 z.config(z.locales.en());
 import { nextBusinessDay } from "@/lib/federalHolidays";
+import { PREORDER_TAX_YEAR } from "@/lib/form1120Years";
 import { form1120StatutoryDue, type Form1120StatutoryDue } from "@/lib/form1120DueDate";
 import { MAX_USD_CENTS, PART_V_CATEGORIES, toPartVRow } from "@/lib/partV";
 import { yearJsonRow } from "@/lib/yearJsonRows";
@@ -336,25 +337,26 @@ export const nonCashTransferDraftsSchema = z.array(nonCashTransferDraftRowSchema
 // ended yet. Bounds both the wizard picker and the server-side validation.
 export const lastCompletedTaxYear = new Date().getUTCFullYear() - 1;
 
-// The calendar year still in progress. Reporting it is normally invalid, with
-// exactly ONE exception: a FINAL short-year return. When the LLC is dissolved
-// or closed mid-year its tax year ends on that date, so the return becomes due
-// (and filable) before the calendar year is over. Every other filer must wait
-// for the year to finish, otherwise they'd be reporting figures that don't
-// exist yet.
+// The calendar year still in progress. Only a FINAL short-year return can be
+// filed for it: when the LLC is dissolved or closed mid-year its tax year ends
+// on that date, so the return becomes due before the calendar year is over.
+// Every other filer can only PRE-ORDER it (src/lib/preorder.ts): they pay now
+// and submit once the year has ended and its Form 1120 exists.
 export const currentTaxYear = new Date().getUTCFullYear();
 
-// Single source of truth for the upper bound. Callers pass the filing's
-// final-return flag; only a final return unlocks the in-progress year.
+// Single source of truth for the upper bound: the year on pre-order, or the
+// in-progress year for a final return. Partner filings are never pre-orders,
+// so their callers pass allowPreorder = false.
 //
 // STALENESS: reads the clock on every call rather than the module-level
 // constants above. A long-lived server process started in December would
 // otherwise keep enforcing last year's bound after New Year, rejecting the
 // year that just became filable. The constants stay for display callers that
 // render once per request anyway.
-export function maxSelectableTaxYear(isFinalReturn: boolean, now = new Date()): number {
+export function maxSelectableTaxYear(isFinalReturn: boolean, now = new Date(), allowPreorder = true): number {
   const nowYear = now.getUTCFullYear();
-  return isFinalReturn ? nowYear : nowYear - 1;
+  if (isFinalReturn) return nowYear;
+  return allowPreorder ? Math.max(nowYear - 1, PREORDER_TAX_YEAR) : nowYear - 1;
 }
 
 export function formationYearFrom(value: Date | string | number | null | undefined): number | null {
@@ -376,9 +378,10 @@ export function selectableTaxYears(
   isFinalReturn: boolean,
   formationDateOrYear?: Date | string | number | null,
   now = new Date(),
+  allowPreorder = true,
 ): number[] {
   const minYear = minSelectableTaxYear(formationDateOrYear);
-  const maxYear = maxSelectableTaxYear(isFinalReturn, now);
+  const maxYear = maxSelectableTaxYear(isFinalReturn, now, allowPreorder);
   if (maxYear < minYear) return [];
   return Array.from({ length: maxYear - minYear + 1 }, (_, i) => minYear + i);
 }
@@ -707,11 +710,12 @@ export function makeYearScopeSchema(
   isFinalReturn: boolean,
   formationDateOrYear?: Date | string | number | null,
   now = new Date(),
+  allowPreorder = true,
 ) {
   const minYear = minSelectableTaxYear(formationDateOrYear);
   return z.object({
     taxYears: z
-      .array(z.number().int().min(minYear).max(maxSelectableTaxYear(isFinalReturn, now)))
+      .array(z.number().int().min(minYear).max(maxSelectableTaxYear(isFinalReturn, now, allowPreorder)))
       .min(1, "Select at least one year"),
   });
 }
@@ -736,8 +740,7 @@ export function makeYearDataSchema(
 }
 
 // Ordinary (non-final-return) bounds. Kept as standalone exports because most
-// call sites have no final-return context and must stay capped at the last
-// completed year; the factories above are the opt-in for the exception.
+// call sites have no final-return context.
 // NOTE: these are built ONCE at module load, so their upper bound freezes at
 // the year the process started. Validation paths must call the factories (which
 // re-read the clock); these constants exist for the derived types below and for

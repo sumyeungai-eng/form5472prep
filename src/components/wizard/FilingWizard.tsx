@@ -20,8 +20,9 @@ import {
   tierInfo,
   totalPriceCents,
   promoTotalCents,
+  EXTRA_YEAR_OR_AMENDMENT_CENTS,
 } from "@/lib/pricing";
-import { formatUsd } from "@/lib/utils";
+import { formatPrice, formatUsd } from "@/lib/utils";
 import { fireMetaInitiateCheckout } from "@/lib/analytics/meta";
 import { ReviewStep } from "@/components/wizard/review/ReviewStep";
 import { DeterminationFlag } from "@/components/wizard/DeterminationFlag";
@@ -55,6 +56,8 @@ function generateReferenceId(lastName?: string, firstName?: string): string {
   return `${prefix}${suffix}`.slice(0, 50);
 }
 import { z } from "zod";
+import { PREORDER_TAX_YEAR } from "@/lib/form1120Years";
+import { isPreorderYear, mixedPreorderYear, preorderHeldMessage, preorderIntro, preorderMixedNotice, toggleTaxYear } from "@/lib/preorder";
 import {
   draftIntakeFrom,
   isRealDateOnly,
@@ -64,6 +67,7 @@ import {
   ownerBaseSchema,
   refineOwnerFtin,
   makeYearScopeSchema,
+  maxSelectableTaxYear,
   selectableTaxYears,
   formationYearFrom,
   validateDissolvedAt,
@@ -1474,12 +1478,11 @@ export function YearsStep({
 }) {
   const w = useWizardText();
   const currentYear = new Date().getUTCFullYear();
-  // Cap the picker at the last COMPLETED tax year — a user shouldn't file for a
-  // year that hasn't ended yet (the server enforces the same bound via
-  // makeYearScopeSchema). The single exception is a FINAL return: a dissolved
-  // LLC's tax year ends on the closing date, so its return is already due and
-  // filable mid-year. Ticking the box below therefore unlocks — and only for
-  // that filer — the year in progress.
+  // The picker ends at the last COMPLETED tax year plus the year on pre-order,
+  // which is paid now and submitted once it opens (the server enforces the same
+  // bound via makeYearScopeSchema). A FINAL return can be filed mid-year: a
+  // dissolved LLC's tax year ends on the closing date. Partner filings have no
+  // pre-orders, so for them only a final return unlocks the year in progress.
   const lastCompletedTaxYear = currentYear - 1;
   const [isFinalReturn, setIsFinalReturn] = useState(filing.isFinalReturn);
   // Dissolution date lives outside react-hook-form because the whole final-
@@ -1529,9 +1532,15 @@ export function YearsStep({
   const [extProofUploading, setExtProofUploading] = useState(false);
   const [extProofError, setExtProofError] = useState<string | null>(null);
   const maxYear = isFinalReturn ? currentYear : lastCompletedTaxYear;
-  const allYears = selectableTaxYears(isFinalReturn, filing.llcDateIncorporated);
-  // Formed this year and not closed: no tax year has ended yet, so nothing is
-  // filable. Say so (customer report 2026-10-07: an LLC dated 2026-04-10 saw an
+  const allowPreorder = !filing.partnerId;
+  const allYears = selectableTaxYears(isFinalReturn, filing.llcDateIncorporated, undefined, allowPreorder);
+  // Same rule as the server, which stores no closing date while validateDissolvedAt() warns.
+  const finalFacts = (years: number[]) => ({
+    isFinalReturn, dissolvedAt: validateDissolvedAt(dissolvedAt, years, filing.llcDateIncorporated) ? null : dissolvedAt,
+  });
+  const isPreorder = (year: number) => allowPreorder && isPreorderYear(year, finalFacts([year]));
+  // A partner's LLC formed this year and not closed: no tax year has ended yet,
+  // so nothing is filable. Say so (customer report 2026-10-07: an LLC dated 2026-04-10 saw an
   // empty picker and couldn't continue) instead of showing an empty grid.
   const noFilableYearYet = allYears.length === 0;
   const formationYear = formationYearFrom(filing.llcDateIncorporated);
@@ -1551,7 +1560,7 @@ export function YearsStep({
     setValue,
     formState: { errors },
   } = useForm<YearScopeForm>({
-    resolver: zodResolver(makeYearScopeSchema(isFinalReturn, filing.llcDateIncorporated)),
+    resolver: zodResolver(makeYearScopeSchema(isFinalReturn, filing.llcDateIncorporated, undefined, allowPreorder)),
     defaultValues: {
       taxYears: filing.taxYears.length || draftIntake.taxYearsCleared
         ? filing.taxYears
@@ -1560,19 +1569,30 @@ export function YearsStep({
   });
   const selected = watch("taxYears");
   const editedYears = useRef<number[] | null>(null);
+  const yearFacts = { ...filing, taxYears: selected, ...finalFacts(selected) };
+  const heldMessage = preorderHeldMessage(yearFacts);
+  const mixedYear = mixedPreorderYear(yearFacts);
   const displayedYears = Array.from(new Set([...allYears, ...selected])).sort((a, b) => a - b);
 
-  function toggle(y: number, checked: boolean) {
-    const before = editedYears.current ?? selected;
-    const next = checked ? [...before, y].sort((a, b) => a - b) : before.filter((x) => x !== y);
+  function setYears(next: number[]) {
     editedYears.current = next;
     setValue("taxYears", next, { shouldValidate: true });
+  }
+
+  function toggle(y: number, checked: boolean) {
+    // A closing LLC may order its last finished year and its final year together.
+    setYears(toggleTaxYear(editedYears.current ?? selected, y, checked, isFinalReturn ? () => false : isPreorder));
   }
 
   function toggleFinalReturn(checked: boolean) {
     setIsFinalReturn(checked);
     // Stale error from the hidden field would otherwise keep showing.
-    if (!checked) setDissolvedAtError(null);
+    if (checked) return;
+    setDissolvedAtError(null);
+    // An open LLC's current year turns back into a pre-order: keep the finished years.
+    const before = editedYears.current ?? selected;
+    const finished = before.filter((year) => !allowPreorder || !isPreorderYear(year));
+    if (finished.length && finished.length < before.length) setYears(finished);
   }
 
   async function uploadCert(file: File) {
@@ -1923,16 +1943,27 @@ export function YearsStep({
                 onChange={(e) => toggle(y, e.target.checked)}
                 className="sr-only"
               />
-              {y}
+              {y}{isPreorder(y) && <> · {w("Pre-order")}</>}
             </label>
           );
         })}
       </div>
+      {displayedYears.some(isPreorder) && (
+        <div role="status" className="space-y-1 text-sm text-slate-600">
+          {filing.prepaidPaymentRef
+            ? heldMessage && <p>{w(heldMessage)}</p>
+            : selected.length > 0 && selected.every(isPreorder) && <p>{w(preorderIntro(Math.max(...selected), isFinalReturn))}</p>}
+          {mixedYear !== null && <p className="text-amber-800">{w(preorderMixedNotice(mixedYear, yearFacts))}</p>}
+          {!filing.prepaidPaymentRef && !isFinalReturn && allYears.some((year) => !isPreorder(year)) && (
+            <p>{w("{v0} is a separate pre-order. Order your earlier years first, then add {v0} for {v1} at /pay/additional-year.", { v0: PREORDER_TAX_YEAR, v1: formatPrice(EXTRA_YEAR_OR_AMENDMENT_CENTS) })}</p>
+          )}
+        </div>
+      )}
       {selected.length === 0 && errors.taxYears && <p className="text-xs text-amber-800">{w("Select at least one year")}</p>}
       {formationYear !== null && selected.some((year) => year < formationYear) && (
         <p className="text-xs text-amber-800">{w(YEAR_BEFORE_FORMATION_MESSAGE, { v0: formationYear })}</p>
       )}
-      {!isFinalReturn && selected.includes(currentYear) && (
+      {!isFinalReturn && selected.some((year) => year > maxSelectableTaxYear(false, undefined, allowPreorder)) && (
         <p className="text-xs text-amber-800">{w("The current tax year can only be filed early as a final return.")}</p>
       )}
       <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">

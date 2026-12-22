@@ -28,7 +28,7 @@ const customerTasks = ["filing.magic_link_email", "filing.order_confirmation_ema
 function savedOwner(email: string | null, partnerId: string | null = null, userId: string | null = "u1") {
   db.filing.findUnique.mockImplementation(({ select }) => select.stripePaymentId
     ? { stripePaymentId: null, stripeSessionId: "cs_1", partnerId, linkedToFilingId: null, tier: "standard", taxYears: [2025] }
-    : { userId, partnerId, user: userId ? { email } : null });
+    : { userId, partnerId, taxYears: [2025], user: userId ? { email } : null });
   db.filing.findUniqueOrThrow.mockResolvedValue({ id: "f1", partnerId, status: "PAID", emailLogs: [] });
 }
 
@@ -197,7 +197,7 @@ describe("extra-year payment amount and currency", () => {
 describe("recording prepaid filing payment", () => {
   const filing = {
     id: "f1", status: "DRAFT", prepaidPaymentRef: "pi_extra", prepaidAmountCents: 9900,
-    prepaidTaxYear: 2025, prepaidLivemode: true, taxYears: [2025],
+    prepaidTaxYear: 2025, prepaidLivemode: true, taxYears: [2025], prepaidSourceFilingId: "source1",
     partnerId: null, userId: "u1", user: { email: "saved@example.com" }, stripePaymentId: null, tier: "standard",
   };
   beforeEach(() => {

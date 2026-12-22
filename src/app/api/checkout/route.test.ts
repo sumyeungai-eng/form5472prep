@@ -26,7 +26,7 @@ vi.mock("@/lib/completeness", () => ({ filingCompletionIssues: m.warnings, requi
 const draft = {
   id: "f1", status: "DRAFT", partnerId: null, userId: "u1", user: { email: "buyer@example.com" },
   stripeSessionId: "cs_stale", stripePaymentId: null, tier: "standard", taxYears: [2025],
-  prepaidPaymentRef: "pi_extra", prepaidAmountCents: 9900, prepaidTaxYear: 2025, prepaidLivemode: true,
+  prepaidPaymentRef: "pi_extra", prepaidAmountCents: 9900, prepaidTaxYear: 2025, prepaidLivemode: true, prepaidSourceFilingId: "source1",
   funnelSource: "extra_payment", isDiirsp: false,
 };
 let stored: Record<string, unknown>;
@@ -149,8 +149,54 @@ describe("prepaid checkout", () => {
     expect(m.stripe).not.toHaveBeenCalled();
   });
 
+  it("holds a paid pre-order without writing anything or calling Stripe", async () => {
+    Object.assign(stored, { taxYears: [2026], prepaidTaxYear: 2026, prepaidSourceFilingId: null });
+    const res = await post();
+    expect(res.status).toBe(409);
+    expect((await res.json()).error).toMatch(/^Your 2026 pre-order is paid\. We'll email you in January/);
+    for (const write of [m.update, m.updateMany, m.enqueue, m.stripe]) expect(write).not.toHaveBeenCalled();
+  });
+
+  it("gives the same answer if the year changes to a held one just before the claim", async () => {
+    m.owned.mockImplementation(async () => {
+      const seen = { ...stored };
+      stored.taxYears = [2026];
+      return seen;
+    });
+    const res = await post();
+    expect(res.status).toBe(409);
+    expect((await res.json()).error).toContain("Your 2026 pre-order is paid");
+    expect(m.enqueue).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["a pre-order", { taxYears: [2026] }, true],
+    ["mixed years", { taxYears: [2025, 2026] }, false],
+    ["a final short year", { taxYears: [2026], isFinalReturn: true, dissolvedAt: new Date("2026-06-01") }, false],
+  ])("words the Stripe page for %s and never blocks payment", async (_label, change, preorder) => {
+    Object.assign(stored, { stripeSessionId: null, prepaidPaymentRef: null, prepaidSourceFilingId: null, funnelSource: null }, change);
+    m.warnings.mockReturnValue(["Check the tax details"]);
+    expect((await post()).status).toBe(200);
+    const [params, options] = m.stripeCreate.mock.calls[0];
+    const { unit_amount, product_data } = params.line_items[0].price_data;
+    if (preorder) expect(unit_amount).toBe(14900);
+    expect(product_data.name.includes("pre-order")).toBe(preorder);
+    expect(product_data.description.includes("We'll email you in January")).toBe(preorder);
+    expect(params.metadata.preorder).toBe(preorder ? "1" : undefined);
+    expect(options.idempotencyKey.endsWith("_preorder")).toBe(preorder);
+  });
+
+  it("uses a new idempotency key after a revoked pre-order", async () => {
+    Object.assign(stored, { stripeSessionId: null, prepaidPaymentRef: null, prepaidSourceFilingId: null, funnelSource: null, taxYears: [2026] });
+    await post();
+    Object.assign(stored, { stripeSessionId: null, prepaidAt: new Date("2026-12-22") });
+    await post();
+    const [first, second] = m.stripeCreate.mock.calls.map(([, options]) => options.idempotencyKey);
+    expect(second).not.toBe(first);
+  });
+
   it("keeps the normal retail Stripe checkout and pricing", async () => {
-    Object.assign(stored, { stripeSessionId: null, prepaidPaymentRef: null, funnelSource: null });
+    Object.assign(stored, { stripeSessionId: null, prepaidPaymentRef: null, prepaidSourceFilingId: null, funnelSource: null });
     m.warnings.mockReturnValue(["Check the tax details"]);
     const response = await post();
     expect(await response.json()).toEqual({ url: "https://stripe.test/checkout", warnings: ["Check the tax details"] });

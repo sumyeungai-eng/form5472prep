@@ -21,6 +21,7 @@ import {
   isTestTier,
   type Tier,
 } from "@/lib/pricing";
+import { heldPreorderYear, isPreorderOrder, mixedPreorderYear, preorderEmailPromise, preorderFinishNow, preorderIntro, preorderMixedNotice } from "@/lib/preorder";
 import { formatUsd } from "@/lib/utils";
 import { DocumentsUploader } from "@/components/DocumentsUploader";
 import { FilingDetails } from "./FilingDetails";
@@ -56,6 +57,8 @@ export type ReviewStepFiling = {
   prepaidPaymentRef?: string | null;
   prepaidTaxYear?: number | null;
   prepaidAmountCents?: number | null;
+  isFinalReturn?: boolean;
+  dissolvedAt?: Date | string | null;
 };
 
 // Layout: the step switches to two columns (details left, sticky order
@@ -97,6 +100,10 @@ export function ReviewStep({
   const w = useWizardText();
   const isClient = viewer === "client";
   const prepaid = !!filing.prepaidPaymentRef;
+  const heldYear = heldPreorderYear(filing);
+  const held = heldYear !== null;
+  const mixedYear = mixedPreorderYear(filing);
+  const preorder = !prepaid && isPreorderOrder(filing);
   const isPartner = viewer === "partner";
   // Tier is pre-selected upstream (/pricing, /start?tier=) but the customer
   // can still switch it here. This is the last screen before payment and the
@@ -252,7 +259,8 @@ export function ReviewStep({
         type="button"
         size="lg"
         onClick={handlePay}
-        disabled={paying || saving || tierSaving}
+        disabled={paying || saving || tierSaving || held}
+        aria-describedby={held ? "preorder-held" : undefined}
         aria-busy={paying}
         className="h-12 w-full text-base shadow-lg shadow-accent/20"
       >
@@ -283,9 +291,16 @@ export function ReviewStep({
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600">
           {isClient || prepaid
             ? w("Confirm everything looks right.")
+            : preorder ? w(preorderIntro(Math.max(...filing.taxYears), !!filing.isFinalReturn))
             : w("After payment, we prepare one package with a Form 5472 and pro forma 1120 for each selected year. We include a reasonable-cause statement for each missed year without an IRS penalty notice.")}
         </p>
       </header>
+
+      {mixedYear !== null && (
+        <p role="status" className="mt-4 rounded-md bg-amber-50 p-4 text-sm text-amber-900">
+          {w(preorderMixedNotice(mixedYear, filing))}
+        </p>
+      )}
 
       {warningMessages.size > 0 && (
         <aside className="mt-4 rounded-md bg-amber-50 p-4 text-sm text-amber-900" role="status">
@@ -338,7 +353,7 @@ export function ReviewStep({
                     {tierSaving ? w("Updating…") : ""}
                   </span>
                 }
-                description={w("Both plans include the same package and accountant review. Choose how soon your package is ready to sign. You can switch until you pay.")}
+                description={w("Both plans include the same package and accountant review. Choose how soon your package is ready to sign. You can switch until you pay.") + (preorder ? ` ${w("For a pre-order, this time starts when you submit your final figures.")}` : "")}
               />
               <div className="mt-4">
                 <TierChooser
@@ -412,15 +427,22 @@ export function ReviewStep({
           {prepaid ? (
             <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xl shadow-slate-900/[0.06]">
               <p className="font-medium text-emerald-700">
-                {w("Already paid — your {v0} payment covers tax year {v1}.", { v0: formatUsd(filing.prepaidAmountCents ?? 0), v1: filing.prepaidTaxYear ?? "" })}
+                {held
+                  ? w("Pre-order paid — your {v0} payment covers tax year {v1}.", { v0: formatUsd(filing.prepaidAmountCents ?? 0), v1: filing.prepaidTaxYear ?? "" })
+                  : w("Already paid — your {v0} payment covers tax year {v1}.", { v0: formatUsd(filing.prepaidAmountCents ?? 0), v1: filing.prepaidTaxYear ?? "" })}
               </p>
+              {heldYear !== null && (
+                <p id="preorder-held" className="text-sm text-slate-600">
+                  {w("You can't submit yet.")} {w(preorderEmailPromise(heldYear))} {w("You can keep editing until then.")} {w(preorderFinishNow(heldYear, !!filing.isFinalReturn))}
+                </p>
+              )}
               {checkoutControls}
             </section>
           ) : (
           <OrderSummary
             llcName={filing.llcName}
             taxYears={filing.taxYears}
-            activeTier={activeTier}
+            activeTier={preorder ? { ...activeTier, subtitle: `${activeTier.subtitle}, starting when you submit your final figures` } : activeTier}
             extraYears={extraYears}
             addOnCents={addOnCents}
             addOnUnitCents={addOnUnitCents}

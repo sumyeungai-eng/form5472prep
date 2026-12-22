@@ -300,7 +300,7 @@ export function AdminActions({ filingId, currentStatus, userEmail, hasFaxService
           <ActionButton disabled={pending || prepaidBusy} onClick={async () => {
             const reason = window.prompt("Why are you revoking this prepaid payment?")?.trim();
             if (!reason || !window.confirm("Revoke prepaid payment? This draft will require normal payment.")) return;
-            await runPrepaidAction({ action: "revokePrepaid", reason }, "Prepaid payment revoked");
+            await runPrepaidAction({ action: "revokePrepaid", reason, expectedPrepaidRef }, "Prepaid payment revoked");
           }}>
             Revoke prepaid
           </ActionButton>

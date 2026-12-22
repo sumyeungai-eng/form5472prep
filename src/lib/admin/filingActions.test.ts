@@ -218,8 +218,9 @@ describe("admin prepaid draft actions", () => {
     db.findUnique.mockResolvedValue({ ...filing, ownerSsnSubmittedAt: new Date("2026-12-18") });
     await runFilingAction(filing.id, "updateField", { field: "ownerName", value: "New Owner" }, ctx);
     expect(db.updateMany).not.toHaveBeenCalled();
-    await runFilingAction(filing.id, "revokePrepaid", { reason: "Refunded" }, ctx);
-    expect(db.updateMany.mock.calls[0][0]).toMatchObject({ data: { prepaidPaymentRef: null, prepaidAt: filing.prepaidAt } });
+    await runFilingAction(filing.id, "revokePrepaid", { reason: "Refunded", expectedPrepaidRef: "pi_extra" }, ctx);
+    expect(db.updateMany.mock.calls[0][0]).toMatchObject({ data: { prepaidPaymentRef: null, stripeSessionId: null } });
+    expect(db.updateMany.mock.calls[0][0]).not.toHaveProperty("data.prepaidAt");
     expect(db.updateMany.mock.calls[0][0]).not.toMatchObject({ data: { ownerSsnCiphertext: null } });
     expect(db.createLog).not.toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ field: "ownerSsn" }) }));
   });
@@ -522,12 +523,17 @@ describe("admin prepaid draft actions", () => {
   );
 
   it("requires a real reason and atomically revokes only the unclaimed prepaid reference", async () => {
-    await expect(runFilingAction(filing.id, "revokePrepaid", {}, ctx)).rejects.toMatchObject({ status: 400 });
-    await runFilingAction(filing.id, "revokePrepaid", { reason: "Refunded" }, ctx);
+    const body = { reason: "Refunded", expectedPrepaidRef: "pi_extra" };
+    await expect(runFilingAction(filing.id, "revokePrepaid", { expectedPrepaidRef: "pi_extra" }, ctx)).rejects.toMatchObject({ status: 400 });
+    for (const expectedPrepaidRef of [undefined, null, "", "pi_older"]) {
+      await expect(runFilingAction(filing.id, "revokePrepaid", { ...body, expectedPrepaidRef }, ctx)).rejects.toMatchObject({ status: 409, code: "filing_state_changed" });
+    }
+    expect(db.updateMany).not.toHaveBeenCalled();
+    await runFilingAction(filing.id, "revokePrepaid", body, ctx);
     expect(db.updateMany).toHaveBeenCalledWith({
       where: { id: filing.id, status: "DRAFT", stripePaymentId: null, prepaidPaymentRef: "pi_extra", ownerSsnCiphertext: filing.ownerSsnCiphertext, ownerSsnSubmittedAt: filing.ownerSsnSubmittedAt, ownerSsnConfirmedAt: null, generatedPdfKey: null, reviewApprovedPdfKey: null, signedPdfKey: null, faxedPdfKey: null },
       data: {
-        prepaidPaymentRef: null, prepaidAmountCents: null, prepaidTaxYear: null, prepaidLivemode: null, prepaidAt: filing.prepaidAt,
+        prepaidPaymentRef: null, prepaidAmountCents: null, prepaidTaxYear: null, prepaidLivemode: null, stripeSessionId: null,
         ownerSsnCiphertext: null, ownerSsnLast4: null, ownerSsnSubmittedAt: null, ownerSsnSubmittedBy: null,
       },
     });
@@ -540,9 +546,9 @@ describe("admin prepaid draft actions", () => {
       data: expect.objectContaining({ status: "DONE", result: { prepaidRevoked: true } }),
     }));
     db.updateMany.mockResolvedValueOnce({ count: 0 });
-    await expect(runFilingAction(filing.id, "revokePrepaid", { reason: "Refunded" }, ctx)).rejects.toMatchObject({ status: 409 });
+    await expect(runFilingAction(filing.id, "revokePrepaid", body, ctx)).rejects.toMatchObject({ status: 409 });
     db.findUnique.mockResolvedValue({ ...filing, stripePaymentId: "pi_extra", status: "PAID" });
-    await expect(runFilingAction(filing.id, "revokePrepaid", { reason: "Refunded" }, ctx)).rejects.toMatchObject({ status: 409 });
+    await expect(runFilingAction(filing.id, "revokePrepaid", body, ctx)).rejects.toMatchObject({ status: 409 });
   });
 });
 

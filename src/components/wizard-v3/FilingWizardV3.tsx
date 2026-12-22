@@ -13,6 +13,7 @@ import {
 import { SaveForLater } from "./SaveForLater";
 import type { SaveForLaterMode } from "@/lib/saveForLater";
 import { requiresReasonableCause } from "@/lib/completeness";
+import { isPreorderOrder } from "@/lib/preorder";
 import { draftIntakeFrom } from "@/lib/schemas";
 import { useWizardText } from "@/components/wizard/useWizardText";
 import { wizardIntakeWarnings } from "@/components/wizard/intakeWarnings";
@@ -167,6 +168,9 @@ export function FilingWizardV3({
     return preflightSaving.current;
   }
 
+  const prepaid = !!filing.prepaidPaymentRef;
+  const preorder = !prepaid && isPreorderOrder(filing);
+
   // RCS step only shown when the live filing facts require it. Mirror FilingWizard's logic.
   const visibleSteps = useMemo<SidebarStepDef[]>(() => {
     const needsReasonableCause = requiresReasonableCause({
@@ -182,7 +186,11 @@ export function FilingWizardV3({
       .map((s) =>
         viewer === "client" && s.key === "review"
           ? { ...s, title: "Review", subtitle: "Confirm details and send to your provider." }
-          : s,
+          : prepaid && s.key === "review"
+            ? { ...s, title: "Review & submit", subtitle: "You have already paid. Confirm details and submit." }
+          : preorder && s.key === "review"
+            ? { ...s, subtitle: "Confirm details. We prepare the forms after you submit your final figures." }
+            : s,
       )
       // Re-number sequentially so badges always read "Step 1..N".
       .map((s, i) => ({ ...s, number: i + 1 }));
@@ -192,6 +200,8 @@ export function FilingWizardV3({
     filing.extensionTransmittedAt,
     filing.isFinalReturn,
     filing.taxYears,
+    preorder,
+    prepaid,
     viewer,
   ]);
 
@@ -239,6 +249,8 @@ export function FilingWizardV3({
             statuses={statuses}
             progressPct={progressPct}
             onJump={jumpTo}
+            preorder={preorder}
+            prepaid={prepaid}
           />
           <div className="flex-1 min-w-0">
             <div className="mb-4">

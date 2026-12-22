@@ -4,7 +4,7 @@ import { sendMetaPurchase } from "@/lib/analytics/metaServer";
 import { apnsConfigured, sendAdminPush } from "@/lib/apns";
 import { notifyApplicationPaid } from "@/lib/applicationNotifications";
 import { requiresReasonableCause } from "@/lib/completeness";
-import { adminShell, emailAlreadyHandled, sendEmail, sendMagicLinkEmail, sendNewOrderAdminEmail, sendOrderConfirmationEmail, sendPrepaidDraftEmail } from "@/lib/email";
+import { adminShell, emailAlreadyHandled, sendEmail, sendMagicLinkEmail, sendNewOrderAdminEmail, sendOrderConfirmationEmail, sendPreorderConfirmationEmail, sendPreorderReadyEmail, sendPrepaidDraftEmail } from "@/lib/email";
 import { prefillDraftFromExtraPayment } from "@/lib/extraPayment/prefillDraft";
 import { env } from "@/lib/env";
 import { makeMagicLink } from "@/lib/magicLink";
@@ -16,6 +16,7 @@ import {
   CLEARED_PREFLIGHT_OVERRIDE, persistNewPackagePreflight, preflightResultColumns,
 } from "@/lib/pdf/persistPreflight";
 import { runPreflight } from "@/lib/pdf/preflight";
+import { isExtraYearPrepayment, isPreorderYear, preorderReadyFor } from "@/lib/preorder";
 import { EXTRA_YEAR_OR_AMENDMENT_CENTS, resolveTier, tierLabel } from "@/lib/pricing";
 import { prisma } from "@/lib/prisma";
 import { checkoutEmailSchema, effectiveDueDateUtc, extensionUnclear, formatDueDate } from "@/lib/schemas";
@@ -90,6 +91,8 @@ export async function runTask(
     case "filing.admin_new_order_email":
     case "meta.purchase":
     case "admin.push_new_order":
+    case "preorder.confirmation_email":
+    case "preorder.ready_email":
       return runFilingNotification(task, filingId, now, signal, remainingMs);
     default:
       throw new TaskError("unknown_task");
@@ -176,6 +179,7 @@ async function prefillExtraPayment(task: LeasedTask, now: Clock, signal: AbortSi
     email: email.data.toLowerCase(), userId: filing.userId, filingId: result.filingId, llcName, taxYear, amountCents,
     link: `${makeMagicLink(filing.userId, task.createdAt)}?next=${encodeURIComponent(`/filings/${result.filingId}/edit`)}`,
     brand: brandForPartner(filing.partner) ?? undefined, idempotencyKey: task.dedupeKey, signal,
+    preorder: isPreorderYear(taxYear, {}, now()),
   });
   if (delivered?.recipientChanged || delivered?.partnerEmailInvalid || delivered?.dropped) {
     return alert("mail_recipient_changed");
@@ -380,13 +384,43 @@ async function runFilingNotification(
       if (apnsConfigured()) {
         try {
           await sendAdminPush({
-            title: "New order",
+            title: typeof payload.preorderYear === "number" ? `New pre-order (${payload.preorderYear})` : "New order",
             body: `${filing.llcName ?? "New filing"} — ${formatUsd(amountPaidCents)}`,
             threadId: "orders", kind: "new_order", filingId,
           }, { signal });
         } catch { /* Push delivery is best effort. */ }
       }
       return;
+    case "preorder.confirmation_email":
+    case "preorder.ready_email": {
+      if (!mail?.recipientUserId || !mail.recipientEmail) throw missingSubject();
+      // Submitted, revoked or re-bought since this was queued.
+      if (filing.prepaidPaymentRef !== task.paymentRef || filing.status !== "DRAFT" || filing.stripePaymentId) return;
+      const ready = task.kind === "preorder.ready_email";
+      if (ready && !preorderReadyFor(filing, Number(payload.openYear), now())) {
+        // The customer changed the years. Remove the task, so the cron queues it again if the draft becomes
+        // eligible. The EmailLog key still stops a second send.
+        const removed = await withOutboxWrite((tx) => tx.outboxTask.deleteMany({ where: ownsLease(task, now()) }), signal, remainingMs);
+        return { completed: removed.count };
+      }
+      if (payload.receiptOnly === true) {
+        return sendReceiptOnly(task, filingId, { ...mail, recipientUserId: mail.recipientUserId, recipientEmail: mail.recipientEmail }, now, signal, remainingMs);
+      }
+      if (!matchesSavedEmail(user, mail)) {
+        return completeWithMailFinding(task, now, signal, remainingMs, "mail_recipient_changed");
+      }
+      const args = {
+        email: mail.recipientEmail, userId: mail.recipientUserId, filingId, llcName: filing.llcName,
+        taxYear: ready ? Number(payload.openYear) : filing.prepaidTaxYear ?? Math.max(...filing.taxYears), idempotencyKey: task.dedupeKey, signal,
+        // Issued at enqueue time so a retry sends identical content under the same provider key.
+        link: `${makeMagicLink(mail.recipientUserId, task.createdAt)}?next=${encodeURIComponent(`/filings/${filingId}/edit`)}`,
+      };
+      const sent = ready
+        ? await sendPreorderReadyEmail(args)
+        : await sendPreorderConfirmationEmail({ ...args, tier, amountCents: mail.amountCents, currency: mail.currency });
+      if (sent?.recipientChanged === true) return completeWithMailFinding(task, now, signal, remainingMs, "mail_recipient_changed");
+      return;
+    }
     case "filing.magic_link_email": {
       if (!mail?.recipientUserId || !mail.recipientEmail) throw missingSubject();
       if (!matchesSavedEmail(user, mail)) {
@@ -423,6 +457,7 @@ async function runFilingNotification(
           llcName: filing.llcName, taxYears: filing.taxYears, filingId,
           adminFilingUrl: `${env.appUrl}${adminPath(task)}`, tier, amountPaidCents: mail.amountCents,
           isTestOrder: false, pdfGenerated: !!filing.generatedPdfKey,
+          preorder: filing.prepaidPaymentRef === task.paymentRef && !isExtraYearPrepayment(filing),
         });
         return;
       }
@@ -461,7 +496,7 @@ async function sendConfirmation(
   now: Clock, signal: AbortSignal, remainingMs: () => number,
 ): Promise<TaskOutcome> {
   if (!mail.recipientUserId || mail.recipientEmail === null) throw missingSubject();
-  const prepaid = filing.prepaidPaymentRef != null && filing.prepaidPaymentRef === task.paymentRef;
+  const prepaid = filing.prepaidPaymentRef === task.paymentRef && isExtraYearPrepayment(filing);
   const recipient = { ...mail, recipientUserId: mail.recipientUserId, recipientEmail: mail.recipientEmail };
   if (!partnerId && receiptOnly) {
     return sendReceiptOnly(task, filing.id, recipient, now, signal, remainingMs, false, prepaid);
@@ -544,6 +579,7 @@ async function sendPaidOrderAlert(task: LeasedTask, signal: AbortSignal) {
   if (task.filingId) {
     const filing = await prisma.filing.findUnique({ where: { id: task.filingId }, select: { tier: true } });
     service = filing ? `Form 5472 — ${tierLabel(filing.tier)}` : "Form 5472";
+    if (typeof payload.preorderYear === "number") service += ` · Pre-order ${payload.preorderYear}`;
   } else {
     service = task.applicationType === "extension" ? "Form 7004 extension" : `${task.applicationType?.toUpperCase()} application`;
   }
@@ -565,6 +601,7 @@ const alertSubjects: Record<Exclude<AlertCode, "outbox_attention">, string> = {
   extra_payment_unmatched: "Extra payment could not be matched automatically",
   prepaid_year_mismatch: "Prepaid filing tax years differ from the paid tax year",
   prepaid_tier_changed: "Prepaid filing service tier changed",
+  preorder_mixed_years: "Order mixes finished years with a year whose Form 1120 is not out — staff review needed",
   prepaid_identity_changed: "Prepaid filing EIN differs from the source filing",
   prepaid_ssn_cleared: "Inherited SSN cleared after customer owner edit — staff review needed",
   prepaid_ssn_owner_changed: "Owner changed while inherited SSN remains on file — staff review needed",

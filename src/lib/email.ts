@@ -9,6 +9,7 @@ import { claimTrustpilotInvite, trustpilotInvite } from "@/lib/trustpilotInvite"
 
 import { formatPaymentAmount, formatUsd } from "@/lib/utils";
 import { multiYearAddonCents, PARTNER_DISCOUNT_PER_ITEM_CENTS, partnerTotalPriceCents, tierInfo, totalPriceCents, type Tier } from "@/lib/pricing";
+import { preorderEmailPromise, preorderFinishNow } from "@/lib/preorder";
 import { checkoutEmailSchema, effectiveDueDateUtc, filingDueDateUtc, formatDueDate, isExtensionValid } from "@/lib/schemas";
 import type { EmailBrand } from "@/lib/partnerBrand";
 import { partnerClientRoute, redirectForPartner, type ExpectedFilingRecipient } from "@/lib/partner/clientMail";
@@ -307,7 +308,7 @@ export async function sendEmail({ to, subject: rawSubject, html, text, replyTo, 
       headers: {
         Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
-        ...((log?.kind === "admin_extra_payment" || log?.kind === "extra_payment.prefill_draft") && idempotencyKey
+        ...((log?.kind === "admin_extra_payment" || log?.kind === "extra_payment.prefill_draft" || log?.kind?.startsWith("preorder.")) && idempotencyKey
           ? { "Idempotency-Key": idempotencyKey }
           : {}),
       },
@@ -551,21 +552,76 @@ export async function sendPrepaidDraftEmail(args: {
   brand?: EmailBrand;
   idempotencyKey: string;
   signal: AbortSignal;
+  preorder?: boolean;
 }) {
-  const subject = `Your ${args.taxYear} Form 5472 return is ready to finish`;
-  const body = `We've received your ${formatUsd(args.amountCents)} payment for ${args.llcName || "your LLC"}. Your LLC and owner details are already filled in. You only need to complete the details for tax year ${args.taxYear}.`;
+  const subject = args.preorder ? `Your ${args.taxYear} pre-order is confirmed` : `Your ${args.taxYear} Form 5472 return is ready to finish`;
+  const received = `We've received your ${formatUsd(args.amountCents)} payment for ${args.llcName || "your LLC"}.`;
+  const body = args.preorder
+    ? `${received} This is a pre-order for tax year ${args.taxYear}. Your LLC and owner details are already copied in. ${preorderEmailPromise(args.taxYear)} ${preorderFinishNow(args.taxYear)}`
+    : `${received} Your LLC and owner details are already filled in. You only need to complete the details for tax year ${args.taxYear}.`;
+  const ctaLabel = args.preorder ? "Open your pre-order" : "Finish your return";
   return sendEmail({
     to: args.email, subject, signal: args.signal,
     fromName: args.brand?.name, replyTo: args.brand?.replyTo,
     expectedRecipient: { userId: args.userId, partnerId: null, checkSavedEmail: true },
     log: { kind: "extra_payment.prefill_draft", filingId: args.filingId, idempotencyKey: args.idempotencyKey },
-    text: customerText("there", `${body}\n\nFinish your return: ${args.link}`, undefined, args.brand),
+    text: customerText("there", `${body}\n\n${ctaLabel}: ${args.link}`, undefined, args.brand),
     html: customerShell({
       heading: subject, salutation: "there",
       bodyHtml: `<p style="margin:0 0 24px;color:${EMAIL_STYLES.subtle};line-height:1.6;font-size:15px;">${escapeHtml(body)}</p>`,
-      cta: { label: "Finish your return", url: args.link }, brand: args.brand,
+      cta: { label: ctaLabel, url: args.link }, brand: args.brand,
     }),
   });
+}
+
+type PreorderMailArgs = {
+  email: string;
+  userId: string;
+  filingId: string;
+  llcName: string | null;
+  taxYear: number;
+  link: string;
+  idempotencyKey: string;
+  signal: AbortSignal;
+};
+
+function sendPreorderEmail(args: PreorderMailArgs, kind: string, subject: string, paragraphs: string[], ctaLabel: string) {
+  const { link } = args;
+  const footnote = `This link works for 7 days. After that, sign in at ${APP_URL}/sign-in with this email address.`;
+  return sendEmail({
+    to: args.email, subject, signal: args.signal,
+    expectedRecipient: { userId: args.userId, partnerId: null, checkSavedEmail: true },
+    log: { kind, filingId: args.filingId, idempotencyKey: args.idempotencyKey },
+    text: customerText("there", [...paragraphs, `${ctaLabel}: ${link}`].join("\n\n"), footnote),
+    html: customerShell({
+      heading: subject, salutation: "there",
+      bodyHtml: paragraphs
+        .map((text) => `<p style="margin:0 0 16px;color:${EMAIL_STYLES.subtle};line-height:1.6;font-size:15px;">${escapeHtml(text)}</p>`)
+        .join(""),
+      cta: { label: ctaLabel, url: link },
+      footnoteHtml: footnote,
+    }),
+  });
+}
+
+export async function sendPreorderConfirmationEmail(
+  args: PreorderMailArgs & { tier: Tier; amountCents: number; currency: string },
+) {
+  const llc = args.llcName || "your LLC";
+  return sendPreorderEmail(args, "preorder.confirmation_email", `Your ${args.taxYear} pre-order is confirmed`, [
+    args.amountCents > 0
+      ? `We've received your ${formatPaymentAmount(args.amountCents, args.currency)} payment for ${llc}: tax year ${args.taxYear}, ${tierInfo(args.tier).label}. There is nothing more to pay.`
+      : `We've received your order for ${llc}: tax year ${args.taxYear}, ${tierInfo(args.tier).label}.`,
+    `${preorderEmailPromise(args.taxYear)} Then we prepare your return, you sign, and we fax it.`,
+    `You can add or change your details at any time before then. ${preorderFinishNow(args.taxYear)}`,
+  ], "Open your pre-order");
+}
+
+export async function sendPreorderReadyEmail(args: PreorderMailArgs) {
+  return sendPreorderEmail(args, "preorder.ready_email", `Your ${args.taxYear} Form 5472 return is ready to finish`, [
+    `The ${args.taxYear} Form 1120 is out, so we can now prepare the return for ${args.llcName || "your LLC"}.`,
+    `Please check your details, enter your final ${args.taxYear} figures and submit. You have already paid, so there is nothing more to pay.`,
+  ], "Finish your return");
 }
 
 // ---------- 1b. Partner login link ----------
@@ -1326,6 +1382,8 @@ export async function sendNewOrderAdminEmail(args: {
   amountPaidCents: number;
   isTestOrder: boolean;
   pdfGenerated: boolean;
+  /** Paid earlier as a pre-order; this is its submission. */
+  preorder?: boolean;
 }) {
   const {
     adminEmail,
@@ -1339,6 +1397,7 @@ export async function sendNewOrderAdminEmail(args: {
     isTestOrder,
     pdfGenerated,
   } = args;
+  const orderLabel = args.preorder ? "Pre-order submitted" : "New order";
   const yearsLabel = taxYears.join(", ") || "(none)";
   const llcLine = llcName ?? "(no LLC name)";
   const tierLabel = tierInfo(tier).label;
@@ -1349,9 +1408,9 @@ export async function sendNewOrderAdminEmail(args: {
     log: { kind: "admin_new_order", filingId, ...(args.idempotencyKey ? { idempotencyKey: args.idempotencyKey } : {}) },
     to: adminEmail,
     // Express orders carry an under-3-days ready-to-sign promise — flag them.
-    subject: `${isTestOrder ? "[Test order]" : tier === "express" ? "[New order · EXPRESS under 3 days]" : "[New order]"} ${llcLine} (${yearsLabel})`,
+    subject: `${isTestOrder ? "[Test order]" : tier === "express" ? `[${orderLabel} · EXPRESS under 3 days]` : `[${orderLabel}]`} ${llcLine} (${yearsLabel})`,
     text:
-      `${isTestOrder ? "Admin test order created (Stripe bypassed, $0)." : "New paid order received."}\n\n` +
+      `${isTestOrder ? "Admin test order created (Stripe bypassed, $0)." : args.preorder ? "A paid pre-order was submitted with its final figures." : "New paid order received."}\n\n` +
       `Customer:      ${customerEmail ?? "(anonymous)"}\n` +
       `LLC:           ${llcLine}\n` +
       `Tax year(s):   ${yearsLabel}\n` +
@@ -1362,7 +1421,7 @@ export async function sendNewOrderAdminEmail(args: {
       `\nAdmin view: ${adminFilingUrl}\n`,
     html: adminShell({
       tag: "Orders",
-      heading: isTestOrder ? "Test order created" : "New order received",
+      heading: isTestOrder ? "Test order created" : args.preorder ? "Pre-order submitted" : "New order received",
       rows: [
         ["Customer", customerEmail ?? "(anonymous)"],
         ["LLC", llcLine],

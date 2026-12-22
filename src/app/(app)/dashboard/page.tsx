@@ -5,6 +5,7 @@ import { FileText, Plus, ArrowRight } from "lucide-react";
 import { claimAccountFilings, requireUser } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import { Button } from "@/components/ui/button";
+import { heldPreorderYear, preorderFinishNow } from "@/lib/preorder";
 import { getTiersForSource } from "@/lib/pricing";
 import { taxYearForSend } from "@/lib/reminders";
 import { clientFaxStatus, clientFilingStatus } from "@/lib/fax/clientStatus";
@@ -157,6 +158,7 @@ export default async function DashboardPage() {
             const delivery = clientFaxStatus(f.status);
             const s = STATUS[delivery ?? f.status] ?? { label: f.status, tone: "slate" as const };
             const prepaidDraft = f.status === "DRAFT" && Boolean(f.prepaidPaymentRef) && f.stripePaymentId == null;
+            const heldYear = heldPreorderYear(f);
             return (
               <DashboardRow
                 key={f.id}
@@ -172,7 +174,7 @@ export default async function DashboardPage() {
                 })}
                 amountPaid={prepaidDraft ? f.prepaidAmountCents ?? 0 : f.amountPaid}
                 includedInOrder={Boolean(f.linkedToFilingId)}
-                statusLabel={prepaidDraft ? "Draft · Prepaid — finish and submit" : t.has(s.label) ? t(s.label) : s.label}
+                statusLabel={prepaidDraft ? heldYear !== null ? f.isFinalReturn ? `Pre-order paid. ${preorderFinishNow(heldYear, true)}` : "Pre-order paid — we'll email you in January" : "Draft · Prepaid — finish and submit" : t.has(s.label) ? t(s.label) : s.label}
                 statusTone={s.tone}
                 canDelete={f.status === "DRAFT" && !prepaidDraft}
                 unreadMessages={unreadByFiling.get(f.id) ?? 0}

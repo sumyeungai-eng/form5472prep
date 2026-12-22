@@ -190,7 +190,7 @@
     "draftTitle": "草稿 — 等待付款",
     "draftDetail": "請完成付款以啟動申報流程。",
     "paidTitle": "已收到付款 — 正在產生 PDF",
-    "paidDetail": "我們正在準備 Form 5472 和 pro forma 1120，通常不到 2 分鐘即可完成。",
+    "paidDetail": "我們準備您的 Form 5472 和 Form 1120，並由我們的團隊核對後再提供給您查看。",
     "readyTitle": "等待您的簽名",
     "readyDetail": "請開啟下方簽署步驟，在螢幕上繪製一次簽名，我們會自動將其嵌入所有必需的簽名欄。",
     "signatureTitle": "已收到簽名 — 正在準備傳真",

@@ -13,10 +13,18 @@ export const FILING_TASKS = [
   "admin.push_new_order",
 ] as const;
 
+/** Sent when a pre-order is paid. Submitting later enqueues FILING_TASKS; the shared kinds dedupe. */
+export const PREORDER_TASKS = [
+  "preorder.confirmation_email",
+  "admin.telegram_paid_order",
+  "meta.purchase",
+  "admin.push_new_order",
+] as const;
+
 export type ApplicationType = "ein" | "itin" | "extension";
-type FilingTaskKind = (typeof FILING_TASKS)[number];
+type FilingTaskKind = (typeof FILING_TASKS)[number] | (typeof PREORDER_TASKS)[number];
 type TaskKind = FilingTaskKind | "application.admin_paid_email" | "admin_extra_payment" | "extra_payment.prefill_draft" |
-  "application.customer_paid_email" | "admin.alert";
+  "application.customer_paid_email" | "admin.alert" | "preorder.ready_email";
 type Subject = { filingId: string } | { applicationType: ApplicationType; applicationId: string } | Record<string, never>;
 
 export type PaymentMail = {
@@ -39,7 +47,7 @@ export function paymentMail(
 export type AlertCode = "overpaid" | "orphaned_payment" | "stale_session" | "duplicate_charge" |
   "paid_unexpected_status" | "outbox_task_failed" | "pdf_generation_needs_review" | "mail_recipient_changed" |
   "mail_recipient_missing" | "mail_checkout_email_used" | "mail_no_valid_email" | "mail_partner_email_invalid" |
-  "outbox_attention" | "extra_payment_task_failed" | "extra_payment_unmatched" | "prepaid_year_mismatch" | "prepaid_tier_changed" | "prepaid_identity_changed" | "prepaid_ssn_cleared" | "prepaid_ssn_owner_changed";
+  "outbox_attention" | "extra_payment_task_failed" | "extra_payment_unmatched" | "prepaid_year_mismatch" | "prepaid_tier_changed" | "prepaid_identity_changed" | "prepaid_ssn_cleared" | "prepaid_ssn_owner_changed" | "preorder_mixed_years";
 
 export const OUTBOX_ATTENTION_KEY_PREFIX = "cron:outbox:attention:";
 
@@ -94,7 +102,7 @@ export async function insertFilingPaymentTasks(
     filingId: string;
     partnerId: string | null;
     kinds: readonly FilingTaskKind[];
-    mail: PaymentMail & { sessionId?: string; live?: boolean };
+    mail: PaymentMail & { sessionId?: string; live?: boolean; preorderYear?: number };
     stripeEmail?: string | null;
     alerts?: Prisma.OutboxTaskCreateManyInput[];
     backfill?: boolean;
@@ -109,23 +117,25 @@ export async function insertFilingPaymentTasks(
   // The partner router uses the original client address to decide whether to
   // redirect and rewrite links for the partner.
   const recipientEmail = partnerId ? savedAddress : validAddress ?? null;
+  // These carry a receipt, so an unusable saved address falls back to the checkout one without a sign-in link.
+  const isReceipt = (kind: string) => kind === "filing.order_confirmation_email" || kind === "preorder.confirmation_email";
   const tasks = kinds
     .filter((kind) => {
       if (kind === "filing.magic_link_email") return !!recipientUserId && savedEmail.success;
-      if (kind === "filing.order_confirmation_email") return !!recipientUserId && recipientEmail !== null;
+      if (isReceipt(kind)) return !!recipientUserId && recipientEmail !== null;
       return true;
     })
     .map((kind) => paymentTask(paymentRef, subject, kind, kind.endsWith("_email")
       ? {
           ...details, recipientUserId, recipientEmail, partnerId,
-          ...(kind === "filing.order_confirmation_email" && checkoutRecipient ? { receiptOnly: true } : {}),
+          ...(isReceipt(kind) && checkoutRecipient ? { receiptOnly: true } : {}),
         }
       : details));
   const findingDetails = details.sessionId ? { sessionId: details.sessionId } : {};
   const missingBackfillLink = backfill && !savedEmail.success && kinds.includes("filing.magic_link_email");
   tasks.push(...alerts);
   if (!missingBackfillLink && !savedEmail.success && !checkoutRecipient &&
-      (kinds.includes("filing.magic_link_email") || kinds.includes("filing.order_confirmation_email"))) {
+      (kinds.includes("filing.magic_link_email") || kinds.some(isReceipt))) {
     tasks.push(paymentAlert(paymentRef, subject, "mail_no_valid_email", findingDetails));
   }
   const insert = (data: Prisma.OutboxTaskCreateManyInput[]) => tx.outboxTask.createManyAndReturn({
@@ -133,7 +143,7 @@ export async function insertFilingPaymentTasks(
   });
   const enqueued = tasks.length ? await insert(tasks) : [];
   const checkoutAlert = paymentAlert(paymentRef, subject, "mail_checkout_email_used", findingDetails);
-  if (checkoutRecipient && enqueued.some(({ kind }) => kind === "filing.order_confirmation_email")) {
+  if (checkoutRecipient && enqueued.some(({ kind }) => isReceipt(kind))) {
     enqueued.push(...await insert([checkoutAlert]));
   } else if (missingBackfillLink && !await tx.outboxTask.findUnique({
     where: { dedupeKey: checkoutAlert.dedupeKey }, select: { id: true },

@@ -72,6 +72,11 @@ describe("prepaid draft matching", () => {
     }));
     expect(JSON.stringify(logs)).not.toContain("encrypted");
   });
+  it.each([2026, 2025])("marks the payment log of a %i draft with the year that was not open", async (taxYear) => {
+    await prefill({ ...payload, taxYear });
+    const log = db.filingChangeLog.create.mock.calls.map(([{ data }]) => data).find(({ field }) => field === "prepaidPaymentRef");
+    expect(log.reason).toMatch(/^Pre-filled from paid1 .*\(2026 Form 1120 not out when paid\)$/);
+  });
   it("returns an existing draft even after it has progressed", async () => {
     db.filing.findUnique.mockResolvedValue({ id: "new" });
     await expect(prefill(payload)).resolves.toEqual({ outcome: "exists", filingId: "new" });

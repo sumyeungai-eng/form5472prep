@@ -7,6 +7,7 @@ import { cookies } from "next/headers";
 import { INVITE_COOKIE, parseInviteCookie } from "@/lib/filingInvite";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { isExtraYearPrepayment } from "@/lib/preorder";
 import { totalPriceCents, partnerTotalPriceCents, isTier } from "@/lib/pricing";
 import { del } from "@/lib/storage";
 import { clearInheritedSsnOnOwnerChange, INHERITED_SSN_OWNER_FIELDS, NO_PACKAGE_ARTIFACTS } from "@/lib/extraPayment/prefillDraft";
@@ -388,7 +389,8 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
 
   // Allow updating tier directly (the /pricing CTA + /start?tier= flow sets it).
   if (filing.prepaidPaymentRef) {
-    if (hasKey("tier")) data.tier = "standard";
+    // The tier was fixed when it was paid: always Standard on the $99 page, chosen at checkout for a pre-order.
+    if (hasKey("tier") && isExtraYearPrepayment(filing)) data.tier = "standard";
   } else if (typeof body.tier === "string" && isTier(body.tier)) {
     data.tier = body.tier;
   }
@@ -613,7 +615,7 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
         params: { formationYear },
       });
     }
-    if (!effectiveFinal && selectedYears.some((year) => year > maxSelectableTaxYear(false))) {
+    if (!effectiveFinal && selectedYears.some((year) => year > maxSelectableTaxYear(false, undefined, !filing.partnerId))) {
       warn("taxYears", "The current tax year can only be filed early as a final return.");
     }
   }
@@ -933,7 +935,8 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
   if (invite?.filingId === filing.id && invite.scope === "edit") scope.push({ inviteExpiresAt: invite.expiresAt });
 
   const updated = await prisma.$transaction(async (tx) => {
-    const where = { id: filing.id, status: "DRAFT" as const, OR: scope };
+    // A pre-order can be paid while this save is in flight; its tier and owner must not change under it.
+    const where = { id: filing.id, status: "DRAFT" as const, prepaidPaymentRef: filing.prepaidPaymentRef ?? null, OR: scope };
     // Lock before reading the current owner identity. A concurrent edit may
     // have changed the owner since the initial authorization read.
     const checkInheritedSsn = filing.prepaidSourceFilingId && INHERITED_SSN_OWNER_FIELDS.some((field) => hasKey(field));
@@ -1063,6 +1066,9 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
   // A request can wait for its body while the owner takes over and types.
   // Re-check the same scoped grant before echoing potentially private data.
   const stillOwned = await getOwnedFiling(filing.id, "edit");
+  if (stillOwned && !updated && (stillOwned.prepaidPaymentRef ?? null) !== (filing.prepaidPaymentRef ?? null)) {
+    return NextResponse.json({ error: "This return changed — please reload." }, { status: 409 });
+  }
   if (!stillOwned || (!updated && stillOwned.status === "DRAFT")) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }

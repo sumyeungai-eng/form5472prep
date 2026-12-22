@@ -191,7 +191,7 @@ describe("post-payment mail delivery", () => {
   it.each([["nopay:cs_extra", true], [null, false]])("passes the prepaid receipt marker only for a matching payment", async (prepaidPaymentRef, prepaid) => {
     const filing = await db.filing.findUnique();
     db.filing.findUnique.mockResolvedValue({
-      ...filing, tier: "standard", prepaidPaymentRef, partnerId: null,
+      ...filing, tier: "standard", prepaidPaymentRef, prepaidSourceFilingId: "source1", partnerId: null,
       user: { id: "u1", email: "buyer@example.com" },
     });
     await run({ kind: "filing.order_confirmation_email", paymentRef: "nopay:cs_extra", payload: {
@@ -206,7 +206,7 @@ describe("post-payment mail delivery", () => {
   it("itemizes a prepaid receipt-only email in both formats", async () => {
     const filing = await db.filing.findUnique();
     db.filing.findUnique.mockResolvedValue({
-      ...filing, tier: "standard", prepaidPaymentRef: "nopay:cs_extra", partnerId: null,
+      ...filing, tier: "standard", prepaidPaymentRef: "nopay:cs_extra", prepaidSourceFilingId: "source1", partnerId: null,
     });
     await run({ kind: "filing.order_confirmation_email", paymentRef: "nopay:cs_extra", payload: {
       recipientEmail: "buyer@example.com", recipientUserId: "u1", partnerId: null,
@@ -337,6 +337,12 @@ describe("extra-payment prefill delivery", () => {
       link: "https://example.test/auth/token?next=%2Ffilings%2Fdraft1%2Fedit",
       idempotencyKey: extraTask.dedupeKey,
     }));
+  });
+
+  it.each([[2026, true], [2025, false]])("words the %i email as a pre-order: %s", async (taxYear, preorder) => {
+    prefill.mockResolvedValue({ outcome: "created", filingId: "draft1" });
+    await run({ ...extraTask, payload: { ...extraTask.payload, taxYear } });
+    expect(outbound.sendPrepaidDraftEmail).toHaveBeenCalledWith(expect.objectContaining({ taxYear, preorder }));
   });
 
   it("does not resend after the email log records successful delivery", async () => {

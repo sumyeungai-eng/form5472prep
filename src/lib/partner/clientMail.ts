@@ -33,6 +33,8 @@ const DROP_KINDS = new Set([
   "magic_link",
   "client_intake",
   "resume_filing",
+  "preorder.confirmation_email",
+  "preorder.ready_email",
 ]);
 
 export type PartnerClientRoute = {

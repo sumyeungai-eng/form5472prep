@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import common from "../../../../../messages/en/common.json";
 import domain from "../../../../../messages/en/domain.json";
 import portal from "../../../../../messages/en/portal.json";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup as renderMarkup } from "react-dom/server";
 import FilingDetailPage from "./page";
 
@@ -35,7 +35,8 @@ vi.mock("@/components/FilingLocked", () => ({ FilingLocked: () => <p>Filing lock
 vi.mock("@/components/PartnerFilingBar", () => ({ PartnerFilingBar: () => null }));
 vi.mock("@/components/MessagesPanel", () => ({ MessagesPanel: () => null }));
 vi.mock("@/components/DocumentsUploader", () => ({ DocumentsUploader: () => null }));
-vi.mock("./PurchaseConversionPing", () => ({ PurchaseConversionPing: () => null }));
+const ping = vi.hoisted(() => vi.fn<(props: unknown) => null>(() => null));
+vi.mock("./PurchaseConversionPing", () => ({ PurchaseConversionPing: ping }));
 vi.mock("@/components/TrustpilotWidget", () => ({ TrustpilotWidget: () => null }));
 vi.mock("@/components/FilingReviewSummary", () => ({ FilingReviewSummary: () => null }));
 vi.mock("@/components/SendCorrection", () => ({ SendCorrection: () => null }));
@@ -151,6 +152,46 @@ describe("filing payment return", () => {
     expect(html).toContain(portal.banners.inReviewTitle);
     expect(state.getOwnedFiling).toHaveBeenCalledWith("f1");
     expect(state.drainPaymentOutbox).not.toHaveBeenCalled();
+  });
+
+  describe("2026 pre-order", () => {
+    const paid = { prepaidPaymentRef: "pi_1", prepaidTaxYear: 2026, prepaidAmountCents: 19900, stripePaymentId: null, taxYears: [2026] };
+    const open = async (searchParams = { paid: "1" } as { paid?: string }) =>
+      renderToStaticMarkup(await FilingDetailPage({ params: { id: "f1" }, searchParams }));
+    beforeEach(() => {
+      ping.mockClear();
+      Object.assign(state.filing, { taxYears: [2026] });
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date("2026-12-22T12:00:00Z"));
+    });
+    afterEach(() => vi.useRealTimers());
+
+    it.each(["before", "after"])("confirms the pre-order when the webhook arrives %s the customer", async (webhook) => {
+      state.retrieve.mockResolvedValue({ id: "cs_1", metadata: { filingId: "f1" }, payment_status: "paid" });
+      state.recordPayment.mockImplementation(async () => { Object.assign(state.filing, paid); });
+      if (webhook === "before") Object.assign(state.filing, paid);
+      const html = await open();
+      expect(html).toContain("Pre-order paid");
+      expect(html).toContain("$199.00");
+      expect(html).toContain('href="/filings/f1/edit"');
+      expect(html).not.toContain("being processed");
+      expect(ping.mock.calls.map(([props]) => props)).toEqual([{ amountCents: 19900, filingId: "f1" }]);
+      expect(state.recordPayment).toHaveBeenCalledTimes(webhook === "before" ? 0 : 1);
+    });
+
+    it("sends the customer to the wizard on a normal visit", async () => {
+      Object.assign(state.filing, paid);
+      await expect(open({})).rejects.toThrow("NEXT_REDIRECT");
+    });
+
+    it("does not report the purchase again after submission, but still reports a $99 one", async () => {
+      Object.assign(state.filing, paid, { status: "PAID", stripePaymentId: "pi_1", amountPaid: 19900 });
+      await open({});
+      expect(ping).not.toHaveBeenCalled();
+      state.filing.prepaidSourceFilingId = "source1";
+      await open({});
+      expect(ping).toHaveBeenCalledOnce();
+    });
   });
 
   it("shows the locked view if recording payment coincides with losing access", async () => {

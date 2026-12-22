@@ -4,6 +4,7 @@ import { copyReturnIdentity } from "@/lib/admin/linkedReturn";
 import { logFilingChange } from "@/lib/admin/mutations";
 import { maskSsn } from "@/lib/crypto/ssn";
 import { OWNER_SSN_CHANGE_FIELD } from "@/lib/ownerSsn";
+import { firstPreorderYear, preorderLogMarker } from "@/lib/preorder";
 import { prisma } from "@/lib/prisma";
 import { checkoutEmailSchema } from "@/lib/schemas";
 import { ownsLease, TaskError, type LeasedTask } from "@/lib/outbox/lease";
@@ -180,6 +181,8 @@ export async function prefillDraftFromExtraPayment(payload: ExtraPaymentPayload,
       };
       await logFilingChange({
         ...change, field: "prepaidPaymentRef",
+        // Written for every paid year: the customer can still change the draft to the year that is not open.
+        reason: `${change.reason} (${preorderLogMarker(firstPreorderYear(checkedAt))})`,
         after: { paymentRef: payload.paymentRef, copiedFrom: source.id, taxYears: [payload.taxYear] },
       });
       if (source.ownerSsnCiphertext) {

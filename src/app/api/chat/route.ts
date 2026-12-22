@@ -2,11 +2,14 @@ import { NextResponse } from "next/server";
 import Anthropic from "@anthropic-ai/sdk";
 import { prisma } from "@/lib/prisma";
 import { getOwnedFiling } from "@/lib/session";
+import { PREORDER_TAX_YEAR } from "@/lib/form1120Years";
+import { isPreorderYear } from "@/lib/preorder";
 import { rateLimit, clientIp, tooManyRequests } from "@/lib/rateLimit";
 import {
   EIN_PRICE_CENTS,
   EXPRESS_TURNAROUND,
   EXTENSION_PRICE_CENTS,
+  EXTRA_YEAR_OR_AMENDMENT_CENTS,
   getTiersForSource,
   ITIN_PRICE_CENTS,
   MULTI_YEAR_ADDON_CENTS,
@@ -148,7 +151,22 @@ Worked examples (state the total, don't make the customer do the math):
 - Express, 2 years: ${formatPrice(totalPriceCents("express", 2))}
 - Express, 3 years: ${formatPrice(totalPriceCents("express", 3))}
 
-If someone asks "which should I pick?", explain that Express is useful when
+${isPreorderYear(PREORDER_TAX_YEAR) ? `PRE-ORDERS (tax year ${PREORDER_TAX_YEAR})
+- An LLC that is still open can order tax year ${PREORDER_TAX_YEAR} now at /start, at the normal price.
+  It is a pre-order: the customer pays now and can edit the details until the
+  final figures are submitted. We cannot prepare or fax the return until the
+  year has ended and the IRS has released the ${PREORDER_TAX_YEAR} Form 1120.
+- We email the customer in January, once the form is out, to confirm the final
+  figures. Then we prepare the return, the customer signs, and we fax it. There is
+  nothing more to pay. Never promise an exact date.
+- The Standard or Express turnaround starts when the final figures are submitted.
+- ${PREORDER_TAX_YEAR} cannot be in the same order as earlier years. Order the earlier years
+  first, then add ${PREORDER_TAX_YEAR} for ${formatPrice(EXTRA_YEAR_OR_AMENDMENT_CENTS)} at /pay/additional-year.
+- An LLC that closed before 31 December ${PREORDER_TAX_YEAR} does not have to wait: tick final
+  return and enter the closing date to file now. A closing date of 31 December
+  still has to wait for the form.
+
+` : ""}If someone asks "which should I pick?", explain that Express is useful when
 they need the package sooner or want priority email support, and Standard
 includes the same preparation, review and fax delivery.
 

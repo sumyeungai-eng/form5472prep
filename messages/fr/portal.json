@@ -190,7 +190,7 @@
     "draftTitle": "Brouillon — en attente de paiement",
     "draftDetail": "Finalisez le paiement pour lancer la procédure de déclaration.",
     "paidTitle": "Paiement reçu — génération de votre PDF",
-    "paidDetail": "Nous préparons le Form 5472 et le pro forma 1120. Cela prend généralement moins de 2 minutes.",
+    "paidDetail": "Nous préparons votre Form 5472 et votre Form 1120, et notre équipe les vérifie avant de vous les montrer.",
     "readyTitle": "En attente de votre signature",
     "readyDetail": "Ouvrez l’étape de signature ci-dessous et tracez votre signature une seule fois à l’écran. Nous l’insérerons automatiquement dans toutes les cases requises.",
     "signatureTitle": "Signature reçue — préparation du fax",

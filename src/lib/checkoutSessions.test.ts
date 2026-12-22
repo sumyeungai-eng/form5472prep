@@ -52,6 +52,13 @@ const filing = {
   ownerCountryBusiness: "GB", ownerFtin: "PRIVATE-FTIN", ownerItin: "PRIVATE-ITIN",
 };
 
+it("reuses an open session only for the same kind of order", () => {
+  const preorder = { ...openSession, metadata: { preorder: "1" } };
+  expect(checkoutSessionDecision(preorder, 8900, true).action).toBe("reuse");
+  expect(checkoutSessionDecision(preorder, 8900).action).toBe("expire");
+  expect(checkoutSessionDecision(openSession, 8900, true).action).toBe("expire");
+});
+
 function checkoutRequest() {
   return new Request("https://example.test/api/checkout", {
     method: "POST", body: JSON.stringify({ filingId: filing.id, email: filing.user.email }),

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
   MULTI_YEAR_ADDON_CENTS,
@@ -221,6 +221,62 @@ describe("partner review prices", () => {
 
   it("keeps partner test orders at $0", () => {
     expect(render({ ...baseFiling, partnerId: "p1", tier: "test", taxYears: [2023, 2024, 2025] })).toContain("Pay $0.00 securely");
+  });
+});
+
+describe("2026 pre-order", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-22T12:00:00Z"));
+  });
+  afterEach(() => vi.useRealTimers());
+  const paid = { ...baseFiling, taxYears: [2026], prepaidPaymentRef: "pi_1", prepaidTaxYear: 2026, prepaidAmountCents: 14900 };
+  const submitButton = (html: string) => html.match(/<button[^>]*>(?:(?!<\/button>).)*Submit my return/)?.[0] ?? "";
+
+  it("explains the pre-order before payment, at the normal price", () => {
+    const html = render({ ...baseFiling, taxYears: [2026] });
+    expect(html).toContain("Pre-order: pay now to reserve your 2026 filing.");
+    expect(html).toContain("starting when you submit your final figures");
+    expect(html).toContain("Pay $149.00 securely");
+    expect(render({ ...baseFiling, taxYears: [2025, 2026] })).not.toContain("Pre-order");
+  });
+
+  const finishNow = "If your LLC closed before 31 December 2026, add the closing date to finish now.";
+  it("tells a closing LLC without a date how to finish now, before and after payment", () => {
+    for (const filing of [{ ...baseFiling, taxYears: [2026] }, paid]) {
+      expect(render(filing)).not.toContain(finishNow);
+      expect(render({ ...filing, isFinalReturn: true })).toContain(finishNow);
+    }
+  });
+
+  it("explains mixed years without blocking payment", () => {
+    const mixed = { ...baseFiling, taxYears: [2025, 2026], isFinalReturn: true };
+    const html = render(mixed);
+    expect(html).toContain("Remove 2026 and add it later for $99 at /pay/additional-year.");
+    expect(html.match(/<button[^>]*>(?:(?!<\/button>).)*Pay \$/)?.[0]).not.toMatch(/ disabled=""/);
+    expect(render({ ...mixed, dissolvedAt: "2026-10-01" })).not.toContain("Remove 2026");
+  });
+
+  it.each([2025, 2026])("tells a mixed draft paid for %s to keep only that year, not to buy 2026 again", (prepaidTaxYear) => {
+    const html = render({ ...paid, taxYears: [2025, 2026], prepaidTaxYear });
+    expect(html).toContain(`Keep only the year you paid for (${prepaidTaxYear}) and remove the others.`);
+    expect(html).not.toMatch(/add it later|\$99|additional-year/);
+  });
+
+  it("disables submit with the reason while the year is not open", () => {
+    const html = render(paid);
+    expect(html).toContain("Pre-order paid");
+    expect(html).toContain('id="preorder-held"');
+    expect(submitButton(html)).toMatch(/ disabled=""/);
+  });
+
+  it.each([
+    ["a short final return", { isFinalReturn: true, dissolvedAt: "2026-10-01" }],
+    ["finished years", { taxYears: [2025] }],
+  ])("enables submit for %s", (_label, change) => {
+    const html = render({ ...paid, ...change });
+    expect(html).toContain("Already paid");
+    expect(submitButton(html)).not.toMatch(/ disabled=""/);
   });
 });
 

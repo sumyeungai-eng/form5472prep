@@ -178,6 +178,19 @@ describe("prepaid draft email", () => {
     expect(html).toContain(link);
     expect(text).not.toContain(env.adminEmail);
   });
+
+  it("tells a $99 pre-order customer that we will email them, and how to finish early", async () => {
+    await usePreviewDir();
+    await sendPrepaidDraftEmail({
+      email: "buyer@example.com", userId: "u1", filingId: "draft1", llcName: "Acme LLC", taxYear: 2026, amountCents: 9900, preorder: true,
+      link: "https://example.test/auth/token", signal: new AbortController().signal, idempotencyKey: "k",
+    });
+    const text = await readFile(join(PREVIEW_DIR, `${slugifySubject("Your 2026 pre-order is confirmed")}.txt`), "utf8");
+    expect(text).toContain("already copied in");
+    expect(text).toContain("We'll email you in January, once the IRS releases the 2026 Form 1120");
+    expect(text).toContain("If your LLC closed before 31 December 2026, tick final return and add the closing date to finish now.");
+    expect(text).not.toContain("ready to finish");
+  });
 });
 
 describe("order confirmation email", () => {

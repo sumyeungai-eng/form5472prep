@@ -12,7 +12,9 @@ import { PartnerFilingBar } from "@/components/PartnerFilingBar";
 import { MessagesPanel } from "@/components/MessagesPanel";
 import { DocumentsUploader } from "@/components/DocumentsUploader";
 import { PurchaseConversionPing } from "./PurchaseConversionPing";
+import { heldPreorderYear, isExtraYearPrepayment, preorderEmailPromise, preorderFinishNow } from "@/lib/preorder";
 import { getTiersForSource } from "@/lib/pricing";
+import { formatUsd } from "@/lib/utils";
 import { effectiveDueDateUtc } from "@/lib/schemas";
 import { TrustpilotWidget } from "@/components/TrustpilotWidget";
 import { TRUSTPILOT_TEMPLATES, REVIEW_COLLECTOR_TOKEN } from "@/lib/trustpilot";
@@ -60,7 +62,7 @@ export default async function FilingDetailPage({
 
   // The return URL is only a hint. Verify the paid session and its binding
   // before running the same payment transaction as the webhook.
-  if (searchParams.paid === "1" && filing.status === "DRAFT" && filing.stripeSessionId) {
+  if (searchParams.paid === "1" && filing.status === "DRAFT" && !filing.prepaidPaymentRef && filing.stripeSessionId) {
     let processing = false;
     const filingId = filing.id;
     try {
@@ -70,7 +72,8 @@ export default async function FilingDetailPage({
       if (session.metadata?.filingId === filingId && isPaidCheckout(session)) {
         await recordCheckoutPayment({ kind: "filing", session, source: "redirect" });
         filing = await getOwnedFiling(filingId);
-        processing = filing?.status === "DRAFT";
+        // A paid pre-order stays a draft.
+        processing = filing?.status === "DRAFT" && !filing.prepaidPaymentRef;
       } else {
         processing = session.metadata?.filingId === filingId && session.status === "complete";
       }
@@ -88,6 +91,27 @@ export default async function FilingDetailPage({
     }
   }
 
+  const year = heldPreorderYear(filing);
+  if (searchParams.paid === "1" && filing.status === "DRAFT" && year !== null) {
+    return (
+      <div className="mx-auto max-w-3xl space-y-4 px-6 py-10">
+        {!isExtraYearPrepayment(filing) && (
+          <PurchaseConversionPing amountCents={filing.prepaidAmountCents ?? 0} filingId={filing.id} />
+        )}
+        <h1 className="text-2xl font-semibold">Pre-order paid</h1>
+        <p role="status" className="text-slate-700">
+          We&apos;ve received your {formatUsd(filing.prepaidAmountCents ?? 0)} payment for tax year {year}
+          {filing.llcName ? ` for ${filing.llcName}` : ""}. There is nothing more to pay.
+        </p>
+        <p className="text-slate-700">{preorderEmailPromise(year)} Then we prepare your return, you sign, and we fax it.</p>
+        {filing.isFinalReturn && <p className="text-slate-700">{preorderFinishNow(year, true)}</p>}
+        <Link href={`/filings/${filing.id}/edit`} className="inline-block font-medium text-accent underline">
+          View or edit your details
+        </Link>
+      </div>
+    );
+  }
+
   // DRAFT filings haven't been paid yet (and the Stripe re-check above didn't
   // promote them) — send the user back to the wizard rather than showing
   // post-payment actions.
@@ -95,6 +119,8 @@ export default async function FilingDetailPage({
     redirect(`/filings/${owned.id}/edit`);
   }
 
+  const submittedPreorder = filing.prepaidPaymentRef != null && filing.prepaidPaymentRef === filing.stripePaymentId &&
+    !isExtraYearPrepayment(filing);
   const status = clientFilingStatus(filing.status);
   const delivered = clientFaxStatus(filing.status) === "delivered";
   const hasFaxReceipt = delivered && !!filing.faxConfirmationKey;
@@ -146,8 +172,10 @@ export default async function FilingDetailPage({
           the filing from their dashboard still converts. Google dedupes on the
           transaction_id (= filing id). Only reachable when status !== DRAFT. */}
       {/* Never for an extra return added to an existing order: it isn't a
-          purchase (paid under the original order), so it must not report one. */}
-      {(filing.status as string) !== "DRAFT" && !filing.linkedToFilingId && (
+          purchase (paid under the original order), so it must not report one.
+          Nor for a submitted pre-order: that purchase was reported when it was paid,
+          and Meta forgets an event id after 48 hours. */}
+      {(filing.status as string) !== "DRAFT" && !filing.linkedToFilingId && !submittedPreorder && (
         <PurchaseConversionPing amountCents={filing.amountPaid} filingId={filing.id} />
       )}
       <div>

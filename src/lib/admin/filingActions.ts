@@ -5,6 +5,7 @@ import { Prisma, type FilingStatus } from "@prisma/client";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { CLEARED_INHERITED_SSN, clearInheritedSsnOnOwnerChange, hasInheritedSsn, INHERITED_SSN_OWNER_FIELDS, logInheritedSsnClear, NO_PACKAGE_ARTIFACTS } from "@/lib/extraPayment/prefillDraft";
+import { isExtraYearPrepayment } from "@/lib/preorder";
 import { resolveTier } from "@/lib/pricing";
 import { makeMagicLink } from "@/lib/magicLink";
 import {
@@ -1493,6 +1494,11 @@ export async function runFilingAction(
       }
       const reason = typeof body.reason === "string" ? body.reason.trim().slice(0, 500) : "";
       if (!reason) throw new FilingActionError(400, "reason_required", "Enter a reason for revoking the prepaid payment.");
+      // A page left open must not revoke a newer payment than the one it shows.
+      const expectedPrepaidRef = body.expectedPrepaidRef;
+      if (typeof expectedPrepaidRef !== "string" || expectedPrepaidRef !== filing.prepaidPaymentRef) {
+        throw new FilingActionError(409, "filing_state_changed", "Prepaid filing state changed. Reload and try again.");
+      }
       await prisma.$transaction(async (tx) => {
         const current = await tx.filing.findUnique({
           where: { id: filing.id },
@@ -1502,16 +1508,18 @@ export async function runFilingAction(
         const inherited = hasInheritedSsn(current);
         const revoked = await tx.filing.updateMany({
           where: {
-            id: filing.id, status: "DRAFT", stripePaymentId: null, prepaidPaymentRef: filing.prepaidPaymentRef,
+            id: filing.id, status: "DRAFT", stripePaymentId: null, prepaidPaymentRef: expectedPrepaidRef,
             ownerSsnCiphertext: current.ownerSsnCiphertext, ownerSsnSubmittedAt: current.ownerSsnSubmittedAt,
             ownerSsnConfirmedAt: current.ownerSsnConfirmedAt,
             ...(inherited ? NO_PACKAGE_ARTIFACTS : {}),
           },
           data: {
             prepaidPaymentRef: null, prepaidAmountCents: null, prepaidTaxYear: null,
-            // Retain the historical cutoff when there is a source filing so
-            // subsequently entered SSNs remain distinguishable after revocation.
-            prepaidLivemode: null, prepaidAt: current.prepaidSourceFilingId ? current.prepaidAt : null,
+            // prepaidAt stays: it separates copied from later-entered SSNs, and
+            // gives the next checkout a fresh Stripe idempotency key.
+            prepaidLivemode: null,
+            // The paid session would otherwise read as "still processing" for ever.
+            stripeSessionId: null,
             ...(inherited ? CLEARED_INHERITED_SSN : {}),
           },
         });
@@ -1671,7 +1679,7 @@ export async function runFilingAction(
         taxYears: filing.taxYears,
         tier: resolveTier(filing.tier).tier,
         amountPaidCents: filing.amountPaid,
-        prepaid: filing.prepaidPaymentRef != null && filing.stripePaymentId === filing.prepaidPaymentRef,
+        prepaid: filing.stripePaymentId === filing.prepaidPaymentRef && isExtraYearPrepayment(filing),
         faxService: filing.faxService,
         portalLink: makeMagicLink(recipient.id),
         receiptUrl: null,

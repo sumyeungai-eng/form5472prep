@@ -101,7 +101,7 @@ export function DashboardRow({
           )}
           <div className="flex items-center gap-2 sm:block">
             <span
-              className={`inline-block text-xs font-medium px-2.5 py-1 rounded-full ${TONE[statusTone]}`}
+              className={`inline-block text-xs font-medium px-2.5 py-1 rounded-2xl sm:max-w-64 ${TONE[statusTone]}`}
             >
               {statusLabel}
             </span>

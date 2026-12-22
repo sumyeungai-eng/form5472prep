@@ -2,6 +2,7 @@ type CheckoutSession = {
   status: "open" | "complete" | "expired" | null;
   url: string | null;
   amount_total: number | null;
+  metadata?: Record<string, string> | null;
 };
 
 type CheckoutDecision =
@@ -10,10 +11,11 @@ type CheckoutDecision =
   | { action: "expire" }
   | { action: "create" };
 
-export function checkoutSessionDecision(session: CheckoutSession, expectedCents: number): CheckoutDecision {
+export function checkoutSessionDecision(session: CheckoutSession, expectedCents: number, preorder = false): CheckoutDecision {
   if (session.status === "complete") return { action: "processing" };
   if (session.status !== "open") return { action: "create" };
-  if (session.url && session.amount_total === expectedCents) {
+  // Same price, different promise: a pre-order page must not take payment for a normal order, or the reverse.
+  if (session.url && session.amount_total === expectedCents && !!session.metadata?.preorder === preorder) {
     return { action: "reuse", url: session.url };
   }
   return { action: "expire" };
@@ -29,6 +31,7 @@ export async function preparePreviousCheckout(
     expire: (id: string) => Promise<CheckoutSession>;
   },
   warn: (message: string, error: unknown) => void,
+  preorder = false,
 ): Promise<Exclude<CheckoutDecision, { action: "expire" }>> {
   let previous: CheckoutSession;
   try {
@@ -37,7 +40,7 @@ export async function preparePreviousCheckout(
     warn("[checkout] existing Stripe session could not be retrieved", error);
     return { action: "create" };
   }
-  const decision = checkoutSessionDecision(previous, expectedCents);
+  const decision = checkoutSessionDecision(previous, expectedCents, preorder);
   if (decision.action !== "expire") return decision;
 
   try {

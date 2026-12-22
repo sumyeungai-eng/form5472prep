@@ -559,6 +559,42 @@ describe("permissive intake", () => {
     expect(years.onStepChange).toHaveBeenCalled();
   });
 
+  it.each([
+    ["ordered together while a closing LLC has no date", true, [2025, 2026]],
+    ["replaced by the pre-order for an open LLC", false, [2026]],
+  ])("keeps finished years %s", async (_label, isFinalReturn, saved) => {
+    const years = renderStep("years", { ...initial, taxYears: [2025], llcDateIncorporated: "2025-02-01T00:00:00.000Z", isFinalReturn, dissolvedAt: null });
+    const unticked = hostProps("input").filter((input) => input.type === "checkbox" && input.className === "sr-only" && !input.checked);
+    expect(unticked).toHaveLength(1); // 2026
+    expect(years.html.includes("separate pre-order")).toBe(!isFinalReturn);
+    unticked[0].onChange!({ target: { checked: true } } as ChangeEvent<HTMLInputElement>);
+    await submitForm();
+    expect(row.taxYears).toEqual(saved);
+  });
+
+  it("does not say a pre-order is prepared right after payment", () => {
+    const sidebarText = "We prepare your package after you submit your final figures.";
+    const html = renderV3("review", { ...initial, taxYears: [2026] });
+    expect(html).toContain(sidebarText);
+    expect(html).toContain("Confirm details. We prepare the forms after you submit your final figures.");
+    expect(html).not.toMatch(/After payment, we prepare|we generate the forms/);
+    const normal = renderV3("review", { ...initial, taxYears: [2025] });
+    expect(normal).toContain("After payment, we prepare your package.");
+    expect(normal).not.toContain(sidebarText);
+  });
+
+  it.each([
+    ["held pre-order", { taxYears: [2026], prepaidTaxYear: 2026 }],
+    ["open pre-order", { taxYears: [2025], prepaidTaxYear: 2025 }],
+    ["$99 draft", { taxYears: [2025], prepaidTaxYear: 2025, prepaidSourceFilingId: "source1" }],
+  ])("never asks for payment on a paid draft: %s", (_label, change) => {
+    const html = renderV3("review", { ...initial, ...change, prepaidPaymentRef: "pi_1", prepaidAmountCents: 9900 });
+    expect(html).toContain("Review &amp; submit");
+    expect(html).toContain("You have already paid. Confirm details and submit.");
+    expect(html).toContain("You have already paid. After you submit, we prepare your package.");
+    expect(html).not.toMatch(/Review &amp; pay|Confirm details, pay|After payment|before payment|This is a pre-order|Pay \$/);
+  });
+
   it("remembers when the customer clears the initial year before the first save", async () => {
     row.taxYears = [];
     renderStep("years", { ...initial, taxYears: [] });

@@ -83,7 +83,7 @@ describe("sendEmail partner-client guard", () => {
     }));
   });
 
-  it.each(["magic_link", "january_reminder", "march_reminder", "april_reminder", "september_reminder", "abandoned_draft_reminder", "client_intake", "resume_filing"])(
+  it.each(["magic_link", "january_reminder", "march_reminder", "april_reminder", "september_reminder", "abandoned_draft_reminder", "client_intake", "resume_filing", "preorder.confirmation_email", "preorder.ready_email"])(
     "drops %s for a partner client",
     async (kind) => {
       db.findFirst.mockResolvedValue(PARTNER_FILING);

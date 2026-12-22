@@ -37,6 +37,9 @@ it("gives chat the per-year service boundary and IRS letter handoff instructions
   expect(system).toContain(PENALTY_NOTICE_SERVICE_SCOPE);
   expect(system).toContain("A notice for one year does not rule out preventative preparation for other");
   expect(system).toContain("If our preparation may have caused the penalty");
+  expect(system).toContain("PRE-ORDERS (tax year 2026)");
+  expect(system).toContain("add 2026 for $99 at /pay/additional-year");
+  expect(system).toContain("closed before 31 December 2026 does not have to wait");
   expect(system).toMatch(/non-penalty IRS letter about a filing we prepared, ask only for the\s+notice number and tax year, then offer the team handoff/);
 });
 

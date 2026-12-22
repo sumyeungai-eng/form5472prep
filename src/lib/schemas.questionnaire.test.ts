@@ -93,16 +93,19 @@ describe("questionnaire schemas", () => {
 
   it("builds selectable tax years from formation year and an injected clock", () => {
     expect(selectableTaxYears(false, null, new Date("2026-12-31T23:59:59.000Z"))).toEqual([
+      2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026,
+    ]);
+    expect(selectableTaxYears(false, null, new Date("2026-12-31T23:59:59.000Z"), false)).toEqual([
       2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025,
     ]);
     expect(selectableTaxYears(false, null, new Date("2027-01-01T00:00:00.000Z"))).toEqual([
       2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026,
     ]);
     expect(selectableTaxYears(false, "2021-05-10", new Date("2026-09-22T00:00:00.000Z"))).toEqual([
-      2021, 2022, 2023, 2024, 2025,
+      2021, 2022, 2023, 2024, 2025, 2026,
     ]);
     expect(selectableTaxYears(false, "2016-05-10", new Date("2026-09-22T00:00:00.000Z"))).toEqual([
-      2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025,
+      2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026,
     ]);
     expect(selectableTaxYears(true, "2021-05-10", new Date("2026-09-22T00:00:00.000Z"))).toEqual([
       2021, 2022, 2023, 2024, 2025, 2026,

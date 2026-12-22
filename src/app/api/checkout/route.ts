@@ -17,6 +17,7 @@ import { makeMagicLink } from "@/lib/magicLink";
 import { checkoutEmailSchema, effectiveDueDateUtc, extensionUnclear, formatDueDate } from "@/lib/schemas";
 import { filingCompletionIssues, requiresReasonableCause } from "@/lib/completeness";
 import { brandForFiling } from "@/lib/partnerBrand";
+import { isPreorderOrder, preorderEmailPromise, preorderHeldMessage } from "@/lib/preorder";
 import { createBrandedSession } from "@/lib/stripeCheckoutBranding";
 import { stampPaidAt } from "@/lib/paidAt";
 
@@ -44,6 +45,10 @@ export async function POST(req: Request) {
   if (filing.partnerId && (!payingPartner || filing.prepaidPaymentRef))
     return NextResponse.json({ error: "Your provider completes payment for this filing." }, { status: 403 });
 
+  // Checked again inside the submit transaction.
+  const held = filing.status === "DRAFT" ? preorderHeldMessage(filing) : null;
+  if (held) return NextResponse.json({ error: held }, { status: 409 });
+
   const filingYearData = await prisma.filing.findUnique({
     where: { id: filing.id },
     select: { yearData: true },
@@ -56,6 +61,7 @@ export async function POST(req: Request) {
   async function submitPrepaid(expectedPrepaidRef: string) {
     const { recordPrepaidFilingPayment } = await import("@/lib/outbox/record");
     const result = await recordPrepaidFilingPayment(filingId, undefined, expectedPrepaidRef);
+    if (result.held) return NextResponse.json({ error: result.held }, { status: 409 });
     if (!result.paymentRef) return NextResponse.json({ error: "This return changed — please reload." }, { status: 409 });
     const { paymentRef } = result;
     await import("@/lib/outbox/drain").then(({ drainPaymentOutbox }) => drainPaymentOutbox(paymentRef, started)).catch(() => {
@@ -74,6 +80,8 @@ export async function POST(req: Request) {
   const tier = tierInfo(filing.tier);
   const yearCount = filing.taxYears.length || 1;
   const extraYears = Math.max(0, yearCount - 1);
+  // Wording only: recordCheckoutPayment decides again from the filing as it is when the payment lands.
+  const preorder = isPreorderOrder(filing);
 
   // Final list total: tier base + multi-year add-on...
   const expectedTotalCents = tier.priceCents + multiYearAddonCents(yearCount);
@@ -122,7 +130,7 @@ export async function POST(req: Request) {
   // Retire a previous payable price before opening its replacement.
   if (!filing.prepaidPaymentRef && !isTestTier(filing.tier) && filing.stripeSessionId) {
     const decision = await preparePreviousCheckout(
-      filing.stripeSessionId, expectedChargeCents, stripe().checkout.sessions, console.warn,
+      filing.stripeSessionId, expectedChargeCents, stripe().checkout.sessions, console.warn, preorder,
     );
     if (decision.action === "reuse") return NextResponse.json({ url: decision.url, ...warnings });
     if (decision.action === "processing") {
@@ -325,11 +333,13 @@ export async function POST(req: Request) {
         currency: "usd" as const,
         unit_amount: tier.priceCents,
         product_data: {
-          name: `Form5472 Prep filing, ${checkoutYearsLabel(filing.taxYears)}`,
+          name: `Form5472 Prep ${preorder ? "pre-order" : "filing"}, ${checkoutYearsLabel(filing.taxYears)}`,
           // The turnaround is the ONLY thing the tier buys, so it has to be on
           // the Checkout page and the receipt — otherwise an Express customer
           // has nothing on paper saying what the extra money was for.
-          description: `Filing for ${filing.llcName?.trim().slice(0, 200) || "your LLC"}, ${filing.taxYears.join(", ") || "tax year"}. ${tier.subtitle}. IRS fax delivery included.`,
+          description: `${preorder ? "Pre-order" : "Filing"} for ${filing.llcName?.trim().slice(0, 200) || "your LLC"}, ${filing.taxYears.join(", ") || "tax year"}. ${preorder
+            ? `${preorderEmailPromise(Math.max(...filing.taxYears))} Then we prepare your return. ${tier.subtitle}, starting when you submit your final figures.`
+            : `${tier.subtitle}.`} IRS fax delivery included.`,
           images: [`${env.appUrl}/brand/product-5472.png`],
         },
       },
@@ -403,7 +413,7 @@ export async function POST(req: Request) {
       ...(discounts ? { discounts } : {}),
       success_url: `${env.appUrl}/filings/${filing.id}?paid=1`,
       cancel_url: `${env.appUrl}/filings/${filing.id}/edit`,
-      metadata: { filingId: filing.id, ...(userId ? { userId } : {}), ...(payingPartner ? { partnerId: payingPartner.id } : {}) },
+      metadata: { filingId: filing.id, ...(preorder ? { preorder: "1" } : {}), ...(userId ? { userId } : {}), ...(payingPartner ? { partnerId: payingPartner.id } : {}) },
     },
     // Idempotency key scoped to the filing + its priced inputs (discount
     // included, so a promo and non-promo session for the same filing can never
@@ -413,7 +423,8 @@ export async function POST(req: Request) {
     // with different params, so keys from before the branding deploy must not be reused.
     // v4: equal partner/promo amounts can use different coupon ids; include
     // that identity so Stripe never replays a session with different params.
-    { idempotencyKey: `checkout_v4_${filing.id}_${tier.priceCents}_${yearCount}_${discountCents}_${couponId ?? "none"}_${filing.stripeSessionId ?? "initial"}` },
+    // Revoking a pre-order clears its session; the revoked payment's time keeps the paid session from replaying.
+    { idempotencyKey: `checkout_v4_${filing.id}_${tier.priceCents}_${yearCount}_${discountCents}_${couponId ?? "none"}_${filing.stripeSessionId ?? (filing.prepaidAt ? `revoked${filing.prepaidAt.getTime()}` : "initial")}${preorder ? "_preorder" : ""}` },
     (p, o) => stripe().checkout.sessions.create(p, o),
   );
 

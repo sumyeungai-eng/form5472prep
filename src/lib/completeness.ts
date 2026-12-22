@@ -31,6 +31,7 @@ const nonCashTransfersCompletionSchema = nonCashTransferSchema.omit({ id: true }
  */
 export type CompletionInput = {
   validationIssuesJson?: unknown;
+  partnerId?: string | null;
   llcCountry?: string | null;
   llcCountryBusiness?: string | null;
   ownerAddressStreet?: string | null;
@@ -265,7 +266,7 @@ export function filingCompletionIssues(
   const completionChecks = [
     entitySchema.extend({ llcZip: mailingZipSchema(filing.llcCountry) }).safeParse(validationFiling),
     ownerCompletionSchema.safeParse(filing),
-    makeYearScopeSchema(filing.isFinalReturn, validationFiling.llcDateIncorporated, now).safeParse(filing),
+    makeYearScopeSchema(filing.isFinalReturn, validationFiling.llcDateIncorporated, now, !filing.partnerId).safeParse(filing),
   ];
   const completionIssues: string[] = [];
   for (const result of completionChecks) {

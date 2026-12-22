@@ -1,16 +1,20 @@
 import { isDeepStrictEqual } from "node:util";
 import type Stripe from "stripe";
 import { PDFDocument, StandardFonts } from "pdf-lib";
+import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { POST } from "./route";
+import { POST as checkout } from "../checkout/route";
 import { GET as cron, maxDuration as cronMaxDuration } from "../cron/outbox/route";
 import { drainOutbox } from "@/lib/outbox/drain";
-import { recordCheckoutPayment } from "@/lib/outbox/record";
+import { recordCheckoutPayment, recordPrepaidFilingPayment } from "@/lib/outbox/record";
+import { runFilingAction } from "@/lib/admin/filingActions";
 import * as email from "@/lib/email";
 import { PackageDataError, signerTitleStampPlacement } from "@/lib/pdf/generatePackage";
 import * as preflight from "@/lib/pdf/preflight";
 import { runTask } from "@/lib/outbox/handlers";
-import { FILING_TASKS } from "@/lib/outbox/tasks";
+import { enqueuePreorderReadyEmails } from "@/lib/outbox/preorderReady";
+import { FILING_TASKS, PREORDER_TASKS } from "@/lib/outbox/tasks";
 import FilingDetailPage from "@/app/(app)/filings/[id]/page";
 
 type Row = Record<string, unknown>;
@@ -21,9 +25,9 @@ type Query = {
 };
 
 const mock = vi.hoisted(() => ({
-  event: vi.fn(), retrieve: vi.fn(), promoDiscount: vi.fn(), telegram: vi.fn(), adminTelegram: vi.fn(), generate: vi.fn(), putPdf: vi.fn(),
-  filing: { findUnique: vi.fn(), findUniqueOrThrow: vi.fn(), updateMany: vi.fn() },
-  filingChangeLog: { createMany: vi.fn() },
+  event: vi.fn(), retrieve: vi.fn(), createSession: vi.fn(), promoDiscount: vi.fn(), telegram: vi.fn(), adminTelegram: vi.fn(), generate: vi.fn(), putPdf: vi.fn(),
+  filing: { findUnique: vi.fn(), findUniqueOrThrow: vi.fn(), findMany: vi.fn(), update: vi.fn(), updateMany: vi.fn() },
+  filingChangeLog: { create: vi.fn(), createMany: vi.fn() },
   $queryRaw: vi.fn(),
   $executeRaw: vi.fn(),
   getPdf: vi.fn(), discardPdf: vi.fn(), receipt: vi.fn(), supersede: vi.fn(),
@@ -32,14 +36,14 @@ const mock = vi.hoisted(() => ({
   einApplication: { findUnique: vi.fn(), updateMany: vi.fn() },
   itinApplication: { findUnique: vi.fn(), updateMany: vi.fn() },
   extensionApplication: { findUnique: vi.fn(), updateMany: vi.fn() },
-  outboxTask: { createMany: vi.fn(), createManyAndReturn: vi.fn(), findFirst: vi.fn(), findUnique: vi.fn(), findMany: vi.fn(), count: vi.fn(), updateMany: vi.fn() },
+  outboxTask: { createMany: vi.fn(), createManyAndReturn: vi.fn(), findFirst: vi.fn(), findUnique: vi.fn(), findMany: vi.fn(), count: vi.fn(), updateMany: vi.fn(), deleteMany: vi.fn() },
   emailLog: { findFirst: vi.fn(), create: vi.fn() },
   $transaction: vi.fn(),
   message: { count: vi.fn(async () => 0) },
 }));
 vi.mock("@/lib/stripe", () => ({ stripe: () => ({
   webhooks: { constructEvent: mock.event },
-  checkout: { sessions: { retrieve: mock.retrieve } },
+  checkout: { sessions: { retrieve: mock.retrieve, create: mock.createSession } },
   paymentIntents: { retrieve: mock.receipt },
 }) }));
 vi.mock("@/lib/env", () => ({ env: {
@@ -59,6 +63,10 @@ vi.mock("@/lib/pricing", async (original) => ({
   ...await original<typeof import("@/lib/pricing")>(), promoDiscountCents: mock.promoDiscount,
 }));
 vi.mock("@/lib/prisma", () => ({ prisma: mock }));
+const years = vi.hoisted(() => ({ latest: 2025 }));
+vi.mock("@/lib/form1120Years", () => ({ get LATEST_FORM_1120_YEAR() { return years.latest; }, PREORDER_TAX_YEAR: 2026 }));
+const metaPurchase = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/analytics/metaServer", () => ({ sendMetaPurchase: metaPurchase }));
 vi.mock("@/lib/telegram", () => ({ deliverOrderAlert: mock.telegram, sendAdminTelegram: mock.adminTelegram }));
 vi.mock("@/lib/pdf/generatePackage", async (original) => ({
   ...await original<typeof import("@/lib/pdf/generatePackage")>(), generatePackage: mock.generate,
@@ -72,7 +80,7 @@ vi.mock("@/lib/apns", () => ({ apnsConfigured: () => false }));
 const baseFiling = {
   id: "filing1", updatedAt: new Date("2026-12-01"), stripeSessionId: "cs_1", stripePaymentId: null, paidAt: null,
   status: "DRAFT", linkedToFilingId: null, generatedPdfKey: null, tier: "standard", taxYears: [2024, 2025],
-  partnerId: null, amountPaid: 0, funnelSource: null, isFinalReturn: false,
+  partnerId: null, amountPaid: 0, funnelSource: null, isFinalReturn: false, prepaidPaymentRef: null,
   llcName: "Private LLC", userId: "u1", sessionId: "browser-1",
   user: { id: "u1", email: "customer@example.test", locale: "en" },
   llcEin: "PRIVATE-EIN", llcAddress: "1 Test St", llcCity: "Test", llcState: "DE",
@@ -110,6 +118,10 @@ function matches(row: Row, where: Row): boolean {
       return (actual as Row | undefined)?.[field] === operator.equals;
     }
     if ("equals" in operator) return isDeepStrictEqual(actual, operator.equals);
+    if ("notIn" in operator) return !(operator.notIn as unknown[]).includes(actual);
+    if ("has" in operator) return (actual as unknown[]).includes(operator.has);
+    if ("isEmpty" in operator) return ((actual as unknown[]).length === 0) === operator.isEmpty;
+    if ("contains" in operator) return String(actual).includes(String(operator.contains));
     if ("in" in operator) return (operator.in as unknown[]).includes(actual);
     if ("startsWith" in operator) return String(actual).startsWith(String(operator.startsWith));
     if ("not" in operator) {
@@ -212,6 +224,7 @@ beforeEach(() => {
     return { ...result, emailLogs: emailLogs.filter(({ status }) => status !== "failed") };
   });
   mock.filing.updateMany.mockImplementation(async (query: Query) => update(filing, query));
+  mock.filing.update.mockImplementation(async (query: Query) => { update(filing, query); return { ...filing }; });
   mock.user.findUnique.mockImplementation(async ({ where }: Query) => users.find((user) => matches(user, where)) ?? null);
   mock.user.upsert.mockImplementation(async ({ where, create }: { where: Row; create: Row }) => {
     const existing = users.find((user) => matches(user, where));
@@ -273,6 +286,11 @@ beforeEach(() => {
   mock.outboxTask.updateMany.mockImplementation(async (query: Query) => ({
     count: tasks.reduce((count, task) => count + update(task, query).count, 0),
   }));
+  mock.outboxTask.deleteMany.mockImplementation(async ({ where }: Query) => {
+    const before = tasks.length;
+    tasks = tasks.filter((task) => !matches(task, where));
+    return { count: before - tasks.length };
+  });
   mock.emailLog.findFirst.mockImplementation(async ({ where }: Query) => emailLogs.find((entry) => matches(entry, where)) ?? null);
   mock.emailLog.create.mockImplementation(async ({ data }: { data: Row }) => { emailLogs.push(data); return { id: "log" }; });
   event();
@@ -1572,5 +1590,368 @@ describe("outbox leases", () => {
   it("stops leasing when less than fifteen seconds remain", async () => {
     expect(await drainOutbox({ budgetMs: 14_999 })).toEqual({ done: 0, failed: 0, pending: 0 });
     expect(mock.outboxTask.findFirst).not.toHaveBeenCalled();
+  });
+});
+
+describe("2026 pre-orders", () => {
+  const session = () => event({ amount_total: 14900, customer_details: stripeCustomer });
+  const kinds = () => tasks.map(({ kind }) => kind);
+  const openYear = () => {
+    vi.setSystemTime(new Date("2027-01-20T12:00:00Z"));
+    years.latest = 2026;
+  };
+  const pay = async () => { session(); expect((await POST(req())).status).toBe(200); };
+  const page = () => FilingDetailPage({ params: { id: "filing1" }, searchParams: { paid: "1" } });
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-22T12:00:00Z"));
+    years.latest = 2025;
+    Object.assign(filing, { taxYears: [2026], prepaidSourceFilingId: null });
+    mock.filing.findMany.mockImplementation(async (query) => findDrafts([
+      { ...filing, changeLog: mock.filingChangeLog.create.mock.calls.map(([{ data }]) => data) },
+    ], query));
+  });
+
+  // Runs the real query against rows, so eligibility is decided only by the code under test.
+  const findDrafts = (rows: Row[], { where, take }: Query & { take: number }) => rows
+    .filter((row) => matches(row, where)).slice(0, take)
+    .map((row) => ({ ...row, user: users.find((user) => user.id === row.userId) ?? null }));
+  const alertCodes = () => tasks.filter(({ kind }) => kind === "admin.alert").map(({ payload }) => (payload as Row).code);
+
+  it.each(["webhook", "redirect"])("keeps the draft, once, when the %s arrives first", async (first) => {
+    Object.assign(filing, { adminHidden: true, supersededAt: new Date(), supersededById: "other" });
+    mock.retrieve.mockResolvedValue(session());
+    if (first === "redirect") {
+      const html = renderToStaticMarkup(await page());
+      expect(html).toContain("Pre-order paid");
+    }
+    await pay();
+    await page();
+    await pay();
+    expect(filing).toMatchObject({
+      status: "DRAFT", stripePaymentId: null, amountPaid: 0, paidAt: null, prepaidPaymentRef: "pi_1", prepaidAmountCents: 14900,
+      prepaidTaxYear: 2026, prepaidLivemode: true, prepaidAt: expect.any(Date), adminHidden: false, supersededAt: null, supersededById: null,
+    });
+    expect(kinds().sort()).toEqual([...PREORDER_TASKS].sort());
+    expect(mock.filingChangeLog.create).toHaveBeenCalledOnce();
+    expect(emailLogs.map(({ kind }) => kind)).toEqual(["preorder.confirmation_email"]);
+    expect(mock.generate).not.toHaveBeenCalled();
+    expect(mock.telegram).toHaveBeenCalledOnce();
+    expect(JSON.stringify(mock.telegram.mock.calls[0])).toContain("Pre-order 2026");
+    const mail = JSON.parse(fetchMock.mock.calls[0][1].body);
+    expect(mail.subject).toContain("2026 pre-order");
+    expect(mail.text).toContain("$149.00");
+    expect(mail.text).toContain("January");
+    expect(mail.text).toContain("/auth/token?next=%2Ffilings%2Ffiling1%2Fedit");
+  });
+
+  it("binds an anonymous draft to the Stripe email", async () => {
+    Object.assign(filing, { userId: null, user: null });
+    await pay();
+    expect(filing).toMatchObject({ status: "DRAFT", userId: "u2", prepaidPaymentRef: "pi_1" });
+    expect(emailLogs).toMatchObject([{ kind: "preorder.confirmation_email", to: "stripe-buyer@example.test" }]);
+  });
+
+  it("records a fully discounted pre-order", async () => {
+    event({ amount_total: 0, payment_intent: null, payment_status: "no_payment_required" });
+    expect((await POST(req())).status).toBe(200);
+    expect(filing).toMatchObject({ status: "DRAFT", prepaidPaymentRef: "nopay:cs_1", prepaidAmountCents: 0 });
+  });
+
+  it.each([
+    ["mixed years", { taxYears: [2025, 2026] }],
+    ["a year edited to 2025 before the webhook", { taxYears: [2025] }],
+    ["a final short year", { isFinalReturn: true, dissolvedAt: new Date("2026-10-01") }],
+    ["a partner filing", { partnerId: "p1", partner: { email: "partner@example.test" } }],
+    ["a year that is already open", { taxYears: [2025] }],
+  ])("submits %s as a normal order", async (_label, change) => {
+    Object.assign(filing, change);
+    await pay();
+    expect(filing).toMatchObject({ stripePaymentId: "pi_1", amountPaid: 14900, prepaidPaymentRef: null });
+    expect(filing.status).not.toBe("DRAFT");
+    expect(kinds()).toContain("filing.generate_pdf");
+    expect(kinds()).not.toContain("preorder.confirmation_email");
+    expect(alertCodes().includes("preorder_mixed_years")).toBe(_label === "mixed years");
+  });
+
+  it.each([null, new Date("2026-12-31")])("tells staff once, IDs only, about a closing LLC's mixed order with closing date %s", async (dissolvedAt) => {
+    Object.assign(filing, { taxYears: [2025, 2026], isFinalReturn: true, dissolvedAt });
+    await pay();
+    await pay();
+    expect(filing).toMatchObject({ stripePaymentId: "pi_1", prepaidPaymentRef: null });
+    expect(tasks.filter(({ kind }) => kind === "admin.alert").map(({ payload }) => payload)).toEqual([{ code: "preorder_mixed_years" }]);
+  });
+
+  it.each([
+    ["a dated short final year", { dissolvedAt: new Date("2026-10-01") }],
+    ["a partner order", { partnerId: "p1", partner: { email: "partner@example.test" } }],
+  ])("does not flag 2025 + 2026 on %s", async (_label, change) => {
+    Object.assign(filing, { taxYears: [2025, 2026], isFinalReturn: true, dissolvedAt: null }, change);
+    await pay();
+    expect(alertCodes()).not.toContain("preorder_mixed_years");
+  });
+
+  it("alerts on a second different payment without overwriting the first", async () => {
+    await pay();
+    event({ payment_intent: "pi_2" });
+    expect((await POST(req())).status).toBe(200);
+    expect(filing).toMatchObject({ status: "DRAFT", prepaidPaymentRef: "pi_1", stripePaymentId: null });
+    expect(tasks).toContainEqual(expect.objectContaining({ paymentRef: "pi_2", payload: expect.objectContaining({ code: "duplicate_charge" }) }));
+  });
+
+  it("holds submission until the year is open, then submits once with one conversion and the staff order email", async () => {
+    filing.tier = "express";
+    event({ amount_total: 19900 });
+    expect((await POST(req())).status).toBe(200);
+    vi.setSystemTime(new Date("2027-01-05T12:00:00Z"));
+    const before = { ...filing };
+    expect(await recordPrepaidFilingPayment("filing1")).toEqual({
+      claimed: false, tasksEnqueued: 0, held: expect.stringMatching(/^Your 2026 pre-order is paid/),
+    });
+    expect(filing).toEqual(before);
+
+    openYear();
+    expect(await recordPrepaidFilingPayment("filing1")).toMatchObject({ claimed: true, paymentRef: "pi_1" });
+    await drainOutbox({ budgetMs: 45_000 });
+    expect(filing).toMatchObject({ stripePaymentId: "pi_1", amountPaid: 19900, tier: "express", paidAt: new Date("2027-01-20T12:00:00Z") });
+    for (const kind of ["admin.telegram_paid_order", "meta.purchase", "admin.push_new_order"]) {
+      expect(kinds().filter((entry) => entry === kind)).toHaveLength(1);
+    }
+    expect(mock.telegram).toHaveBeenCalledOnce();
+    expect(tasks.filter(({ kind }) => kind === "admin.alert")).toEqual([]);
+    const mails = fetchMock.mock.calls.map(([, init]) => JSON.parse(init.body));
+    expect(mails.find(({ to }) => to === "admin@example.test").subject).toContain("[Pre-order submitted · EXPRESS under 3 days]");
+    const receipt = mails.find(({ text }) => text.includes("Total paid"));
+    expect(receipt.text).toContain("$199.00");
+    expect(receipt.text).not.toContain("Additional tax year (prepaid)");
+
+    event({ amount_total: 19900 });
+    const count = tasks.length;
+    expect((await POST(req())).status).toBe(200);
+    expect(tasks).toHaveLength(count);
+  });
+
+  it("lets a customer who closes the LLC submit before the year ends", async () => {
+    // No date saved: payment is taken, but nothing is generated.
+    Object.assign(filing, { isFinalReturn: true, dissolvedAt: null });
+    await pay();
+    expect(filing).toMatchObject({ status: "DRAFT", stripePaymentId: null, prepaidPaymentRef: "pi_1" });
+    const finishNow = "If your LLC closed before 31 December 2026, add the closing date to finish now.";
+    expect(renderToStaticMarkup(await page())).toContain(finishNow);
+    for (const dissolvedAt of [null, new Date("2026-12-31")]) {
+      filing.dissolvedAt = dissolvedAt;
+      expect((await recordPrepaidFilingPayment("filing1")).held).toContain(finishNow);
+    }
+    expect(mock.generate).not.toHaveBeenCalled();
+    filing.dissolvedAt = new Date("2026-12-10");
+    expect(await recordPrepaidFilingPayment("filing1")).toMatchObject({ claimed: true });
+  });
+
+  it.each([
+    ["the tier was switched while Stripe was open", "express", 14900, 0, true],
+    ["the price matches", "express", 19900, 0, false],
+    ["the promo price matches", "standard", 7500, 7400, false],
+    ["the order was fully discounted", "standard", 0, 0, false],
+  ])("compares the price at payment: %s", async (_label, tier, amount, discount, alerts) => {
+    filing.tier = tier;
+    mock.promoDiscount.mockReturnValue(discount);
+    event({ amount_total: amount });
+    expect((await POST(req())).status).toBe(200);
+    expect(filing).toMatchObject({ status: "DRAFT", prepaidPaymentRef: "pi_1", prepaidAmountCents: amount });
+    expect(alertCodes()).toEqual(alerts ? ["prepaid_tier_changed"] : []);
+
+    // A later promo change is not a tier change, and staff can submit a held pre-order.
+    mock.promoDiscount.mockReturnValue(1234);
+    expect(await recordPrepaidFilingPayment("filing1", { adminId: "admin1", reason: "Asked by client" })).toMatchObject({ claimed: true });
+    expect(alertCodes()).toEqual(alerts ? ["prepaid_tier_changed"] : []);
+  });
+
+  it("sends only the generic receipt when the saved email is unusable and Stripe's is used", async () => {
+    users[0] = { ...users[0], email: "bad..saved@example.test" };
+    await pay();
+    expect(fetchMock).toHaveBeenCalled();
+    const mails = fetchMock.mock.calls.map(([, init]) => JSON.parse(init.body)).filter(({ to }) => to === "stripe-buyer@example.test");
+    expect(mails).toHaveLength(1);
+    expect(mails[0].text).toContain("We received your payment of $149.00 for your Form 5472 order.");
+    expect(`${mails[0].subject}${mails[0].text}${mails[0].html}`).not.toMatch(/Private LLC|2026|Standard|Express|auth\/token|re-order/);
+  });
+
+  it("can be paid again after staff revoke it, and ignores a replay of the revoked payment", async () => {
+    const startCheckout = async () => {
+      const res = await checkout(new Request("https://example.test/api/checkout", {
+        method: "POST", body: JSON.stringify({ filingId: "filing1", email: "customer@example.test", renderedPrepaidRef: null }),
+      }));
+      expect(res.status).toBe(200);
+      return (await res.json()).url;
+    };
+    // Like Stripe, a repeated idempotency key returns the same session.
+    const sessions = new Map<string, string>();
+    mock.createSession.mockImplementation(async (_params, { idempotencyKey }) => {
+      if (!sessions.has(idempotencyKey)) sessions.set(idempotencyKey, `cs_${sessions.size + 1}`);
+      const id = sessions.get(idempotencyKey);
+      return { id, url: `https://stripe.test/${id}` };
+    });
+    filing.stripeSessionId = null;
+    expect(await startCheckout()).toBe("https://stripe.test/cs_1");
+    await pay();
+    await expect(runFilingAction("filing1", "revokePrepaid", { reason: "Refunded", expectedPrepaidRef: "pi_0" }, { adminId: "admin1" }))
+      .rejects.toMatchObject({ status: 409 });
+    await runFilingAction("filing1", "revokePrepaid", { reason: "Refunded", expectedPrepaidRef: "pi_1" }, { adminId: "admin1" });
+    expect(filing).toMatchObject({ status: "DRAFT", prepaidPaymentRef: null, stripeSessionId: null, prepaidAt: expect.any(Date) });
+    expect((await POST(req())).status).toBe(200);
+    expect(filing.prepaidPaymentRef).toBeNull();
+    expect(await startCheckout()).toBe("https://stripe.test/cs_2");
+    expect(filing.stripeSessionId).toBe("cs_2");
+    expect(mock.retrieve).not.toHaveBeenCalled();
+    event({ id: "cs_2", payment_intent: "pi_2" });
+    expect((await POST(req())).status).toBe(200);
+    expect(filing).toMatchObject({ status: "DRAFT", prepaidPaymentRef: "pi_2" });
+  });
+
+  describe("ready email", () => {
+    const readyMails = () => emailLogs.filter(({ kind }) => kind === "preorder.ready_email");
+    const runCron = async () => expect((await cron(cronRequest())).status).toBe(200);
+
+    it("goes out once when the form is out, and never before", async () => {
+      await pay();
+      await runCron();
+      vi.setSystemTime(new Date("2027-01-05T12:00:00Z"));
+      await runCron();
+      expect(readyMails()).toHaveLength(0);
+      openYear();
+      await runCron();
+      await runCron();
+      expect(readyMails()).toMatchObject([{ to: "customer@example.test" }]);
+      expect(tasks.filter(({ kind }) => kind === "preorder.ready_email")).toHaveLength(1);
+    });
+
+    it("covers a pre-order paid in January while the form was still missing", async () => {
+      vi.setSystemTime(new Date("2027-01-05T12:00:00Z"));
+      await pay();
+      openYear();
+      await runCron();
+      expect(readyMails()).toHaveLength(1);
+    });
+
+    it("covers a $99 draft created in December", async () => {
+      Object.assign(filing, { prepaidPaymentRef: "pi_extra", prepaidTaxYear: 2026, prepaidAt: new Date("2026-12-18"), prepaidSourceFilingId: "source1" });
+      openYear();
+      await runCron();
+      expect(readyMails()).toHaveLength(1);
+    });
+
+    it.each([
+      ["paid in December", "2026-12-18", "Pre-filled"],
+      ["paid in January before the form was out", "2027-01-05", "Pre-filled (2026 Form 1120 not out when paid)"],
+    ])("emails a 2025 $99 draft changed to 2026, %s", async (_label, prepaidAt, reason) => {
+      Object.assign(filing, { prepaidPaymentRef: "pi_extra", prepaidTaxYear: 2025, taxYears: [2026], prepaidAt: new Date(prepaidAt), prepaidSourceFilingId: "source1" });
+      await mock.filingChangeLog.create({ data: { field: "prepaidPaymentRef", reason } });
+      openYear();
+      await runCron();
+      await runCron();
+      expect(readyMails()).toHaveLength(1);
+      const mail = fetchMock.mock.calls.map(([, init]) => JSON.parse(init.body)).find(({ to }) => to === "customer@example.test");
+      expect(mail.subject).toBe("Your 2026 Form 5472 return is ready to finish");
+      expect(mail.text).not.toContain("2025");
+    });
+
+    it("queues 26 drafts over two runs, 25 then 1, and never repeats one", async () => {
+      openYear();
+      const draft = { ...filing, prepaidTaxYear: 2026, prepaidAt: new Date("2026-12-20"), changeLog: [] };
+      const drafts = Array.from({ length: 26 }, (_, i) => ({ ...draft, id: `filing${i}`, prepaidPaymentRef: `pi_${i}` }));
+      const ineligible = [{ ...draft, id: "other", prepaidPaymentRef: "pi_other", taxYears: [2025] }];
+      mock.filing.findMany.mockImplementation(async (query) => findDrafts([...ineligible, ...drafts], query));
+      expect(await enqueuePreorderReadyEmails()).toBe(25);
+      expect(await enqueuePreorderReadyEmails()).toBe(1);
+      expect(await enqueuePreorderReadyEmails()).toBe(0);
+      expect(tasks.map(({ filingId }) => filingId).sort()).toEqual(drafts.map(({ id }) => id).sort());
+    });
+
+    it("skips a $99 draft whose year was already open when it was paid", async () => {
+      Object.assign(filing, { prepaidPaymentRef: "pi_extra", prepaidTaxYear: 2026, prepaidAt: new Date("2027-01-19"), prepaidSourceFilingId: "source1" });
+      openYear();
+      await runCron();
+      expect(tasks).toEqual([]);
+    });
+
+    it.each([
+      ["submitted", { status: "PAID", stripePaymentId: "pi_1" }],
+      ["revoked", { prepaidPaymentRef: null }],
+    ])("is not sent if the pre-order was %s after it was queued", async (_label, change) => {
+      await pay();
+      openYear();
+      expect(await enqueuePreorderReadyEmails()).toBe(1);
+      Object.assign(filing, change);
+      await drainOutbox({ budgetMs: 45_000 });
+      expect(readyMails()).toHaveLength(0);
+      expect(tasks.find(({ kind }) => kind === "preorder.ready_email")).toMatchObject({ status: "DONE" });
+    });
+
+    // Paid for 2027 but 2026 added: the draft waits for 2027.
+    const held = { taxYears: [2026, 2027], prepaidTaxYear: 2027 };
+
+    it.each([
+      ["changed to 2025", { taxYears: [2025] }],
+      ["left without a year", { taxYears: [] }],
+      ["held for a later year", held],
+    ])("waits while the draft is %s at send time, then goes out exactly once", async (_label, change) => {
+      await pay();
+      openYear();
+      expect(await enqueuePreorderReadyEmails()).toBe(1);
+      Object.assign(filing, change);
+      await drainOutbox({ budgetMs: 45_000 });
+      await runCron();
+      expect(readyMails()).toHaveLength(0);
+      expect(kinds()).not.toContain("preorder.ready_email");
+
+      Object.assign(filing, { taxYears: [2026], prepaidTaxYear: 2026 });
+      await runCron();
+      expect(readyMails()).toHaveLength(1);
+      // Edited again and back again after the send.
+      Object.assign(filing, change);
+      await runCron();
+      Object.assign(filing, { taxYears: [2026], prepaidTaxYear: 2026 });
+      await runCron();
+      expect(readyMails()).toHaveLength(1);
+      expect(alertCodes()).toEqual([]);
+    });
+
+    it("does not send again when a sent task lost its acknowledgement and was then removed", async () => {
+      await pay();
+      openYear();
+      await runCron();
+      const task = tasks.find(({ kind }) => kind === "preorder.ready_email")!;
+      Object.assign(task, { status: "PENDING" });
+      Object.assign(filing, held);
+      await runCron();
+      expect(kinds()).not.toContain("preorder.ready_email");
+      Object.assign(filing, { taxYears: [2026], prepaidTaxYear: 2026 });
+      await runCron();
+      expect(kinds()).toContain("preorder.ready_email");
+      expect(readyMails()).toHaveLength(1);
+    });
+
+    it("does not let held drafts fill the batch", async () => {
+      openYear();
+      const draft = { ...filing, prepaidTaxYear: 2026, prepaidAt: new Date("2026-12-20"), changeLog: [] };
+      const waiting = Array.from({ length: 30 }, (_, i) => ({ ...draft, ...held, id: `held${i}`, prepaidPaymentRef: `pi_held${i}` }));
+      mock.filing.findMany.mockImplementation(async (query) => findDrafts([...waiting, { ...draft, id: "ready", prepaidPaymentRef: "pi_ready" }], query));
+      expect(await enqueuePreorderReadyEmails()).toBe(1);
+      expect(tasks.map(({ filingId }) => filingId)).toEqual(["ready"]);
+    });
+
+    it.each([{ status: "PAID", stripePaymentId: "pi_1" }, { prepaidPaymentRef: null }, { partnerId: "p1" }, { taxYears: [2025] }, { taxYears: [] }, held])("is not queued for %j", async (change) => {
+      await pay();
+      Object.assign(filing, change);
+      openYear();
+      expect(await enqueuePreorderReadyEmails()).toBe(0);
+    });
+
+    it("does not stop the outbox when the lookup fails", async () => {
+      openYear();
+      mock.filing.findMany.mockRejectedValue(unavailable());
+      await runCron();
+    });
   });
 });

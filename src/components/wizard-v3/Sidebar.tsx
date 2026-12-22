@@ -45,12 +45,16 @@ export function Sidebar({
   statuses,
   progressPct,
   onJump,
+  preorder = false,
+  prepaid = false,
 }: {
   steps: SidebarStepDef[];
   current: StepKey;
   statuses: Record<StepKey, StepStatus>;
   progressPct: number;
   onJump: (k: StepKey) => void;
+  preorder?: boolean;
+  prepaid?: boolean;
 }) {
   const w = useWizardText();
   return (
@@ -87,7 +91,11 @@ export function Sidebar({
         <p>
           {w("Foreign-owned U.S. disregarded entities file a pro forma Form 1120 with Form 5472 attached. This workflow does not e-file.")}</p>
         <p className="mt-2">
-          {w("After payment, we prepare your package. A tax accountant who holds an IRS PTIN reviews it. You check and sign it, then we fax the signed package to the IRS once.")}</p>
+          {prepaid
+            ? w("You have already paid. After you submit, we prepare your package. A tax accountant who holds an IRS PTIN reviews it. You check and sign it, then we fax the signed package to the IRS once.")
+            : preorder
+            ? w("This is a pre-order. We prepare your package after you submit your final figures. A tax accountant who holds an IRS PTIN reviews it. You check and sign it, then we fax the signed package to the IRS once.")
+            : w("After payment, we prepare your package. A tax accountant who holds an IRS PTIN reviews it. You check and sign it, then we fax the signed package to the IRS once.")}</p>
       </div>
     </aside>
   );

@@ -683,10 +683,25 @@ describe("dashboard renewal coverage and prepaid drafts", () => {
 
   it("passes the finish-and-submit label and prepaid amount to the dashboard row", async () => {
     const { default: DashboardPage } = await import("@/app/(app)/dashboard/page");
+    dashboardFilings.mockResolvedValueOnce([{ ...draft, prepaidTaxYear: 2025, taxYears: [2025] }]);
+    renderToStaticMarkup(await DashboardPage());
+    expect(dashboardRow).toHaveBeenLastCalledWith(expect.objectContaining({
+      statusLabel: "Draft · Prepaid — finish and submit", amountPaid: 9900, canDelete: false,
+    }), expect.anything());
+  });
+
+  it("tells a pre-order customer to wait for our email while the year has no Form 1120", async () => {
+    const { default: DashboardPage } = await import("@/app/(app)/dashboard/page");
     dashboardFilings.mockResolvedValueOnce([draft]);
     renderToStaticMarkup(await DashboardPage());
-    expect(dashboardRow).toHaveBeenCalledWith(expect.objectContaining({
-      statusLabel: "Draft · Prepaid — finish and submit", amountPaid: 9900, canDelete: false,
+    expect(dashboardRow).toHaveBeenLastCalledWith(expect.objectContaining({
+      statusLabel: "Pre-order paid — we'll email you in January", amountPaid: 9900, canDelete: false,
+    }), expect.anything());
+
+    dashboardFilings.mockResolvedValueOnce([{ ...draft, isFinalReturn: true, dissolvedAt: null }]);
+    renderToStaticMarkup(await DashboardPage());
+    expect(dashboardRow).toHaveBeenLastCalledWith(expect.objectContaining({
+      statusLabel: "Pre-order paid. If your LLC closed before 31 December 2026, add the closing date to finish now.",
     }), expect.anything());
   });
 });

@@ -604,7 +604,21 @@ describe("filing PATCH Form 7004 extension fields", () => {
       .toEqual([{ id: expect.any(String), fairMarketValueCents: null, fairMarketValueInput: "10000000000000" }]);
   });
 
-  it("keeps years before formation and the current year when unmarking final, with warnings", async () => {
+  it("accepts the pre-order year from an open LLC, but keeps the final-return warning for a partner filing", async () => {
+    const patch = () => PATCH(new Request("https://example.test/api/filings/filing_1", {
+      method: "PATCH", body: JSON.stringify({ taxYears: [2026], isFinalReturn: false }),
+    }), { params: { id: "filing_1" } });
+    const retail = await (await patch()).json();
+    expect(retail).toMatchObject({ taxYears: [2026] });
+    expect(JSON.stringify(retail.warnings ?? [])).not.toContain("as a final return");
+    const current = await session.getOwnedFiling();
+    session.getOwnedFiling.mockResolvedValue({ ...current, partnerId: "p1" });
+    expect((await (await patch()).json()).warnings).toContainEqual({
+      field: "taxYears", message: expect.stringContaining("as a final return"),
+    });
+  });
+
+  it("keeps years before formation and the pre-order year when unmarking final, with a warning", async () => {
     const res = await PATCH(new Request("https://example.test/api/filings/filing_1", {
       method: "PATCH", body: JSON.stringify({ taxYears: [2026, 2019], isFinalReturn: false }),
     }), { params: { id: "filing_1" } });
@@ -614,7 +628,6 @@ describe("filing PATCH Form 7004 extension fields", () => {
       isFinalReturn: false,
       warnings: [
         { field: "taxYears", code: "yearBeforeFormation", params: { formationYear: 2020 } },
-        { field: "taxYears", message: expect.stringContaining("as a final return") },
       ],
     });
   });
@@ -927,13 +940,14 @@ describe("PATCH write-time ownership", () => {
   it.each([
     [null, 404],
     [{ ...draft, status: "PAID" }, 409],
+    [{ ...draft, prepaidPaymentRef: "pi_preorder" }, 409],
   ])("rejects a write when ownership or draft status changes during the request", async (row, status) => {
     session.getOwnedFiling.mockResolvedValueOnce(draft).mockResolvedValueOnce(row);
     db.update.mockResolvedValueOnce(null);
     const res = await PATCH(request({ llcZip: "bad", yearData: [{ taxYear: 2025 }] }), params);
     expect(res.status).toBe(status);
     expect(db.update).toHaveBeenCalledWith(expect.objectContaining({
-      where: { id: "f1", status: "DRAFT", OR: [{ sessionId: "secret-session" }] },
+      where: { id: "f1", status: "DRAFT", prepaidPaymentRef: null, OR: [{ sessionId: "secret-session" }] },
     }));
     expect(db.upsert).not.toHaveBeenCalled();
   });
@@ -979,6 +993,12 @@ describe("prepaid draft PATCH", () => {
   it("saves years and ignores an email rebind and an express tier without requoting", async () => {
     expect((await patch({ email: "other@example.test", tier: "express", taxYears: [2024, 2025] })).status).toBe(200);
     expect(saved).toMatchObject({ taxYears: [2024, 2025], tier: "standard", amountPaid: 0, userId: "u1" });
+  });
+
+  it("keeps the tier a pre-order was paid at", async () => {
+    Object.assign(saved, { prepaidSourceFilingId: null, tier: "express", taxYears: [2026] });
+    expect((await patch({ tier: "standard", llcName: "Updated LLC" })).status).toBe(200);
+    expect(saved).toMatchObject({ tier: "express", llcName: "Updated LLC", amountPaid: 0 });
   });
 
   it("ignores even a malformed tier change while saving other fields", async () => {
