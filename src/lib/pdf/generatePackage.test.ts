@@ -361,7 +361,7 @@ describe("generatePackage regressions", () => {
     ])).toBe(27_880);
   }, PDF_TIMEOUT);
 
-  it("Q-01/Q-02 includes owner-paid costs and loan rows in Part V and line 1f", async () => {
+  it("Q-01/Q-02 puts owner-paid costs in Part V, loans in Part IV, and both in line 1f", async () => {
     const pkg = await generatePackage(
       {
         ...F1,
@@ -375,6 +375,8 @@ describe("generatePackage regressions", () => {
               { date: "2025-02-10", description: "Owner distribution", amountCents: -20_00, category: "distribution" },
               { date: "2025-03-10", description: "Short-term loan from owner", amountCents: 200_00, category: "loan_from_owner" },
               { date: "2025-04-10", description: "Loan advance to owner", amountCents: -50_00, category: "loan_to_owner" },
+              ...["loan_from_owner_opening", "loan_from_owner_repaid", "loan_to_owner_opening", "loan_to_owner_repaid"]
+                .map((category) => ({ date: "", description: "None", amountCents: 0, category })),
             ],
             ownerPaidCosts: [
               {
@@ -398,18 +400,16 @@ describe("generatePackage regressions", () => {
     expect(year.partVRows.map((row) => [row.category, row.amountCents])).toEqual([
       ["contribution", 100_00],
       ["distribution", -20_00],
-      ["loan_from_owner", 200_00],
-      ["loan_to_owner", -50_00],
       ["contribution", 150_00],
     ]);
-    expect(year.partVTotalCents).toBe(520_00);
+    expect(year.partVTotalCents).toBe(270_00);
     expect(year.line1f).toBe(520);
     expect(partVText).toContain("State filing fee, paid from my personal funds");
     expect(partVText).toContain(
       "During tax year 2025, I paid $150.00 of state filing fees for Example Holdings LLC from my personal funds. This amount is a capital contribution to the LLC.",
     );
     expect(partVText).not.toMatch(/paid personally by owner|entered by customer/i);
-    expect(partVText).toContain("Loans from Foreign Owner to LLC");
+    expect(partVText).toContain("Loans from me to the LLC (Form 5472 line 17, amounts borrowed)");
     expect((await runPreflight(pkg.record, pkg.bytes)).failures).toEqual([]);
   }, PDF_TIMEOUT);
 

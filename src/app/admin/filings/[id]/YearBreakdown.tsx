@@ -1,6 +1,6 @@
 import type { BankStatement, FilingYearData } from "@prisma/client";
 import { ExternalLink } from "lucide-react";
-import { toPartVRows } from "@/lib/partV";
+import { isLoanCategory, toPartVRows } from "@/lib/partV";
 import { formatUsd } from "@/lib/utils";
 
 type YearWithBankStatementUrls = FilingYearData & {
@@ -47,8 +47,8 @@ export function YearBreakdown({ year }: YearBreakdownProps) {
       }))
     : null;
   const categorySubtotals = transactions ? subtotalByCategory(transactions) : [];
-  const grandTotalCents = transactions
-    ? transactions.reduce((sum, tx) => sum + Math.abs(tx.amountCents), 0)
+  const partVTotalCents = transactions
+    ? transactions.filter((tx) => !isLoanCategory(tx.category)).reduce((sum, tx) => sum + Math.abs(tx.amountCents), 0)
     : 0;
   // No line items means the typed total stands on its own, so it is not flagged.
   const reconciliationWarnings =
@@ -158,10 +158,10 @@ export function YearBreakdown({ year }: YearBreakdownProps) {
                   ))}
                   <tr className="border-t border-slate-100">
                     <td colSpan={4} className="py-2 pr-3 text-right font-medium text-slate-700">
-                      Grand total
+                      Part V total (loans are reported in Part IV)
                     </td>
                     <td className="py-2 text-right tabular-nums font-semibold text-slate-900">
-                      {formatUsd(grandTotalCents)}
+                      {formatUsd(partVTotalCents)}
                     </td>
                   </tr>
                 </tfoot>

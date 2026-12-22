@@ -904,8 +904,13 @@ function yearDisplayValue(
 const LINE_ITEM_CATEGORIES = [
   ["contribution", "Contribution"],
   ["distribution", "Distribution"],
+  // Loans print in Form 5472 Part IV. A55 names these labels.
   ["loan_from_owner", "Loan from owner"],
+  ["loan_from_owner_opening", "Loan from owner: opening balance"],
+  ["loan_from_owner_repaid", "Loan from owner: repaid"],
   ["loan_to_owner", "Loan to owner"],
+  ["loan_to_owner_opening", "Loan to owner: opening balance"],
+  ["loan_to_owner_repaid", "Loan to owner: repaid"],
   ["other", "Other"],
 ] as const;
 

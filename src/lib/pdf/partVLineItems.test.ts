@@ -20,6 +20,9 @@ const SEVEN_ITEMS = [
   { date: "2025-06-30", description: "Owner draw", amountInput: "1,500.00", category: "distribution", paidVia: "TRANSFER" },
   { date: "2025-09-09", description: "Software licence resold to the LLC", amountInput: "250", category: "other", paidVia: "OTHER" },
 ];
+// Confirmed figures: nothing owed at the start, nothing repaid (else A55).
+const LOAN_BALANCES = ["loan_from_owner_opening", "loan_from_owner_repaid"]
+  .map((category) => ({ date: "", description: "None", amountInput: "0", category }));
 
 // Rows are customer drafts (DB shape), so the patch is loosely typed on purpose.
 const pkgFor = (patch: Record<string, unknown>) =>
@@ -33,11 +36,12 @@ const statement = (pkg: Pkg) =>
 const ids = (issues: Array<{ id: string }>) => issues.map((i) => i.id);
 
 describe("P0-4 Part V line items", () => {
-  it("the spec fixture: 7 items (one EUR) → 7 rows, 1f = 1h = statement total, FX sentence, A41 passes", async () => {
-    const pkg = await pkgFor({ reportableTransactions: SEVEN_ITEMS });
+  it("the spec fixture: 7 items (one EUR) → 6 Part V rows + 1 Part IV loan, 1f = 1h = statement total, FX sentence, A41 passes", async () => {
+    const pkg = await pkgFor({ reportableTransactions: [...SEVEN_ITEMS, ...LOAN_BALANCES] });
     const year = pkg.record.taxYears[0];
-    expect(year.partVRows).toHaveLength(7);
-    // 5,000 + 300 + 49 + 100 + 2,000 + 1,500 + 250 (sum the cents, round once).
+    expect(year.partVRows).toHaveLength(6);
+    expect(year.loans).toMatchObject([{ side: "loan_from_owner", openingCents: 0, closingCents: 2_000_00 }]);
+    // Part V 5,000 + 300 + 49 + 100 + 1,500 + 250, plus line 22 (loan balance) 2,000.
     expect(year.line1f).toBe(9199);
     expect(year.line1h).toBe(9199);
     const text = statement(pkg);

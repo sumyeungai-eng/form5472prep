@@ -9,7 +9,22 @@
 
 import { unchangedYearField, yearTextTruncation } from "./yearJsonRows";
 
-export const PART_V_CATEGORIES = ["contribution", "distribution", "loan_from_owner", "loan_to_owner", "other"] as const;
+// The two loans Form 5472 Part IV asks about: line 17 (owner lent the LLC) and
+// line 31 (LLC lent the owner).
+export const LOAN_SIDES = ["loan_from_owner", "loan_to_owner"] as const;
+export type LoanSide = (typeof LOAN_SIDES)[number];
+// Loan rows. A bare side is money lent in the year; "_opening" is the balance at
+// the start of the year and "_repaid" what was repaid in it. A $0 opening or
+// repaid row means "confirmed none"; no row means "not confirmed" (A55).
+export const LOAN_CATEGORIES = [
+  "loan_from_owner", "loan_from_owner_opening", "loan_from_owner_repaid",
+  "loan_to_owner", "loan_to_owner_opening", "loan_to_owner_repaid",
+] as const;
+export type LoanCategory = (typeof LOAN_CATEGORIES)[number];
+// Every reportable row category. Loan rows are reported in Part IV, the rest in Part V.
+export const PART_V_CATEGORIES = ["contribution", "distribution", ...LOAN_CATEGORIES, "other"] as const;
+export const isLoanCategory = (category: string) => (LOAN_CATEGORIES as readonly string[]).includes(category);
+export const isLoanBalanceCategory = (category: string) => isLoanCategory(category) && !(LOAN_SIDES as readonly string[]).includes(category);
 export const PAID_VIA = ["OWNER_PAID_PERSONALLY", "TRANSFER", "OTHER"] as const;
 export type PaidVia = (typeof PAID_VIA)[number];
 
@@ -40,7 +55,7 @@ export type PartVRow = {
   rule?: string;
 };
 
-const OUTFLOW = new Set(["distribution", "loan_to_owner"]);
+export const OUTFLOW: ReadonlySet<string> = new Set(["distribution", "loan_to_owner", "loan_from_owner_repaid"]);
 export const MAX_USD_CENTS = 999_999_999_999_999; // Decimal(15,2)
 export const MAX_AMOUNT_INPUT_LENGTH = 1_000;
 export const ROW_AMOUNT_INPUT_LIMIT = 64;

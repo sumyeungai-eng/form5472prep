@@ -163,6 +163,25 @@ describe("extractSimpleLoans", () => {
       },
     ]);
   });
+
+  it("round-trips the opening balance and repaid amount Form 5472 Part IV needs, 0 included and undated", () => {
+    const loans = {
+      loan_from_owner: EMPTY_LOAN, loan_to_owner: EMPTY_LOAN,
+      loan_from_owner_opening: { amountUsd: "3000", date: "" },
+      loan_from_owner_repaid: { amountUsd: "500", date: "" },
+      loan_to_owner_repaid: { amountUsd: "0", date: "" },
+    };
+    const saved = buildYearPayload("yes", yearState({ loans })).reportableTransactions;
+    expect(saved.map((r) => [r.category, r.amountCents, r.date])).toEqual([
+      ["loan_from_owner_opening", 300000, ""], ["loan_from_owner_repaid", -50000, ""], ["loan_to_owner_repaid", 0, ""],
+    ]);
+    const { rows, loans: back } = extractSimpleLoans(saved as TxRow[]);
+    expect(rows).toEqual([]);
+    expect(back.loan_from_owner_opening?.amountUsd).toBe("3000");
+    expect(back.loan_from_owner_repaid?.amountUsd).toBe("500");
+    expect(back.loan_to_owner_repaid?.amountUsd).toBe("0");
+    expect(yesErrorMessages(yesAnswerErrors(yearState({ loans })))).toEqual([]);
+  });
 });
 
 describe("categoryTotals", () => {
@@ -237,6 +256,11 @@ describe("loanError / yesAnswerErrors", () => {
       }),
     );
     expect(yesErrorMessages(errors)).toEqual(["The LLC lent you: Enter the loan date (within 2024)."]);
+  });
+
+  it("warns on an unreadable loan balance", () => {
+    const loans = { loan_from_owner: EMPTY_LOAN, loan_to_owner: EMPTY_LOAN, loan_from_owner_repaid: { amountUsd: "-5", date: "" } };
+    expect(yesErrorMessages(yesAnswerErrors(yearState({ loans })))).toEqual(["You lent the LLC: Enter an amount of 0 or more."]);
   });
 
   it("rejects negative typed totals", () => {

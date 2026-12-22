@@ -21,7 +21,7 @@ import {
   form1120_2025FieldMap,
   form1120PaidPreparerFieldMaps,
 } from "./fieldMaps";
-import { formationYearOf, recordLine1jYear, type PackageRecord, type PackageRecordYear } from "./generatePackage";
+import { formationYearOf, partIVDollars, recordLine1jYear, type PackageRecord, type PackageRecordYear } from "./generatePackage";
 import { isValidPbaCode } from "@/lib/irsCodes";
 import { validatePackage } from "./validatePackage";
 import { hasFxProblem } from "@/lib/partV";
@@ -111,6 +111,8 @@ export async function runPreflight(
   checkW43(record, result);
   checkW44(record, result);
   checkW45(record, result);
+  checkA55(record, result);
+  checkW49(record, result);
   await checkA28(pdfBytes, result);
   await checkA30(pdfBytes, record, result);
   await checkRenderedPackage(record, pdfBytes, result);
@@ -131,6 +133,14 @@ async function checkRenderedPackage(record: PackageRecord, pdfBytes: Uint8Array,
   }
 }
 
+// Loan rows (money lent and repaid) are reported in Part IV, not in partVRows.
+const loanRows = (year: PackageRecordYear) => (year.loans ?? []).flatMap((loan) => [...loan.lent, ...loan.repaid]);
+
+// Line 1f: lines 22 + 36 as entered on the form, plus Part V and Part VI.
+const expectedLine1f = (year: PackageRecordYear) =>
+  partIVDollars(year.loans, "loan_from_owner") + partIVDollars(year.loans, "loan_to_owner") +
+  Math.floor((year.partVTotalCents + year.partVICentsAddedToLine1f + 50) / 100);
+
 // W02: older orders may predate explicit per-category transaction confirmations.
 function checkW02(record: PackageRecord, result: MutableResult) {
   const labels = {
@@ -146,8 +156,8 @@ function checkW02(record: PackageRecord, result: MutableResult) {
     const has = {
       contributions: year.partVRows.some((row) => row.category === "contribution"),
       distributions: year.partVRows.some((row) => row.category === "distribution"),
-      loansFromOwner: year.partVRows.some((row) => row.category === "loan_from_owner"),
-      loansToOwner: year.partVRows.some((row) => row.category === "loan_to_owner"),
+      loansFromOwner: year.loans?.some((loan) => loan.side === "loan_from_owner") === true,
+      loansToOwner: year.loans?.some((loan) => loan.side === "loan_to_owner") === true,
       ownerPaidCosts: year.ownerPaidCosts.length > 0,
     };
     const missing = keys.filter(
@@ -331,13 +341,12 @@ function checkA10(record: PackageRecord, result: MutableResult) {
   }
 }
 
-// A12: 1f equals rounded Part V total; 1h equals sum of 1f; 1g equals number of Forms 5472.
+// A12: 1f equals Part IV lines 22 + 36 plus the rounded Part V and Part VI total; 1h equals sum of 1f; 1g equals number of Forms 5472.
 function checkA12(record: PackageRecord, result: MutableResult) {
   for (const year of record.taxYears) {
     const roundedPartV = Math.floor((year.partVTotalCents + 50) / 100);
-    const roundedLine1f = Math.floor((year.partVTotalCents + year.partVICentsAddedToLine1f + 50) / 100);
-    if (year.partVTotalRounded !== roundedPartV || year.line1f !== roundedLine1f) {
-      fail(result, "A12", `Tax year ${year.taxYear}: line 1f does not equal the rounded Part V plus Part VI total.`);
+    if (year.partVTotalRounded !== roundedPartV || year.line1f !== expectedLine1f(year)) {
+      fail(result, "A12", `Tax year ${year.taxYear}: line 1f does not equal Part IV lines 22 and 36 plus the rounded Part V and Part VI total.`);
     }
     if (year.line1g !== 1) {
       fail(result, "A12", `Tax year ${year.taxYear}: line 1g does not equal the number of Forms 5472.`);
@@ -374,6 +383,13 @@ function checkA13(record: PackageRecord, result: MutableResult) {
       // A missing USD amount is A38's finding (P0-4); A13 keeps the date/description/zero checks.
       if (!row.description?.trim() || (!row.amountMissing && Math.abs(row.amountCents) <= 0) || !dateInsidePeriod(row.date, year.taxYear, year.periodStart, year.periodEnd)) {
         fail(result, "A13", `Tax year ${year.taxYear}: Part V row is missing a valid date, description, or amount.`);
+      }
+    }
+    // A repayment may be a year total with no date; money lent needs its date.
+    for (const { lent, repaid } of year.loans ?? []) {
+      if (lent.some((row) => !row.description?.trim() || !row.date) ||
+          [...lent, ...repaid].some((row) => row.date && !dateInsidePeriod(row.date, year.taxYear, year.periodStart, year.periodEnd))) {
+        fail(result, "A13", `Tax year ${year.taxYear}: Loan row is missing a description or a date inside the tax period.`);
       }
     }
   }
@@ -793,6 +809,7 @@ function checkA33(record: PackageRecord, result: MutableResult) {
     const sources: Array<{ label: string; text: string | null | undefined }> = [
       { label: "RCS narrative (admin)", text: year.reasonableCauseIncluded ? year.rcs?.narrative : null },
       ...year.partVRows.map((row) => ({ label: "Part V transaction description", text: row.description })),
+      ...loanRows(year).map((row) => ({ label: "Loan description", text: row.description })),
       ...year.ownerPaidCosts.map((cost) => ({ label: "Owner-paid cost note", text: cost.note })),
       ...year.nonCashTransfers.flatMap((transfer) => [
         { label: "Part VI transfer description", text: transfer.description },
@@ -873,16 +890,16 @@ function rowLabel(row: { date: string; description: string }): string {
   return `"${d.length > 60 ? `${d.slice(0, 59)}…` : d}"${row.date ? ` (${row.date})` : ""}`;
 }
 
-// A38: a Part V row has no valid USD amount. It is left out of the totals and
+// A38: a Part V or loan row has no valid USD amount. It is left out of the totals and
 // prints "MISSING"; enter the amount before release.
 function checkA38(record: PackageRecord, result: MutableResult) {
   for (const year of record.taxYears) {
-    const missing = year.partVRows.filter((row) => row.amountMissing);
+    const missing = [...year.partVRows, ...loanRows(year)].filter((row) => row.amountMissing);
     if (missing.length === 0) continue;
     fail(
       result,
       "A38",
-      `Tax year ${year.taxYear}: ${missing.length} Part V row${missing.length === 1 ? " has" : "s have"} no USD amount: ` +
+      `Tax year ${year.taxYear}: ${missing.length} transaction row${missing.length === 1 ? " has" : "s have"} no USD amount: ` +
         `${missing.map(rowLabel).join("; ")}. Enter the amount in the Part V line items (Edit filing fields).`,
     );
   }
@@ -891,7 +908,7 @@ function checkA38(record: PackageRecord, result: MutableResult) {
 // W43: a contribution or loan row under $100 — often "5.000" typed for 5,000.
 function checkW43(record: PackageRecord, result: MutableResult) {
   for (const year of record.taxYears) {
-    const small = year.partVRows.filter(
+    const small = [...year.partVRows, ...(year.loans ?? []).flatMap((loan) => loan.lent)].filter(
       (row) =>
         !row.amountMissing &&
         // Fees the owner paid personally (registered agent $49) are normally small.
@@ -924,7 +941,7 @@ function checkW44(record: PackageRecord, result: MutableResult) {
 // original amount; no conversion sentence printed for it.
 function checkW45(record: PackageRecord, result: MutableResult) {
   for (const year of record.taxYears) {
-    const bad = year.partVRows.filter((row) => hasFxProblem(row));
+    const bad = [...year.partVRows, ...loanRows(year)].filter((row) => hasFxProblem(row));
     if (bad.length === 0) continue;
     warn(
       result,
@@ -932,6 +949,27 @@ function checkW45(record: PackageRecord, result: MutableResult) {
       `Tax year ${year.taxYear}: foreign-currency row${bad.length === 1 ? "" : "s"} without a valid currency code and ` +
         `original amount, so no conversion sentence prints: ${bad.map(rowLabel).join("; ")}.`,
     );
+  }
+}
+
+// A55: a loan exists but its opening balance or repayments were never
+// confirmed, or the figures contradict each other. Staff-blocking: lines 17/31,
+// 22/36 and 1f would otherwise be a guess.
+function checkA55(record: PackageRecord, result: MutableResult) {
+  for (const year of record.taxYears) {
+    for (const issue of (year.loans ?? []).flatMap((loan) => loan.issues)) {
+      fail(result, "A55", `Tax year ${year.taxYear} loan (Form 5472 Part IV): ${issue}. Use the line items in Edit filing fields.`);
+    }
+  }
+}
+
+// W49: a Part V row that reads like a loan or a repayment. Orders placed before
+// 2.6.0 had no repayment line, so clients used distributions or contributions.
+function checkW49(record: PackageRecord, result: MutableResult) {
+  for (const year of record.taxYears) {
+    const rows = year.partVRows.filter((row) => /\b(?:loans?|lent|lend|borrow(?:ed)?|repa(?:id|y|yment|yments))\b/i.test(row.description));
+    if (rows.length === 0) continue;
+    warn(result, "W49", `Tax year ${year.taxYear}: Part V row${rows.length === 1 ? "" : "s"} may be a loan or a loan repayment: ${rows.map(rowLabel).join("; ")}. Loans go in Part IV: change the category if so.`);
   }
 }
 
@@ -948,7 +986,7 @@ function checkA34(record: PackageRecord, result: MutableResult) {
   for (const year of record.taxYears) {
     const m = selectForm5472Template(year.taxYear).fieldMap;
     if (year.partVStatementLine1fPrinted === undefined) continue;
-    const expected = Math.floor((year.partVTotalCents + year.partVICentsAddedToLine1f + 50) / 100);
+    const expected = expectedLine1f(year);
     const form1f = textValue(year.form5472.fields, m["1f_totalPaymentsThisForm"]);
     const form1h = textValue(year.form5472.fields, m["1h_totalPaymentsAllForms"]);
     const printed = year.partVStatementLine1fPrinted;
@@ -963,7 +1001,7 @@ function checkA34(record: PackageRecord, result: MutableResult) {
         result,
         "A34",
         `Tax year ${year.taxYear}: the Part V statement total ($${printed}) must equal Form 5472 line 1f ` +
-          `($${form1f || "blank"}) and line 1h ($${form1h || "blank"}); the Part V and Part VI amounts add up to $${expected}.`,
+          `($${form1f || "blank"}) and line 1h ($${form1h || "blank"}); Part IV lines 22 and 36 plus the Part V and Part VI amounts add up to $${expected}.`,
       );
     }
   }

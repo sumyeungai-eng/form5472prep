@@ -1355,6 +1355,19 @@ describe("updateYearField", () => {
     expect(fields).toContain("year:2025:reportableTransactions");
   });
 
+  it("saves an undated loan balance, but still wants a date for money lent", async () => {
+    db.findUnique.mockResolvedValue(filing);
+    db.yearFindUnique.mockResolvedValue({ id: "year_2025", reportableTransactions: [] });
+    const save = (category: string) => runFilingAction("filing_1", "updateYearField", {
+      taxYear: 2025, field: "reportableTransactions",
+      value: JSON.stringify([{ date: "", description: "None", amountInput: "0", category }]),
+    }, { adminId: "admin_1" });
+    await save("loan_from_owner_opening");
+    const data = (db.yearUpdate.mock.calls[0][0] as { data: { reportableTransactions: unknown[] } }).data;
+    expect(data.reportableTransactions).toMatchObject([{ category: "loan_from_owner_opening", amountCents: 0 }]);
+    await expect(save("loan_from_owner")).rejects.toThrow("reportableTransactions has an invalid date");
+  });
+
   it("checks new and changed Part V fields, while keeping an invalid legacy amount verbatim", async () => {
     db.findUnique.mockResolvedValue(filing);
     const legacy = {

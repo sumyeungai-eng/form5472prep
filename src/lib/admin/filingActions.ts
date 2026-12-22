@@ -20,7 +20,7 @@ import { publicUrl, put, putPdf, get as getStorageObject } from "@/lib/storage";
 import { env } from "@/lib/env";
 import { generatePackage, PackageDataError, type GeneratedPackage, type SignatureLocation } from "@/lib/pdf/generatePackage";
 import { filingToPackageInput } from "@/lib/pdf/packageInput";
-import { clipPartVRowAmounts, convertLegacyCosts, isIsoDate, MAX_USD_CENTS, PAID_VIA, PART_V_CATEGORIES, parseDecimalAmount, parseUsdCents, toPartVRow, toPartVRows } from "@/lib/partV";
+import { clipPartVRowAmounts, convertLegacyCosts, isIsoDate, isLoanBalanceCategory, MAX_USD_CENTS, PAID_VIA, PART_V_CATEGORIES, parseDecimalAmount, parseUsdCents, toPartVRow, toPartVRows } from "@/lib/partV";
 import { assignYearRowIds, storedYearRowsById, unchangedYearField, withLegacyYearRowIds, yearTextTruncation } from "@/lib/yearJsonRows";
 import { formationYearOf, line1jYear, periodEndFor } from "@/lib/pdf/generatePackage";
 import { normalizeUsStateCode } from "@/lib/pdf/textFormat";
@@ -717,6 +717,8 @@ function editAdminPartVRows(value: unknown, stored: unknown, taxYear: number) {
       if (!same) mask[field] = true;
       else if (Object.hasOwn(previous, field)) unchanged[field] = previous[field];
     }
+    // A loan's opening balance has no date, and a repayment may be a year total.
+    if (!row.date && isLoanBalanceCategory(String(row.category))) delete mask.date;
     const clipped = clipPartVRowAmounts(row, previous, { staff: true });
     const saved = toPartVRow(clipped);
     const parsed = adminPartVSchema.pick(mask).safeParse({

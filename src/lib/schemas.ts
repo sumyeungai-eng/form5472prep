@@ -8,7 +8,7 @@ import { z } from "zod";
 z.config(z.locales.en());
 import { nextBusinessDay } from "@/lib/federalHolidays";
 import { form1120StatutoryDue, type Form1120StatutoryDue } from "@/lib/form1120DueDate";
-import { MAX_USD_CENTS, toPartVRow } from "@/lib/partV";
+import { MAX_USD_CENTS, PART_V_CATEGORIES, toPartVRow } from "@/lib/partV";
 import { yearJsonRow } from "@/lib/yearJsonRows";
 import { normalizeCountry } from "@/lib/pdf/textFormat";
 
@@ -66,7 +66,7 @@ export const transactionDraftSchema = z.strictObject({
     description: z.string(),
     amountUsd: z.string(),
     amountInputTruncated: z.literal(true).optional(),
-    category: z.enum(["contribution", "distribution", "loan_from_owner", "loan_to_owner", "other"]),
+    category: z.enum(PART_V_CATEGORIES),
   }).optional(),
   bulkPaste: z.string().optional(),
   bulkPasteTruncated: z.literal(true).optional(),

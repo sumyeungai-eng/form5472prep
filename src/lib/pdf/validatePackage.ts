@@ -37,9 +37,10 @@ import { US_STATE_NAMES } from "./textFormat";
 // bundle here and the validator runs inside the Stripe webhook / checkout.
 //
 // Codes (A37/A38 and W42-W45 are reserved by the sys-p0 lane):
-//   A39 clip box   A40 name/EIN/year   A41 1f/1h/Part V total   A42 PBA codes
+//   A39 clip box   A40 name/EIN/year   A41 1f/1h/statement total   A42 PBA codes
 //   A43 lines 1j/2/3/43   A44 4a == 8a   A45 formation state   A46 1120 header
 //   A47 perjury wording   A48 Part V dates   A49 foreign address   A50 FTIN
+//   A56 Part IV loans: 17/31, 22, 36 vs the statement's loan detail
 //   A51 validator could not read the package (set by the pre-flight wrapper)
 //   W46 formation state missing   W47 1d text vs code description
 // ─────────────────────────────────────────────────────────────────────────────
@@ -52,6 +53,12 @@ type WidgetDraw = { x: number; y: number; name: string };
 export type DrawnField = { text: string; checked: boolean };
 
 const FORMS_DIR = path.join(process.cwd(), "public", "forms");
+
+// A statement amount cell ("$1,234.00", or "-$1,234.00" for a loan repayment).
+function printedCents(line: string | undefined): number | null {
+  const amount = /^(-?)\$([\d,]+\.\d{2})$/.exec(line ?? "");
+  return amount ? Math.round(Number(amount[2].replace(/,/g, "")) * 100) * (amount[1] ? -1 : 1) : null;
+}
 
 // ── PDF reading ─────────────────────────────────────────────────────────────
 
@@ -457,7 +464,8 @@ export async function validatePackage(bytes: Uint8Array, record: PackageRecord):
   }
 
   const line1jYear = recordLine1jYear(record);
-  for (const year of record.taxYears) {
+  const printedEndings = new Map<string, string>();
+  for (const year of [...record.taxYears].sort((a, b) => a.taxYear - b.taxYear)) {
     const ty = year.taxYear;
     const p1120 = startPage(record, "Form 1120", ty);
     const p5472 = startPage(record, "Form 5472", ty);
@@ -573,7 +581,10 @@ export async function validatePackage(bytes: Uint8Array, record: PackageRecord):
       );
     }
 
-    // A41: 1f == 1h == the Part V statement's closing total (and its schedule total).
+    // A41: 1f == 1h == the Part V statement's closing total == lines 22 + 36 +
+    // the statement's Part V total (+ Part VI).
+    const line22 = text(await read5472(m.line22_totalReceived));
+    const line36 = text(await read5472(m.line36_totalPaid));
     const line1f = text(await read5472(m["1f_totalPaymentsThisForm"]));
     const line1h = text(await read5472(m["1h_totalPaymentsAllForms"]));
     const statement = pagesFor(record, "Part V Statement", ty);
@@ -582,14 +593,44 @@ export async function validatePackage(bytes: Uint8Array, record: PackageRecord):
     const closingDollars = closing ? closing[1].replace(/,/g, "") : null;
     if (!/^\d+$/.test(line1f) || line1f !== line1h || line1f !== closingDollars) {
       fail("A41", `Tax year ${ty}: line 1f (${line1f || "blank"}), line 1h (${line1h || "blank"}) and the Part V statement total ($${closingDollars ?? "missing"}) differ.`);
-    } else if (!statementLines.some((l) => l.startsWith("Form 5472 lines 1f and 1h also include"))) {
+    } else {
       const totalAt = statementLines.findIndex((l) => l.startsWith("Total Part V reportable transactions"));
-      const amount = totalAt >= 0 ? /^\$([\d,]+\.\d{2})$/.exec(statementLines[totalAt + 1] ?? "") : null;
-      const cents = amount ? Math.round(Number(amount[1].replace(/,/g, "")) * 100) : 0;
-      // Same half-up whole-dollar rounding as the generator's line 1f.
-      if (amount && Math.floor((cents + 50) / 100) !== Number(line1f)) {
-        fail("A41", `Tax year ${ty}: the Part V schedule total $${amount[1]} does not round to line 1f (${line1f}).`);
+      const partVCents = totalAt >= 0 ? printedCents(statementLines[totalAt + 1]) : null;
+      const partVI = /Form 5472 lines 1f and 1h also include \$([\d,]+) of/.exec(statementLines.join(" "));
+      const partVIDollars = partVI ? Number(partVI[1].replace(/,/g, "")) : 0;
+      // Same half-up whole-dollar rounding as the generator's line 1f. Part VI is
+      // printed already rounded, so that sum can be $1 out.
+      const expected = Number(line22) + Number(line36) + Math.floor(((partVCents ?? 0) + 50) / 100) + partVIDollars;
+      const hasSchedule = partVCents !== null || partVI !== null || line22 !== "0" || line36 !== "0";
+      if (hasSchedule && !(Math.abs(expected - Number(line1f)) <= (partVI ? 1 : 0))) {
+        fail("A41", `Tax year ${ty}: lines 22 (${line22 || "blank"}) and 36 (${line36 || "blank"}) plus the statement's Part V and Part VI amounts come to ${expected}, not line 1f (${line1f}).`);
       }
+    }
+
+    // A56: Part IV as printed. The total equals its loan line, the loan lines
+    // equal the statement's loan detail, the detail adds up, and a year opens
+    // at the previous packaged year's ending balance.
+    for (const [line, beginningField, endingField, totalLine, total] of [
+      ["17", m.line17a_borrowedBeginning, m.line17b_borrowedEnding, "22", line22],
+      ["31", m.line31a_loanedBeginning, m.line31b_loanedEnding, "36", line36],
+    ] as const) {
+      const beginning = text(await read5472(beginningField));
+      const ending = text(await read5472(endingField));
+      const from = statementLines.indexOf(`Balance at the beginning of the tax year (line ${line}a)`);
+      const to = statementLines.indexOf(`Balance at the end of the tax year (line ${line}b)`);
+      const amounts = from >= 0 && to > from
+        ? statementLines.slice(from, to).map(printedCents).filter((cents): cents is number => cents !== null)
+        : null;
+      const detailBeginning = from >= 0 ? printedCents(statementLines[from + 1]) ?? 0 : null;
+      const detailEnding = to >= 0 ? printedCents(statementLines[to + 1]) : null;
+      const dollars = (cents: number | null) => cents === null ? "" : String(Math.floor((cents + 50) / 100));
+      const previousEnding = printedEndings.get(`${ty - 1}-${line}`);
+      if (total !== (ending || "0") || beginning !== dollars(detailBeginning) || ending !== dollars(detailEnding) ||
+          (amounts && amounts.reduce((a, b) => a + b, 0) !== detailEnding) ||
+          (previousEnding !== undefined && (beginning || "0") !== previousEnding)) {
+        fail("A56", `Tax year ${ty}: Form 5472 line ${line}a (${beginning || "blank"}), line ${line}b (${ending || "blank"}) and line ${totalLine} (${total || "blank"}) do not agree with the loan detail in the statement${previousEnding === undefined ? "" : ` or with the ${ty - 1} ending balance (${previousEnding})`}.`);
+      }
+      printedEndings.set(`${ty}-${line}`, ending || "0");
     }
 
     // A48: no date in the Part V statement outside the tax period (client

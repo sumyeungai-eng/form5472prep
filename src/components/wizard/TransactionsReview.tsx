@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/input";
 import type { CategorizedTransaction, Category } from "@/lib/bank/categorize";
 import { formatUsd } from "@/lib/utils";
-import { PAID_VIA, parseDecimalAmount, parseUsdCents, partVRowWarnings, rowAmountInputForSave, toPartVRow, type PaidVia, type PartVRow } from "@/lib/partV";
+import { LOAN_CATEGORIES, PAID_VIA, parseDecimalAmount, parseUsdCents, partVRowWarnings, rowAmountInputForSave, toPartVRow, type LoanCategory, type LoanSide, type PaidVia, type PartVRow } from "@/lib/partV";
 import {
   ANNUAL_AMOUNT_FIELDS, ANNUAL_AMOUNT_RANGE_MESSAGE, BULK_PASTE_MAX, INTAKE_AMOUNT_FORMAT_MESSAGE, INTAKE_AMOUNT_TRUNCATED_MESSAGE,
   clipNonCashTransferText, MAX_ANNUAL_AMOUNT, MAX_INTAKE_PATCH_BYTES, NON_CASH_TRANSFER_TEXT_TRUNCATED_MESSAGE,
@@ -27,7 +27,9 @@ import {
   withAmountInput,
   deriveInitialAnswer,
   EMPTY_ANSWER_MESSAGE,
+  EMPTY_LOAN,
   extractSimpleLoans,
+  loanBalanceError,
   isDateInTaxYear,
   isReportableCategory,
   yesAnswerErrors,
@@ -36,7 +38,7 @@ import {
   type AnnualAmountField,
   type AnnualAmountInputs,
   type NonCashTransferRow,
-  type LoanDirection,
+  type LoanDrafts,
   type LoanDraft,
   type YearPayload,
   type ZeroConfirmationKey,
@@ -51,7 +53,7 @@ import { useStepSave, type RegisterStepSave } from "./useStepSave";
 // button is hidden on the transactions page. Restore alongside the JSX
 // when re-enabling.
 
-type ManualOnlyCategory = "loan_from_owner" | "loan_to_owner" | "other";
+type ManualOnlyCategory = LoanCategory | "other";
 type WizardCategory = Category | ManualOnlyCategory;
 // P0-4: plus the line-item draft fields (date/amount as typed, currency, paidVia).
 type WizardTransaction = Omit<CategorizedTransaction, "category"> &
@@ -67,8 +69,12 @@ const PAID_VIA_LABELS: Record<PaidVia, string> = {
 const CATEGORY_LABELS: Record<WizardCategory, string> = {
   contribution: "Contribution (Part V)",
   distribution: "Distribution (Part V)",
-  loan_from_owner: "Loan from you to LLC (Part V)",
-  loan_to_owner: "Loan from LLC to you (Part V)",
+  loan_from_owner: "Loan from you to LLC (Part IV)",
+  loan_from_owner_opening: "Your loan to the LLC: owed at start of year (Part IV)",
+  loan_from_owner_repaid: "LLC repaid your loan (Part IV)",
+  loan_to_owner: "Loan from LLC to you (Part IV)",
+  loan_to_owner_opening: "LLC's loan to you: owed at start of year (Part IV)",
+  loan_to_owner_repaid: "You repaid the LLC's loan (Part IV)",
   other: "Other transaction with you (Part V)",
   revenue: "Revenue",
   vendor_expense: "Vendor expense",
@@ -86,7 +92,7 @@ const OWNER_PAID_COST_LABELS: Record<OwnerPaidCostCategory, string> = {
   other: "Other",
 };
 
-const LOAN_FIELDS: Array<{ direction: LoanDirection; label: string }> = [
+const LOAN_FIELDS: Array<{ direction: LoanSide; label: string }> = [
   { direction: "loan_from_owner", label: "You lent the LLC" },
   { direction: "loan_to_owner", label: "The LLC lent you" },
 ];
@@ -114,7 +120,7 @@ type YearState = {
   bulkPaste: string | null;
   bulkPasteTruncated?: true;
   bulkPasteLimitReached?: true;
-  loans: Record<LoanDirection, LoanDraft>;
+  loans: LoanDrafts;
   uploadWarnings: string[];
   uploadedFiles: { id: string; name: string; type: "csv" | "excel"; addedTxCount: number }[];
   // Plaid connections completed this session — surfaces a "Connected to X"
@@ -261,9 +267,9 @@ function reportableRowSources(year: YearState) {
   // Same order as buildYearPayload: detailed rows followed by the loan questions.
   return [
     ...year.transactions.filter((row) => isReportableCategory(row.category)),
-    ...LOAN_FIELDS.flatMap(({ direction }) => {
-      const loan = year.loans[direction];
-      return buildLoanRow(direction, loan) ? [loan] : [];
+    ...LOAN_CATEGORIES.flatMap((category) => {
+      const loan = year.loans[category];
+      return loan && buildLoanRow(category, loan) ? [loan] : [];
     }),
   ];
 }
@@ -295,10 +301,9 @@ function adoptSavedYearRowIds(patch: YearPatch, saved: SavedYearRows, sent: Year
     ...live,
     nonCashTransfers: live.nonCashTransfers.map(withSavedId),
     transactions: live.transactions.map(withSavedId),
-    loans: {
-      loan_from_owner: withSavedId(live.loans.loan_from_owner),
-      loan_to_owner: withSavedId(live.loans.loan_to_owner),
-    },
+    loans: Object.fromEntries(
+      Object.entries(live.loans).map(([category, loan]) => [category, withSavedId(loan)]),
+    ) as LoanDrafts,
   };
 }
 
@@ -686,12 +691,12 @@ export function TransactionsReview({
     setYears((all) => all.map((y) => (y.taxYear === taxYear ? { ...y, ...patch } : y)));
   }
 
-  function setLoan(taxYear: number, direction: LoanDirection, patch: Partial<LoanDraft>) {
+  function setLoan(taxYear: number, direction: LoanCategory, patch: Partial<LoanDraft>) {
     setYears((all) =>
       all.map((y) =>
         y.taxYear === taxYear
           ? { ...y, loans: { ...y.loans, [direction]: {
-              ...y.loans[direction], ...patch, id: y.loans[direction].id ?? newRowId(),
+              ...EMPTY_LOAN, ...y.loans[direction], ...patch, id: y.loans[direction]?.id ?? newRowId(),
             } } }
           : y,
       ),
@@ -753,7 +758,10 @@ export function TransactionsReview({
       }
       let category: ManualEntry["category"] = "contribution";
       const typeHint = type.toLowerCase();
-      if (typeHint.includes("loan") && (typeHint.includes("to owner") || typeHint.includes("from llc"))) {
+      if (typeHint.includes("loan") && typeHint.includes("repa")) {
+        category = /repa\w*.*(?:from owner|to llc)|loan (?:to owner|from llc).*repa/.test(typeHint)
+          ? "loan_to_owner_repaid" : "loan_from_owner_repaid";
+      } else if (typeHint.includes("loan") && (typeHint.includes("to owner") || typeHint.includes("from llc"))) {
         category = "loan_to_owner";
       } else if (typeHint.includes("loan")) {
         category = "loan_from_owner";
@@ -868,9 +876,12 @@ export function TransactionsReview({
         y.taxYear === taxYear
           ? {
               ...y,
-              transactions: y.transactions.map((t, i) =>
-                i === idx ? { ...t, category, rule: "Manual override" } : t,
-              ),
+              transactions: y.transactions.map((t, i) => {
+                if (i !== idx) return t;
+                const next = { ...t, category, rule: "Manual override" };
+                // A typed amount has no sign of its own: it follows the category.
+                return t.amountInput?.trim() ? withAmountInput(next, t.amountInput, t.amountInputTruncated) : next;
+              }),
             }
           : y,
       ),
@@ -1177,6 +1188,7 @@ export function TransactionsReview({
                   {isFormationYear
                     ? w("This includes LLC costs you paid personally when forming the LLC in {v0} — the state filing fee, registered agent fee and any annual report fee — and any bank deposit you made.", { v0: y.taxYear })
                     : w("Includes LLC costs you paid personally, such as the state filing fee, registered agent fee or annual report fee.")}
+                  {!isFormationYear && <>{" "}{w("Answer Yes too if a loan between you and the LLC was still unpaid at the start of the year.")}</>}
                 </p>
                 <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <label className={RADIO_LABEL}>
@@ -1327,6 +1339,9 @@ export function TransactionsReview({
                       {w("Any loans between you and the LLC?")}</PanelToggle>
                     {loansOpen && (
                       <div className="mt-3 space-y-4">
+                        <p className="text-xs text-slate-500">
+                          {w("Include a loan from an earlier year that was still unpaid, even if no money moved this year. Enter 0 if nothing was owed or repaid.")}
+                        </p>
                         {LOAN_FIELDS.map(({ direction, label }) => {
                           const loan = y.loans[direction];
                           const statementRows = y.transactions.filter(
@@ -1369,6 +1384,27 @@ export function TransactionsReview({
                                     className="mt-1"
                                   />
                                 </label>
+                                {([
+                                  [`${direction}_opening`, w("Still owed at the start of {v0}", { v0: y.taxYear })],
+                                  [`${direction}_repaid`, w("Repaid during {v0}", { v0: y.taxYear })],
+                                ] as const).map(([category, balanceLabel]) => {
+                                  const balance = y.loans[category] ?? EMPTY_LOAN;
+                                  // Not asked when the generator works it out (first year, or the year before is here too).
+                                  if (category.endsWith("_opening") && !balance.amountUsd &&
+                                      (isFormationYear || years.some((other) => other.taxYear === y.taxYear - 1))) return null;
+                                  return (
+                                    <label key={category} className="block text-xs font-medium text-slate-600">
+                                      {balanceLabel}<Input
+                                        type="text"
+                                        {...rowAmountInputProps((text, truncated) => setLoan(y.taxYear, category, { amountUsd: text, amountInputTruncated: truncated }))}
+                                        placeholder="0.00"
+                                        value={rowAmountDisplay(balance.amountUsd, balance.amountInputTruncated)}
+                                        aria-invalid={loanBalanceError(balance) ? true : undefined}
+                                        className="mt-1"
+                                      />
+                                    </label>
+                                  );
+                                })}
                               </div>
                               {error && <p className="mt-1 text-xs text-red-600">{w(error)}</p>}
                             </div>
@@ -1502,6 +1538,8 @@ export function TransactionsReview({
                                     <option value="distribution">{w("Distribution (LLC → you)")}</option>
                                     <option value="loan_from_owner">{w("Loan from you to the LLC")}</option>
                                     <option value="loan_to_owner">{w("Loan from the LLC to you")}</option>
+                                    <option value="loan_from_owner_repaid">{w(CATEGORY_LABELS.loan_from_owner_repaid)}</option>
+                                    <option value="loan_to_owner_repaid">{w(CATEGORY_LABELS.loan_to_owner_repaid)}</option>
                                     <option value="other">{w("Other transaction with you")}</option>
                                   </select>
                                 </div>
@@ -2185,7 +2223,11 @@ function CategorySummary({
     contribution: "bg-accent-50 text-accent border-accent/20",
     distribution: "bg-accent-50 text-accent border-accent/20",
     loan_from_owner: "bg-accent-50 text-accent border-accent/20",
+    loan_from_owner_opening: "bg-accent-50 text-accent border-accent/20",
+    loan_from_owner_repaid: "bg-accent-50 text-accent border-accent/20",
     loan_to_owner: "bg-accent-50 text-accent border-accent/20",
+    loan_to_owner_opening: "bg-accent-50 text-accent border-accent/20",
+    loan_to_owner_repaid: "bg-accent-50 text-accent border-accent/20",
     other: "bg-accent-50 text-accent border-accent/20",
     revenue: "bg-emerald-50 text-emerald-700 border-emerald-200",
     vendor_expense: "bg-slate-100 text-slate-700 border-slate-200",
@@ -2198,8 +2240,7 @@ function CategorySummary({
   const order: WizardCategory[] = [
     "contribution",
     "distribution",
-    "loan_from_owner",
-    "loan_to_owner",
+    ...LOAN_CATEGORIES,
     "other",
     "revenue",
     "vendor_expense",

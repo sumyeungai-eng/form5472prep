@@ -57,7 +57,12 @@ const shared5472Fields = {
   "8f_principalCountry": "topmostSubform[0].Page2[0].f2_7[0]",
   "8g_taxResidence": "topmostSubform[0].Page2[0].f2_8[0]",
 
-  // Part IV totals — zero for typical foreign-owned DE
+  // Part IV — loans with the owner (outstanding balance method) and the totals.
+  // Only the "b" boxes sit in the amount column that lines 22 and 36 add up.
+  line17a_borrowedBeginning: "topmostSubform[0].Page2[0].f2_18[0]",
+  line17b_borrowedEnding: "topmostSubform[0].Page2[0].f2_19[0]",
+  line31a_loanedBeginning: "topmostSubform[0].Page2[0].f2_34[0]",
+  line31b_loanedEnding: "topmostSubform[0].Page2[0].f2_35[0]",
   line22_totalReceived: "topmostSubform[0].Page2[0].f2_24[0]",
   line36_totalPaid: "topmostSubform[0].Page2[0].f2_40[0]",
 

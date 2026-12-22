@@ -11,7 +11,7 @@
 // noReportableTransactions, nonCashTransfers), because Form 5472 Part V / Part VI
 // / line 1c and pro forma 1120 item D are generated from them.
 
-import { clipRowAmountInput, LOAN_QUESTION_RULE, parseUsdCents, ROW_AMOUNT_INPUT_LIMIT, rowAmountInputForSave, type PaidVia } from "@/lib/partV";
+import { clipRowAmountInput, LOAN_CATEGORIES, LOAN_QUESTION_RULE, OUTFLOW, PART_V_CATEGORIES, parseUsdCents, ROW_AMOUNT_INPUT_LIMIT, rowAmountInputForSave, type LoanCategory, type LoanSide, type PaidVia } from "@/lib/partV";
 import { ANNUAL_AMOUNT_FIELDS, type NonCashTransferTextField } from "@/lib/schemas";
 import { newRowId } from "@/lib/yearJsonRows";
 
@@ -39,15 +39,6 @@ export function editedAnnualAmounts(current: AnnualAmountState, previous: Annual
 }
 
 export type YesNo = "yes" | "no" | null;
-
-// P0-4: "other" (any other transaction with the owner) is a Part V row too.
-export const REPORTABLE_CATEGORIES = [
-  "contribution",
-  "distribution",
-  "loan_from_owner",
-  "loan_to_owner",
-  "other",
-] as const;
 
 export type ZeroConfirmationKey =
   | "contributions"
@@ -165,22 +156,27 @@ export function withAmountInput<T extends TxRow>(row: T, raw: string, wasTruncat
   const parsed = amountInputTruncated ? null : parseUsdCents(amountInput);
   if (parsed === null) return { ...row, amountInput, amountInputTruncated, amountCents: 0, amountMissing: true };
   const cents = Math.abs(parsed);
-  const outflow = row.category === "distribution" || row.category === "loan_to_owner";
-  return { ...row, amountInput, amountInputTruncated: undefined, amountCents: outflow ? -cents : cents, amountMissing: false };
+  return { ...row, amountInput, amountInputTruncated: undefined, amountCents: OUTFLOW.has(row.category) ? -cents : cents, amountMissing: false };
 }
-
-export type LoanDirection = "loan_from_owner" | "loan_to_owner";
 
 export type LoanDraft = { id?: string; amountUsd: string; date: string; amountInputTruncated?: true };
 
 export const EMPTY_LOAN: LoanDraft = { amountUsd: "", date: "" };
 
+// The amount lent per direction, plus the optional opening balance and repaid
+// amount Form 5472 Part IV needs (absent until typed or loaded).
+export type LoanDrafts = Record<LoanSide, LoanDraft> & Partial<Record<LoanCategory, LoanDraft>>;
+
 // Loans entered through the short "any loans?" question are stored as ordinary
 // reportableTransactions rows with these descriptions. On reload, a single row
 // with the matching description is pulled back into the loan field.
-export const LOAN_DESCRIPTIONS: Record<LoanDirection, string> = {
+export const LOAN_DESCRIPTIONS: Record<LoanCategory, string> = {
   loan_from_owner: "Loan from owner to LLC",
+  loan_from_owner_opening: "Owner's loan: balance at the start of the year",
+  loan_from_owner_repaid: "Total repaid during the year",
   loan_to_owner: "Loan from LLC to owner",
+  loan_to_owner_opening: "LLC's loan: balance at the start of the year",
+  loan_to_owner_repaid: "Total repaid during the year",
 };
 
 export type LoanRow = {
@@ -191,7 +187,7 @@ export type LoanRow = {
   amountCents: number | null;
   amountInput?: string;
   amountInputTruncated?: true;
-  category: LoanDirection;
+  category: LoanCategory;
   rule: string;
 };
 
@@ -201,7 +197,7 @@ export function usdToCents(value: string | number): number {
 }
 
 export function isReportableCategory(category: string): boolean {
-  return (REPORTABLE_CATEGORIES as readonly string[]).includes(category);
+  return (PART_V_CATEGORIES as readonly string[]).includes(category);
 }
 
 export function isDateInTaxYear(value: string, taxYear: number): boolean {
@@ -222,13 +218,13 @@ export function isDateInTaxYear(value: string, taxYear: number): boolean {
 // detailed row (and is still saved unchanged).
 export function extractSimpleLoans<T extends TxRow>(
   rows: T[],
-): { rows: T[]; loans: Record<LoanDirection, LoanDraft> } {
-  const loans: Record<LoanDirection, LoanDraft> = {
+): { rows: T[]; loans: LoanDrafts } {
+  const loans: LoanDrafts = {
     loan_from_owner: { ...EMPTY_LOAN },
     loan_to_owner: { ...EMPTY_LOAN },
   };
   let rest = rows;
-  for (const direction of Object.keys(LOAN_DESCRIPTIONS) as LoanDirection[]) {
+  for (const direction of LOAN_CATEGORIES) {
     const matches = rest.filter(
       (row) =>
         row.category === direction &&
@@ -248,7 +244,8 @@ export function extractSimpleLoans<T extends TxRow>(
   return { rows: rest, loans };
 }
 
-export function buildLoanRow(direction: LoanDirection, loan: LoanDraft): LoanRow | null {
+export function buildLoanRow(direction: LoanCategory, loan: LoanDraft | undefined): LoanRow | null {
+  if (!loan) return null;
   const raw = loan.amountUsd.trim();
   if (!raw && !loan.date && !loan.amountInputTruncated) return null;
   const cents = loan.amountInputTruncated ? null : parseUsdCents(raw, { nonnegative: true });
@@ -259,7 +256,7 @@ export function buildLoanRow(direction: LoanDirection, loan: LoanDraft): LoanRow
     counterparty: "",
     // Same sign convention as manually added rows: money into the LLC is
     // positive, money out of it negative.
-    amountCents: cents === null ? null : direction === "loan_to_owner" ? -cents : cents,
+    amountCents: cents === null ? null : OUTFLOW.has(direction) ? -cents : cents,
     ...(raw || loan.amountInputTruncated ? { amountInput: loan.amountUsd } : {}),
     ...(loan.amountInputTruncated ? { amountInputTruncated: true } : {}),
     category: direction,
@@ -275,7 +272,7 @@ export type YearAnswerState<T extends TxRow> = {
   transactions: T[];
   manualContributions?: number;
   manualDistributions?: number;
-  loans: Record<LoanDirection, LoanDraft>;
+  loans: LoanDrafts;
   otherTransactionsNote: string;
   ownerPaidCosts: OwnerPaidCostRow[];
 };
@@ -327,12 +324,18 @@ export function loanError(loan: LoanDraft, taxYear: number): string | null {
   return null;
 }
 
+// An opening balance or a repaid total: the amount only, no date needed.
+export function loanBalanceError(loan: LoanDraft | undefined): string | null {
+  if (!loan?.amountUsd.trim()) return null;
+  return loan.amountInputTruncated || parseUsdCents(loan.amountUsd, { nonnegative: true }) === null ? "Enter an amount of 0 or more." : null;
+}
+
 export type YesErrors = {
   // Nothing at all was entered after answering "Yes".
   empty: boolean;
   contributions: string | null;
   distributions: string | null;
-  loans: Record<LoanDirection, string | null>;
+  loans: Record<LoanSide, string | null>;
 };
 
 export const EMPTY_ANSWER_MESSAGE = "Enter an amount, or answer No above.";
@@ -354,8 +357,10 @@ export function yesAnswerErrors<T extends TxRow>(y: YearAnswerState<T>): YesErro
     distributions:
       totals.distributionRowCount === 0 && (y.manualDistributions ?? 0) < 0 ? negative : null,
     loans: {
-      loan_from_owner: loanError(y.loans.loan_from_owner, y.taxYear),
-      loan_to_owner: loanError(y.loans.loan_to_owner, y.taxYear),
+      loan_from_owner: loanError(y.loans.loan_from_owner, y.taxYear) ??
+        loanBalanceError(y.loans.loan_from_owner_opening) ?? loanBalanceError(y.loans.loan_from_owner_repaid),
+      loan_to_owner: loanError(y.loans.loan_to_owner, y.taxYear) ??
+        loanBalanceError(y.loans.loan_to_owner_opening) ?? loanBalanceError(y.loans.loan_to_owner_repaid),
     },
   };
 }
@@ -461,7 +466,7 @@ export function buildYearPayload<T extends TxRow>(
   const detailRows: Array<PayloadRow<T>> = y.transactions
     .filter((tx) => isReportableCategory(tx.category))
     .map((tx) => (tx.amountMissing ? { ...tx, amountCents: null } : tx));
-  const loanRows = (["loan_from_owner", "loan_to_owner"] as const)
+  const loanRows = LOAN_CATEGORIES
     .map((direction) => buildLoanRow(direction, y.loans[direction]))
     .filter((row): row is LoanRow => row !== null);
   const reportableTransactions: Array<PayloadRow<T> | LoanRow> = [...detailRows, ...loanRows];

@@ -1,5 +1,6 @@
 import { toPdfSafe, toWinAnsiVerbatim } from "../pdfText";
-import { fxSentence, PART_V_CATEGORIES, type PaidVia } from "../partV";
+import { fxSentence, isLoanCategory, OUTFLOW, PART_V_CATEGORIES, type LoanSide, type PaidVia } from "../partV";
+import { loanBalances, type LoanBalance } from "./loanBalances";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { PDFDocument, PDFTextField, StandardFonts, rgb, type PDFFont } from "pdf-lib";
@@ -177,7 +178,7 @@ export type ReportableTx = {
   description: string;
   counterparty?: string;
   amountCents: number; // signed: positive = inflow (contribution), negative = outflow (distribution)
-  category: string; // "contribution" | "distribution" | "loan_from_owner" | "loan_to_owner" | "other"
+  category: string; // one of PART_V_CATEGORIES
   // P0-4 line items. amountMissing: no valid USD amount was given; amountCents
   // is then 0, the row prints "MISSING", is left out of every total and fails
   // A38 (staff-blocking). totalOnly: a row synthesised from a bare year total (W44).
@@ -312,6 +313,9 @@ export type PackageRecordYear = {
   partVTotalRounded: number;
   partVTotalCents: number;
     partVRows: ReportableTx[];
+    // Generator 2.6.0: loans reported in Part IV, never part of the Part V rows
+    // or total. Only loans that exist this year. Unset on older records.
+    loans?: LoanBalance[];
     nonCashTransfers: NonCashTransfer[];
     ownerPaidCosts: OwnerPaidCost[];
     zeroConfirmations: ZeroConfirmations;
@@ -509,14 +513,41 @@ export function formationYearOf(f: { llcDateIncorporated?: Date | string | null 
   return formed.getUTCFullYear();
 }
 
-function partVRowsForYear(f: Filing, year: number): ReportableTx[] {
-  const yd = f.yearData.find((y) => y.taxYear === year);
-  if (!yd) return [];
-  const rows = (yd.reportableTransactions ?? [])
+function reportableRowsForYear(f: Filing, year: number): ReportableTx[] {
+  return (f.yearData.find((y) => y.taxYear === year)?.reportableTransactions ?? [])
     .filter((t) => (PART_V_CATEGORIES as readonly string[]).includes(t.category))
     .map((row): ReportableTx => row.amountCents === null
       ? { ...row, amountCents: 0, amountMissing: true }
       : { ...row, amountCents: row.amountCents });
+}
+
+function loansForPackage(f: Filing): Map<number, LoanBalance[]> {
+  return loanBalances(
+    f.taxYears.map((taxYear) => {
+      const rows = reportableRowsForYear(f, taxYear);
+      const none = f.yearData.find((y) => y.taxYear === taxYear)?.zeroConfirmations;
+      return {
+        taxYear,
+        rows,
+        // "No money moved between you and the LLC" also means nothing was repaid.
+        noMoneyMoved: rows.length === 0 && none?.contributions === true && none.distributions === true &&
+          none.loansFromOwner === true && none.loansToOwner === true && none.ownerPaidCosts === true,
+      };
+    }),
+    formationYearOf(f),
+  );
+}
+
+// Lines 17b/22 (loan_from_owner) and 31b/36 (loan_to_owner). We fill no other
+// Part IV line, so each total equals its loan's ending balance.
+export function partIVDollars(loans: LoanBalance[] | undefined, side: LoanSide): number {
+  return roundedCentsToDollars(loans?.find((loan) => loan.side === side)?.closingCents ?? 0);
+}
+
+function partVRowsForYear(f: Filing, year: number): ReportableTx[] {
+  const yd = f.yearData.find((y) => y.taxYear === year);
+  if (!yd) return [];
+  const rows = reportableRowsForYear(f, year).filter((t) => !isLoanCategory(t.category));
   const hasContributionRows = rows.some((t) => t.category === "contribution");
   const hasDistributionRows = rows.some((t) => t.category === "distribution");
   const [periodEndMonth, periodEndDay] = periodEndFor(f, year).split("/");
@@ -1037,6 +1068,7 @@ function fillForm5472(
   f: Filing,
   year: number,
   line1f: number,
+  loans: LoanBalance[],
   layout: Form5472PrintLayout,
   llcAddress: PrintAddressRecord,
   ownerAddress: PrintAddressRecord,
@@ -1129,9 +1161,17 @@ function fillForm5472(
   setText(form, m["8f_principalCountry"], ownerBusinessCountry, recorder);
   setText(form, m["8g_taxResidence"], ownerTaxResidence, recorder);
 
-  // Part IV totals — zero (no inventory/services with the owner)
-  setText(form, m.line22_totalReceived, "0", recorder);
-  setText(form, m.line36_totalPaid, "0", recorder);
+  // Part IV — loans only (no inventory/services with the owner), so the totals
+  // are the ending balances, or zero.
+  for (const { side, openingCents } of loans) {
+    const [beginning, ending] = side === "loan_from_owner"
+      ? [m.line17a_borrowedBeginning, m.line17b_borrowedEnding]
+      : [m.line31a_loanedBeginning, m.line31b_loanedEnding];
+    setText(form, beginning, roundedCentsToDollars(openingCents).toFixed(0), recorder);
+    setText(form, ending, partIVDollars(loans, side).toFixed(0), recorder);
+  }
+  setText(form, m.line22_totalReceived, partIVDollars(loans, "loan_from_owner").toFixed(0), recorder);
+  setText(form, m.line36_totalPaid, partIVDollars(loans, "loan_to_owner").toFixed(0), recorder);
 
   // Part V — supporting statement attached
   check(form, m.partV_attachedStatementBox, recorder);
@@ -1414,6 +1454,7 @@ async function buildSupportingStatement(
   f: Filing,
   year: number,
   line1fDollars: number,
+  loans: LoanBalance[],
   partVICentsAddedToLine1f: number,
   authoredDocuments: AuthoredDocumentRecord[],
 ): Promise<{ pdf: PDFDocument; line1fPrinted: number }> {
@@ -1423,8 +1464,6 @@ async function buildSupportingStatement(
   const allTx = partVRowsForYear(f, year);
   const contributionsTx = allTx.filter((t) => t.category === "contribution");
   const distributionsTx = allTx.filter((t) => t.category === "distribution");
-  const loansFromOwnerTx = allTx.filter((t) => t.category === "loan_from_owner");
-  const loansToOwnerTx = allTx.filter((t) => t.category === "loan_to_owner");
   const otherTx = allTx.filter((t) => t.category === "other");
   const drawnLines: string[] = [];
   const pageLines: string[][] = [[]];
@@ -1507,7 +1546,7 @@ async function buildSupportingStatement(
   // labels nothing. Line 1f can still be non-zero in that case when Part VI
   // non-cash transfers are counted on it, so the sentence says so.
   const noPartVRows = allTx.length === 0;
-  const zeroStatement = noPartVRows && !otherNote;
+  const zeroStatement = noPartVRows && !otherNote && loans.length === 0;
   if (zeroStatement) {
     const sentence =
       line1fDollars === 0
@@ -1519,12 +1558,15 @@ async function buildSupportingStatement(
     y -= 8;
   } else {
     // ---- Opening paragraph ----
+    const loanSentence = loans.length > 0
+      ? " Loans are reported in Part IV of Form 5472 and are listed separately below."
+      : "";
     const opening = noPartVRows
-      ? `I report no capital contributions, distributions, loans or costs paid from my personal funds between ` +
-        `me and ${f.llcName} for tax year ${year}. Other transactions are described below.`
+      ? `I report no capital contributions, distributions${loans.length > 0 ? "" : ", loans"} or costs paid from my personal funds between ` +
+        `me and ${f.llcName} for tax year ${year}.${loanSentence}${otherNote ? " Other transactions are described below." : ""}`
       : `I am the foreign owner of ${f.llcName}, a foreign-owned U.S. disregarded entity. The schedule below ` +
         `lists the transactions between me and ${f.llcName} during tax year ${year} that are reported in ` +
-        "Part V of Form 5472.";
+        `Part V of Form 5472.${loanSentence}`;
     drawParagraph(opening);
     if (ownerPaidCosts.length > 0) {
       y -= 6;
@@ -1555,11 +1597,13 @@ async function buildSupportingStatement(
     y -= 11;
   };
 
-  const drawTableRow = (tx: ReportableTx) => {
-    const dateStr = formatTxDate(tx.date);
-    // A38 blocks release; the PDF says so instead of printing a $0.00 payment.
-    const amount = tx.amountMissing ? "MISSING" : formatMoney(Math.abs(tx.amountCents) / 100);
-    const desc = fitScheduleDescription(describeTx(tx), font, COL_DESC_W);
+  // A38 blocks release; the PDF says so instead of printing a $0.00 payment.
+  const amountText = (tx: ReportableTx) => tx.amountMissing ? "MISSING" : formatMoney(Math.abs(tx.amountCents) / 100);
+
+  const drawTableRow = (tx: ReportableTx) => drawRow(formatTxDate(tx.date), describeTx(tx), amountText(tx));
+
+  const drawRow = (dateStr: string, description: string, amount: string) => {
+    const desc = fitScheduleDescription(description, font, COL_DESC_W);
     const rowH = Math.max(14, desc.lines.length * 13 + 2);
     ensureSpace(rowH);
     const rowTop = y;
@@ -1625,20 +1669,6 @@ async function buildSupportingStatement(
       distributionsTx,
     );
   }
-  if (loansFromOwnerTx.length > 0) {
-    drawTransactionSection(
-      "Loans from Foreign Owner to LLC",
-      `Total Loans from Foreign Owner, Tax Year ${year}`,
-      loansFromOwnerTx,
-    );
-  }
-  if (loansToOwnerTx.length > 0) {
-    drawTransactionSection(
-      "Loans from LLC to Foreign Owner",
-      `Total Loans to Foreign Owner, Tax Year ${year}`,
-      loansToOwnerTx,
-    );
-  }
   if (otherTx.length > 0) {
     drawTransactionSection(
       "Other Transactions with Foreign Owner",
@@ -1656,8 +1686,41 @@ async function buildSupportingStatement(
     y -= 2;
   }
 
+  // ---- Part IV loan detail ---- Lines 17 and 31 show only the balances, so a
+  // loan made and repaid within the year would be invisible on the form (0 and
+  // 0). The movements are listed here, outside the Part V total.
+  if (loans.length > 0) {
+    ensureSpace(90);
+    draw("Part IV Loan Detail (not included in the Part V total)", { font: bold, size: 11 });
+    y -= 16;
+    drawParagraph(
+      "Loans are reported in Part IV of Form 5472 by the outstanding balance method, not in Part V.",
+    );
+    y -= 6;
+    for (const loan of loans) {
+      const fromOwner = loan.side === "loan_from_owner";
+      const line = fromOwner ? "17" : "31";
+      ensureSpace(22 + 18 + 32);
+      draw(
+        fromOwner ? `Loans from me to the LLC (Form 5472 line 17, amounts borrowed)` : `Loans from the LLC to me (Form 5472 line 31, amounts loaned)`,
+        { font: bold, size: 10 },
+      );
+      y -= 16;
+      drawTableHeader();
+      // A55 blocks release while a figure is unconfirmed; the PDF says so.
+      drawRow("", `Balance at the beginning of the tax year (line ${line}a)`, loan.openingConfirmed ? formatMoney(loan.openingCents / 100) : "MISSING");
+      for (const tx of loan.lent) drawTableRow(tx);
+      for (const tx of loan.repaid) {
+        drawRow(formatTxDate(tx.date), `Repayment: ${describeTx(tx)}`, tx.amountMissing ? "MISSING" : `-${amountText(tx)}`);
+      }
+      if (!loan.repaidConfirmed) drawRow("", "Repayments during the tax year", "MISSING");
+      drawTableTotal(`Balance at the end of the tax year (line ${line}b)`, loan.closingCents);
+      y -= 6;
+    }
+  }
+
   // ---- P0-4: currency conversions and the no-distributions sentence ----
-  const fx = allTx.map((tx) => fxSentence(tx)).filter((t): t is string => t !== null);
+  const fx = [...allTx, ...loans.flatMap((loan) => [...loan.lent, ...loan.repaid])].map((tx) => fxSentence(tx)).filter((t): t is string => t !== null);
   if (fx.length > 0) {
     ensureSpace(20);
     drawParagraph(`Amounts paid in another currency were converted to US dollars as follows. ${fx.join(" ")}`);
@@ -1697,6 +1760,14 @@ async function buildSupportingStatement(
   if (closing) {
     ensureSpace(16);
     drawParagraph(closing);
+    y -= 6;
+  }
+  if (loans.length > 0) {
+    const partIV = partIVDollars(loans, "loan_from_owner") + partIVDollars(loans, "loan_to_owner");
+    drawParagraph(
+      `Form 5472 lines 1f and 1h include ${formatWholeDollarsFromDollars(partIV)} from Part IV ` +
+        "(lines 22 and 36), the loan balances at the end of the tax year.",
+    );
     y -= 6;
   }
   // Part VI value counted on line 1f in addition to the Part V total.
@@ -1889,7 +1960,7 @@ async function buildPartVIStatement(
 function paidViaPhrase(tx: ReportableTx): string | null {
   if (tx.paidVia === "OWNER_PAID_PERSONALLY") return "paid from my personal funds";
   if (tx.paidVia !== "TRANSFER") return null;
-  if (tx.category === "distribution" || tx.category === "loan_to_owner") return "transferred to my personal account";
+  if (OUTFLOW.has(tx.category)) return "transferred to my personal account";
   if (tx.category === "other") return "paid by bank transfer";
   return "transferred from my personal account";
 }
@@ -2663,13 +2734,18 @@ export async function generatePackage(
     ...SIG_PLACEMENT.coverLetter,
   });
 
+  const packageLoans = loansForPackage(f);
   for (const year of f.taxYears) {
     const yd = f.yearData.find((row) => row.taxYear === year);
+    const loans = packageLoans.get(year) ?? [];
     const partVRows = partVRowsForYear(f, year);
     const nonCashTransfers = nonCashTransfersForYear(f, year);
     const partVCents = partVTotalCents(partVRows);
     const partVICentsAddedToLine1f = nonCashCentsForLine1f(nonCashTransfers);
-    const line1f = roundedCentsToDollars(partVCents + partVICentsAddedToLine1f);
+    // Line 1f adds "the amounts entered on lines 22 and 36", i.e. the whole
+    // dollars on the form, to the Part V and Part VI amounts.
+    const line1f = partIVDollars(loans, "loan_from_owner") + partIVDollars(loans, "loan_to_owner") +
+      roundedCentsToDollars(partVCents + partVICentsAddedToLine1f);
     // Per-year, not per-package: only a year that is actually late gets the
     // reasonable cause statement. Every year's forms carry the same plain
     // "Foreign-owned U.S. DE" header — no procedure label (house position: no
@@ -2734,7 +2810,7 @@ export async function generatePackage(
     const template5472 = selectForm5472Template(year);
     const f5472 = await loadBlank(template5472.fileName);
     const f5472Writes: PdfFieldWrite[] = [];
-    const f5472Result = fillForm5472(f5472, template5472, f, year, line1f, layouts5472.get(template5472)!, llcPrintAddress, ownerPrintAddress, {
+    const f5472Result = fillForm5472(f5472, template5472, f, year, line1f, loans, layouts5472.get(template5472)!, llcPrintAddress, ownerPrintAddress, {
       form: `5472-${year}`,
       writes: f5472Writes,
     });
@@ -2750,7 +2826,7 @@ export async function generatePackage(
     // Form 5472 itself does not require a separate signature — the Form 1120
     // signature covers it (5472 is an attachment to 1120).
 
-    const supporting = await buildSupportingStatement(f, year, line1f, partVICentsAddedToLine1f, authoredDocuments);
+    const supporting = await buildSupportingStatement(f, year, line1f, loans, partVICentsAddedToLine1f, authoredDocuments);
     const supportingStartPage = out.getPageCount() + 1;
     await copyAll(out, supporting.pdf);
     pageOrder.push({
@@ -2815,6 +2891,7 @@ export async function generatePackage(
       partVTotalRounded: roundedCentsToDollars(partVCents),
       partVTotalCents: partVCents,
       partVRows,
+      loans,
       nonCashTransfers,
       ownerPaidCosts: yd?.ownerPaidCosts ?? [],
       zeroConfirmations: yd?.zeroConfirmations ?? {},
