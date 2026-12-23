@@ -6,6 +6,7 @@ import { bindFilingToEmail } from "@/lib/session";
 import { sendMagicLinkEmail } from "@/lib/email";
 import { brandForFiling, type EmailBrand } from "@/lib/partnerBrand";
 import { createFilingInvite } from "@/lib/filingInvite";
+import { recordAttestation, signLinkRefusal } from "@/lib/partner/attestation";
 import { releasedPdfKey } from "@/lib/pdf/packageKeys";
 
 export const runtime = "nodejs";
@@ -28,7 +29,7 @@ export async function POST(req: Request, { params }: { params: { id: string } })
   const partner = await getCurrentPartner();
   if (!partner) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const { email } = await req.json().catch(() => ({}));
+  const { email, attestation } = await req.json().catch(() => ({}));
   if (typeof email !== "string" || !email.includes("@")) {
     return NextResponse.json({ error: "Valid client email required" }, { status: 400 });
   }
@@ -49,11 +50,14 @@ export async function POST(req: Request, { params }: { params: { id: string } })
   if (filing.signaturePngKey || filing.signedPdfKey) {
     return NextResponse.json({ error: "This filing has already been signed." }, { status: 409 });
   }
+  const refused = signLinkRefusal(partner, email, attestation);
+  if (refused) return NextResponse.json({ error: refused }, { status: 400 });
 
   // Bind to the client's email for later portal access, but do not derive the
   // emailed link from that user identity.
   const user = await bindFilingToEmail(filing.id, email);
-  const { url: signLink } = await createFilingInvite(filing.id, "sign", email);
+  const { url: signLink, createdAt } = await createFilingInvite(filing.id, "sign", email);
+  await recordAttestation(req, partner.id, filing.id, email, createdAt);
 
   const label = filing.llcName ?? `tax year ${filing.taxYears.join(", ")}`;
   let brand: EmailBrand | null = null;

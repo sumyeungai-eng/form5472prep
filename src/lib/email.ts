@@ -1121,7 +1121,7 @@ export async function sendOwnerSsnRequestEmail(args: {
   });
 }
 
-// Admin notification after the CLIENT saved their SSN (S5). No digits at all —
+// Admin notification after the client, or the partner for them, saved the SSN (S5). No digits at all —
 // the admin reads the number on the admin page (Reveal, change-logged).
 export async function sendOwnerSsnAddedAdminEmail(args: {
   adminEmail: string;
@@ -1130,11 +1130,12 @@ export async function sendOwnerSsnAddedAdminEmail(args: {
   filingId: string;
   adminFilingUrl: string;
   replaced: boolean;
+  submittedBy: "client" | "partner";
 }) {
   const llcLine = args.llcName ?? "(no LLC name)";
   const yearsLabel = args.taxYears.join(", ");
-  const what = args.replaced ? "replaced their SSN" : "added their SSN";
-  const heading = `${llcLine}: the client ${what} — regenerate the package`;
+  const what = `${args.replaced ? "replaced" : "added"} ${args.submittedBy === "partner" ? "the client's" : "their"} SSN`;
+  const heading = `${llcLine}: the ${args.submittedBy} ${what} — regenerate the package`;
   return sendEmail({
     log: { kind: "admin_ssn_added", filingId: args.filingId },
     to: args.adminEmail,

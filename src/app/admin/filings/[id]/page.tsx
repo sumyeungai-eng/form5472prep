@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { Mail, ExternalLink } from "lucide-react";
 import { displayStaffIdentity, isAdmin } from "@/lib/admin/auth";
+import { signingConcerns } from "@/lib/partner/attestation";
 import { isExtraYearPrepayment, prepaidLabel } from "@/lib/preorder";
 import { prisma } from "@/lib/prisma";
 import { formatAttribution, hasAttribution } from "@/lib/attribution";
@@ -68,6 +69,12 @@ export default async function AdminFilingDetailPage({ params }: { params: { id: 
     },
   });
   if (!filing) notFound();
+  const attestation = filing.partnerId && filing.inviteCreatedAt
+    ? await prisma.partnerAttestation.findFirst({
+        // The promise behind the latest link, which is the only one that works.
+        where: { filingId: filing.id, linkCreatedAt: filing.inviteCreatedAt },
+      })
+    : null;
   const unsubmittedPrepaid = filing.status === "DRAFT" && filing.prepaidPaymentRef != null && filing.stripePaymentId == null;
 
   // Website questions this customer sent before/after ordering (same email).
@@ -447,7 +454,7 @@ export default async function AdminFilingDetailPage({ params }: { params: { id: 
           filingId={filing.id}
           last4={filing.ownerSsnLast4}
           submittedAt={filing.ownerSsnSubmittedAt?.toISOString() ?? null}
-          submittedBy={filing.ownerSsnSubmittedBy ? (filing.ownerSsnSubmittedBy === "client" ? "client" : "admin") : null}
+          submittedBy={filing.ownerSsnSubmittedBy ? (filing.ownerSsnSubmittedBy === "client" || filing.ownerSsnSubmittedBy === "partner" ? filing.ownerSsnSubmittedBy : "admin") : null}
           requestedAt={filing.ownerSsnRequestedAt?.toISOString() ?? null}
           configured={isPiiCryptoConfigured()}
           entryState={ssnEntryState(filing.status)}
@@ -620,6 +627,15 @@ export default async function AdminFilingDetailPage({ params }: { params: { id: 
             <Field label="Landing funnel (?src=)" value={filing.funnelSource} mono />
             {filing.partnerId && filing.partner ? (
               <PartnerField name={filing.partner.name} email={filing.partner.email} />
+            ) : null}
+            {attestation && filing.partner ? (
+              <Field
+                label="Sign link promise"
+                value={[
+                  `Partner confirmed only the client will sign (${attestation.createdAt.toISOString().slice(0, 16).replace("T", " ")} UTC, text ${attestation.version}). Link made for ${attestation.clientEmail}.`,
+                  ...signingConcerns(filing, attestation, filing.partner.email).map((concern) => `Check: ${concern}`),
+                ].join(" ")}
+              />
             ) : null}
           </DetailCard>
         </div>

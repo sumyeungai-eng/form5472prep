@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getOwnedFiling } from "@/lib/session";
+import { getOwnedFiling, partnerOwnsFiling } from "@/lib/session";
 import { submitClientOwnerSsn } from "@/lib/ownerSsnSubmit";
 
 export const runtime = "nodejs";
@@ -21,6 +21,6 @@ export async function POST(req: Request, { params }: { params: { id: string } })
   if (!owned) return NextResponse.json({ error: "Not found" }, { status: 404, headers });
 
   const payload = await req.json().catch(() => null);
-  const result = await submitClientOwnerSsn(owned.id, payload);
+  const result = await submitClientOwnerSsn(owned.id, payload, (await partnerOwnsFiling(owned.id)) ? "partner" : "client");
   return NextResponse.json(result.body, { status: result.status, headers });
 }

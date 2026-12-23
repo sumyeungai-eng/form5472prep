@@ -64,10 +64,11 @@ export async function createFilingInvite(
   filingId: string,
   scope: InviteScope,
   email: string,
-): Promise<{ url: string; expiresAt: Date }> {
+): Promise<{ url: string; expiresAt: Date; createdAt: Date }> {
   const token = crypto.randomBytes(32).toString("base64url");
   const tokenHash = hashInviteToken(token);
-  const expiresAt = new Date(Date.now() + INVITE_TTL_DAYS * 24 * 60 * 60 * 1000);
+  const createdAt = new Date();
+  const expiresAt = new Date(createdAt.getTime() + INVITE_TTL_DAYS * 24 * 60 * 60 * 1000);
   const normalizedEmail = email.trim().toLowerCase();
 
   const { partnerId, partner } = await prisma.filing.update({
@@ -77,7 +78,7 @@ export async function createFilingInvite(
       inviteScope: scope,
       inviteEmail: normalizedEmail,
       inviteExpiresAt: expiresAt,
-      inviteCreatedAt: new Date(),
+      inviteCreatedAt: createdAt,
     },
     select: { partnerId: true, partner: { select: { portalDomain: true, portalDomainVerifiedAt: true } } },
   });
@@ -85,7 +86,7 @@ export async function createFilingInvite(
   // A partner's client opens the link on the partner's own address or the
   // neutral portal domain, when there is one.
   const origin = (partnerId && partnerPortalOrigin(partner)) || env.appUrl;
-  return { url: `${origin}/invite/${encodeURIComponent(token)}`, expiresAt };
+  return { url: `${origin}/invite/${encodeURIComponent(token)}`, expiresAt, createdAt };
 }
 
 export async function consumeFilingInvite(token: string): Promise<{ filingId: string; scope: InviteScope } | null> {

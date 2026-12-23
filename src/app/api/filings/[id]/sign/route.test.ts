@@ -2,9 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const session = vi.hoisted(() => ({
   getOwnedFiling: vi.fn(),
-  getCurrentUser: vi.fn(),
-  hasFilingInviteAccess: vi.fn(),
-  partnerOwnsFiling: vi.fn(),
+  isPartnerSigner: vi.fn(),
 }));
 
 const db = vi.hoisted(() => ({
@@ -25,9 +23,7 @@ const storage = vi.hoisted(() => ({
 
 vi.mock("@/lib/session", () => ({
   getOwnedFiling: session.getOwnedFiling,
-  getCurrentUser: session.getCurrentUser,
-  hasFilingInviteAccess: session.hasFilingInviteAccess,
-  partnerOwnsFiling: session.partnerOwnsFiling,
+  isPartnerSigner: session.isPartnerSigner,
 }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
@@ -88,9 +84,7 @@ afterEach(() => {
 describe("POST /api/filings/[id]/sign review gate", () => {
   beforeEach(() => {
     session.getOwnedFiling.mockReset();
-    session.getCurrentUser.mockReset();
-    session.hasFilingInviteAccess.mockReset();
-    session.partnerOwnsFiling.mockReset();
+    session.isPartnerSigner.mockReset();
     db.findUnique.mockReset();
     db.update.mockReset();
     storage.put.mockReset();
@@ -98,7 +92,7 @@ describe("POST /api/filings/[id]/sign review gate", () => {
     storage.get.mockResolvedValue(new Uint8Array([1, 2, 3]));
 
     session.getOwnedFiling.mockResolvedValue({ id: "filing_1" });
-    session.partnerOwnsFiling.mockResolvedValue(null);
+    session.isPartnerSigner.mockResolvedValue(false);
     storage.put.mockResolvedValue(undefined);
     db.update.mockResolvedValue({ count: 1 });
   });
@@ -113,6 +107,15 @@ describe("POST /api/filings/[id]/sign review gate", () => {
     expect(body).toEqual({ error: REVIEW_PENDING_MESSAGE });
     expect(notifications.email).not.toHaveBeenCalled();
     expect(notifications.telegram).not.toHaveBeenCalled();
+    expect(storage.put).not.toHaveBeenCalled();
+    expect(db.update).not.toHaveBeenCalled();
+  });
+
+  it("refuses the partner who prepared the filing", async () => {
+    session.isPartnerSigner.mockResolvedValue(true);
+    db.findUnique.mockResolvedValue({ ...baseFiling, reviewApprovedAt: new Date() });
+
+    expect((await POST(request(), { params: { id: "filing_1" } })).status).toBe(403);
     expect(storage.put).not.toHaveBeenCalled();
     expect(db.update).not.toHaveBeenCalled();
   });
@@ -168,14 +171,14 @@ describe("POST /api/filings/[id]/sign review gate", () => {
 describe("POST /api/filings/[id]/sign check confirmation", () => {
   beforeEach(() => {
     session.getOwnedFiling.mockReset();
-    session.partnerOwnsFiling.mockReset();
+    session.isPartnerSigner.mockReset();
     db.findUnique.mockReset();
     db.update.mockReset();
     storage.put.mockReset();
     storage.get.mockReset();
     storage.get.mockResolvedValue(new Uint8Array([1, 2, 3]));
     session.getOwnedFiling.mockResolvedValue({ id: "filing_1" });
-    session.partnerOwnsFiling.mockResolvedValue(null);
+    session.isPartnerSigner.mockResolvedValue(false);
     db.findUnique.mockResolvedValue({ ...baseFiling, reviewApprovedAt: new Date("2026-10-05T10:00:00Z") });
   });
 
@@ -209,13 +212,13 @@ describe("POST /api/filings/[id]/sign check confirmation", () => {
 describe("POST /api/filings/[id]/sign signing record", () => {
   beforeEach(() => {
     session.getOwnedFiling.mockReset();
-    session.partnerOwnsFiling.mockReset();
+    session.isPartnerSigner.mockReset();
     db.findUnique.mockReset();
     db.update.mockReset();
     storage.put.mockReset();
     storage.get.mockReset();
     session.getOwnedFiling.mockResolvedValue({ id: "filing_1" });
-    session.partnerOwnsFiling.mockResolvedValue(null);
+    session.isPartnerSigner.mockResolvedValue(false);
     storage.put.mockResolvedValue(undefined);
     storage.get.mockResolvedValue(new Uint8Array([1, 2, 3]));
     db.update.mockResolvedValue({ count: 1 });

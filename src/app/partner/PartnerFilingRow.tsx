@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Pencil, CheckCircle2, Copy, Archive, ArchiveRestore, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Court } from "@/lib/partner/responsibility";
+import { ATTESTATION_TEXT, ATTESTATION_VERSION } from "@/lib/partner/attestationText";
 import { canDeleteFiling } from "@/lib/partner/canDelete";
 
 // Visual language for "whose court is it in" — reused from PartnerStatCards'
@@ -57,6 +58,7 @@ export function PartnerFilingRow({
   const router = useRouter();
   const [showCopy, setShowCopy] = useState(false);
   const [copyEmailInput, setCopyEmailInput] = useState(clientEmail ?? "");
+  const [attested, setAttested] = useState(false);
   const [copying, setCopying] = useState(false);
   const [copyError, setCopyError] = useState<string | null>(null);
   const [copiedLink, setCopiedLink] = useState<string | null>(null);
@@ -95,7 +97,7 @@ export function PartnerFilingRow({
       const res = await fetch(`/api/partner/filings/${id}/sign-link`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: copyEmailInput }),
+        body: JSON.stringify({ email: copyEmailInput, attestation: ATTESTATION_VERSION }),
       });
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
@@ -176,7 +178,7 @@ export function PartnerFilingRow({
       const res = await fetch(`/api/partner/filings/${id}/${route}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email, ...(scope === "sign" ? { attestation: ATTESTATION_VERSION } : {}) }),
       });
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
@@ -427,7 +429,7 @@ export function PartnerFilingRow({
             <button
               type="button"
               onClick={copySignLink}
-              disabled={copying || emailing}
+              disabled={copying || emailing || !attested}
               className="text-sm font-medium px-3 py-2 rounded-md bg-accent text-white hover:opacity-90 disabled:opacity-50"
             >
               {copying ? "Creating…" : "Copy link"}
@@ -436,7 +438,7 @@ export function PartnerFilingRow({
               <button
                 type="button"
                 onClick={() => void emailLink("sign")}
-                disabled={emailing || copying}
+                disabled={emailing || copying || !attested}
                 className="text-sm font-medium px-3 py-2 rounded-md border border-accent text-accent hover:bg-white disabled:opacity-50"
               >
                 {emailing ? "Sending…" : "Email link"}
@@ -446,6 +448,7 @@ export function PartnerFilingRow({
               type="button"
               onClick={() => {
                 setShowCopy(false);
+                setAttested(false);
                 setCopyError(null);
                 setCopiedLink(null);
               }}
@@ -454,6 +457,15 @@ export function PartnerFilingRow({
               Cancel
             </button>
           </div>
+          <label className="mt-2 flex items-start gap-2 text-xs text-slate-700">
+            <input
+              type="checkbox"
+              checked={attested}
+              onChange={(e) => setAttested(e.target.checked)}
+              className="mt-0.5"
+            />
+            {ATTESTATION_TEXT}
+          </label>
           {copyError && <p className="mt-2 text-xs text-red-600">{copyError}</p>}
           {copiedLink && (
             <div className="mt-2">

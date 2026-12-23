@@ -15,6 +15,7 @@ const state = vi.hoisted(() => ({
   filings: new Map<string, Record<string, unknown>>(),
   changeLog: [] as Array<Record<string, unknown>>,
   owned: null as null | { id: string },
+  partner: null as null | { id: string; name: string },
 }));
 
 const prismaMock = vi.hoisted(() => {
@@ -64,7 +65,7 @@ const rerun = vi.hoisted(() => ({
 vi.mock("@/lib/prisma", () => ({ prisma: prismaMock }));
 vi.mock("@/lib/session", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/session")>();
-  return { ...actual, getOwnedFiling: vi.fn(async () => state.owned) };
+  return { ...actual, getOwnedFiling: vi.fn(async () => state.owned), partnerOwnsFiling: vi.fn(async () => state.partner) };
 });
 vi.mock("@/lib/rateLimit", () => ({ rateLimit: vi.fn(async () => ({ ok: true, retryAfterSec: 0 })) }));
 vi.mock("@/lib/admin/filingActions", () => rerun);
@@ -120,6 +121,7 @@ beforeEach(() => {
   state.filings.clear();
   state.changeLog.length = 0;
   state.owned = null;
+  state.partner = null;
   sentEmails.length = 0;
   rerun.rerunPreflightAfterOwnerSsnChange.mockClear();
   prismaMock.filing.updateMany.mockClear();
@@ -234,6 +236,15 @@ describe("POST /api/filings/[id]/ssn", () => {
       adminId: null,
       changeSource: "customer",
     });
+  });
+
+  it("records the partner, not the client, when the partner enters it", async () => {
+    seed("PAID");
+    state.partner = { id: "p1", name: "Acme" };
+    expect((await post({ ssn: SSN, confirm: SSN })).status).toBe(200);
+    expect(state.filings.get("filing_1")!.ownerSsnSubmittedBy).toBe("partner");
+    expect(JSON.stringify(state.changeLog[0])).toContain("The partner entered");
+    expect(sentEmails[0].subject).toContain("the partner added the client's SSN");
   });
 
   it("replaces an SSN already on file and logs the masked before/after", async () => {

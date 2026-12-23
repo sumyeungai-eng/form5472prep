@@ -1,3 +1,5 @@
+import { AsyncLocalStorage } from "node:async_hooks";
+import type { Partner } from "@prisma/client";
 import crypto from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -74,6 +76,13 @@ function verifyToken(token: string | undefined): string | null {
   return partnerId;
 }
 
+const apiPartner = new AsyncLocalStorage<Partner>();
+
+/** Run fn as this partner. Only for a request whose API key was checked. */
+export function asPartner<T>(partner: Partner, fn: () => Promise<T>): Promise<T> {
+  return apiPartner.run(partner, fn);
+}
+
 export const PARTNER_COOKIE_NAME = PARTNER_COOKIE;
 export const PARTNER_SESSION_TTL_SECONDS = SESSION_TTL_SECONDS;
 
@@ -84,7 +93,12 @@ export function clearPartnerCookie() {
 // Returns the active Partner for the current request, or null. Deactivated
 // partners (active=false) are treated as logged out so admins can revoke
 // access immediately.
+//
+// Inside an API call (asPartner) it is the partner the key belongs to, so the
+// API runs the same routes, with the same ownership rules, as the dashboard.
 export async function getCurrentPartner() {
+  const api = apiPartner.getStore();
+  if (api) return api;
   const partnerId = verifyToken(cookies().get(PARTNER_COOKIE)?.value);
   if (!partnerId) return null;
   try {

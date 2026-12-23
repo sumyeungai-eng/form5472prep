@@ -188,6 +188,7 @@ export const SERVER_ONLY_FILING_FIELDS = [
   "faxStatus",
   "faxedPdfKey",
   "faxConfirmationKey",
+  "partnerIdempotencyKey",
 ] as const;
 type StaffOnlyFilingField =
   | (typeof STAFF_ONLY_FILING_FIELDS)[number]
@@ -350,6 +351,20 @@ export async function partnerOwnsFiling(
   if (!filing || filing.partnerId !== partner.id) return null;
 
   return { id: partner.id, name: partner.name, company: partner.company };
+}
+
+// Only the client may sign a partner's filing. True when the person at the
+// browser is the partner who created it, by portal session or by an account on
+// the partner's email, whatever invite link they also opened.
+export async function isPartnerSigner(filingId: string): Promise<boolean> {
+  if (await partnerOwnsFiling(filingId)) return true;
+  const user = await getCurrentUser();
+  if (!user) return false;
+  const filing = await prisma.filing.findUnique({
+    where: { id: filingId },
+    select: { partner: { select: { email: true } } },
+  });
+  return filing?.partner?.email.toLowerCase() === user.email.toLowerCase();
 }
 
 export async function getOwnedEinApplication(id: string) {

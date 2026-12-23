@@ -1,0 +1,140 @@
+import Link from "next/link";
+import { env } from "@/lib/env";
+import { ATTESTATION_TEXT, ATTESTATION_VERSION } from "@/lib/partner/attestationText";
+import { requirePartner } from "@/lib/partner/auth";
+import { prisma } from "@/lib/prisma";
+import { ApiKeys } from "./ApiKeys";
+
+export const metadata = { title: "API" };
+export const dynamic = "force-dynamic";
+
+const CARD = "mt-6 rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-700";
+const CODE = "mt-3 overflow-x-auto rounded-lg bg-slate-900 p-4 text-xs leading-relaxed text-slate-100";
+
+const ENDPOINTS: [string, string][] = [
+  ["POST /filings", "Start a client filing. Needs clientEmail; every other field is optional and can be added later."],
+  ["PATCH /filings/:id", "Add or change details on a draft. Send only what changes."],
+  ["GET /filings/:id", "One filing: its status, price and any missing fields."],
+  ["GET /filings", "Your filings, oldest change first. Options: updatedSince, limit (up to 100), cursor. When you check for changes, set updatedSince to 5 minutes before your last check so none are missed."],
+  ["POST /filings/:id/client-link", "A link for your client to fill in the draft themselves."],
+  ["POST /filings/:id/sign-link", "A link for your client to check and sign, once the status is ready_to_sign."],
+  ["POST /filings/:id/owner-ssn", "Add the owner's U.S. SSN, if they have one, after payment. Stored encrypted; only the last 4 digits come back."],
+  ["GET /filings/:id/documents/faxed-pdf", "The filed return as a PDF, once confirmed."],
+  ["GET /filings/:id/documents/fax-receipt", "The IRS fax receipt as a PDF."],
+];
+
+const STATUSES: [string, string][] = [
+  ["draft", "Not paid yet. Pay for it on your dashboard (dashboardUrl)."],
+  ["in_review", "Paid. We are preparing and checking the return."],
+  ["ready_to_sign", "Send your client a sign link."],
+  ["signed", "Your client has signed. We fax it next."],
+  ["faxed", "Being faxed to the IRS."],
+  ["confirmed", "The IRS fax line confirmed delivery. The return is ready to download; the fax receipt can take a few minutes more."],
+];
+
+export default async function PartnerApiPage() {
+  const partner = await requirePartner();
+  const keys = await prisma.partnerApiKey.findMany({
+    where: { partnerId: partner.id, revokedAt: null },
+    orderBy: { createdAt: "desc" },
+    select: {
+      id: true, name: true, last4: true, createdAt: true,
+      requests: { take: 1, orderBy: { createdAt: "desc" }, select: { createdAt: true } },
+    },
+  });
+  const base = `${env.appUrl}/api/partner/v1`;
+  const day = (d: Date) => d.toISOString().slice(0, 10);
+
+  return (
+    <div className="mx-auto max-w-3xl px-6 py-8">
+      <Link href="/partner" className="text-sm font-medium text-accent hover:underline">← Client filings</Link>
+      <h1 className="mt-3 font-serif text-3xl font-semibold text-ink">API</h1>
+      <p className="mt-2 text-sm text-slate-600">
+        Start and follow client filings from your own system. You pay for each filing on your dashboard, as you do now.
+      </p>
+
+      <ApiKeys keys={keys.map((k) => ({
+        id: k.id, name: k.name, last4: k.last4, created: day(k.createdAt),
+        lastUsed: k.requests[0] ? day(k.requests[0].createdAt) : null,
+      }))} />
+
+      <section className={CARD}>
+        <h2 className="text-lg font-semibold text-slate-900">Start a filing</h2>
+        <pre className={CODE}>{`curl ${base}/filings \\
+  -H "Authorization: Bearer YOUR_KEY" \\
+  -H "Content-Type: application/json" \\
+  -H "Idempotency-Key: your-order-1234" \\
+  -d '{
+    "clientEmail": "client@example.com",
+    "llcName": "Example LLC",
+    "llcEin": "12-3456789",
+    "llcFormationState": "WY",
+    "llcDateIncorporated": "2025-03-14",
+    "ownerName": "Jane Example",
+    "ownerCountryCitizenship": "Germany",
+    "taxYears": [2025],
+    "yearData": [{
+      "taxYear": 2025,
+      "totalAssetsYearEnd": 12000.50,
+      "reportableTransactions": [{
+        "date": "2025-04-02",
+        "description": "Owner deposit",
+        "amountCents": 500000,
+        "category": "contribution"
+      }]
+    }]
+  }'`}</pre>
+        <ul className="mt-4 list-disc space-y-1 pl-5">
+          <li>The answer has the filing&apos;s <code>id</code>, <code>status</code>, <code>priceCents</code>, <code>missing</code> (fields still to complete) and <code>warnings</code> (values to check). Neither stops you paying.</li>
+          <li>Repeat a request with the same <code>Idempotency-Key</code> and you get the first filing back, not a second one.</li>
+          <li>A list of transactions replaces the one saved for that year, and an empty list clears it. <code>contributions</code> and <code>distributions</code> follow the list unless you send them too.</li>
+          <li>Dates are <code>YYYY-MM-DD</code>. Yearly amounts are U.S. dollars; transaction amounts are cents.</li>
+          <li>Transaction categories: <code>contribution</code>, <code>distribution</code>, <code>loan_from_owner</code>, <code>loan_from_owner_repaid</code>, <code>loan_to_owner</code>, <code>loan_to_owner_repaid</code>.</li>
+          <li><code>tier</code> is <code>standard</code> or <code>express</code>.</li>
+        </ul>
+      </section>
+
+      <section className={CARD}>
+        <h2 className="text-lg font-semibold text-slate-900">Endpoints</h2>
+        <p className="mt-1 break-all">All start with <code>{base}</code></p>
+        <dl className="mt-3 space-y-3">
+          {ENDPOINTS.map(([name, text]) => (
+            <div key={name}><dt className="font-mono text-xs font-semibold text-slate-900">{name}</dt><dd>{text}</dd></div>
+          ))}
+        </dl>
+      </section>
+
+      <section className={CARD}>
+        <h2 className="text-lg font-semibold text-slate-900">Statuses</h2>
+        <dl className="mt-3 space-y-2">
+          {STATUSES.map(([name, text]) => (
+            <div key={name}><dt className="font-mono text-xs font-semibold text-slate-900">{name}</dt><dd>{text}</dd></div>
+          ))}
+        </dl>
+      </section>
+
+      <section className={CARD}>
+        <h2 className="text-lg font-semibold text-slate-900">Sign links</h2>
+        <p className="mt-2">Only your client may sign. Asking for a sign link confirms this statement:</p>
+        <blockquote className="mt-2 border-l-4 border-slate-300 pl-3">{ATTESTATION_TEXT}</blockquote>
+        <pre className={CODE}>{`curl ${base}/filings/FILING_ID/sign-link \\
+  -H "Authorization: Bearer YOUR_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{ "attestation": "${ATTESTATION_VERSION}" }'`}</pre>
+        <p className="mt-3">
+          Add <code>clientEmail</code> if the filing doesn&apos;t have one yet, or to change it. The answer has the <code>url</code> to send your client. It works for 14 days, and each new link replaces the last one.
+        </p>
+      </section>
+
+      <section className={CARD}>
+        <h2 className="text-lg font-semibold text-slate-900">Errors and limits</h2>
+        <p className="mt-2">
+          Errors look like <code>{`{"error": {"code": "invalid_request", "message": "...", "field": "clientEmail"}}`}</code>.
+          You can make 60 requests a minute per key; after that you get status 429 and a <code>Retry-After</code> header.
+          An SSN can be sent 10 times an hour per filing.
+          Keep your key on your server, never in a web page or app.
+        </p>
+      </section>
+    </div>
+  );
+}

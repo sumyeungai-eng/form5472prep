@@ -74,7 +74,8 @@
 - The owner's U.S. SSN (since 2026-10-15) is stored ONLY encrypted
   (`Filing.ownerSsnCiphertext`, AES-256-GCM, key `PII_ENCRYPTION_KEY`) and is
   decrypted only in `src/lib/pdf/packageInput.ts` (lines 4b(1)/8b(1)) and the
-  admin-website Reveal action. It never goes into an API/partner/v1 payload,
+  admin-website Reveal action. A partner may send it to the partner API (owner decision D3), which
+  saves it the same way and returns the last 4 digits only. It never goes into an API response,
   email (incl. package attachments), log, change-log (masked only) or the
   plain-text ITIN field. See `docs/sessions/2026-10-15-ssn-capture.md`.
 - Prices come from `src/lib/pricing.ts` (`TIERS`, `MULTI_YEAR_ADDON_CENTS`);
@@ -103,6 +104,10 @@
   for a partner filing.
   Links a partner emails to their own client go only through `src/lib/partner/clientLinkEmail.ts` (off until the
   partner opts in, `PARTNER_MAIL_FROM` is set and their links open on an address that is not ours).
+- **Partner API** (`docs/partners-api.md`, `docs/sessions/2026-12-23-partner-api.md`): `/api/partner/v1` runs the
+  dashboard's own routes as the key's partner (`asPartner`), so a rule added to a dashboard route applies to the API too.
+  Responses are the explicit list in `apiFiling()`; never return a Prisma row. A partner can never sign
+  (`isPartnerSigner`), and every sign link needs `signLinkRefusal()` before and `recordAttestation()` after.
 - **Generator 2.4.0** (`docs/sessions/2026-11-02-generator-fix-spec.md`): the RCS
   formation state comes ONLY from `Filing.llcFormationState` (never an address
   field; omitted when missing; optional for customers). Pre-flight ends with the

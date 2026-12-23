@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentPartner } from "@/lib/partner/auth";
 import { bindFilingToEmail } from "@/lib/session";
 import { createFilingInvite } from "@/lib/filingInvite";
+import { recordAttestation, signLinkRefusal } from "@/lib/partner/attestation";
 import { releasedPdfKey } from "@/lib/pdf/packageKeys";
 
 export const runtime = "nodejs";
@@ -16,7 +17,7 @@ export async function POST(req: Request, { params }: { params: { id: string } })
   const partner = await getCurrentPartner();
   if (!partner) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const { email } = await req.json().catch(() => ({}));
+  const { email, attestation } = await req.json().catch(() => ({}));
   if (typeof email !== "string" || !email.includes("@")) {
     return NextResponse.json({ error: "Valid client email required" }, { status: 400 });
   }
@@ -37,11 +38,14 @@ export async function POST(req: Request, { params }: { params: { id: string } })
   if (filing.signaturePngKey || filing.signedPdfKey) {
     return NextResponse.json({ error: "This filing has already been signed." }, { status: 409 });
   }
+  const refused = signLinkRefusal(partner, email, attestation);
+  if (refused) return NextResponse.json({ error: refused }, { status: 400 });
 
   // Keep the client bound to this filing for later portal access, but the
   // copied link itself is scoped to this one filing and purpose.
   await bindFilingToEmail(filing.id, email);
-  const { url } = await createFilingInvite(filing.id, "sign", email);
+  const { url, createdAt } = await createFilingInvite(filing.id, "sign", email);
+  await recordAttestation(req, partner.id, filing.id, email, createdAt);
 
   return NextResponse.json({ url });
 }

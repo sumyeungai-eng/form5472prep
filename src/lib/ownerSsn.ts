@@ -80,7 +80,7 @@ export type SaveOwnerSsnResult = {
 };
 
 // Validate, encrypt and store. `confirm` must match `ssn` (S4: typed twice to
-// catch typos). `submittedBy` is "client" or the admin id / shared-login label.
+// catch typos). `submittedBy` is "client", "partner" or the admin id / shared-login label.
 export async function saveOwnerSsn(opts: {
   filingId: string;
   ssn: unknown;
@@ -157,10 +157,12 @@ export async function saveOwnerSsn(opts: {
       source: opts.source,
       field: OWNER_SSN_CHANGE_FIELD,
       before: { ssn: maskSsn(filing.ownerSsnLast4) || null },
-      after: { ssn: maskSsn(checked.last4), submittedBy: opts.source === "customer" ? "client" : "admin" },
+      after: { ssn: maskSsn(checked.last4), submittedBy: opts.source === "customer" ? opts.submittedBy : "admin" },
       reason:
         opts.source === "customer"
-          ? "Client entered their SSN on the order page (stored encrypted)."
+          ? opts.submittedBy === "partner"
+            ? "The partner entered the client's SSN (stored encrypted)."
+            : "Client entered their SSN on the order page (stored encrypted)."
           : "Admin entered the client's SSN (stored encrypted).",
     });
     return true;

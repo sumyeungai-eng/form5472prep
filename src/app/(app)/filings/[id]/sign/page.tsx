@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { getCurrentUser, getFilingAccess, hasFilingInviteAccess, partnerOwnsFiling } from "@/lib/session";
+import { getCurrentUser, getFilingAccess, hasFilingInviteAccess, isPartnerSigner } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import { FilingLocked } from "@/components/FilingLocked";
 import { SignClient } from "./SignClient";
@@ -34,12 +34,9 @@ export default async function SignFilingPage({ params }: { params: { id: string 
   // filing they created via partnerId, but must never sign on the client's
   // behalf — in-portal signing exists specifically to capture the CLIENT'S
   // own acknowledgment of the package. Send the partner back to their
-  // dashboard with an explanation instead of the signature canvas. The
-  // ordinary sessionId/userId-owned customer flow is untouched —
-  // partnerOwnsFiling is null for it.
-  const owningPartner = await partnerOwnsFiling(filing.id);
+  // dashboard with an explanation instead of the signature canvas.
   const grantedByInvite = hasFilingInviteAccess(filing.id, "sign");
-  if (owningPartner && !grantedByInvite && (!currentUser || currentUser.id !== filing.userId)) {
+  if (await isPartnerSigner(filing.id)) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50 px-4 py-12">
         <div className="w-full max-w-md bg-white border border-slate-200 rounded-2xl p-8 shadow-sm text-center">

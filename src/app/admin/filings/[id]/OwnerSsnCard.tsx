@@ -21,7 +21,7 @@ export type OwnerSsnCardProps = {
   last4: string | null;
   submittedAt: string | null;
   // "client" | "admin" (display only — who typed it in).
-  submittedBy: "client" | "admin" | null;
+  submittedBy: "client" | "partner" | "admin" | null;
   requestedAt: string | null;
   // PII_ENCRYPTION_KEY set on the server.
   configured: boolean;
@@ -170,7 +170,7 @@ export function OwnerSsnCard({
             {submittedAt && (
               <span className="text-slate-500">
                 {" "}
-                (added by {submittedBy === "client" ? "client" : "admin"} {formatDate(submittedAt)})
+                (added by {submittedBy ?? "admin"} {formatDate(submittedAt)})
               </span>
             )}
           </>

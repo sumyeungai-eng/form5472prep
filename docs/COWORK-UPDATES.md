@@ -10,7 +10,7 @@
 
 ---
 
-## Live now (last updated 22 December 2026)
+## Live now (last updated 23 December 2026)
 
 | Item | Now |
 |---|---|
@@ -65,6 +65,10 @@
 ---
 
 ## Update log (newest first)
+
+### 23 December 2026
+- **Partner API (first version):** a partner can create a key at https://www.form5472prep.com/partner/api and use it to start client filings from their own system, follow the status, get client and sign links and download the filed return. The guide is on the same page. They still pay for each filing on their dashboard. Not available yet: paying through the API, automatic status notices (webhooks), test keys and Form 7004.
+- **Only the client can sign a partner's filing:** partners now tick a box to confirm this before they get a sign link. If a client says the page tells them "Only the client can sign this filing", they are using a browser signed in to the partner's account: ask them to open the link in another browser or on their phone. A partner who files for their own LLC must sign with a different email address from their partner account. Staff see the partner's confirmation on the filing page, as "Sign link promise".
 
 ### 22 December 2026
 - **Partner emails to clients (built, not switched on yet):** a partner will be able to turn on an "Email link" button that sends the intake or sign link to their client in the partner's name. It needs a separate sending address first, so no partner can see it today. Until this file says it is on, keep saying we never email a partner's clients.

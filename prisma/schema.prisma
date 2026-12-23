@@ -93,6 +93,52 @@ model Partner {
   notes           String? // admin-only notes about this partner
 
   filings Filing[]
+  apiKeys PartnerApiKey[]
+}
+
+// The partner's promise, made each time a sign link is created, that only the
+// client will sign. Evidence: no relations, so it outlives the partner row.
+model PartnerAttestation {
+  id          String   @id @default(cuid())
+  partnerId   String
+  filingId    String
+  clientEmail String
+  linkCreatedAt DateTime // = Filing.inviteCreatedAt of the link it was made for
+  version     String // ATTESTATION_VERSION that was accepted
+  ip          String?
+  userAgent   String?
+  createdAt   DateTime @default(now())
+
+  @@unique([filingId, linkCreatedAt]) // a second link in the same millisecond fails, so a promise always names one link
+}
+
+// Only a hash of the key is stored; it is shown once, when created.
+model PartnerApiKey {
+  id        String    @id @default(cuid())
+  partnerId String
+  partner   Partner   @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  name      String
+  hash      String    @unique
+  last4     String
+  createdAt DateTime  @default(now())
+  revokedAt DateTime?
+
+  requests PartnerApiRequest[]
+
+  @@index([partnerId])
+}
+
+// One row per API call. Never the body, the filing id or any client data.
+model PartnerApiRequest {
+  id        String        @id @default(cuid())
+  keyId     String
+  key       PartnerApiKey @relation(fields: [keyId], references: [id], onDelete: Cascade)
+  route     String
+  status    Int
+  ms        Int
+  createdAt DateTime      @default(now())
+
+  @@index([keyId, createdAt])
 }
 
 // One row per (user, tax year, campaign) — the unique constraint stops the
@@ -333,6 +379,8 @@ model Filing {
   // DRAFT filings — paid filings are never hidden.
   partnerHidden Boolean @default(false)
 
+  partnerIdempotencyKey String? // Idempotency-Key of the API call that created this draft
+
   // When the partner last shared the client intake magic link (send or copy).
   // Display only — does not gate anything.
   clientInviteSentAt DateTime?
@@ -422,6 +470,7 @@ model Filing {
   receivedFaxes    ReceivedFax[]
   emailLogs        EmailLog[]
 
+  @@unique([partnerId, partnerIdempotencyKey])
   @@index([partnerId])
   // fax-status-poll (where status=FAXED order by updatedAt) + abandoned-draft
   // cron (where status=DRAFT and updatedAt in window) + reminder audience

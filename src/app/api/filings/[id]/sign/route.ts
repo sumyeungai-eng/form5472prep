@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getOwnedFiling, getCurrentUser, hasFilingInviteAccess, partnerOwnsFiling } from "@/lib/session";
+import { getOwnedFiling, isPartnerSigner } from "@/lib/session";
 import { sha256Hex } from "@/lib/applicationSignature";
 import { clientIp } from "@/lib/applications/customerSignature";
 import { FILING_SIGNATURE_DECLARATION_VERSION } from "@/lib/filingSignature";
@@ -34,19 +34,12 @@ export async function POST(req: Request, { params }: { params: { id: string } })
   const owned = await getOwnedFiling(params.id, "sign");
   if (!owned) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
-  // Signing is reserved for the client. A partner "owns" (can view/edit) a
-  // filing they created via partnerId, but must never sign on the client's
-  // behalf — in-portal signing exists specifically to capture the CLIENT'S
-  // own acknowledgment of the package. Refuse when the requester resolves to
-  // the partner who created this filing and isn't also the filing's own
-  // client user (the ordinary sessionId/userId-owned customer flow is
-  // untouched — partnerOwnsFiling is null for it).
-  const owningPartner = await partnerOwnsFiling(owned.id);
-  if (owningPartner && !hasFilingInviteAccess(owned.id, "sign")) {
-    const currentUser = await getCurrentUser();
-    if (!currentUser || currentUser.id !== owned.userId) {
-      return NextResponse.json({ error: "Only the client can sign this filing" }, { status: 403 });
-    }
+  // Signing is reserved for the client: in-portal signing exists to capture the
+  // CLIENT'S own acknowledgment, so the partner who prepared it never can.
+  if (await isPartnerSigner(owned.id)) {
+    return NextResponse.json({
+      error: "Only the client can sign this filing. If you are the client, open your link in a browser that is not signed in to the partner account.",
+    }, { status: 403 });
   }
 
   const filing = await prisma.filing.findUnique({

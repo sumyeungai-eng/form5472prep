@@ -22,7 +22,11 @@ const SUBMIT_WINDOW_SEC = 60 * 60;
 // stored and change-logged (the admin page shows the latest).
 const ADMIN_EMAIL_THROTTLE_MS = 10 * 60 * 1000;
 
-export async function submitClientOwnerSsn(filingId: string, payload: unknown): Promise<ClientSsnResponse> {
+export async function submitClientOwnerSsn(
+  filingId: string,
+  payload: unknown,
+  submittedBy: "client" | "partner" = "client",
+): Promise<ClientSsnResponse> {
   const limited = await rateLimit("ssn-submit", filingId, SUBMIT_LIMIT, SUBMIT_WINDOW_SEC);
   if (!limited.ok) {
     return { status: 429, body: { error: "Too many attempts. Please wait a while and try again, or contact support." } };
@@ -35,7 +39,7 @@ export async function submitClientOwnerSsn(filingId: string, payload: unknown): 
       filingId,
       ssn: body.ssn,
       confirm: body.confirm,
-      submittedBy: "client",
+      submittedBy,
       adminId: null,
       source: "customer",
     });
@@ -49,7 +53,7 @@ export async function submitClientOwnerSsn(filingId: string, payload: unknown): 
 
   // Same number as the one on file: nothing changed, so no email and no re-run.
   if (!saved.unchanged) {
-    await notifyAdmin(filingId, saved.replaced);
+    await notifyAdmin(filingId, saved.replaced, submittedBy);
     await rerunPreflightAfterOwnerSsnChange(filingId, { adminId: null, changeSource: "customer" });
   }
 
@@ -59,14 +63,14 @@ export async function submitClientOwnerSsn(filingId: string, payload: unknown): 
   };
 }
 
-async function notifyAdmin(filingId: string, replaced: boolean): Promise<void> {
+async function notifyAdmin(filingId: string, replaced: boolean, submittedBy: "client" | "partner"): Promise<void> {
   try {
     const recent = await prisma.filingChangeLog.count({
       where: {
         filingId,
         field: OWNER_SSN_CHANGE_FIELD,
         source: "customer",
-        afterJson: { path: ["submittedBy"], equals: "client" },
+        afterJson: { path: ["submittedBy"], equals: submittedBy },
         changedAt: { gte: new Date(Date.now() - ADMIN_EMAIL_THROTTLE_MS) },
       },
     });
@@ -81,7 +85,7 @@ async function notifyAdmin(filingId: string, replaced: boolean): Promise<void> {
     // (never throws, never waits past its bound). No SSN digits, not even last 4.
     const push = sendAdminPushBestEffort({
       title: replaced ? "Owner SSN updated" : "Owner SSN added",
-      body: `${filing?.llcName || "A filing"} — owner SSN ${replaced ? "updated" : "submitted"} by the client`,
+      body: `${filing?.llcName || "A filing"} — owner SSN ${replaced ? "updated" : "submitted"} by the ${submittedBy}`,
       threadId: filingId,
       kind: "ssn_submitted",
       filingId,
@@ -94,6 +98,7 @@ async function notifyAdmin(filingId: string, replaced: boolean): Promise<void> {
         filingId,
         adminFilingUrl: `${env.appUrl}/admin/filings/${filingId}`,
         replaced,
+        submittedBy,
       });
     } finally {
       await push;
