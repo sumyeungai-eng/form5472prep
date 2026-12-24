@@ -13,12 +13,13 @@ export const IRS_OGDEN_MAIL_ADDRESS =
   "Internal Revenue Service, 1973 Rulon White Blvd, M/S 6112, Attn: PIN Unit, Ogden, UT 84201";
 export const ORG_EMAIL = "support@form5472prep.com";
 export const TRUSTPILOT_PROFILE_URL = "https://www.trustpilot.com/review/form5472prep.com";
+export const LINKEDIN_PAGE_URL = "https://www.linkedin.com/company/form5472-prep/";
 // Organization `sameAs`: ONLY profiles we actually control and that resolve
 // publicly. Adding one is a one-line change — append its canonical URL here
-// (e.g. the LinkedIn company page, X profile, Crunchbase organization page)
+// (e.g. an X profile or Crunchbase organization page)
 // once the owner has created it. Never add a placeholder or a profile we do
 // not own; search/answer engines use these links to confirm who we are.
-export const ORG_SAME_AS: readonly string[] = [TRUSTPILOT_PROFILE_URL];
+export const ORG_SAME_AS: readonly string[] = [TRUSTPILOT_PROFILE_URL, LINKEDIN_PAGE_URL];
 
 // Organization logo for Google's logo/knowledge-panel feature. Google requires
 // a crawlable RASTER image (PNG/JPG/WebP/GIF, at least 112x112) — an SVG is

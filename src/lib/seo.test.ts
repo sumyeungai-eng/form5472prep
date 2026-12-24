@@ -61,7 +61,10 @@ describe("organizationNode", () => {
     const node = organizationNode();
 
     expect(node).toMatchObject({ foundingDate: "2025" });
-    expect(node.sameAs).toEqual(["https://www.trustpilot.com/review/form5472prep.com"]);
+    expect(node.sameAs).toEqual([
+      "https://www.trustpilot.com/review/form5472prep.com",
+      "https://www.linkedin.com/company/form5472-prep/",
+    ]);
   });
 
   it("does not assert an unverified legalName (owner-gated)", () => {

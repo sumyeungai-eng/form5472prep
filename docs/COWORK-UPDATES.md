@@ -10,7 +10,7 @@
 
 ---
 
-## Live now (last updated 23 December 2026)
+## Live now (last updated 24 December 2026)
 
 | Item | Now |
 |---|---|
@@ -65,6 +65,9 @@
 ---
 
 ## Update log (newest first)
+
+### 24 December 2026
+- Form5472 Prep now has a LinkedIn page: https://www.linkedin.com/company/form5472-prep/. It is ours and fine to share.
 
 ### 23 December 2026
 - **Partner API (first version):** a partner can create a key at https://www.form5472prep.com/partner/api and use it to start client filings from their own system, follow the status, get client and sign links and download the filed return. The guide is on the same page. They still pay for each filing on their dashboard. Not available yet: paying through the API, automatic status notices (webhooks), test keys and Form 7004.
