@@ -17,7 +17,7 @@ vi.mock("@/lib/session", async (orig) => ({
   bindFilingToEmail: fake.bindFilingToEmail,
 }));
 vi.mock("@/lib/prisma", () => ({ prisma: {
-  filing: { update: fake.update, findUnique: fake.findUnique },
+  filing: { update: fake.update, updateMany: async () => ({ count: 1 }), findUnique: fake.findUnique },
   filingYearData: { upsert: fake.upsert },
   bankStatement: { count: fake.count, create: fake.create },
   $transaction: fake.transaction,

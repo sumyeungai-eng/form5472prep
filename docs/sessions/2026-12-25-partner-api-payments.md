@@ -23,6 +23,7 @@ Plan: `docs/reviews/2026-11-30-partner-api-plan.md`. Developer contract: `docs/p
 ## Evidence
 - Local run on embedded Postgres with a stand-in for Stripe: save, replace and remove a card; pay; wrong price; repeat; four at once; declined; bank approval needed; answer lost before and after the money moved; cron and a retry together; edit, delete, checkout and client link refused during a charge.
 - Targeted tests, `tsc --noEmit`, `next build`; all migrations applied to an empty database.
+- The first push (`ba00428`) failed CI: two test files outside the targeted set fake the database for checkout. When checkout changes, also run `src/lib/pdfInputs.test.ts` and `src/components/wizard/PermissiveIntake.test.tsx`.
 - Read-only review by Gemini, because every Codex account was out of credits. Findings fixed: open checkout page closed on a guess, lost-charge alert and order, card replaced by a late webhook, other writers during a charge.
 
 ## Not tested

@@ -248,7 +248,7 @@ beforeEach(() => {
   harness.updateMany.mockImplementation(async ({ where, data }) => {
     const hasScope = where.OR
       ? where.OR.some(({ sessionId }: { sessionId: string }) => sessionId === row.sessionId)
-      : where.id === row.id && where.sessionId === row.sessionId && where.userId === row.userId;
+      : where.id === row.id && (!("sessionId" in where) || where.sessionId === row.sessionId) && (!("userId" in where) || where.userId === row.userId);
     if (where.status !== row.status || !hasScope) {
       return { count: 0 };
     }
