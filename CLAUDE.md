@@ -108,6 +108,8 @@
   dashboard's own routes as the key's partner (`asPartner`), so a rule added to a dashboard route applies to the API too.
   Responses are the explicit list in `apiFiling()`; never return a Prisma row. A partner can never sign
   (`isPartnerSigner`), and every sign link needs `signLinkRefusal()` before and `recordAttestation()` after.
+  `submit` charges the partner's saved card (`src/lib/partner/card.ts`, `docs/sessions/2026-12-25-partner-api-payments.md`):
+  while `Filing.chargingAt` is set, nothing may edit, delete or take payment for the draft.
 - **Generator 2.4.0** (`docs/sessions/2026-11-02-generator-fix-spec.md`): the RCS
   formation state comes ONLY from `Filing.llcFormationState` (never an address
   field; omitted when missing; optional for customers). Pre-flight ends with the

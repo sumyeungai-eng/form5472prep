@@ -5,7 +5,7 @@ import { filingCompletionIssues } from "@/lib/completeness";
 import { env } from "@/lib/env";
 import { clientFaxStatus } from "@/lib/fax/clientStatus";
 import { releasedPdfKey } from "@/lib/pdf/packageKeys";
-import { isTier, partnerTotalPriceCents } from "@/lib/pricing";
+import { isTier, partnerChargeCents } from "@/lib/pricing";
 import { prisma } from "@/lib/prisma";
 import { rateLimit } from "@/lib/rateLimit";
 import { checkoutEmailSchema } from "@/lib/schemas";
@@ -22,7 +22,7 @@ export const hashApiKey = (key: string) => crypto.createHash("sha256").update(ke
 export const newApiKey = () => KEY_PREFIX + crypto.randomBytes(32).toString("base64url");
 
 const CODES: Record<number, string> = {
-  400: "invalid_request", 401: "unauthorized", 403: "forbidden", 404: "not_found",
+  400: "invalid_request", 401: "unauthorized", 402: "payment_failed", 403: "forbidden", 404: "not_found",
   409: "conflict", 413: "too_large", 429: "rate_limited",
 };
 
@@ -203,7 +203,7 @@ export function apiFiling(f: ApiFiling) {
     taxYears: f.taxYears,
     tier: f.tier,
     // Worked out for a draft, as checkout does: the stored figure can lag two edits made at once.
-    priceCents: status === "draft" ? partnerTotalPriceCents(f.tier, f.taxYears.length) : f.amountPaid,
+    priceCents: status === "draft" ? partnerChargeCents(f) : f.amountPaid,
     // Fields still to complete. Payment is never blocked by them.
     missing: status === "draft" ? filingCompletionIssues(f, f.yearData) : [],
     ownerSsnLast4: f.ownerSsnLast4,

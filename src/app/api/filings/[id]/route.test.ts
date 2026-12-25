@@ -941,13 +941,14 @@ describe("PATCH write-time ownership", () => {
     [null, 404],
     [{ ...draft, status: "PAID" }, 409],
     [{ ...draft, prepaidPaymentRef: "pi_preorder" }, 409],
+    [{ ...draft, chargingAt: new Date() }, 409],
   ])("rejects a write when ownership or draft status changes during the request", async (row, status) => {
     session.getOwnedFiling.mockResolvedValueOnce(draft).mockResolvedValueOnce(row);
     db.update.mockResolvedValueOnce(null);
     const res = await PATCH(request({ llcZip: "bad", yearData: [{ taxYear: 2025 }] }), params);
     expect(res.status).toBe(status);
     expect(db.update).toHaveBeenCalledWith(expect.objectContaining({
-      where: { id: "f1", status: "DRAFT", prepaidPaymentRef: null, OR: [{ sessionId: "secret-session" }] },
+      where: { id: "f1", status: "DRAFT", prepaidPaymentRef: null, chargingAt: null, OR: [{ sessionId: "secret-session" }] },
     }));
     expect(db.upsert).not.toHaveBeenCalled();
   });

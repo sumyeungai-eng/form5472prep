@@ -45,6 +45,9 @@ export async function POST(req: Request) {
   if (filing.partnerId && (!payingPartner || filing.prepaidPaymentRef))
     return NextResponse.json({ error: "Your provider completes payment for this filing." }, { status: 403 });
 
+  const charging = () => NextResponse.json({ error: "This filing is already being paid. Try again in a few minutes." }, { status: 409 });
+  if (filing.chargingAt) return charging();
+
   // Checked again inside the submit transaction.
   const held = filing.status === "DRAFT" ? preorderHeldMessage(filing) : null;
   if (held) return NextResponse.json({ error: held }, { status: 409 });
@@ -428,10 +431,12 @@ export async function POST(req: Request) {
     (p, o) => stripe().checkout.sessions.create(p, o),
   );
 
-  await prisma.filing.update({
-    where: { id: filing.id },
+  // An API charge may have started since: its claim must survive, and this page must not be paid too.
+  const opened = await prisma.filing.updateMany({
+    where: { id: filing.id, status: "DRAFT", chargingAt: null },
     data: { stripeSessionId: session.id },
   });
+  if (!opened.count) return charging();
 
   return NextResponse.json({ url: session.url, ...warnings });
 }

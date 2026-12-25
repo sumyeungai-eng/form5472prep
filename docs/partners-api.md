@@ -7,7 +7,7 @@ Keep both in step with the code.
 - **Sign in:** create a key at `/partner/api` and send `Authorization: Bearer f5p_live_...`. A key is shown once.
   Revoking it works straight away. Keep it on your server.
 - **Format:** JSON. Dates `YYYY-MM-DD`. Yearly amounts are U.S. dollars; transaction `amountCents` is cents.
-- **Limit:** 60 requests a minute per key. After that: status 429 with `Retry-After` in seconds. An SSN can be sent 10 times an hour per filing (429 without `Retry-After`).
+- **Limit:** 60 requests a minute per key. After that: status 429 with `Retry-After` in seconds. For each filing, an SSN can be sent 10 times an hour and `submit` 10 times an hour (429 without `Retry-After`).
 
 ## Endpoints
 
@@ -17,6 +17,7 @@ Keep both in step with the code.
 | `GET /filings` | Your filings, oldest change first. `updatedSince`, `limit` (1 to 100, default 50), `cursor` (the `nextCursor` of the page before; null on the last page). When checking for changes, set `updatedSince` to 5 minutes before your last check and ignore repeats, because a change can appear a moment after its `updatedAt`. |
 | `GET /filings/:id` | One filing. |
 | `PATCH /filings/:id` | Changes a draft. Send only what changes. Not possible after payment (409). |
+| `POST /filings/:id/submit` | Charges your saved card and submits the filing. Needs `priceCents`. See "Paying" below. |
 | `POST /filings/:id/client-link` | A link for the client to fill in the draft. `clientEmail` as for the sign link. |
 | `POST /filings/:id/sign-link` | A link for the client to check and sign. Only while `ready_to_sign`. Needs `attestation` (below). `clientEmail` is required when the filing's `clientEmail` is null, otherwise optional. |
 | `POST /filings/:id/owner-ssn` | `{ "ssn": "..." }`, only after payment and only if the owner has a U.S. SSN. Stored encrypted. Only the last 4 digits ever come back. |
@@ -37,7 +38,7 @@ Links work for 14 days. A new link replaces the last one for that filing.
 
 | Status | Meaning |
 |---|---|
-| `draft` | Not paid. Pay for it on the dashboard, at `dashboardUrl`. |
+| `draft` | Not paid. Submit it, or pay for it on the dashboard, at `dashboardUrl`. |
 | `in_review` | Paid. We are preparing and checking the return. |
 | `ready_to_sign` | Send the client a sign link. |
 | `signed` | The client signed. We fax it next. |
@@ -65,6 +66,21 @@ The transactions you send replace the ones saved for that year; an empty list cl
 
 An unknown field is refused with its name in `error.field`.
 
+## Paying
+
+Save a card at `/partner/api` first. Stripe keeps the card details; we store only a reference, the card type, last 4
+digits and expiry. Then send `POST /filings/:id/submit` with `{ "priceCents": 9900 }`, the price the filing shows.
+
+- **200:** paid and submitted. The answer is the filing. Sending it again returns the filing and charges nothing.
+- **409 with `field: "priceCents"`:** the price is different. Nothing was charged. The message has the current price.
+- **402 `payment_failed`:** the card was refused, or the bank wants the cardholder's approval. Nothing was charged and
+  the filing is still a draft. Pay on the dashboard, or save another card and send it again.
+- **409 "still being confirmed", 500, or no answer:** send the same request again in 2 minutes. If the first one was
+  paid, we find that payment instead of charging again. If nobody asks, we check by ourselves within about 10 minutes.
+
+Allow 60 seconds for the answer. While a payment is being confirmed the draft can't be changed, deleted or paid on the
+dashboard. After payment the details can't be changed through the API.
+
 ## Signing
 
 Only the client may sign. Asking for a sign link needs `"attestation": "2026-12-23"`, which confirms:
@@ -76,9 +92,9 @@ We record who confirmed it and when. A browser signed in to the partner account 
 ## Errors
 
 `{"error": {"code": "invalid_request", "message": "...", "field": "clientEmail"}}` (`field` only when one field is at fault).
-Codes: `invalid_request` 400, `unauthorized` 401, `forbidden` 403, `not_found` 404 (also for a filing that isn't yours),
+Codes: `invalid_request` 400, `unauthorized` 401, `payment_failed` 402, `forbidden` 403, `not_found` 404 (also for a filing that isn't yours),
 `conflict` 409, `too_large` 413, `rate_limited` 429, `internal_error` 500.
 
 ## Not in this version
 
-Paying through the API, webhooks, test keys, deleting a draft and Form 7004. Pay and delete on the dashboard.
+Webhooks, test keys, deleting a draft and Form 7004. Delete a draft on the dashboard.

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { env } from "@/lib/env";
+import { saveCardFromSession } from "@/lib/partner/card";
 import { drainPaymentOutbox } from "@/lib/outbox/drain";
 import { recordCheckoutPayment, recordExtraCheckoutPayment } from "@/lib/outbox/record";
 import { isPaidCheckout, paymentReference } from "@/lib/outbox/tasks";
@@ -27,6 +28,16 @@ export async function POST(req: Request) {
     return NextResponse.json({ received: true });
   }
   const session = event.data.object as Stripe.Checkout.Session;
+  // A partner saved a card: nothing was bought.
+  if (session.mode === "setup") {
+    try {
+      await saveCardFromSession(session.id);
+    } catch {
+      console.error("[stripe-webhook] Could not save a partner card");
+      return NextResponse.json({ received: false }, { status: 500 });
+    }
+    return NextResponse.json({ received: true });
+  }
   const extraPayment = session.metadata?.kind === "extra_payment";
   const paid = extraPayment ? session.payment_status === "paid" : isPaidCheckout(session);
   if (!paid) return NextResponse.json({ received: true, awaitingPayment: true });

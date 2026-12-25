@@ -2,7 +2,7 @@
 
 **Status:** PLAN, approved in principle by the owner on 2026-11-29 and 2026-11-30. Each stage ships only when tests and build pass and two independent reviews (Codex + Opus) both say SHIP.
 
-**Progress (2026-12-23):** stage 0 (except (a), which is not needed because partner signers are refused) and stage 1 are built; see `docs/sessions/2026-12-23-partner-api.md`. Next: stage 2, card on file and paid API orders.
+**Progress (2026-12-23):** stage 0 (except (a), which is not needed because partner signers are refused) and stage 1 are built; see `docs/sessions/2026-12-23-partner-api.md`. Stage 2, card on file and paid API orders, was built on 2026-12-25 without a `PaymentAttempt` table; see `docs/sessions/2026-12-25-partner-api-payments.md`. Next: webhooks.
 
 **Trigger:** a prospective partner (an LLC-formation company, 50–100 Form 5472 filings a year) asked for volume pricing, an API or webhooks, an export, Form 7004 and E&O insurance.
 

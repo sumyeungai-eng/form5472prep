@@ -10,7 +10,7 @@
 export type InviteGuard = { ok: true } | { ok: false; status: 404 | 409; error: string };
 
 export function checkClientInvite(
-  filing: { partnerId: string | null; status: string; signedPdfKey: string | null },
+  filing: { partnerId: string | null; status: string; signedPdfKey: string | null; chargingAt: Date | null },
   partnerId: string,
 ): InviteGuard {
   if (filing.partnerId !== partnerId) {
@@ -22,6 +22,9 @@ export function checkClientInvite(
       status: 409,
       error: "The client intake link only works before payment. Use the sign link instead.",
     };
+  }
+  if (filing.chargingAt) {
+    return { ok: false, status: 409, error: "This filing is being paid. Try again in a few minutes." };
   }
   if (filing.signedPdfKey) {
     return {

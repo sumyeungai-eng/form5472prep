@@ -118,6 +118,13 @@ export function partnerTotalPriceCents(
   return Math.max(0, totalPriceCents(tierValue, yearCount) - partnerDiscountCents(yearCount));
 }
 
+/** What a partner pays for a filing: the partner price or the promotion, never both. */
+export function partnerChargeCents(f: { tier: string | null; taxYears: number[]; funnelSource?: string | null }): number {
+  const years = f.taxYears.length || 1;
+  const retail = totalPriceCents(f.tier, years);
+  return Math.min(partnerTotalPriceCents(f.tier, years), retail - promoDiscountCents(f.funnelSource, retail));
+}
+
 export const DEFAULT_TIER: Tier = "standard";
 
 // Admin-only test tier. Not in TIERS so it never appears on /pricing or

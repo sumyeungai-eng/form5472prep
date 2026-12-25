@@ -936,7 +936,7 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
 
   const updated = await prisma.$transaction(async (tx) => {
     // A pre-order can be paid while this save is in flight; its tier and owner must not change under it.
-    const where = { id: filing.id, status: "DRAFT" as const, prepaidPaymentRef: filing.prepaidPaymentRef ?? null, OR: scope };
+    const where = { id: filing.id, status: "DRAFT" as const, prepaidPaymentRef: filing.prepaidPaymentRef ?? null, chargingAt: null, OR: scope };
     // Lock before reading the current owner identity. A concurrent edit may
     // have changed the owner since the initial authorization read.
     const checkInheritedSsn = filing.prepaidSourceFilingId && INHERITED_SSN_OWNER_FIELDS.some((field) => hasKey(field));
@@ -1069,6 +1069,9 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
   if (stillOwned && !updated && (stillOwned.prepaidPaymentRef ?? null) !== (filing.prepaidPaymentRef ?? null)) {
     return NextResponse.json({ error: "This return changed — please reload." }, { status: 409 });
   }
+  if (stillOwned && !updated && stillOwned.chargingAt) {
+    return NextResponse.json({ error: "This filing is being paid. Try again in a few minutes." }, { status: 409 });
+  }
   if (!stillOwned || (!updated && stillOwned.status === "DRAFT")) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
@@ -1134,7 +1137,7 @@ export async function DELETE(_: Request, { params }: { params: { id: string } })
   // above and this delete must never lose the paid row.
   const deleted = await prisma.$transaction(async (tx) => {
     await tx.$executeRawUnsafe(`SET LOCAL form5472.allow_message_delete = 'true'`);
-    return tx.filing.deleteMany({ where: { id: filing.id, status: "DRAFT", prepaidPaymentRef: null } });
+    return tx.filing.deleteMany({ where: { id: filing.id, status: "DRAFT", prepaidPaymentRef: null, chargingAt: null } });
   });
   if (!deleted.count) {
     return NextResponse.json({ error: "This filing can no longer be deleted." }, { status: 409 });

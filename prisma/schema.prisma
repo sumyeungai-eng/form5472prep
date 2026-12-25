@@ -91,6 +91,9 @@ model Partner {
   active          Boolean  @default(true) // admin can deactivate to revoke access
   createdAt       DateTime @default(now())
   notes           String? // admin-only notes about this partner
+  stripeCustomerId    String? @unique
+  cardPaymentMethodId String? // saved card, charged only for filings submitted through the API
+  cardLabel           String? // "Visa ending 4242, expires 04/2029"
 
   filings Filing[]
   apiKeys PartnerApiKey[]
@@ -380,6 +383,7 @@ model Filing {
   partnerHidden Boolean @default(false)
 
   partnerIdempotencyKey String? // Idempotency-Key of the API call that created this draft
+  chargingAt DateTime? // set while the partner's saved card is being charged; the draft is locked
 
   // When the partner last shared the client intake magic link (send or copy).
   // Display only — does not gate anything.

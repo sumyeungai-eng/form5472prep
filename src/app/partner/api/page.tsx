@@ -1,9 +1,12 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { env } from "@/lib/env";
 import { ATTESTATION_TEXT, ATTESTATION_VERSION } from "@/lib/partner/attestationText";
 import { requirePartner } from "@/lib/partner/auth";
 import { prisma } from "@/lib/prisma";
+import { saveCardFromSession } from "@/lib/partner/card";
 import { ApiKeys } from "./ApiKeys";
+import { SavedCard } from "./SavedCard";
 
 export const metadata = { title: "API" };
 export const dynamic = "force-dynamic";
@@ -17,6 +20,7 @@ const ENDPOINTS: [string, string][] = [
   ["GET /filings/:id", "One filing: its status, price and any missing fields."],
   ["GET /filings", "Your filings, oldest change first. Options: updatedSince, limit (up to 100), cursor. When you check for changes, set updatedSince to 5 minutes before your last check so none are missed."],
   ["POST /filings/:id/client-link", "A link for your client to fill in the draft themselves."],
+  ["POST /filings/:id/submit", "Pay for the filing with your saved card and submit it. Send the priceCents you were shown."],
   ["POST /filings/:id/sign-link", "A link for your client to check and sign, once the status is ready_to_sign."],
   ["POST /filings/:id/owner-ssn", "Add the owner's U.S. SSN, if they have one, after payment. Stored encrypted; only the last 4 digits come back."],
   ["GET /filings/:id/documents/faxed-pdf", "The filed return as a PDF, once confirmed."],
@@ -24,7 +28,7 @@ const ENDPOINTS: [string, string][] = [
 ];
 
 const STATUSES: [string, string][] = [
-  ["draft", "Not paid yet. Pay for it on your dashboard (dashboardUrl)."],
+  ["draft", "Not paid yet. Submit it, or pay for it on your dashboard (dashboardUrl)."],
   ["in_review", "Paid. We are preparing and checking the return."],
   ["ready_to_sign", "Send your client a sign link."],
   ["signed", "Your client has signed. We fax it next."],
@@ -32,8 +36,15 @@ const STATUSES: [string, string][] = [
   ["confirmed", "The IRS fax line confirmed delivery. The return is ready to download; the fax receipt can take a few minutes more."],
 ];
 
-export default async function PartnerApiPage() {
+export default async function PartnerApiPage({ searchParams }: { searchParams: { card?: string } }) {
   const partner = await requirePartner();
+  // Back from Stripe. Its webhook saves the card too, in case this page never opens.
+  if (typeof searchParams.card === "string") {
+    await saveCardFromSession(searchParams.card, partner.id).catch(() => {
+      console.warn("[partner-card] card not saved on return");
+    });
+    redirect("/partner/api");
+  }
   const keys = await prisma.partnerApiKey.findMany({
     where: { partnerId: partner.id, revokedAt: null },
     orderBy: { createdAt: "desc" },
@@ -50,13 +61,15 @@ export default async function PartnerApiPage() {
       <Link href="/partner" className="text-sm font-medium text-accent hover:underline">← Client filings</Link>
       <h1 className="mt-3 font-serif text-3xl font-semibold text-ink">API</h1>
       <p className="mt-2 text-sm text-slate-600">
-        Start and follow client filings from your own system. You pay for each filing on your dashboard, as you do now.
+        Start, pay for and follow client filings from your own system. You can still pay for any filing on your dashboard.
       </p>
 
       <ApiKeys keys={keys.map((k) => ({
         id: k.id, name: k.name, last4: k.last4, created: day(k.createdAt),
         lastUsed: k.requests[0] ? day(k.requests[0].createdAt) : null,
       }))} />
+
+      <SavedCard label={partner.cardLabel} />
 
       <section className={CARD}>
         <h2 className="text-lg font-semibold text-slate-900">Start a filing</h2>
@@ -91,6 +104,20 @@ export default async function PartnerApiPage() {
           <li>Dates are <code>YYYY-MM-DD</code>. Yearly amounts are U.S. dollars; transaction amounts are cents.</li>
           <li>Transaction categories: <code>contribution</code>, <code>distribution</code>, <code>loan_from_owner</code>, <code>loan_from_owner_repaid</code>, <code>loan_to_owner</code>, <code>loan_to_owner_repaid</code>.</li>
           <li><code>tier</code> is <code>standard</code> or <code>express</code>.</li>
+        </ul>
+      </section>
+
+      <section className={CARD}>
+        <h2 className="text-lg font-semibold text-slate-900">Pay and submit</h2>
+        <pre className={CODE}>{`curl ${base}/filings/FILING_ID/submit \\
+  -H "Authorization: Bearer YOUR_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{ "priceCents": 9900 }'`}</pre>
+        <ul className="mt-4 list-disc space-y-1 pl-5">
+          <li><code>priceCents</code> is the price the filing shows. If it has changed we answer 409 and charge nothing.</li>
+          <li>It can take up to a minute. If you get no answer, or a 409 or 500, send the same request again. A filing is never charged twice.</li>
+          <li>Status 402 means the card was refused and nothing was charged. The filing stays a draft; pay on your dashboard or save another card.</li>
+          <li>After payment the details can&apos;t be changed through the API.</li>
         </ul>
       </section>
 

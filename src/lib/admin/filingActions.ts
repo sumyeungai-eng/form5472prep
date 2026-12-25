@@ -320,6 +320,7 @@ const payloadSchema = z.object({}).catchall(z.unknown());
 const filingSelect = {
   id: true,
   status: true,
+  chargingAt: true,
   prepaidPaymentRef: true,
   prepaidSourceFilingId: true,
   stripePaymentId: true,
@@ -1394,6 +1395,9 @@ export async function runFilingAction(
     throw new FilingActionError(404, "not_found", "filing not found");
   }
 
+  if (filing.chargingAt) {
+    throw new FilingActionError(409, "charging", "This filing is being paid. Try again in a few minutes.");
+  }
   const unsubmittedPrepaid = filing.status === "DRAFT" && filing.prepaidPaymentRef != null && filing.stripePaymentId == null;
   if (unsubmittedPrepaid && [
     "regeneratePdf", "resendOrderConfirmation", "retryFax", "approveForSignature",

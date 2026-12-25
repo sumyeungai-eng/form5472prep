@@ -3,11 +3,12 @@ import { checkClientInvite } from "./clientInvite";
 
 const PARTNER_ID = "partner_1";
 
-function filing(overrides: Partial<{ partnerId: string | null; status: string; signedPdfKey: string | null }> = {}) {
+function filing(overrides: Partial<{ partnerId: string | null; status: string; signedPdfKey: string | null; chargingAt: Date | null }> = {}) {
   return {
     partnerId: PARTNER_ID,
     status: "DRAFT",
     signedPdfKey: null,
+    chargingAt: null,
     ...overrides,
   };
 }
@@ -35,6 +36,10 @@ describe("checkClientInvite", () => {
       status: 409,
       error: "The client intake link only works before payment. Use the sign link instead.",
     });
+  });
+
+  it("returns 409 while the partner's saved card is being charged", () => {
+    expect(checkClientInvite(filing({ chargingAt: new Date() }), PARTNER_ID)).toMatchObject({ ok: false, status: 409 });
   });
 
   it("returns 409 when the filing is DRAFT but already has a signed PDF", () => {

@@ -25,7 +25,7 @@ describe("customer draft delete", () => {
     deleteMany.mockResolvedValueOnce({ count: 0 });
     const res = await DELETE(new Request("https://example.test/api/filings/filing_1"), { params: { id: "filing_1" } });
     expect(res.status).toBe(409);
-    expect(deleteMany).toHaveBeenCalledWith({ where: { id: "filing_1", status: "DRAFT", prepaidPaymentRef: null } });
+    expect(deleteMany).toHaveBeenCalledWith({ where: { id: "filing_1", status: "DRAFT", prepaidPaymentRef: null, chargingAt: null } });
     expect(del).not.toHaveBeenCalled();
   });
 });

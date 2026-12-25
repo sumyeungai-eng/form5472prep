@@ -10,7 +10,7 @@
 
 ---
 
-## Live now (last updated 24 December 2026)
+## Live now (last updated 25 December 2026)
 
 | Item | Now |
 |---|---|
@@ -65,6 +65,9 @@
 ---
 
 ## Update log (newest first)
+
+### 25 December 2026
+- **Partners can pay through the API:** a partner can save a card at https://www.form5472prep.com/partner/api and their system can then pay for and submit a filing at their partner price. They can still pay on their dashboard. Stripe keeps the card; we never see the number. If the card is refused, nothing is charged and the filing stays a draft. If a partner sees "This filing is being paid", ask them to wait 10 minutes and try again; they will not be charged twice.
 
 ### 24 December 2026
 - Form5472 Prep now has a LinkedIn page: https://www.linkedin.com/company/form5472-prep/. It is ours and fine to share.

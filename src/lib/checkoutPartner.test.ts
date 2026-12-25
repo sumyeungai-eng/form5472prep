@@ -69,7 +69,7 @@ describe("checkout for a partner filing", () => {
     const res = await post({ filingId: "f1", email: "" });
     expect(res.status).toBe(200);
     expect(m.userUpsert).not.toHaveBeenCalled();
-    expect(m.filingUpdateMany).not.toHaveBeenCalled();
+    expect(m.filingUpdateMany.mock.calls.some(([query]) => "userId" in query.data)).toBe(false);
     const params = m.stripeCreate.mock.calls[0][0] as { customer_email: string; metadata: Record<string, string> };
     expect(params.customer_email).toBe("partner@example.test");
     expect(params.metadata).toEqual({ filingId: "f1", userId: "u1", partnerId: "p1" });

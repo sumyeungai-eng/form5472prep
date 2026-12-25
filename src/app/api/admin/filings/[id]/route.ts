@@ -174,7 +174,7 @@ async function handleDraftAction(
       // Wrapped in a transaction anyway so that if a non-cascading relation is
       // added later, its explicit cleanup lands atomically with the row.
       const deleted = await prisma.$transaction((tx) =>
-        tx.filing.deleteMany({ where: { id: filing.id, status: "DRAFT", prepaidPaymentRef: null } }),
+        tx.filing.deleteMany({ where: { id: filing.id, status: "DRAFT", prepaidPaymentRef: null, chargingAt: null } }),
       );
       if (!deleted.count) return NextResponse.json({ error: "filing is no longer a draft" }, { status: 409 });
       return NextResponse.json({ ok: true });

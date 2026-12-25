@@ -189,6 +189,7 @@ export const SERVER_ONLY_FILING_FIELDS = [
   "faxedPdfKey",
   "faxConfirmationKey",
   "partnerIdempotencyKey",
+  "chargingAt",
 ] as const;
 type StaffOnlyFilingField =
   | (typeof STAFF_ONLY_FILING_FIELDS)[number]
@@ -483,7 +484,7 @@ export async function bindFilingToEmail(filingId: string, email: string, inviteS
     create: { email: normalized },
   });
   const { count } = await prisma.filing.updateMany({
-    where: { id: filingId, OR: scope, prepaidPaymentRef: null, prepaidSourceFilingId: null },
+    where: { id: filingId, OR: scope, prepaidPaymentRef: null, prepaidSourceFilingId: null, chargingAt: null },
     data: { userId: user.id },
   });
   if (count === 0) throw new FilingAccessLostError(filingId);

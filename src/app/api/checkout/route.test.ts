@@ -27,7 +27,7 @@ const draft = {
   id: "f1", status: "DRAFT", partnerId: null, userId: "u1", user: { email: "buyer@example.com" },
   stripeSessionId: "cs_stale", stripePaymentId: null, tier: "standard", taxYears: [2025],
   prepaidPaymentRef: "pi_extra", prepaidAmountCents: 9900, prepaidTaxYear: 2025, prepaidLivemode: true, prepaidSourceFilingId: "source1",
-  funnelSource: "extra_payment", isDiirsp: false,
+  funnelSource: "extra_payment", isDiirsp: false, chargingAt: null,
 };
 let stored: Record<string, unknown>;
 const post = (body: Record<string, unknown> = {}) => POST(new Request("https://example.test/api/checkout", {
@@ -48,7 +48,7 @@ beforeEach(() => {
   m.findUniqueOrThrow.mockImplementation(async () => ({ ...stored }));
   m.update.mockImplementation(async ({ data }) => Object.assign(stored, data));
   m.updateMany.mockImplementation(async ({ where, data }) => {
-    if (stored.status !== where.status || stored.stripePaymentId !== where.stripePaymentId || stored.userId !== where.userId) return { count: 0 };
+    if (["status", "stripePaymentId", "userId", "chargingAt"].some((key) => key in where && stored[key] !== where[key])) return { count: 0 };
     Object.assign(stored, data);
     return { count: 1 };
   });
@@ -206,5 +206,23 @@ describe("prepaid checkout", () => {
     }), expect.anything());
     expect(m.enqueue).not.toHaveBeenCalled();
     expect(stored.status).toBe("DRAFT");
+  });
+
+  it("never opens a payment page while the partner's saved card is being charged", async () => {
+    const retail = { stripeSessionId: null, prepaidPaymentRef: null, prepaidSourceFilingId: null, funnelSource: null };
+    Object.assign(stored, retail, { chargingAt: new Date() });
+    expect((await post()).status).toBe(409);
+    expect(m.stripeCreate).not.toHaveBeenCalled();
+
+    // The charge starts while Stripe is opening the page: its claim stays and the page is not handed out.
+    Object.assign(stored, retail, { chargingAt: null });
+    m.stripeCreate.mockImplementation(async () => {
+      Object.assign(stored, { chargingAt: new Date(), stripeSessionId: "api_1" });
+      return { id: "cs_new", url: "https://stripe.test/checkout" };
+    });
+    const response = await post();
+    expect(response.status).toBe(409);
+    expect(await response.json()).not.toHaveProperty("url");
+    expect(stored.stripeSessionId).toBe("api_1");
   });
 });

@@ -83,7 +83,7 @@ describe("POST /api/admin/filings/[id] draft actions", () => {
     db.transaction.mockImplementationOnce((run) => run({ filing: db }));
     db.deleteMany.mockResolvedValueOnce({ count: 0 });
     expect((await post({ action: "deleteDraft" })).status).toBe(409);
-    expect(db.deleteMany).toHaveBeenCalledWith({ where: { id: "filing_1", status: "DRAFT", prepaidPaymentRef: null } });
+    expect(db.deleteMany).toHaveBeenCalledWith({ where: { id: "filing_1", status: "DRAFT", prepaidPaymentRef: null, chargingAt: null } });
   });
 
   it("hides prepaid delete and reminder controls, keeping ordinary draft controls", () => {

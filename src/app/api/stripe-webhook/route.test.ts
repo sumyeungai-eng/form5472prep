@@ -41,6 +41,8 @@ const mock = vi.hoisted(() => ({
   $transaction: vi.fn(),
   message: { count: vi.fn(async () => 0) },
 }));
+const saveCard = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/partner/card", () => ({ saveCardFromSession: saveCard, settleLostCharges: vi.fn(async () => {}) }));
 vi.mock("@/lib/stripe", () => ({ stripe: () => ({
   webhooks: { constructEvent: mock.event },
   checkout: { sessions: { retrieve: mock.retrieve, create: mock.createSession } },
@@ -78,7 +80,7 @@ vi.mock("@/lib/supersedeDrafts", () => ({ supersedeDraftsFor: mock.supersede }))
 vi.mock("@/lib/apns", () => ({ apnsConfigured: () => false }));
 
 const baseFiling = {
-  id: "filing1", updatedAt: new Date("2026-12-01"), stripeSessionId: "cs_1", stripePaymentId: null, paidAt: null,
+  id: "filing1", updatedAt: new Date("2026-12-01"), stripeSessionId: "cs_1", stripePaymentId: null, paidAt: null, chargingAt: null,
   status: "DRAFT", linkedToFilingId: null, generatedPdfKey: null, tier: "standard", taxYears: [2024, 2025],
   partnerId: null, amountPaid: 0, funnelSource: null, isFinalReturn: false, prepaidPaymentRef: null,
   llcName: "Private LLC", userId: "u1", sessionId: "browser-1",
@@ -1953,5 +1955,18 @@ describe("2026 pre-orders", () => {
       mock.filing.findMany.mockRejectedValue(unavailable());
       await runCron();
     });
+  });
+});
+
+describe("a partner saving a card", () => {
+  it("saves it without recording a payment, and asks Stripe to retry when that fails", async () => {
+    mock.$transaction.mockClear();
+    event({ id: "cs_card", mode: "setup", payment_status: "no_payment_required", payment_intent: null, amount_total: null, metadata: { partnerId: "p1" } });
+    saveCard.mockResolvedValueOnce(true);
+    expect((await POST(req())).status).toBe(200);
+    expect(saveCard).toHaveBeenCalledWith("cs_card");
+    saveCard.mockRejectedValueOnce(new Error("Stripe is down"));
+    expect((await POST(req())).status).toBe(500);
+    expect(mock.$transaction).not.toHaveBeenCalled();
   });
 });

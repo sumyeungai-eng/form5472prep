@@ -224,7 +224,7 @@ describe("prepaid account binding (bind-email and save-for-later)", () => {
     db.filingUpdateMany.mockResolvedValueOnce({ count: 0 });
     await expect(bindFilingToEmail("f1", "other@example.test")).rejects.toThrow("caller no longer holds filing");
     expect(db.filingUpdateMany).toHaveBeenCalledWith({
-      where: { id: "f1", OR: [{ sessionId: "session1" }], prepaidPaymentRef: null, prepaidSourceFilingId: null },
+      where: { id: "f1", OR: [{ sessionId: "session1" }], prepaidPaymentRef: null, prepaidSourceFilingId: null, chargingAt: null },
       data: { userId: "other" },
     });
   });

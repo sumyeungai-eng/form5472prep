@@ -6,6 +6,7 @@ import { withinDeadline } from "@/lib/outbox/deadline";
 import { drainOutbox } from "@/lib/outbox/drain";
 import { enqueuePreorderReadyEmails } from "@/lib/outbox/preorderReady";
 import { OUTBOX_ATTENTION_KEY_PREFIX, paymentTask } from "@/lib/outbox/tasks";
+import { settleLostCharges } from "@/lib/partner/card";
 import { withOutboxWrite } from "@/lib/outbox/write";
 import { prisma } from "@/lib/prisma";
 
@@ -19,9 +20,14 @@ const MAX_ATTENTION_REQUEUES = 5;
 
 export const GET = withCronAuth("outbox", async () => {
   // A failure here must not stop paid orders from draining; the next run tries again.
-  await withinDeadline(4_000, () => enqueuePreorderReadyEmails()).catch(() => {
-    console.error("[cron outbox] Pre-order emails were not queued");
-  });
+  await Promise.all([
+    withinDeadline(4_000, () => enqueuePreorderReadyEmails()).catch(() => {
+      console.error("[cron outbox] Pre-order emails were not queued");
+    }),
+    withinDeadline(4_000, () => settleLostCharges()).catch(() => {
+      console.error("[cron outbox] Lost charges were not settled");
+    }),
+  ]);
   const result = await drainOutbox({ budgetMs: 40_000 });
   const now = Date.now();
   // Leave time for withCronAuth to report any errors.

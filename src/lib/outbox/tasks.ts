@@ -44,7 +44,7 @@ export function paymentMail(
   return { recipientUserId, recipientEmail, amountCents, currency };
 }
 
-export type AlertCode = "overpaid" | "orphaned_payment" | "stale_session" | "duplicate_charge" |
+export type AlertCode = "overpaid" | "charge_unsettled" | "orphaned_payment" | "stale_session" | "duplicate_charge" |
   "paid_unexpected_status" | "outbox_task_failed" | "pdf_generation_needs_review" | "mail_recipient_changed" |
   "mail_recipient_missing" | "mail_checkout_email_used" | "mail_no_valid_email" | "mail_partner_email_invalid" |
   "outbox_attention" | "extra_payment_task_failed" | "extra_payment_unmatched" | "prepaid_year_mismatch" | "prepaid_tier_changed" | "prepaid_identity_changed" | "prepaid_ssn_cleared" | "prepaid_ssn_owner_changed" | "preorder_mixed_years";

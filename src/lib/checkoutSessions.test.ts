@@ -124,7 +124,7 @@ describe("checkout route with fake Stripe", () => {
     finishExpiry({ ...openSession, status: "expired", url: null });
     expect((await response).status).toBe(200);
     expect(fake.create).toHaveBeenCalledOnce();
-    expect(fake.update).toHaveBeenCalledWith({ where: { id: filing.id }, data: { stripeSessionId: "cs_new" } });
+    expect(fake.updateMany).toHaveBeenCalledWith({ where: { id: filing.id, status: "DRAFT", chargingAt: null }, data: { stripeSessionId: "cs_new" } });
   });
 
   it.each([8900, 15800])("blocks a completed old session even at amount %i", async (amount_total) => {

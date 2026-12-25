@@ -62,7 +62,7 @@ export default async function FilingDetailPage({
 
   // The return URL is only a hint. Verify the paid session and its binding
   // before running the same payment transaction as the webhook.
-  if (searchParams.paid === "1" && filing.status === "DRAFT" && !filing.prepaidPaymentRef && filing.stripeSessionId) {
+  if (searchParams.paid === "1" && filing.status === "DRAFT" && !filing.prepaidPaymentRef && filing.stripeSessionId?.startsWith("cs_")) {
     let processing = false;
     const filingId = filing.id;
     try {
