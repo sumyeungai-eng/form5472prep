@@ -6,7 +6,10 @@
 // so no Svix dependency is needed.
 
 import crypto from "node:crypto";
+import { env } from "@/lib/env";
+import { notifyOnce } from "@/lib/opsWindow";
 import { prisma } from "@/lib/prisma";
+import { sendAdminTelegram } from "@/lib/telegram";
 
 export const SVIX_TOLERANCE_SECS = 5 * 60;
 
@@ -115,4 +118,22 @@ export async function applyResendEvent(evt: ResendEvent): Promise<ApplyResult> {
   });
   if (updated.count === 0) return { applied: false, reason: "unknown_or_stale" };
   return { applied: true, status };
+}
+
+// Telegram alert for a bounced email. IDs and links only: never the address,
+// the subject or the bounce text. false = Telegram failed, so the caller asks
+// Resend to send the event again; notifyOnce stops a repeat alert.
+// shortcut: notifyOnce mutes for one hour, so replaying an older bounce by hand
+// alerts again. Store the alert time on EmailLog if that ever matters.
+export async function alertBounce(resendId: string): Promise<boolean> {
+  if (!process.env.TELEGRAM_BOT_TOKEN || !process.env.TELEGRAM_CHAT_ID) return true;
+  const row = await prisma.emailLog.findUnique({ where: { resendId }, select: { kind: true, filingId: true } });
+  if (!row) return true;
+  const staff = row.kind.startsWith("admin_");
+  const result = await notifyOnce(`bounce:${resendId}`, 1, () => sendAdminTelegram([
+    staff ? "Staff email bounced" : "Customer email bounced: ask for another address",
+    `Email: ${row.kind.replace(/[_.]/g, " ")}`,
+    row.filingId ? `${env.appUrl}/admin/filings/${row.filingId}` : `https://resend.com/emails/${resendId}`,
+  ]));
+  return result !== "delivery-failed";
 }

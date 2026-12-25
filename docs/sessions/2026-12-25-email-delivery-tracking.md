@@ -1,6 +1,6 @@
 # Session log: 2026-12-25, email delivery results switched on
 
-**Checkout:** `~/Developer/f5472-wt/prepaid-draft`, pushed to `main`. Docs only, no code change.
+**Checkout:** `~/Developer/f5472-wt/prepaid-draft`, pushed to `main`. The first push was docs only; the second added the bounce alert.
 **Owner ask:** check that customers receive the fax confirmation and other emails.
 
 ## What was found
@@ -13,11 +13,15 @@
 - Resend webhook endpoint is `https://www.form5472prep.com/api/resend-webhook` with `email.delivered`, `email.bounced`, `email.complained`, `email.delivery_delayed`.
 - The owner saved `RESEND_WEBHOOK_SECRET` in Vercel (Production). This push redeploys so the site reads it.
 
+## Bounce alert (owner approved)
+- `src/lib/resendWebhook.ts` `alertBounce` + `src/app/api/resend-webhook/route.ts`: a bounce sends one Telegram message with the email kind and the order link (or the Resend link when there is no filing).
+- Never put the address, subject or bounce text in it. If Telegram fails the route answers 503 so Resend sends the event again; `notifyOnce` stops duplicates for one hour.
+- Verified live: Resend re-sent the 27 November bounce and the site answered `applied: true, status: bounced`.
+
 ## Contracts
 - The Resend plan allows one webhook endpoint. Do not repoint it.
 - Rotating the signing secret in Resend means updating Vercel and redeploying.
 - Emails sent before this release stay "sent"; Resend does not send old events again.
 
 ## Open
-- Owner decision: a staff alert when a customer's email bounces. Today the result only shows on the order page.
 - Follow-up: `email.suppressed` (address blocked after an earlier bounce) is not mapped in `src/lib/resendWebhook.ts`, so such an email stays "sent".

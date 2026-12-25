@@ -68,6 +68,7 @@
 
 ### 25 December 2026
 - **Staff can see if an email arrived:** the Emails list on each order page now shows "delivered", "bounced" or "complained" (marked as spam) for emails sent from today. Earlier emails stay "sent". If a customer says they got nothing, look there first. Bounced: ask for another email address. Delivered: ask them to check spam.
+- **Telegram alert for bounced emails:** staff now get a "Customer email bounced" message. It links to the Form 5472 order, or to the email in Resend when there is no such order (for example EIN and ITIN emails and reminders). Ask the customer for another address and send it again. The message never shows customer details. "Staff email bounced" means one of our own alerts did not arrive.
 - **Partners can pay through the API:** a partner can save a card at https://www.form5472prep.com/partner/api and their system can then pay for and submit a filing at their partner price. They can still pay on their dashboard. Stripe keeps the card; we never see the number. If the card is refused, nothing is charged and the filing stays a draft. If a partner sees "This filing is being paid", ask them to wait 10 minutes and try again; they will not be charged twice.
 
 ### 24 December 2026

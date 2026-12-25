@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { applyResendEvent, verifySvixSignature } from "@/lib/resendWebhook";
+import { alertBounce, applyResendEvent, verifySvixSignature } from "@/lib/resendWebhook";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -44,7 +44,12 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "invalid payload" }, { status: 400 });
   }
 
-  const result = await applyResendEvent(evt as Parameters<typeof applyResendEvent>[0]);
+  const event = evt as Parameters<typeof applyResendEvent>[0];
+  const result = await applyResendEvent(event);
+  // The status is saved already; a 503 makes Resend retry only the alert.
+  if (result.applied && result.status === "bounced" && !(await alertBounce(String(event.data?.email_id)))) {
+    return NextResponse.json({ error: "alert not delivered" }, { status: 503 });
+  }
   // Unknown email ids (sent before EmailLog existed, or by another app on the
   // same Resend account) are a 200 no-op so Resend doesn't keep retrying.
   return NextResponse.json({ ok: true, ...result });

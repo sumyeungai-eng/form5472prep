@@ -3,8 +3,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const db = vi.hoisted(() => ({
   updateMany: vi.fn(async (_args: unknown) => ({ count: 1 })),
+  findUnique: vi.fn(),
+  telegram: vi.fn(),
 }));
-vi.mock("@/lib/prisma", () => ({ prisma: { emailLog: { updateMany: db.updateMany } } }));
+vi.mock("@/lib/prisma", () => ({ prisma: { emailLog: { updateMany: db.updateMany, findUnique: db.findUnique } } }));
+vi.mock("@/lib/telegram", () => ({ sendAdminTelegram: db.telegram }));
 
 import { POST as resendWebhook } from "@/app/api/resend-webhook/route";
 import { applyResendEvent, verifySvixSignature } from "@/lib/resendWebhook";
@@ -40,6 +43,11 @@ function signedRequest(payload: unknown, opts: { secretKey?: Uint8Array; timesta
 beforeEach(() => {
   db.updateMany.mockReset();
   db.updateMany.mockResolvedValue({ count: 1 });
+  db.findUnique.mockReset().mockResolvedValue({ kind: "fax_delivered", filingId: "filing1" });
+  db.telegram.mockReset().mockResolvedValue(true);
+  vi.stubEnv("TELEGRAM_BOT_TOKEN", "test");
+  vi.stubEnv("TELEGRAM_CHAT_ID", "1");
+  vi.stubEnv("DATABASE_URL", ""); // notifyOnce keeps its cooldown in memory
   vi.stubEnv("RESEND_WEBHOOK_SECRET", SECRET);
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
@@ -104,6 +112,55 @@ describe("POST /api/resend-webhook", () => {
     const res = await resendWebhook(signedRequest(event("email.opened")));
     expect(await res.json()).toMatchObject({ applied: false, reason: "ignored_event" });
     expect(db.updateMany).not.toHaveBeenCalled();
+  });
+});
+
+describe("bounce alert", () => {
+  const bounce = (id: string) => signedRequest(event("email.bounced", {
+    email_id: id, bounce: { type: "Permanent", message: "owner@example.test does not exist" },
+  }));
+
+  it("alerts once per email, with the order link and no customer details", async () => {
+    expect((await resendWebhook(bounce("b-once"))).status).toBe(200);
+    expect((await resendWebhook(bounce("b-once"))).status).toBe(200);
+    expect(db.telegram).toHaveBeenCalledTimes(1);
+    const text = (db.telegram.mock.calls[0][0] as string[]).join("\n");
+    expect(text).toContain("Customer email bounced");
+    expect(text).toMatch(/^https?:\/\/\S+\/admin\/filings\/filing1$/m);
+    expect(db.findUnique).toHaveBeenCalledWith({ where: { resendId: "b-once" }, select: { kind: true, filingId: true } });
+    expect(text).not.toMatch(/owner@|does not exist|Hi/);
+  });
+
+  it("asks Resend to retry when Telegram fails, and the retry alerts", async () => {
+    db.telegram.mockResolvedValueOnce(false);
+    expect((await resendWebhook(bounce("b-retry"))).status).toBe(503);
+    expect((await resendWebhook(bounce("b-retry"))).status).toBe(200);
+    expect(db.telegram).toHaveBeenCalledTimes(2);
+    // The retry only gets this far if a row already marked bounced still matches.
+    expect(db.updateMany).toHaveBeenLastCalledWith(expect.objectContaining({
+      where: { resendId: "b-retry", status: { in: expect.arrayContaining(["bounced"]) } },
+    }));
+  });
+
+  it("does not ask for retries when Telegram is not set up", async () => {
+    vi.stubEnv("TELEGRAM_BOT_TOKEN", "");
+    expect((await resendWebhook(bounce("b-off"))).status).toBe(200);
+    expect(db.telegram).not.toHaveBeenCalled();
+  });
+
+  it("links to Resend when the email has no filing, and names staff mail", async () => {
+    db.findUnique.mockResolvedValue({ kind: "admin_login", filingId: null });
+    await resendWebhook(bounce("b-staff"));
+    const text = (db.telegram.mock.calls[0][0] as string[]).join("\n");
+    expect(text).toContain("Staff email bounced");
+    expect(text).toContain("https://resend.com/emails/b-staff");
+  });
+
+  it("stays quiet for other events and unknown emails", async () => {
+    await resendWebhook(signedRequest(event("email.delivered")));
+    db.updateMany.mockResolvedValueOnce({ count: 0 });
+    await resendWebhook(bounce("b-unknown"));
+    expect(db.telegram).not.toHaveBeenCalled();
   });
 });
 
