@@ -51,6 +51,7 @@ describe("sitemap Form 7004 service", () => {
 
 describe("sitemap static page dates", () => {
   it.each([
+    ["/", "2026-12-26"],
     ["/compare/form-5472-filing-services", "2026-12-22"],
     ["/compare", "2026-12-22"],
     ["/about", "2026-10-26"],

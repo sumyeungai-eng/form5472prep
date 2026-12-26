@@ -76,7 +76,7 @@ Two qualifications matter for a foreign owner. A seller's own website is not a m
 
 No. Sales tax and Form 5472 are unrelated obligations that happen to land on the same LLC.
 
-Form 5472 is a federal information return, filed with a pro forma Form 1120, reporting transactions between a foreign-owned US disregarded entity and its related parties, such as owner funding, withdrawals, loans and owner-paid costs. The [IRS Form 5472 instructions](https://www.irs.gov/instructions/i5472) set the penalty for failing to file when required at $25,000 per form per year. Sales tax registration is a state matter that never appears on that federal return, and an LLC with no sales tax obligation anywhere can still have a Form 5472 filing requirement. For the federal side in full, see [what Form 5472 is and who must file](/blog/what-is-form-5472).
+Form 5472 is a federal information return, filed with a pro forma Form 1120, reporting transactions between a foreign-owned US disregarded entity and its related parties, such as owner funding, withdrawals, loans and owner-paid costs. The [IRS Form 5472 instructions](https://www.irs.gov/instructions/i5472) set the penalty for failing to file when required at $25,000 per form per year. Sales tax registration is a state matter that never appears on that federal return, and an LLC with no sales tax obligation anywhere can still have a Form 5472 filing requirement. For the federal side in full, see [what Form 5472 is and who must file](/irs-form-5472).
 
 ## What should a foreign owner actually check?
 

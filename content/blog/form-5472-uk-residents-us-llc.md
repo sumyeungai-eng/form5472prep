@@ -23,7 +23,7 @@ This guide covers exactly what applies to UK residents specifically: what to fil
 - **The deadline** for a calendar-year LLC is generally April 15 of the following year, extendable to October 15 by faxing or mailing Form 7004 by April 15.
 - **Zero revenue does not mean zero filing obligation.** The capital you wired into the LLC when you opened it is a reportable transaction.
 - **BOI reporting to FinCEN is NOT required** for US-formed LLCs as of March 26, 2025 — most guides you'll find online have this wrong.
-- **Want the filing handled?** [Start your Form 5472 package](/start), or review [what Form 5472 is](/blog/what-is-form-5472) first.
+- **Want the filing handled?** [Start your Form 5472 package](/start), or review [what Form 5472 is](/irs-form-5472) first.
 
 ---
 

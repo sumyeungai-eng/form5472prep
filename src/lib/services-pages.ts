@@ -33,7 +33,9 @@
 //     capsule names it twice (brand-anchored quotes; audit 2026-10-15 §5);
 //   - keyword ownership: a page's primary/secondary keywords appear on
 //     another service page only as the anchor of a link to the owner
-//     (docs/seo/service-pages-audit-2026-10-15.md §3).
+//     (docs/seo/service-pages-audit-2026-10-15.md §3). These template checks
+//     apply within /services/*; the 2026-12-26 amendment assigns the broad
+//     filing-service and preparation-service queries to the homepage.
 //
 // Body markup (rendered by src/app/(marketing)/services/ServiceRichText.tsx):
 // blank line = new block; "- " = bullet; "1. " = numbered step;
@@ -166,6 +168,8 @@ export const SERVICE_PAGES: ServicePage[] = [
   // ── 1 ───────────────────────────────────────────────────────────────────
   {
     slug: "form-5472-filing-service",
+    // Retained template keyword for the combined package, worked example and
+    // delivery; the homepage owns the broad buying query (2026-12-26).
     keyword: "form 5472 filing service",
     heroImage: {
       src: "/services/services_form-5472-filing-service_form-and-checkmark.webp",
@@ -1283,6 +1287,8 @@ Each additional past year costs ${ADD} on either plan. There is no subscription.
       src: "/services/services_form-5472-preparer_magnifier-over-form.webp",
       alt: "Form 5472 preparer: a magnifier checking Form 5472 on top of its pro forma 1120 cover",
     },
+    // Template wording remains for reviewer selection; the homepage owns the
+    // broad preparation-service query (ownership amendment, 2026-12-26).
     secondaryKeywords: ["who prepares form 5472", "form 5472 tax preparer", "form 5472 preparation service"],
     category: "annual",
     lastModified: PAGES_REWRITTEN,
@@ -1756,11 +1762,12 @@ export function getServicePage(slug: string): ServicePage | null {
 
 // ── Hub (/services) ─────────────────────────────────────────────────────────
 
-// The hub is a directory "by situation", not a page for the head term: the
-// singular/plural "form 5472 filing service(s)" belongs to
-// /services/form-5472-filing-service (audit 2026-10-15 §3). Before that date
-// the hub's title and H1 were "Form 5472 filing services", a near-exact
-// collision with the flagship's title.
+// Ownership amendment — 2026-12-26 (owner-approved search growth plan §4.4):
+// The homepage owns "form 5472 filing service" and "form 5472 preparation service".
+// /services remains a directory by situation. The annual page retains its
+// title, H1, cited answers, service cards and URL for the combined package,
+// worked example and delivery; the preparer page covers reviewer selection.
+// Existing keyword checks remain scoped to the protected /services/* templates.
 export const SERVICES_HUB = {
   title: "Form 5472 Services by Situation | Form5472 Prep",
   metaDescription:

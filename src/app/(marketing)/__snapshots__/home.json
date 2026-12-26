@@ -1,8 +1,8 @@
 {
   "title": {
-    "absolute": "File IRS Form 5472 + Pro Forma 1120 — Form5472 Prep"
+    "absolute": "Form 5472 Filing Service + Pro Forma 1120 — Form5472 Prep"
   },
-  "description": "Form 5472 and pro forma 1120 filing for a foreign-owned US LLC, from $149. Prepared, reviewed, and filed by fax to the IRS Ogden PIN Unit.",
+  "description": "Form 5472 filing service for US LLCs with one foreign owner. From $149 for Form 5472 and pro forma 1120 preparation, review and IRS fax delivery.",
   "alternates": {
     "canonical": "http://localhost:3000/",
     "types": {
@@ -14,8 +14,8 @@
     "type": "website",
     "siteName": "Form5472 Prep",
     "locale": "en_US",
-    "title": "File IRS Form 5472 + Pro Forma 1120 — Form5472 Prep",
-    "description": "Form 5472 and pro forma 1120 filing for a foreign-owned US LLC, from $149. Prepared, reviewed, and filed by fax to the IRS Ogden PIN Unit.",
+    "title": "Form 5472 Filing Service + Pro Forma 1120 — Form5472 Prep",
+    "description": "Form 5472 filing service for US LLCs with one foreign owner. From $149 for Form 5472 and pro forma 1120 preparation, review and IRS fax delivery.",
     "url": "http://localhost:3000/",
     "images": [
       {
@@ -28,7 +28,7 @@
   },
   "twitter": {
     "card": "summary_large_image",
-    "title": "File IRS Form 5472 + Pro Forma 1120 — Form5472 Prep",
+    "title": "Form 5472 Filing Service + Pro Forma 1120 — Form5472 Prep",
     "description": "For foreign-owned US single-member LLCs. We prepare, you sign once, we fax to the IRS. From $149, or $199 for express, ready to sign in under 3 days.",
     "images": [
       "/opengraph-image"

@@ -162,6 +162,6 @@ Filing corrects a missing Form 5472, but it does not by itself remove a penalty.
 
 What makes this worse is waiting. Act before the IRS sends a notice, and you correct the record before being asked. Act after, and you're responding to a penalty assessment instead of volunteering to fix an oversight.
 
-See also: [what Form 5472 is and who needs to file](/blog/what-is-form-5472), and our [dormant LLC guide](/blog/form-5472-dormant-llc-no-income) if your LLC had little or no activity during the missed years.
+See also: [what Form 5472 is and who needs to file](/irs-form-5472), and our [dormant LLC guide](/blog/form-5472-dormant-llc-no-income) if your LLC had little or no activity during the missed years.
 
 Ready to file? [Start here](/start).

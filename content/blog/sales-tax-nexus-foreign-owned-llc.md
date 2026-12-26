@@ -126,4 +126,4 @@ No. Whether digital goods or software subscriptions are taxable varies by state,
 
 ---
 
-Sales tax nexus is a state-by-state question that runs on its own timeline, separate from the LLC's annual federal Form 5472 filing. [Start your Form 5472 filing](/start) if that federal piece is still outstanding, or read [what Form 5472 is and who must file](/blog/what-is-form-5472) for the federal side in full.
+Sales tax nexus is a state-by-state question that runs on its own timeline, separate from the LLC's annual federal Form 5472 filing. [Start your Form 5472 filing](/start) if that federal piece is still outstanding, or read [what Form 5472 is and who must file](/irs-form-5472) for the federal side in full.

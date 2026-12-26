@@ -152,4 +152,4 @@ File all outstanding years as soon as possible. If the IRS has not contacted you
 
 Living in a zero-tax jurisdiction removes the tax question, not the filing question. If money has moved between you and your US LLC, Form 5472 is due.
 
-[File from Dubai in about 15 minutes](/start), or read [what Form 5472 is](/blog/what-is-form-5472) first.
+[File from Dubai in about 15 minutes](/start), or read [what Form 5472 is](/irs-form-5472) first.

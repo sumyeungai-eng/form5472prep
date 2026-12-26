@@ -31,6 +31,8 @@ import { formatPrice } from "@/lib/utils";
 import { BRAND_CAPSULES as EnglishBRAND_CAPSULES, MISSED_PRIOR_YEARS_ANSWER } from "@/lib/faq";
 import { env } from "@/lib/env";
 import { getConfirmedFilingsCount, formatFilingCount } from "@/lib/stats";
+import { PREORDER_TAX_YEAR } from "@/lib/form1120Years";
+import { isPreorderYear } from "@/lib/preorder";
 import { FaxReceiptProof } from "@/components/FaxReceiptProof";
 import { CONTENT_LAST_REVIEWED, WEBSITE_ID, ORG_REF, SITE_NAME, howTo, organizationDocument, pageMeta, AREA_SERVED } from "@/lib/seo";
 import { getMarketingTranslator, type MarketingTranslator } from "@/i18n/marketing";
@@ -284,7 +286,7 @@ function createHome(locale: "en" | MarketingLocale, t: MarketingTranslator) {
                 <span className="text-accent-100">{t("home.s050")}</span>
               </h1>
               <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-300" data-speakable>
-                {t("home.s051", { amount1: "$25,000" })}
+                {t("home.s051")}
               </p>
               <p className="mt-3 max-w-xl text-base leading-relaxed text-slate-300">
                 {t("home.s052")}
@@ -373,6 +375,14 @@ function createHome(locale: "en" | MarketingLocale, t: MarketingTranslator) {
                     {t("home.s062")}<ArrowRight className="ml-2 h-5 w-5 transition-transform duration-200 group-hover:translate-x-1" />
                   </Button>
                 </Link>
+                <p className="mt-3 text-sm text-slate-600">
+                  {t("home.beforePayment")}
+                </p>
+                {PREORDER_TAX_YEAR === 2026 && isPreorderYear(2026) && (
+                  <p className="mt-3 text-sm text-slate-600">
+                    {t("home.preorder2026")}
+                  </p>
+                )}
                 <Link href={localizedPath(locale, "#pricing")} className="mt-3 block">
                   <Button variant="outline" size="lg" className="w-full">
                     {t("home.s063")}
@@ -696,7 +706,7 @@ function createHome(locale: "en" | MarketingLocale, t: MarketingTranslator) {
           <p className="mt-6 text-center text-sm text-slate-600">
             <span className="font-semibold text-ink">+ {formatPrice(MULTI_YEAR_ADDON_CENTS)} {t("home.s108")}</span>
             <span className="mx-2 text-slate-400">·</span>
-            {t("home.s109", { amount1: "$25,000" })}
+            {t("home.s109")}
           </p>
           <p className="mt-3 text-center text-xs text-slate-500">
             {t("home.s110")}
@@ -756,7 +766,7 @@ function createHome(locale: "en" | MarketingLocale, t: MarketingTranslator) {
       { href: "/form-5472-penalty", text: t("home.s128", { amount1: "$25,000" }) },
       { href: "/diirsp", text: t("home.s129") },
       { href: "/pro-forma-1120", text: t("home.s130") },
-      { href: "/blog/what-is-form-5472", text: t("home.s131") },
+      { href: "/irs-form-5472", text: t("home.s131") },
       { href: "/blog/form-5472-deadline-2026", text: t("home.s132") },
       { href: "/blog/does-foreign-owned-llc-pay-us-tax", text: t("home.s133") },
       { href: "/blog/form-5472-filed-late-never-filed", text: t("home.s134") },

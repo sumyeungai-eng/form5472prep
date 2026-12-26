@@ -146,6 +146,6 @@ Limited first-time abatement may apply where it is tied to abatement of the rela
 
 The paperwork is not difficult. The penalty for ignoring it is severe. If you have years of unfiled returns, the [DIIRSP process](/diirsp) may be open to you if the IRS has not already contacted you about them — and earlier is better, because once the IRS mails a notice, continuation penalties can start after 90 days, at $25,000 per affected related party for each 30-day period or part of one. The [Form 5472 penalty calculator](/form-5472-penalty-calculator) models the exposure year by year.
 
-For a broader overview of who needs to file and what the form covers, see our [guide to what Form 5472 is and who must file](/blog/what-is-form-5472).
+For a broader overview of who needs to file and what the form covers, see our [guide to what Form 5472 is and who must file](/irs-form-5472).
 
 [Start the dormant-LLC filing](/start) when you are ready to prepare the return and fax package.

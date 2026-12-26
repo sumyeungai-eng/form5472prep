@@ -145,4 +145,4 @@ Then it files a real Form 1120 with tax computed, not the pro forma cover used b
 
 Count the members, check whether an election was ever filed, then pick the form. Getting that order wrong is what generates penalties in a return you never knew existed.
 
-[File your Form 5472](/start), or start with [what Form 5472 is and who files it](/blog/what-is-form-5472).
+[File your Form 5472](/start), or start with [what Form 5472 is and who files it](/irs-form-5472).

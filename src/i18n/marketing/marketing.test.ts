@@ -26,20 +26,37 @@ function flatten(value: object, prefix = ""): Record<string, string> {
 const english = flatten(en);
 const placeholders = (text: string) => Array.from(new Set(Array.from(text.matchAll(/\{(\w+)(?:\}|,)/g), m => m[1]))).sort();
 const tags = (text: string) => Array.from(new Set(Array.from(text.matchAll(/<\/?([A-Za-z][\w-]*)\s*\/?\s*>/g), m => m[1]))).sort();
+// Approved English-only additions (2026-12-26). Translation activation is
+// unchanged; these keys must recover to the exact English copy at runtime.
+const englishOnlyKeys = ["home.beforePayment", "home.preorder2026"];
+// These approved English replacements removed the penalty placeholder. The
+// inactive translations retain their old placeholder and must fall back.
+const replacedPenaltyKeys = ["home.s051", "home.s109"];
 
 describe("marketing catalog contracts", () => {
   it.each([["de", de], ["zh-Hans", zh]] as const)("%s has all keys, placeholders and rich tags", (_locale, catalog) => {
     const translated = flatten(catalog);
-    expect(Object.keys(translated).sort()).toEqual(Object.keys(english).sort());
+    expect(Object.keys(translated).sort()).toEqual(Object.keys(english).filter(key => !englishOnlyKeys.includes(key)).sort());
+    const recovered = flatten(getMarketingMessages(_locale));
+    expect(Object.keys(recovered).sort()).toEqual(Object.keys(english).sort());
     for (const [key, text] of Object.entries(english)) {
-      expect(placeholders(translated[key]), key).toEqual(placeholders(text));
-      expect(tags(translated[key]), key).toEqual(tags(text));
+      if (englishOnlyKeys.includes(key)) {
+        expect(recovered[key], key).toBe(text);
+      } else {
+        expect(placeholders(translated[key]), key).toEqual(replacedPenaltyKeys.includes(key) ? ["amount1"] : placeholders(text));
+        expect(tags(translated[key]), key).toEqual(tags(text));
+      }
+      if (replacedPenaltyKeys.includes(key)) expect(recovered[key], key).toBe(text);
+      expect(placeholders(recovered[key]), key).toEqual(placeholders(text));
+      expect(tags(recovered[key]), key).toEqual(tags(text));
     }
   });
   it.each([["de", de], ["zh-Hans", zh]] as const)("%s has no blank translations for non-blank English", (_locale, catalog) => {
     const translated = flatten(catalog);
+    const recovered = flatten(getMarketingMessages(_locale));
     for (const [key, text] of Object.entries(english)) {
-      if (text.trim() !== "") expect(translated[key]?.trim(), key).toBeTruthy();
+      if (englishOnlyKeys.includes(key)) expect(recovered[key], key).toBe(text);
+      else if (text.trim() !== "") expect(translated[key]?.trim(), key).toBeTruthy();
     }
   });
   it.each([["en", en], ["de", de], ["zh-Hans", zh]] as const)("%s keeps facts out of prose and every message renders", (locale, catalog) => {

@@ -159,7 +159,7 @@ The Form 5472 obligation applies to Indian residents exactly as it does to anyon
 
 Use your PAN number as your FTIN, remember that the BOI obligation has been lifted for US-formed LLCs, and, for a calendar-year LLC, generally file by April 15 (or October 15 with a timely Form 7004). The penalty for ignoring the federal package is **$25,000 per form, per year** (IRC §6038A(d)).
 
-For a broader overview of the form, see [what Form 5472 is and who must file](/blog/what-is-form-5472). If you have missed years to sort out, the [late-filing guide](/blog/form-5472-filed-late-never-filed) covers DIIRSP step by step.
+For a broader overview of the form, see [what Form 5472 is and who must file](/irs-form-5472). If you have missed years to sort out, the [late-filing guide](/blog/form-5472-filed-late-never-filed) covers DIIRSP step by step.
 
 Standard filing is {{price.standard}} (5-7 business days), Express {{price.express}} (ready for you to check and sign in under 3 days, 7 days a week), +{{price.additionalYear}} per additional past tax year — IRS fax delivery included on both.
 

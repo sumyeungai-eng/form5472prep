@@ -158,4 +158,4 @@ No. A foreign-owned US disregarded entity must fax or mail Form 5472 with a pro 
 
 ---
 
-For a Mexico owner, the RFC, gross related-party ledger, and separate treaty and Mexican-law analyses keep the filing in the right lane. [Start your Mexico Form 5472 package](/start), or read [what Form 5472 is](/blog/what-is-form-5472) first.
+For a Mexico owner, the RFC, gross related-party ledger, and separate treaty and Mexican-law analyses keep the filing in the right lane. [Start your Mexico Form 5472 package](/start), or read [what Form 5472 is](/irs-form-5472) first.

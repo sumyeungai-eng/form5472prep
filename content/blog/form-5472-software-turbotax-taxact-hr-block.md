@@ -115,6 +115,6 @@ No, not for a foreign-owned disregarded entity. The IRS directs these filers to 
 
 ---
 
-The bottom line: TaxAct and H&R Block list Form 5472 inside a corporate return, TurboTax's official forms list does not, and none of the pages we opened describes the pro forma package that the IRS requires a foreign-owned LLC to fax or mail. For tax year 2026, a calendar-year LLC's package is generally due April 15, 2027, or October 15, 2027 with a timely Form 7004. If you would rather not assemble it yourself, [start a prepared filing](/start?utm_source=blog&utm_medium=internal&utm_campaign=form-5472-software-turbotax-taxact-hr-block-close), or see [what Form 5472 is](/blog/what-is-form-5472) first.
+The bottom line: TaxAct and H&R Block list Form 5472 inside a corporate return, TurboTax's official forms list does not, and none of the pages we opened describes the pro forma package that the IRS requires a foreign-owned LLC to fax or mail. For tax year 2026, a calendar-year LLC's package is generally due April 15, 2027, or October 15, 2027 with a timely Form 7004. If you would rather not assemble it yourself, [start a prepared filing](/start?utm_source=blog&utm_medium=internal&utm_campaign=form-5472-software-turbotax-taxact-hr-block-close), or see [what Form 5472 is](/irs-form-5472) first.
 
 *Educational content only; not tax or legal advice. Vendor and IRS pages checked 22 December 2026 unless an earlier date is shown; vendor products change, so recheck before you buy.*

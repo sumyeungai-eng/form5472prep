@@ -2,7 +2,7 @@
 title: "What Is IRS Form 5472? A Jargon-Free Guide"
 description: "Form 5472 reports dealings between a foreign-owned US LLC and related parties, even with zero revenue. See who must file and what a missed filing costs."
 date: 2026-05-19
-updated: 2026-12-22
+updated: 2026-12-26
 author: "Form5472 Prep"
 tags: ["form-5472", "foreign-owned-llc", "getting-started"]
 draft: false
@@ -21,7 +21,7 @@ This post explains what Form 5472 actually is, who has to file it, what gets rep
 - **What gets reported:** dealings between the LLC and its owner or another related party. Capital you put in, distributions you took out, loans, services. Ordinary revenue from unrelated customers is generally *not* reported.
 - **When it's due:** for a calendar-year LLC, generally April 15 of the following year, or October 15 if you fax or mail Form 7004 to the PIN Unit by April 15. For tax year 2026, that is April 15, 2027 or October 15, 2027. See the [Form 5472 deadline guide](/blog/form-5472-deadline-2026) for the current calendar-year dates.
 - **How it's filed:** by mail or **fax** to the IRS Ogden Service Center, PIN Unit. You cannot e-file Form 5472 for a foreign-owned disregarded entity. The fax number is **+1-855-887-7737** under the [IRS Form 5472 instructions](https://www.irs.gov/instructions/i5472).
-- **Need it prepared?** [Start the Form 5472 filing](/start), or use the [part-by-part guide](/blog/how-to-fill-out-form-5472) to see what the form asks for.
+- **Need it prepared?** [Start the Form 5472 filing](/start), or use the [part-by-part guide](/blog/how-to-fill-out-form-5472) to see what the form asks for. For the full rules and a worked example, see the [complete Form 5472 guide](/irs-form-5472).
 
 ## Why does this form exist?
 
@@ -57,7 +57,7 @@ Wrong. Two things to know:
 1. **Reportable transactions include contributions and distributions.** The Form 5472 instructions list amounts paid or received in connection with forming the LLC, including contributions to it and distributions from it, as Part V transactions. If you put $500 into the LLC's Mercury account when you opened it, that's a reportable transaction.
 2. **The exception is a year with no reportable transactions.** The instructions excuse a foreign-owned DE only for a year with no transactions of the types listed in Parts IV, V and VI of the form. Because forming and funding the LLC counts, a year in which truly nothing moved between you and the LLC is rarer than most owners think. Check any loan left over from an earlier year too.
 
-When in doubt, file. The penalty for not filing is a five-figure number; the cost of filing is much less.
+Use the [filing requirement checker](/do-i-need-to-file-form-5472) and ask a tax professional if your circumstances are unclear.
 
 ## What's the pro forma 1120 thing?
 
@@ -67,7 +67,7 @@ The IRS doesn't have a standalone form to attach Form 5472 to for a [disregarded
 
 The penalty for failing to file Form 5472, or filing it late or submitting a substantially incomplete form, is **$25,000 per form, per year** under IRC § 6038A(d), as described in the [IRS Form 5472 instructions](https://www.irs.gov/instructions/i5472). The IRS can assess it systemically when a late Form 5472 is processed, without a person reviewing the case first.
 
-If you've missed prior years, first work out which of them had a reportable transaction. The IRS has [delinquent international information return submission procedures](https://www.irs.gov/individuals/international-taxpayers/delinquent-international-information-return-submission-procedures) (often called **DIIRSP**) for catching up. They are open to you if the IRS has not already contacted you about the missing returns and you are not under a civil examination or criminal investigation. You file the late returns with a written **[reasonable cause statement](/form-5472-reasonable-cause-statement)** explaining why you didn't file on time. If the IRS accepts the statement, the penalty may be abated.
+If you've missed prior years, first work out which of them had a reportable transaction. The IRS has [delinquent international information return submission procedures](https://www.irs.gov/individuals/international-taxpayers/delinquent-international-information-return-submission-procedures) (often called **DIIRSP**) for catching up. They are open to you if the IRS has not already contacted you about the missing returns and you are not under a civil examination or criminal investigation. File the late returns through the normal fax or mail route. You may attach a **[reasonable cause statement](/form-5472-reasonable-cause-statement)** to each return for which you claim reasonable cause. If the IRS accepts the statement, the penalty may be abated.
 
 A reasonable-cause statement requests penalty relief. The IRS decides whether to grant it and may assess a penalty before considering the statement. Our [late Form 5472 filing service](/services/late-form-5472-filing-service) prepares one package covering all missed tax years without an IRS penalty notice. It includes the Form 5472, pro forma Form 1120, any Part V supporting statement needed and a reasonable-cause statement for each year. We fax the years together to the IRS.
 

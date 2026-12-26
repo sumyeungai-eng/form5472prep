@@ -159,6 +159,6 @@ No, but you can fax all years in one transmission. Each year requires its own pr
 
 If you're a Canadian resident who owns a US single-member LLC, your Form 5472 obligation is the same as any other non-US person who owns a US disregarded entity. The form is not complex, the filing process is straightforward, and the Canada-US treaty doesn't change any of it. Your SIN is your FTIN, your initial bank transfer to the LLC was a reportable capital contribution, and the penalty for not filing is $25,000 per year.
 
-For a broader overview, see [what Form 5472 is and who must file](/blog/what-is-form-5472). If you need to catch up on prior years, the [DIIRSP guide](/blog/form-5472-filed-late-never-filed) covers the process step by step.
+For a broader overview, see [what Form 5472 is and who must file](/irs-form-5472). If you need to catch up on prior years, the [DIIRSP guide](/blog/form-5472-filed-late-never-filed) covers the process step by step.
 
 Ready to file? [Start your filing here — takes about 15 minutes, fax to the IRS included.](/start)

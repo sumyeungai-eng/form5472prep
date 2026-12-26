@@ -102,7 +102,21 @@ describe("landing section tables", () => {
 
           row.forEach((cell, cellIndex) => {
             expect(cell.trim().length, `${page.slug}: ${section.heading} row ${rowIndex + 1} cell ${cellIndex + 1}`).toBeGreaterThan(0);
-            expect(wordCount(cell), `${page.slug}: ${section.heading} row ${rowIndex + 1} cell ${cellIndex + 1}`).toBeLessThanOrEqual(12);
+            // These owner-approved explanations need more than the generic snippet cap.
+            // Pin their full wording instead of relaxing the cap for other cells.
+            const guideExplanations: Record<string, string> = {
+              "Who is required to file Form 5472?:0:2": "US citizens, green card holders and other US tax residents are generally not foreign persons, even if they live abroad",
+              "Who is required to file Form 5472?:2:2": "Contributions, distributions, loans, interest, rent, royalties, goods, services and property can all count; unrelated customer sales generally do not",
+              "What does each part of Form 5472 cover?:5:2": "Every filer completes this part. A foreign-owned US DE skips only lines 43a and 43b",
+            };
+            const explanation = page.slug === "irs-form-5472"
+              ? guideExplanations[`${section.heading}:${rowIndex}:${cellIndex}`]
+              : undefined;
+            if (explanation) {
+              expect(cell).toBe(explanation);
+            } else {
+              expect(wordCount(cell), `${page.slug}: ${section.heading} row ${rowIndex + 1} cell ${cellIndex + 1}`).toBeLessThanOrEqual(12);
+            }
           });
         });
       }

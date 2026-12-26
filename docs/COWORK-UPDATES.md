@@ -10,7 +10,7 @@
 
 ---
 
-## Live now (last updated 25 December 2026)
+## Live now (last updated 26 December 2026)
 
 | Item | Now |
 |---|---|
@@ -65,6 +65,13 @@
 ---
 
 ## Update log (newest first)
+
+### 26 December 2026
+- **New homepage wording:** the homepage now says "Flat-rate Form 5472 Filing Service" and explains in one line that customers answer the questions, pay, then check and sign the forms we prepare. Prices, turnaround and the order steps have not changed.
+- **2026 pre-order notice on the homepage:** it says the 2026 Form 1120 is expected in January and that an LLC closed before 31 December 2026 can file now. It goes away by itself when 2026 filing opens.
+- **Bigger Form 5472 guide:** https://www.form5472prep.com/irs-form-5472 is now our main guide. It explains who must file, quiet years, late years and each part of the form, with a made-up example. Send it to customers who ask "do I need this form?". The shorter beginner article stays at https://www.form5472prep.com/blog/what-is-form-5472.
+- **Late returns, wording corrected:** a reasonable cause statement *may* be attached to a late return. Do not tell customers the IRS requires one, and never say it will remove a penalty.
+- **Footer names changed:** "Filing services by situation", "Form 5472 complete guide" and "Form 5472 for beginners". The links go to the same pages as before.
 
 ### 25 December 2026
 - **Staff can see if an email arrived:** the Emails list on each order page now shows "delivered", "bounced" or "complained" (marked as spam) for emails sent from today. Earlier emails stay "sent". If a customer says they got nothing, look there first. Bounced: ask for another email address. Delivered: ask them to check spam.

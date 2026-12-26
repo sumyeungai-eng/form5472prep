@@ -43,6 +43,17 @@ sitewide footer Guides band; Oct 10–11 Express price churn ($299 option added 
 
 ## 3. Keyword → page map (after this pass)
 
+**Ownership amendment — 26 December 2026.** The owner-approved
+26 December search plan (kept outside this repo) supersedes the broad-query
+assignments below: the homepage owns **Form 5472 filing service** and **Form 5472
+preparation service**. `/services` remains a directory by situation. The annual
+page retains its title, H1, cited answers, service cards and URL, explaining the
+combined package, worked example and delivery; the preparer page covers reviewer
+selection. Existing keyword checks remain in force within the protected service
+templates and do not assign site-wide ownership. Four general buying links move
+to the homepage; the nine package-specific links, including first-year sample
+references, stay with the annual page. The October map below is retained as history.
+
 Primary keywords are unique; secondaries are unique too. `services-pages.test.ts › keyword ownership` fails if another
 service page uses an owned phrase anywhere except as the anchor of a link to its owner.
 

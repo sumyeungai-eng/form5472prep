@@ -17,7 +17,10 @@ import { LANDING_PAGES, getLandingPage } from "./landing-pages";
 import { TIERS, MULTI_YEAR_ADDON_CENTS, PARTNER_DISCOUNT_PER_ITEM_CENTS, partnerTotalPriceCents, STANDARD_TURNAROUND, EXPRESS_TURNAROUND, EXPRESS_PROMISE } from "./pricing";
 import { formatPrice } from "./utils";
 
-// The compact-keywords on-page checklist (playbook §6), asserted per page.
+// The compact-keywords on-page checklist (playbook §6), asserted per service
+// template. The 2026-12-26 ownership amendment assigns broad filing-service
+// and preparation-service buying queries to the homepage without rewriting
+// these protected templates or removing their existing keyword checks.
 // Keyword spelling is matched as typed (lower-cased, whitespace-normalised).
 
 // Every top-level marketing route (directories under src/app/(marketing)) plus
@@ -493,17 +496,18 @@ describe("services hub", () => {
   });
 });
 
-// Keyword ownership (docs/seo/service-pages-audit-2026-10-15.md §3): each
-// service page owns its primary keyword and its secondary keywords. Another
-// service page may name that phrase only as the anchor of a link to the owner;
+// Keyword ownership within /services/* templates (audit §3, amended 2026-12-26):
+// these checks preserve each service page's primary and secondary wording.
+// The homepage owns the broad filing-service and preparation-service queries.
+// Another service page may name that phrase only as a link to the template owner;
 // in running text it would compete with the owner for the same query, which is
 // what the Oct 4-11 ranking loss looked like.
-describe("services pages: keyword ownership", () => {
+describe("services pages: keyword ownership within service templates", () => {
   const owned = SERVICE_PAGES.flatMap((p) =>
     [p.keyword, ...p.secondaryKeywords].map((kw) => ({ owner: p.slug, kw: norm(kw) })),
   );
 
-  it("no keyword is claimed by two pages", () => {
+  it("no keyword is claimed by two service templates", () => {
     const kws = owned.map((o) => o.kw);
     expect(new Set(kws).size).toBe(kws.length);
   });

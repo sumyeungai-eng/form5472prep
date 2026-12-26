@@ -148,6 +148,6 @@ Usually yes. If the foreign owner paid an LLC obligation personally, include it 
 
 ## What is the bottom line?
 
-Form 5472 is a related-party transaction report, not a list of every LLC payment. Start with the owner, identify other related parties, total every monetary and nonmonetary transfer, and keep a clear audit trail. [Prepare your Form 5472 package](/start), or read the [SaaS founder guide](/blog/form-5472-saas-founders) if payment processors are making the owner-transfer trail harder to see. The [Form 5472 filing service](/services/form-5472-filing-service) turns those totals into the finished package.
+Form 5472 is a related-party transaction report, not a list of every LLC payment. Start with the owner, identify other related parties, total every monetary and nonmonetary transfer, and keep a clear audit trail. [Prepare your Form 5472 package](/start), or read the [SaaS founder guide](/blog/form-5472-saas-founders) if payment processors are making the owner-transfer trail harder to see. The [Form 5472 filing service](/) turns those totals into the finished package.
 
 *Educational content only; not tax or legal advice.*

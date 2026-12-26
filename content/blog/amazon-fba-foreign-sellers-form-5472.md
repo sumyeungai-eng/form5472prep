@@ -184,6 +184,6 @@ Amazon FBA is one of the clearest use cases for Form 5472: a foreign person owns
 
 The form itself isn't complex — three pages plus whatever attachments your transactions call for. The $25,000 penalty is what makes getting it right worth the care.
 
-For context on how this fits the broader Form 5472 requirements, see [what Form 5472 is and who must file](/blog/what-is-form-5472). If you have late years to catch up on, the [DIIRSP guide](/blog/form-5472-filed-late-never-filed) covers the procedure start to finish.
+For context on how this fits the broader Form 5472 requirements, see [what Form 5472 is and who must file](/irs-form-5472). If you have late years to catch up on, the [DIIRSP guide](/blog/form-5472-filed-late-never-filed) covers the procedure start to finish.
 
 [Start your Form 5472 filing](/start). The intake takes about 15 minutes, and we fax the package to the IRS once it is prepared, reviewed and signed by you.

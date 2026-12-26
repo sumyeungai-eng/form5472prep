@@ -2,9 +2,13 @@ import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
 // slugify lives in blog.ts, which imports prisma; no database in unit tests.
-vi.mock("@/lib/prisma", () => ({ prisma: {} }));
+vi.mock("@/lib/prisma", () => ({
+  prisma: { post: { findMany: async () => [], findUnique: async () => null } },
+}));
 
 import { LANDING_PAGES } from "@/lib/landing-pages";
+import { buildLlmsFullTxt } from "@/lib/llms";
+import { ORG_REF, SITE_URL } from "@/lib/seo";
 import SeoLandingPage from "./page";
 
 function decode(text: string): string {
@@ -64,6 +68,43 @@ describe("landing page structured data matches the visible page", () => {
 });
 
 describe("landing page wording", () => {
+  it("renders the contextual hiring link in the filing answer and keeps derived text clean", async () => {
+    const { html } = rendered.find(({ page }) => page.slug === "file-form-5472")!;
+    expect(html).toMatch(/Updated <time datetime="2026-12-22"/i);
+    expect(jsonLd(html).find((node) => node["@type"] === "Article")?.dateModified).toBe("2026-12-22");
+    const answer = html.split('id="who-can-file-form-5472-and-pro-forma-1120-for-my-single-member-llc"')[1]?.split("</section>")[0];
+    expect(answer).toBeDefined();
+    expect(answer).toMatch(/<a [^>]*href="\/services\/hire-someone-to-file-form-5472"[^>]*>hire someone to file Form 5472<\/a>/);
+    expect(textOf(answer!)).not.toContain("[hire someone to file Form 5472]");
+    expect(JSON.stringify(jsonLd(html))).not.toMatch(/\]\(\//);
+
+    // The llms corpus is Markdown, so retain a valid link rather than HTML.
+    const corpus = await buildLlmsFullTxt();
+    const filing = corpus.split(`Source: ${SITE_URL}/file-form-5472\n`)[1]?.split("\n\n---\n\n")[0];
+    expect(filing).toBeDefined();
+    expect(filing).toContain("[hire someone to file Form 5472](/services/hire-someone-to-file-form-5472)");
+    expect(filing).not.toContain('<a href="/services/hire-someone-to-file-form-5472"');
+  });
+
+  it("renders the main guide's decision, ledger, Parts I–IX and form comparison tables", () => {
+    const { page, html } = rendered.find(({ page }) => page.slug === "irs-form-5472")!;
+    const tables = Array.from(html.matchAll(/<table[^>]*>([\s\S]*?)<\/table>/g)).map((match) => match[1]);
+    const expected = page.sections.flatMap(({ table }) => table ? [table] : []);
+    expect(tables).toHaveLength(4);
+    expect(expected).toHaveLength(4);
+    for (const [index, table] of Array.from(expected.entries())) {
+      const rows = Array.from(tables[index].matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)).map((match) =>
+        Array.from(match[1].matchAll(/<t[hd]\b[^>]*>([\s\S]*?)<\/t[hd]>/g)).map((cell) => textOf(cell[1])),
+      );
+      expect(rows).toEqual([table.columns, ...table.rows]);
+    }
+    expect(html).toMatch(/Updated <time datetime="2026-12-26"/i);
+    const article = jsonLd(html).find((node) => node["@type"] === "Article")!;
+    expect(article.dateModified).toBe("2026-12-26");
+    expect(article.author).toEqual(ORG_REF);
+    expect(article).not.toHaveProperty("reviewedBy");
+  });
+
   it("distinguishes late filing eligibility from a notice for one year", () => {
     const { html } = rendered.find(({ page }) => page.slug === "form-5472-penalty")!;
     const visible = textOf(html.replace(/<script[^>]*>.*?<\/script>/g, ""));
