@@ -190,6 +190,7 @@ export const SERVER_ONLY_FILING_FIELDS = [
   "faxConfirmationKey",
   "partnerIdempotencyKey",
   "chargingAt",
+  "noticedStatus",
 ] as const;
 type StaffOnlyFilingField =
   | (typeof STAFF_ONLY_FILING_FIELDS)[number]

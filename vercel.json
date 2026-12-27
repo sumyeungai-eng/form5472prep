@@ -48,6 +48,10 @@
     {
       "path": "/api/cron/partner-domains",
       "schedule": "42 * * * *"
+    },
+    {
+      "path": "/api/cron/partner-notices",
+      "schedule": "*/5 * * * *"
     }
   ]
 }

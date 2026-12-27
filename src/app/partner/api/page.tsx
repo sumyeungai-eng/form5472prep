@@ -6,6 +6,7 @@ import { requirePartner } from "@/lib/partner/auth";
 import { prisma } from "@/lib/prisma";
 import { saveCardFromSession } from "@/lib/partner/card";
 import { ApiKeys } from "./ApiKeys";
+import { Notices } from "./Notices";
 import { SavedCard } from "./SavedCard";
 
 export const metadata = { title: "API" };
@@ -53,6 +54,15 @@ export default async function PartnerApiPage({ searchParams }: { searchParams: {
       requests: { take: 1, orderBy: { createdAt: "desc" }, select: { createdAt: true } },
     },
   });
+  const notices = partner.webhookUrl
+    ? await prisma.partnerNotice.findMany({
+      where: { partnerId: partner.id },
+      // Undelivered first.
+      orderBy: [{ deliveredAt: { sort: "desc", nulls: "first" } }, { createdAt: "desc" }],
+      take: 20,
+      select: { id: true, filingId: true, status: true, createdAt: true, deliveredAt: true, nextAttemptAt: true, lastResult: true, filing: { select: { llcName: true } } },
+    })
+    : [];
   const base = `${env.appUrl}/api/partner/v1`;
   const day = (d: Date) => d.toISOString().slice(0, 10);
 
@@ -70,6 +80,15 @@ export default async function PartnerApiPage({ searchParams }: { searchParams: {
       }))} />
 
       <SavedCard label={partner.cardLabel} />
+
+      <Notices url={partner.webhookUrl} notices={notices.map((n) => ({
+        id: n.id,
+        name: n.filingId ? n.filing?.llcName || "Unnamed LLC" : "Test notice",
+        status: n.status,
+        created: `${n.createdAt.toISOString().slice(0, 16).replace("T", " ")} UTC`,
+        result: n.deliveredAt ? "Delivered" : `${n.lastResult ?? "Not sent yet"}${n.nextAttemptAt ? ", will try again" : ""}`,
+        undelivered: !!n.filingId && !n.deliveredAt,
+      }))} />
 
       <section className={CARD}>
         <h2 className="text-lg font-semibold text-slate-900">Start a filing</h2>
@@ -138,6 +157,42 @@ export default async function PartnerApiPage({ searchParams }: { searchParams: {
             <div key={name}><dt className="font-mono text-xs font-semibold text-slate-900">{name}</dt><dd>{text}</dd></div>
           ))}
         </dl>
+      </section>
+
+      <section className={CARD}>
+        <h2 className="text-lg font-semibold text-slate-900">Reading a status notice</h2>
+        <p className="mt-2">We send a POST request with this JSON to your address:</p>
+        <pre className={CODE}>{`{
+  "id": "NOTICE_ID",
+  "type": "filing.status_changed",
+  "createdAt": "2027-01-15T10:05:00.000Z",
+  "data": {
+    "filing": {
+      "id": "FILING_ID",
+      "status": "ready_to_sign",
+      "llcName": "Example LLC",
+      "taxYears": [2025]
+    }
+  }
+}`}</pre>
+        <p className="mt-4">
+          Check that it came from us before you trust it. The <code>X-F5P-Signature</code> header looks like <code>t=1800007500,v1=...</code>.
+          In Node.js, with <code>body</code> as the exact text you received:
+        </p>
+        <pre className={CODE}>{`const crypto = require("node:crypto");
+
+function isFromForm5472Prep(header, body, secret) {
+  const [, t, v1] = /^t=(\\d+),v1=([0-9a-f]{64})$/.exec(header) ?? [];
+  if (!t || Math.abs(Date.now() / 1000 - t) > 300) return false;
+  const expected = crypto.createHmac("sha256", secret).update(t + "." + body).digest("hex");
+  return crypto.timingSafeEqual(Buffer.from(v1), Buffer.from(expected));
+}`}</pre>
+        <ul className="mt-4 list-disc space-y-1 pl-5">
+          <li>Answer with any 2xx status within 10 seconds. Otherwise we try again, up to 8 tries over about a day.</li>
+          <li>Notices go out within about 5 minutes of a change, up to 25 at a time. If a filing moves twice in that time, you hear only about the latest status.</li>
+          <li>The same notice can arrive twice. Use its <code>id</code> to ignore repeats.</li>
+          <li>A test notice has the type <code>test</code> and is sent once.</li>
+        </ul>
       </section>
 
       <section className={CARD}>

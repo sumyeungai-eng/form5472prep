@@ -89,6 +89,33 @@ Only the client may sign. Asking for a sign link needs `"attestation": "2026-12-
 
 We record who confirmed it and when. A browser signed in to the partner account can't sign.
 
+## Status notices (webhooks)
+
+Turn them on at `/partner/api` with an `https://` address on your own domain. We send a POST there when a filing's status
+changes, within about 5 minutes:
+
+```json
+{
+  "id": "NOTICE_ID",
+  "type": "filing.status_changed",
+  "createdAt": "2027-01-15T10:05:00.000Z",
+  "data": { "filing": { "id": "FILING_ID", "status": "ready_to_sign", "llcName": "Example LLC", "taxYears": [2025] } }
+}
+```
+
+- **Check the signature.** `X-F5P-Signature: t=<unix seconds>,v1=<hex>`, where `v1` is HMAC-SHA256 of `t + "." + body` with
+  your signing secret. Use the exact text you received, and refuse a `t` more than 5 minutes old. `/partner/api` has a
+  Node.js example. The secret is shown once; saving the address again makes a new one and the old one stops working.
+- **Answer with a 2xx status within 10 seconds.** Anything else, a redirect included, is tried again: up to 8 tries over
+  about 23 hours. After that, use "Send all undelivered again" on `/partner/api`, or read the filing.
+- **Up to 25 notices go out every 5 minutes.** A larger batch takes a few rounds.
+- **Only the latest status is sent.** If a filing moves twice between checks, or moves on while a notice is waiting, you
+  hear only the newest status. A status can also go back, for example when a corrected return must be signed again.
+- **Ignore repeats by `id`.** The same notice can arrive twice.
+- `type` is `test` for a test notice, which is sent once. Ignore types you don't know.
+- Your server needs an IPv4 address and the normal https port (443).
+- Turning notices on starts from today: filings that already moved are not reported.
+
 ## Errors
 
 `{"error": {"code": "invalid_request", "message": "...", "field": "clientEmail"}}` (`field` only when one field is at fault).
@@ -97,4 +124,4 @@ Codes: `invalid_request` 400, `unauthorized` 401, `payment_failed` 402, `forbidd
 
 ## Not in this version
 
-Webhooks, test keys, deleting a draft and Form 7004. Delete a draft on the dashboard.
+Test keys, deleting a draft and Form 7004. Delete a draft on the dashboard.

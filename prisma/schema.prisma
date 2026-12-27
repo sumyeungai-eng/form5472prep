@@ -94,9 +94,12 @@ model Partner {
   stripeCustomerId    String? @unique
   cardPaymentMethodId String? // saved card, charged only for filings submitted through the API
   cardLabel           String? // "Visa ending 4242, expires 04/2029"
+  webhookUrl          String? // the partner's server; gets a notice when a filing's status changes
+  webhookSecret       String? // signs the notices; encrypted (lib/crypto/pii)
 
   filings Filing[]
   apiKeys PartnerApiKey[]
+  notices PartnerNotice[]
 }
 
 // The partner's promise, made each time a sign link is created, that only the
@@ -142,6 +145,25 @@ model PartnerApiRequest {
   createdAt DateTime      @default(now())
 
   @@index([keyId, createdAt])
+}
+
+// One status notice to a partner's server (lib/partner/webhook.ts). No client data.
+model PartnerNotice {
+  id            String    @id @default(cuid())
+  partnerId     String
+  partner       Partner   @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  filingId      String? // null = a test notice
+  filing        Filing?   @relation(fields: [filingId], references: [id], onDelete: Cascade)
+  status        String // the API status it reports
+  attempts      Int       @default(0)
+  nextAttemptAt DateTime? @default(now()) // null = delivered or given up
+  deliveredAt   DateTime?
+  lastResult    String? // "Answered 500", "No answer"
+  createdAt     DateTime  @default(now())
+
+  @@index([partnerId, createdAt])
+  @@index([filingId])
+  @@index([nextAttemptAt])
 }
 
 // One row per (user, tax year, campaign) — the unique constraint stops the
@@ -384,6 +406,8 @@ model Filing {
 
   partnerIdempotencyKey String? // Idempotency-Key of the API call that created this draft
   chargingAt DateTime? // set while the partner's saved card is being charged; the draft is locked
+  noticedStatus String? // API status last put in a partner notice; null = draft
+  partnerNotices PartnerNotice[]
 
   // When the partner last shared the client intake magic link (send or copy).
   // Display only — does not gate anything.

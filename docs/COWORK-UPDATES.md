@@ -10,7 +10,7 @@
 
 ---
 
-## Live now (last updated 26 December 2026)
+## Live now (last updated 27 December 2026)
 
 | Item | Now |
 |---|---|
@@ -65,6 +65,9 @@
 ---
 
 ## Update log (newest first)
+
+### 27 December 2026
+- **Status notices for partners:** a partner can now have their own system told when a filing's status changes, for example when it is ready to sign. They enter an address on their server at https://www.form5472prep.com/partner/api, copy the signing secret (shown once) and press "Send a test notice". A notice arrives within about 5 minutes and has the filing's number, status, LLC name and tax years, nothing else. If their server is down we keep trying for about a day; after that they can press "Send all undelivered again". Lost the secret? They save the address again to get a new one. Not available yet: test keys and Form 7004.
 
 ### 26 December 2026
 - **New homepage wording:** the homepage now says "Flat-rate Form 5472 Filing Service" and explains in one line that customers answer the questions, pay, then check and sign the forms we prepare. Prices, turnaround and the order steps have not changed.
