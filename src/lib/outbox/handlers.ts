@@ -592,7 +592,7 @@ async function sendPaidOrderAlert(task: LeasedTask, signal: AbortSignal) {
 
 const alertSubjects: Record<Exclude<AlertCode, "outbox_attention">, string> = {
   overpaid: "Partner overpayment — refund the difference in Stripe",
-  charge_unsettled: "A partner's saved-card charge could not be confirmed for 15 minutes — check it in Stripe",
+  charge_unsettled: "A partner's saved-card charge could not be confirmed — check in Stripe that the order was charged once at most",
   orphaned_payment: "Payment for a missing order — review and refund in Stripe",
   duplicate_charge: "Second charge for an order — review and refund in Stripe",
   stale_session: "Payment on a superseded checkout — review and refund in Stripe",

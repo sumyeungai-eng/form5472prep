@@ -61,6 +61,7 @@ describe("partnerFilingWhere", () => {
     expect(partnerFilingWhere("p1", base)).toEqual({
       partnerId: "p1",
       partnerHidden: false,
+      testStatus: null,
     });
   });
 
@@ -69,6 +70,7 @@ describe("partnerFilingWhere", () => {
     expect(partnerFilingWhere("p1", query)).toEqual({
       partnerId: "p1",
       partnerHidden: true,
+      testStatus: null,
     });
   });
 
@@ -77,12 +79,14 @@ describe("partnerFilingWhere", () => {
     expect(partnerFilingWhere("p1", shortQ)).toEqual({
       partnerId: "p1",
       partnerHidden: false,
+      testStatus: null,
     });
 
     const longQ = parsePartnerQuery({ q: "acme" });
     expect(partnerFilingWhere("p1", longQ)).toEqual({
       partnerId: "p1",
       partnerHidden: false,
+      testStatus: null,
       OR: [
         { llcName: { contains: "acme", mode: "insensitive" } },
         { user: { email: { contains: "acme", mode: "insensitive" } } },
@@ -95,12 +99,14 @@ describe("partnerFilingWhere", () => {
     expect(partnerFilingWhere("p1", invalid)).toEqual({
       partnerId: "p1",
       partnerHidden: false,
+      testStatus: null,
     });
 
     const valid = parsePartnerQuery({ status: "PAID" });
     expect(partnerFilingWhere("p1", valid)).toEqual({
       partnerId: "p1",
       partnerHidden: false,
+      testStatus: null,
       status: "PAID",
     });
   });
@@ -110,6 +116,7 @@ describe("partnerFilingWhere", () => {
     expect(partnerFilingWhere("p1", query)).toEqual({
       partnerId: "p1",
       partnerHidden: false,
+      testStatus: null,
       status: "PAID",
       OR: [
         { llcName: { contains: "acme", mode: "insensitive" } },
@@ -124,6 +131,7 @@ describe("partnerFilingWhere", () => {
     expect(partnerFilingWhere("p1", query)).toEqual({
       partnerId: "p1",
       partnerHidden: false,
+      testStatus: null,
       status: { in: ["FAXED", "FAILED"] },
     });
   });
@@ -133,6 +141,7 @@ describe("partnerFilingWhere", () => {
     expect(partnerFilingWhere("p1", query)).toEqual({
       partnerId: "p1",
       partnerHidden: false,
+      testStatus: null,
       OR: [
         { status: { in: ["PAID", "PDF_GENERATED"] } },
         { status: "DRAFT", clientInviteSentAt: null },
@@ -145,6 +154,7 @@ describe("partnerFilingWhere", () => {
     expect(partnerFilingWhere("p1", query)).toEqual({
       partnerId: "p1",
       partnerHidden: false,
+      testStatus: null,
       OR: [
         { status: { in: ["SIGNATURE_PENDING"] } },
         { status: "DRAFT", clientInviteSentAt: { not: null } },
@@ -157,6 +167,7 @@ describe("partnerFilingWhere", () => {
     expect(partnerFilingWhere("p1", query)).toEqual({
       partnerId: "p1",
       partnerHidden: false,
+      testStatus: null,
       status: { in: ["SIGNED_UPLOADED", "FAXED", "FAILED"] },
     });
   });
@@ -166,6 +177,7 @@ describe("partnerFilingWhere", () => {
     expect(partnerFilingWhere("p1", query)).toEqual({
       partnerId: "p1",
       partnerHidden: false,
+      testStatus: null,
       status: { in: ["CONFIRMED"] },
     });
   });
@@ -175,6 +187,7 @@ describe("partnerFilingWhere", () => {
     expect(partnerFilingWhere("p1", query)).toEqual({
       partnerId: "p1",
       partnerHidden: false,
+      testStatus: null,
       status: { in: ["CONFIRMED"] },
     });
   });
@@ -184,6 +197,7 @@ describe("partnerFilingWhere", () => {
     expect(partnerFilingWhere("p1", query)).toEqual({
       partnerId: "p1",
       partnerHidden: false,
+      testStatus: null,
       AND: [
         {
           OR: [
@@ -206,6 +220,7 @@ describe("partnerFilingWhere", () => {
     expect(partnerFilingWhere("p1", query)).toEqual({
       partnerId: "p1",
       partnerHidden: false,
+      testStatus: null,
       status: { in: ["SIGNED_UPLOADED", "FAXED", "FAILED"] },
       OR: [
         { llcName: { contains: "acme", mode: "insensitive" } },

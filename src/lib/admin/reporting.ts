@@ -141,6 +141,7 @@ export async function getDashboardSummary(range: DateRange): Promise<DashboardSu
     prisma.filing.findMany({
       where: {
         tier: { not: TEST_TIER_VALUE },
+        testStatus: null,
         // Extra returns on an existing order aren't new orders or revenue.
         linkedToFilingId: null,
         createdAt: { gte: previousStart, lt: end },
@@ -209,6 +210,7 @@ export async function getRevenueSeries(range: DateRange, bucket: Bucket): Promis
   const filings = await prisma.filing.findMany({
     where: {
       tier: { not: TEST_TIER_VALUE },
+      testStatus: null,
       linkedToFilingId: null,
       status: { in: Array.from(PAID_STATUSES) },
       createdAt: { gte: start, lt: end },
@@ -237,6 +239,7 @@ export async function getSourceAttribution(range: DateRange): Promise<SourceRow[
   const filings = await prisma.filing.findMany({
     where: {
       tier: { not: TEST_TIER_VALUE },
+      testStatus: null,
       linkedToFilingId: null,
       createdAt: { gte: start, lt: end },
     },
@@ -282,6 +285,7 @@ export async function getPartnerPerformance(range: DateRange): Promise<PartnerRo
   const { start, end } = rangeToDates(range, new Date());
   const filingWhere = {
     tier: { not: TEST_TIER_VALUE },
+    testStatus: null,
     linkedToFilingId: null,
     createdAt: { gte: start, lt: end },
   };
@@ -330,6 +334,7 @@ async function getNeedsAttentionAt(now: Date, limit: number): Promise<AttentionI
   const filings = await prisma.filing.findMany({
     where: {
       tier: { not: TEST_TIER_VALUE },
+      testStatus: null,
       // Never surface rows the web filings list hides: archiving means
       // "stop showing me this", so archived orders stay out of attention.
       adminHidden: false,

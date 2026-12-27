@@ -38,7 +38,7 @@ describe("partner dashboard fax status", () => {
 
     expect(db.findMany.mock.lastCall?.[0].where).toEqual({
       partnerId: "partner-1",
-      partnerHidden: false,
+      partnerHidden: false, testStatus: null,
       status: { in: statuses },
     });
     expect(html).toContain('<option value="FAXED" selected="">Faxed</option>');

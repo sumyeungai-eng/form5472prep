@@ -68,7 +68,7 @@ export default async function AdminFilingDetailPage({ params }: { params: { id: 
       },
     },
   });
-  if (!filing) notFound();
+  if (!filing || filing.testStatus) notFound();
   const attestation = filing.partnerId && filing.inviteCreatedAt
     ? await prisma.partnerAttestation.findFirst({
         // The promise behind the latest link, which is the only one that works.

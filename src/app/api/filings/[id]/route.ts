@@ -163,7 +163,7 @@ export async function GET(_: Request, { params }: { params: { id: string } }) {
 export async function PATCH(req: Request, { params }: { params: { id: string } }) {
   const filing = await getOwnedFiling(params.id, "edit");
   if (!filing) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  if (filing.status !== "DRAFT")
+  if (filing.status !== "DRAFT" || (filing.testStatus && filing.testStatus !== "draft"))
     return NextResponse.json({ error: "Filing is locked" }, { status: 409 });
 
   const invalid = (field: string, message: string) =>
@@ -936,7 +936,7 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
 
   const updated = await prisma.$transaction(async (tx) => {
     // A pre-order can be paid while this save is in flight; its tier and owner must not change under it.
-    const where = { id: filing.id, status: "DRAFT" as const, prepaidPaymentRef: filing.prepaidPaymentRef ?? null, chargingAt: null, OR: scope };
+    const where = { id: filing.id, status: "DRAFT" as const, prepaidPaymentRef: filing.prepaidPaymentRef ?? null, chargingAt: null, testStatus: filing.testStatus ?? null, OR: scope };
     // Lock before reading the current owner identity. A concurrent edit may
     // have changed the owner since the initial authorization read.
     const checkInheritedSsn = filing.prepaidSourceFilingId && INHERITED_SSN_OWNER_FIELDS.some((field) => hasKey(field));

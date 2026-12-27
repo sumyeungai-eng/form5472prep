@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-type Key = { id: string; name: string; last4: string; created: string; lastUsed: string | null };
+type Key = { id: string; name: string; last4: string; test: boolean; created: string; lastUsed: string | null };
 
 async function call(url: string, init: RequestInit) {
   const res = await fetch(url, init);
@@ -15,6 +15,7 @@ async function call(url: string, init: RequestInit) {
 export function ApiKeys({ keys }: { keys: Key[] }) {
   const router = useRouter();
   const [name, setName] = useState("");
+  const [test, setTest] = useState(true);
   const [created, setCreated] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -34,7 +35,7 @@ export function ApiKeys({ keys }: { keys: Key[] }) {
 
   const create = () => run(async () => {
     const { key } = await call("/api/partner/api-keys", {
-      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name }),
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, test }),
     });
     setCreated(key ?? null);
     setName("");
@@ -56,7 +57,7 @@ export function ApiKeys({ keys }: { keys: Key[] }) {
           {keys.map((k) => (
             <li key={k.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
               <span>
-                <strong>{k.name}</strong> <span className="font-mono text-xs text-slate-500">f5p_live_…{k.last4}</span>
+                <strong>{k.name}</strong> <span className="font-mono text-xs text-slate-500">f5p_{k.test ? "test" : "live"}_…{k.last4}</span>
                 <span className="block text-xs text-slate-500">
                   Created {k.created}. {k.lastUsed ? `Last used ${k.lastUsed}.` : "Not used yet."}
                 </span>
@@ -82,6 +83,17 @@ export function ApiKeys({ keys }: { keys: Key[] }) {
             placeholder="Our order system"
             className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-normal focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
           />
+        </label>
+        <label className="text-sm font-medium text-slate-700">
+          Type
+          <select
+            value={test ? "test" : "live"}
+            onChange={(e) => setTest(e.target.value === "test")}
+            className="mt-1 block rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+          >
+            <option value="test">Test: nothing is charged or filed</option>
+            <option value="live">Live: real filings</option>
+          </select>
         </label>
         <button type="submit" disabled={busy} className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-50">
           Create key

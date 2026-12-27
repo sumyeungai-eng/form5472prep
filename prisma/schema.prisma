@@ -98,6 +98,7 @@ model Partner {
   webhookSecret       String? // signs the notices; encrypted (lib/crypto/pii)
 
   filings Filing[]
+  extensions ExtensionApplication[]
   apiKeys PartnerApiKey[]
   notices PartnerNotice[]
 }
@@ -126,6 +127,7 @@ model PartnerApiKey {
   name      String
   hash      String    @unique
   last4     String
+  test      Boolean   @default(false) // f5p_test_: makes and sees only test filings
   createdAt DateTime  @default(now())
   revokedAt DateTime?
 
@@ -407,6 +409,10 @@ model Filing {
   partnerIdempotencyKey String? // Idempotency-Key of the API call that created this draft
   chargingAt DateTime? // set while the partner's saved card is being charged; the draft is locked
   noticedStatus String? // API status last put in a partner notice; null = draft
+  // Set = made with a partner's test key: the API status it pretends to have. The
+  // real status stays DRAFT, so nothing can ever charge, prepare, sign or fax it
+  // (the database refuses another status: Filing_test_stays_draft).
+  testStatus String?
   partnerNotices PartnerNotice[]
 
   // When the partner last shared the client intake magic link (send or copy).
@@ -804,6 +810,14 @@ model ExtensionApplication {
 
   userId String?
   user   User?   @relation(fields: [userId], references: [id])
+
+  // Ordered by a partner for a client: every email goes to the partner.
+  partnerId             String?
+  partner               Partner?  @relation(fields: [partnerId], references: [id])
+  partnerIdempotencyKey String? // Idempotency-Key of the API call that created this order
+  chargingAt            DateTime? // set while the partner's saved card is being charged
+
+  @@unique([partnerId, partnerIdempotencyKey])
 }
 
 enum EinStatus {

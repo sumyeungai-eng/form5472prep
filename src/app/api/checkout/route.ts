@@ -134,6 +134,8 @@ export async function POST(req: Request) {
   if (!filing.prepaidPaymentRef && !isTestTier(filing.tier) && filing.stripeSessionId) {
     const decision = await preparePreviousCheckout(
       filing.stripeSessionId, expectedChargeCents, stripe().checkout.sessions, console.warn, preorder,
+      // A saved-card charge has an id of its own, which is not a page.
+      !!filing.partnerId && filing.stripeSessionId.startsWith("cs_"),
     );
     if (decision.action === "reuse") return NextResponse.json({ url: decision.url, ...warnings });
     if (decision.action === "processing") {
@@ -433,7 +435,11 @@ export async function POST(req: Request) {
 
   // An API charge may have started since: its claim must survive, and this page must not be paid too.
   const opened = await prisma.filing.updateMany({
-    where: { id: filing.id, status: "DRAFT", chargingAt: null },
+    where: {
+      id: filing.id, status: "DRAFT", chargingAt: null,
+      // Partner drafts: only over the page or charge we read, or over this same page after a double click.
+      ...(filing.partnerId ? { OR: [{ stripeSessionId: filing.stripeSessionId }, { stripeSessionId: session.id }] } : {}),
+    },
     data: { stripeSessionId: session.id },
   });
   if (!opened.count) return charging();

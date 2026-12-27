@@ -10,10 +10,10 @@
 export type InviteGuard = { ok: true } | { ok: false; status: 404 | 409; error: string };
 
 export function checkClientInvite(
-  filing: { partnerId: string | null; status: string; signedPdfKey: string | null; chargingAt: Date | null },
+  filing: { partnerId: string | null; status: string; signedPdfKey: string | null; chargingAt: Date | null; testStatus?: string | null },
   partnerId: string,
 ): InviteGuard {
-  if (filing.partnerId !== partnerId) {
+  if (filing.partnerId !== partnerId || filing.testStatus) {
     return { ok: false, status: 404, error: "Not found" };
   }
   if (filing.status !== "DRAFT") {

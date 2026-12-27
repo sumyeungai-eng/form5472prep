@@ -42,7 +42,8 @@ const mock = vi.hoisted(() => ({
   message: { count: vi.fn(async () => 0) },
 }));
 const saveCard = vi.hoisted(() => vi.fn());
-vi.mock("@/lib/partner/card", () => ({ saveCardFromSession: saveCard, settleLostCharges: vi.fn(async () => {}) }));
+const lateCharge = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/partner/card", () => ({ saveCardFromSession: saveCard, recordLateCharge: lateCharge, settleLostCharges: vi.fn(async () => {}) }));
 vi.mock("@/lib/stripe", () => ({ stripe: () => ({
   webhooks: { constructEvent: mock.event },
   checkout: { sessions: { retrieve: mock.retrieve, create: mock.createSession } },
@@ -80,7 +81,7 @@ vi.mock("@/lib/supersedeDrafts", () => ({ supersedeDraftsFor: mock.supersede }))
 vi.mock("@/lib/apns", () => ({ apnsConfigured: () => false }));
 
 const baseFiling = {
-  id: "filing1", updatedAt: new Date("2026-12-01"), stripeSessionId: "cs_1", stripePaymentId: null, paidAt: null, chargingAt: null,
+  id: "filing1", updatedAt: new Date("2026-12-01"), stripeSessionId: "cs_1", stripePaymentId: null, paidAt: null, chargingAt: null, testStatus: null,
   status: "DRAFT", linkedToFilingId: null, generatedPdfKey: null, tier: "standard", taxYears: [2024, 2025],
   partnerId: null, amountPaid: 0, funnelSource: null, isFinalReturn: false, prepaidPaymentRef: null,
   llcName: "Private LLC", userId: "u1", sessionId: "browser-1",
@@ -1955,6 +1956,17 @@ describe("2026 pre-orders", () => {
       mock.filing.findMany.mockRejectedValue(unavailable());
       await runCron();
     });
+  });
+});
+
+describe("a saved-card charge going through", () => {
+  it("is recorded, and Stripe is asked to retry when that fails", async () => {
+    const intent = { id: "pi_late", metadata: { chargeId: "api_x", filingId: "f1" } };
+    mock.event.mockReturnValue({ type: "payment_intent.succeeded", data: { object: intent } });
+    expect((await POST(req())).status).toBe(200);
+    expect(lateCharge).toHaveBeenCalledWith(intent);
+    lateCharge.mockRejectedValueOnce(new Error("Database is down"));
+    expect((await POST(req())).status).toBe(500);
   });
 });
 

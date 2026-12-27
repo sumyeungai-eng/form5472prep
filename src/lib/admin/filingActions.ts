@@ -1354,7 +1354,7 @@ export async function rerunPreflightAfterOwnerSsnChange(
   ctx: FilingActionContext,
 ): Promise<PreflightRerunSummary> {
   try {
-    const filing = await prisma.filing.findUnique({ where: { id: filingId }, select: filingSelect });
+    const filing = await prisma.filing.findUnique({ where: { id: filingId, testStatus: null }, select: filingSelect });
     if (!filing) {
       return { ran: false, reason: "not_applicable", message: "filing not found" };
     }
@@ -1388,7 +1388,7 @@ export async function runFilingAction(
   }
 
   const filing = await prisma.filing.findUnique({
-    where: { id: filingId },
+    where: { id: filingId, testStatus: null },
     select: filingSelect,
   });
   if (!filing) {

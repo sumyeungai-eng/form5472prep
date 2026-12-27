@@ -71,18 +71,19 @@ describe("partnerApi", () => {
   it("finds filings only inside the key's partner", async () => {
     const res = await call(partnerApi("T", (ctx) => ownFiling(ctx)), `Bearer ${key}`);
     expect(res.status).toBe(404);
-    expect(db.filings).toHaveBeenCalledWith(expect.objectContaining({ where: { id: "f1", partnerId: "p1" } }));
+    expect(db.filings).toHaveBeenCalledWith(expect.objectContaining({ where: { id: "f1", partnerId: "p1", testStatus: null } }));
   });
 });
 
 it("never takes the partner's own email as the client", () => {
-  const p = partner as Parameters<typeof clientEmailFrom>[1];
+  const p = { partner, test: false } as unknown as Parameters<typeof clientEmailFrom>[1];
   expect(clientEmailFrom("c@client.test", p)).toBe("c@client.test");
+  expect(() => clientEmailFrom(`c@${"a.".repeat(118)}test`, { ...p, test: true })).toThrow("shorter email");
   for (const bad of ["DESK@acme.test", "", undefined, 5]) expect(() => clientEmailFrom(bad, p)).toThrow(ApiProblem);
 });
 
 it("shows ready_to_sign only for a released package, and keeps a failed fax internal", () => {
-  const f = { signaturePngKey: null, signedPdfKey: null, generatedPdfKey: "a", reviewApprovedAt: null, reviewApprovedPdfKey: null };
+  const f = { testStatus: null, signaturePngKey: null, signedPdfKey: null, generatedPdfKey: "a", reviewApprovedAt: null, reviewApprovedPdfKey: null };
   expect(apiStatus({ ...f, status: "DRAFT" })).toBe("draft");
   expect(apiStatus({ ...f, status: "PDF_GENERATED" })).toBe("in_review");
   const released = { ...f, reviewApprovedAt: new Date(), reviewApprovedPdfKey: "a" };

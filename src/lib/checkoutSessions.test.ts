@@ -168,6 +168,17 @@ describe("checkout route with fake Stripe", () => {
     expect(warn).toHaveBeenCalledTimes(2);
   });
 
+  it("never opens a second page for a partner's order until Stripe confirms the first one ended", async () => {
+    const down = async () => { throw new Error("Stripe is down"); };
+    const page = (status: "open" | "expired") => ({ status, url: "https://pay", amount_total: 100, metadata: null });
+    const prepare = (retrieve: () => Promise<ReturnType<typeof page>>, expire = down as () => Promise<ReturnType<typeof page>>) =>
+      preparePreviousCheckout("cs_old", 9900, { retrieve, expire }, vi.fn(), false, true);
+    await expect(prepare(down)).resolves.toEqual({ action: "processing" });
+    await expect(prepare(async () => page("open"))).resolves.toEqual({ action: "processing" });
+    await expect(prepare(async () => page("open"), async () => page("expired"))).resolves.toEqual({ action: "create" });
+    await expect(prepare(async () => page("expired"))).resolves.toEqual({ action: "create" });
+  });
+
   it("reuses the current matching price without expiring or creating", async () => {
     fake.retrieve.mockResolvedValue({ ...openSession, amount_total: tierInfo(filing.tier).priceCents + multiYearAddonCents(filing.taxYears.length) });
     const response = await checkout(checkoutRequest());

@@ -11,7 +11,7 @@ export const GET = withAdminAuth(async (_req, { params }) => {
 
   const [filing, messageRows, changeLogRows] = await Promise.all([
     prisma.filing.findUnique({
-      where: { id },
+      where: { id, testStatus: null },
       select: {
         id: true,
         status: true,

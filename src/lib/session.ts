@@ -5,7 +5,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "./prisma";
-import { getCurrentPartner } from "./partner/auth";
+import { getCurrentPartner, isApiCall } from "./partner/auth";
 import { INVITE_COOKIE, parseInviteCookie, type InviteScope } from "./filingInvite";
 
 // Three identities can exist for a request:
@@ -191,6 +191,7 @@ export const SERVER_ONLY_FILING_FIELDS = [
   "partnerIdempotencyKey",
   "chargingAt",
   "noticedStatus",
+  "testStatus",
 ] as const;
 type StaffOnlyFilingField =
   | (typeof STAFF_ONLY_FILING_FIELDS)[number]
@@ -295,7 +296,7 @@ export async function getOwnedFiling(
       where: { id: filingId, OR: scope },
       include: { yearData: true },
     });
-    if (!filing) return null;
+    if (!filing || (filing.testStatus && !isApiCall())) return null;
 
     // Independent legitimate grants survive takeover. But a foreign anonymous
     // cookie is not evidence of partner/invite authority: drop it before any
@@ -348,9 +349,9 @@ export async function partnerOwnsFiling(
 
   const filing = await prisma.filing.findUnique({
     where: { id: filingId },
-    select: { partnerId: true },
+    select: { partnerId: true, testStatus: true },
   });
-  if (!filing || filing.partnerId !== partner.id) return null;
+  if (!filing || filing.partnerId !== partner.id || (filing.testStatus && !isApiCall())) return null;
 
   return { id: partner.id, name: partner.name, company: partner.company };
 }
@@ -423,9 +424,14 @@ export async function getFilingAccess(
 
   const exists = await prisma.filing.findUnique({
     where: { id: filingId },
-    select: { id: true, user: { select: { email: true } } },
+    select: { id: true, partnerId: true, testStatus: true, user: { select: { email: true } } },
   });
-  if (!exists) return { kind: "not_found" };
+  if (!exists || exists.testStatus) return { kind: "not_found" };
+  // The locked page hints at the client's email, which another partner must not see.
+  if (exists.partnerId) {
+    const partner = await getCurrentPartner();
+    if (partner && partner.id !== exists.partnerId) return { kind: "not_found" };
+  }
   return { kind: "locked", ownerEmail: exists.user?.email ?? null };
 }
 

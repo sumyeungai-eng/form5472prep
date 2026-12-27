@@ -1,10 +1,13 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { env } from "@/lib/env";
+import { openExtensionTaxYears } from "@/lib/form7004";
 import { ATTESTATION_TEXT, ATTESTATION_VERSION } from "@/lib/partner/attestationText";
 import { requirePartner } from "@/lib/partner/auth";
+import { EXTENSION_PRICE_CENTS } from "@/lib/pricing";
 import { prisma } from "@/lib/prisma";
 import { saveCardFromSession } from "@/lib/partner/card";
+import { formatPrice } from "@/lib/utils";
 import { ApiKeys } from "./ApiKeys";
 import { Notices } from "./Notices";
 import { SavedCard } from "./SavedCard";
@@ -23,9 +26,16 @@ const ENDPOINTS: [string, string][] = [
   ["POST /filings/:id/client-link", "A link for your client to fill in the draft themselves."],
   ["POST /filings/:id/submit", "Pay for the filing with your saved card and submit it. Send the priceCents you were shown."],
   ["POST /filings/:id/sign-link", "A link for your client to check and sign, once the status is ready_to_sign."],
-  ["POST /filings/:id/owner-ssn", "Add the owner's U.S. SSN, if they have one, after payment. Stored encrypted; only the last 4 digits come back."],
+  ["POST /filings/:id/owner-ssn", "Add the owner's U.S. SSN, if they have one, after payment. Stored encrypted; answers show only the last 4 digits. The filed return itself shows it in full, as the IRS requires."],
   ["GET /filings/:id/documents/faxed-pdf", "The filed return as a PDF, once confirmed."],
   ["GET /filings/:id/documents/fax-receipt", "The IRS fax receipt as a PDF."],
+  ["GET /filings.csv", "All your filings as a spreadsheet file. It never contains an SSN."],
+  ["POST /filings/:id/test-advance", "Test keys only. Moves a submitted test filing to its next status."],
+  ["POST /extensions", "Start a Form 7004 order for a client's LLC. Free until you submit it."],
+  ["GET /extensions", "Your Form 7004 orders, with the same options as GET /filings."],
+  ["GET /extensions/:id", "One Form 7004 order."],
+  ["POST /extensions/:id/submit", "Pay for the order with your saved card. Send the priceCents you were shown."],
+  ["GET /extensions/:id/documents/form-7004", "The faxed form as a PDF, once confirmed. fax-receipt works the same way."],
 ];
 
 const STATUSES: [string, string][] = [
@@ -50,7 +60,7 @@ export default async function PartnerApiPage({ searchParams }: { searchParams: {
     where: { partnerId: partner.id, revokedAt: null },
     orderBy: { createdAt: "desc" },
     select: {
-      id: true, name: true, last4: true, createdAt: true,
+      id: true, name: true, last4: true, test: true, createdAt: true,
       requests: { take: 1, orderBy: { createdAt: "desc" }, select: { createdAt: true } },
     },
   });
@@ -60,7 +70,7 @@ export default async function PartnerApiPage({ searchParams }: { searchParams: {
       // Undelivered first.
       orderBy: [{ deliveredAt: { sort: "desc", nulls: "first" } }, { createdAt: "desc" }],
       take: 20,
-      select: { id: true, filingId: true, status: true, createdAt: true, deliveredAt: true, nextAttemptAt: true, lastResult: true, filing: { select: { llcName: true } } },
+      select: { id: true, filingId: true, status: true, createdAt: true, deliveredAt: true, nextAttemptAt: true, lastResult: true, filing: { select: { llcName: true, testStatus: true } } },
     })
     : [];
   const base = `${env.appUrl}/api/partner/v1`;
@@ -72,10 +82,12 @@ export default async function PartnerApiPage({ searchParams }: { searchParams: {
       <h1 className="mt-3 font-serif text-3xl font-semibold text-ink">API</h1>
       <p className="mt-2 text-sm text-slate-600">
         Start, pay for and follow client filings from your own system. You can still pay for any filing on your dashboard.
+        Developers can load the <a href="/partner-openapi.json" className="font-medium text-accent hover:underline">OpenAPI file</a> into
+        their own tools.
       </p>
 
       <ApiKeys keys={keys.map((k) => ({
-        id: k.id, name: k.name, last4: k.last4, created: day(k.createdAt),
+        id: k.id, name: k.name, last4: k.last4, test: k.test, created: day(k.createdAt),
         lastUsed: k.requests[0] ? day(k.requests[0].createdAt) : null,
       }))} />
 
@@ -83,7 +95,7 @@ export default async function PartnerApiPage({ searchParams }: { searchParams: {
 
       <Notices url={partner.webhookUrl} notices={notices.map((n) => ({
         id: n.id,
-        name: n.filingId ? n.filing?.llcName || "Unnamed LLC" : "Test notice",
+        name: n.filingId ? (n.filing?.llcName || "Unnamed LLC") + (n.filing?.testStatus ? " (test filing)" : "") : "Test notice",
         status: n.status,
         created: `${n.createdAt.toISOString().slice(0, 16).replace("T", " ")} UTC`,
         result: n.deliveredAt ? "Delivered" : `${n.lastResult ?? "Not sent yet"}${n.nextAttemptAt ? ", will try again" : ""}`,
@@ -140,6 +152,45 @@ export default async function PartnerApiPage({ searchParams }: { searchParams: {
         </ul>
       </section>
 
+      <section id="test-mode" className={CARD}>
+        <h2 className="text-lg font-semibold text-slate-900">Try it with a test key</h2>
+        <p className="mt-2">
+          A key that starts with <code>f5p_test_</code> makes test filings. They cost nothing, no client is emailed and nothing is
+          prepared, signed or sent to the IRS. They are not in your list of filings.
+        </p>
+        <ul className="mt-4 list-disc space-y-1 pl-5">
+          <li>Use the same calls as for a real filing. <code>submit</code> checks the price but charges no card, so you don&apos;t need one saved.</li>
+          <li>After that, call <code>POST /filings/:id/test-advance</code> to move the filing through each status up to <code>confirmed</code>.</li>
+          <li>Status notices go out for test filings too, marked <code>&quot;test&quot;: true</code>.</li>
+          <li>Links from a test key open this page, and the documents are a one-page sample. <code>paidAt</code>, <code>signedAt</code> and <code>faxedAt</code> stay empty.</li>
+          <li>Use made-up details. A test SSN is checked and then thrown away.</li>
+          <li>Form 7004 orders need a live key.</li>
+        </ul>
+      </section>
+
+      <section className={CARD}>
+        <h2 className="text-lg font-semibold text-slate-900">Form 7004 extensions</h2>
+        <pre className={CODE}>{`curl ${base}/extensions \\
+  -H "Authorization: Bearer YOUR_KEY" \\
+  -H "Content-Type: application/json" \\
+  -H "Idempotency-Key: your-order-1235" \\
+  -d '{
+    "llcName": "Example LLC",
+    "llcEin": "12-3456789",
+    "llcAddress": "30 N Gould St",
+    "llcCity": "Sheridan",
+    "llcState": "WY",
+    "llcZip": "82801",
+    "taxYear": ${openExtensionTaxYears()[0]}
+  }'`}</pre>
+        <ul className="mt-4 list-disc space-y-1 pl-5">
+          <li>{formatPrice(EXTENSION_PRICE_CENTS)} per LLC, per tax year. Then pay with <code>POST /extensions/:id/submit</code>, like a filing.</li>
+          <li>The statuses are <code>draft</code>, <code>in_review</code>, <code>faxed</code>, <code>confirmed</code> and <code>cancelled</code>. Your client has nothing to sign.</li>
+          <li>Every email about the order comes to you, never to your client.</li>
+          <li>Status notices don&apos;t cover these orders yet. Check them with <code>GET /extensions</code>.</li>
+        </ul>
+      </section>
+
       <section className={CARD}>
         <h2 className="text-lg font-semibold text-slate-900">Endpoints</h2>
         <p className="mt-1 break-all">All start with <code>{base}</code></p>
@@ -169,6 +220,7 @@ export default async function PartnerApiPage({ searchParams }: { searchParams: {
   "data": {
     "filing": {
       "id": "FILING_ID",
+      "test": false,
       "status": "ready_to_sign",
       "llcName": "Example LLC",
       "taxYears": [2025]

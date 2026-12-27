@@ -64,6 +64,7 @@ export function partnerFilingWhere(
   const where: Prisma.FilingWhereInput = {
     partnerId,
     partnerHidden: query.archived ? true : false,
+    testStatus: null,
   };
 
   // A stat-card click (court) takes over from the plain status dropdown —

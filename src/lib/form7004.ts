@@ -28,6 +28,15 @@ export function openExtensionTaxYears(now: Date = new Date()): number[] {
   return [year - 1, year].filter((y) => now.getTime() < extensionDueDateUtc(y) + ONE_DAY_MS);
 }
 
+/** Why this tax year can no longer be ordered, or null. An unknown year is fine: staff confirm it after payment. */
+export function closedExtensionYear(taxYear: number | null | undefined): string | null {
+  // A Form 7004 filed after the return's due date extends nothing, so never sell a closed year.
+  if (taxYear == null || openExtensionTaxYears().includes(taxYear)) return null;
+  return taxYear > new Date().getUTCFullYear()
+    ? `Tax year ${taxYear} has not started yet. Please choose another tax year.`
+    : `The Form 7004 deadline for tax year ${taxYear} has passed, so it can no longer be extended. Please choose another tax year.`;
+}
+
 // Statuses staff use for a 7004 order (reusing EinStatus), with admin labels.
 export const EXTENSION_STATUS_LABELS = {
   PAYMENT_PENDING: "Payment pending",

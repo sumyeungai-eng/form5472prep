@@ -1,4 +1,4 @@
-import type { Partner, Prisma } from "@prisma/client";
+import type { ExtensionApplication, Partner, Prisma } from "@prisma/client";
 import Stripe from "stripe";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -6,7 +6,7 @@ const m = vi.hoisted(() => ({
   row: {} as Record<string, unknown>,
   updateMany: vi.fn(), partnerFind: vi.fn(), partnerUpdate: vi.fn(), userUpsert: vi.fn(),
   create: vi.fn(), list: vi.fn(), cancel: vi.fn(), retrieve: vi.fn(), expire: vi.fn(), detach: vi.fn(),
-  record: vi.fn(), drain: vi.fn(), findMany: vi.fn(), alert: vi.fn(), method: vi.fn(),
+  record: vi.fn(), drain: vi.fn(), findMany: vi.fn(), findExtensions: vi.fn(), alert: vi.fn(), method: vi.fn(),
 }));
 vi.mock("@/lib/prisma", () => {
   const filing = {
@@ -14,7 +14,8 @@ vi.mock("@/lib/prisma", () => {
     update: async ({ data }: { data: object }) => Object.assign(m.row, data),
     findUniqueOrThrow: async () => ({ ...m.row }),
   };
-  const db = { filing, outboxTask: { createMany: m.alert }, user: { upsert: m.userUpsert }, partner: { findUnique: m.partnerFind, updateMany: m.partnerUpdate } };
+  const extensionApplication = { updateMany: m.updateMany, findMany: m.findExtensions };
+  const db = { filing, extensionApplication, outboxTask: { createMany: m.alert }, user: { upsert: m.userUpsert }, partner: { findUnique: m.partnerFind, updateMany: m.partnerUpdate } };
   // Like Postgres: a transaction that throws leaves the row as it was.
   return { prisma: { ...db, $transaction: async (work: (tx: typeof db) => unknown) => {
     const before = { ...m.row };
@@ -29,7 +30,7 @@ vi.mock("@/lib/stripe", () => ({ stripe: () => ({
 vi.mock("@/lib/outbox/record", () => ({ recordCheckoutPayment: m.record }));
 vi.mock("@/lib/outbox/drain", () => ({ drainPaymentOutbox: m.drain }));
 
-import { payWithSavedCard, saveCardFromSession, settleCharge, settleLostCharges } from "./card";
+import { payExtension, payWithSavedCard, recordLateCharge, saveCardFromSession, settleCharge, settleLostCharges } from "./card";
 
 const partner = { id: "p1", email: "Desk@Acme.test", stripeCustomerId: "cus_1", cardPaymentMethodId: "pm_1" } as Partner;
 const pay = (cents: unknown = 9900, as = partner) =>
@@ -39,7 +40,7 @@ const stripeError = (statusCode: number, code: string) => Object.assign(
   new Stripe.errors.StripeCardError({ message: "Your card was declined.", code } as never), { statusCode, payment_intent: { id: "pi_bad" } });
 const listed = (...intents: object[]) => m.list.mockImplementation(async function* () { yield* intents; });
 const settle = (ageMs: number) => settleCharge({
-  id: "f1", stripeSessionId: "api_x", chargingAt: new Date(Date.now() - ageMs), partner: { stripeCustomerId: "cus_1" } });
+  kind: "filing", id: "f1", stripeSessionId: "api_x", chargingAt: new Date(Date.now() - ageMs), partner: { stripeCustomerId: "cus_1" } });
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -48,7 +49,7 @@ beforeEach(() => {
   vi.spyOn(console, "warn").mockImplementation(() => {});
   m.row = {
     id: "f1", partnerId: "p1", userId: "u1", status: "DRAFT", tier: "standard", taxYears: [2025], funnelSource: null, llcName: "A LLC",
-    stripeSessionId: null, stripePaymentId: null, prepaidPaymentRef: null, linkedToFilingId: null, chargingAt: null,
+    stripeSessionId: null, stripePaymentId: null, prepaidPaymentRef: null, linkedToFilingId: null, chargingAt: null, testStatus: null,
   };
   m.updateMany.mockImplementation(async ({ where, data }) => {
     if (!Object.entries(where).every(([k, v]) => m.row[k] === v)) return { count: 0 };
@@ -149,6 +150,54 @@ describe("paying with the saved card", () => {
   });
 });
 
+describe("paying for a Form 7004 order", () => {
+  const order = { id: "x1", partnerId: "p1", status: "PAYMENT_PENDING", taxYear: null as number | null, llcName: "A LLC", stripeSessionId: null, stripePaymentId: null, chargingAt: null };
+  const payOrder = (cents: unknown = 1900) => payExtension(partner, { ...m.row } as unknown as ExtensionApplication, cents, 0);
+  beforeEach(() => {
+    m.row = { ...order };
+    m.create.mockResolvedValue(paid({ amount_received: 1900 }));
+  });
+
+  it("charges $19 once and records it as that order's payment", async () => {
+    const results = await Promise.allSettled([payOrder(), payOrder()]);
+    expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+    expect(m.create).toHaveBeenCalledTimes(1);
+    expect(m.create.mock.calls[0][0]).toMatchObject({ amount: 1900, customer: "cus_1", metadata: { applicationType: "extension", applicationId: "x1" } });
+    expect(m.record.mock.calls[0][0]).toMatchObject({
+      kind: "application", session: { amount_total: 1900, metadata: { applicationType: "extension", applicationId: "x1" } } });
+    expect(m.row.chargingAt).toBeNull();
+  });
+
+  it("charges nothing for another price or a closed tax year, and unlocks after a refusal", async () => {
+    await expect(payOrder(9900)).rejects.toMatchObject({ status: 409, field: "priceCents" });
+    m.row.taxYear = 2018;
+    await expect(payOrder()).rejects.toMatchObject({ status: 409 });
+    expect(m.create).not.toHaveBeenCalled();
+    m.row.taxYear = null;
+    m.create.mockRejectedValueOnce(stripeError(402, "card_declined"));
+    await expect(payOrder()).rejects.toMatchObject({ status: 402 });
+    expect(m.row.chargingAt).toBeNull();
+  });
+
+  it("closes a payment page opened on the dashboard first", async () => {
+    m.row.stripeSessionId = "cs_1";
+    m.retrieve.mockResolvedValue({ status: "complete" });
+    await expect(payOrder()).rejects.toMatchObject({ status: 409 });
+    expect(m.create).not.toHaveBeenCalled();
+  });
+
+  it("is settled by the cron when its answer was lost", async () => {
+    Object.assign(m.row, { stripeSessionId: "api_x", chargingAt: new Date(0) });
+    m.findMany.mockResolvedValue([]);
+    m.findExtensions.mockResolvedValue([{ id: "x1", stripeSessionId: "api_x", chargingAt: new Date(0), partner: { stripeCustomerId: "cus_1" } }]);
+    listed(paid({ amount_received: 1900, metadata: { chargeId: "api_x" } }));
+    await settleLostCharges();
+    expect(m.alert.mock.calls[0][0].data[0]).toMatchObject({ applicationType: "extension", applicationId: "x1" });
+    expect(m.record.mock.calls[0][0]).toMatchObject({ kind: "application", session: { payment_intent: "pi_1" } });
+    expect(m.row.chargingAt).toBeNull();
+  });
+});
+
 describe("settling a lost charge", () => {
   beforeEach(() => Object.assign(m.row, { stripeSessionId: "api_x", chargingAt: new Date(0) }));
 
@@ -168,16 +217,31 @@ describe("settling a lost charge", () => {
     listed(paid({ status: "processing", metadata: { chargeId: "api_x" } }));
     expect(await settle(180_000)).toBe("waiting");
     listed(paid({ id: "pi_other", metadata: { chargeId: "api_y" } }));
+    expect(m.alert).not.toHaveBeenCalled();
     expect(await settle(180_000)).toBe("failed");
     expect(m.record).not.toHaveBeenCalled();
+    // Stripe could still complete it later, so staff hear of it.
+    expect(m.alert.mock.calls[0][0].data[0]).toMatchObject({ filingId: "f1", payload: { code: "charge_unsettled" } });
     expect(m.row.chargingAt).toBeNull();
   });
+});
+
+it("records a charge that went through after we gave up on it, and ignores other payments", async () => {
+  await recordLateCharge(paid({ metadata: { filingId: "f1" } }) as unknown as Stripe.PaymentIntent);
+  expect(m.record).not.toHaveBeenCalled();
+  await recordLateCharge(paid({ metadata: { filingId: "f1", chargeId: "api_x" } }) as unknown as Stripe.PaymentIntent);
+  await recordLateCharge(paid({ metadata: { applicationType: "extension", applicationId: "x1", chargeId: "api_y" } }) as unknown as Stripe.PaymentIntent);
+  expect(m.record.mock.calls.map(([call]) => [call.kind, call.session.id, call.session.payment_intent, call.session.metadata])).toEqual([
+    ["filing", "api_x", "pi_1", { filingId: "f1" }],
+    ["application", "api_y", "pi_1", { applicationType: "extension", applicationId: "x1" }],
+  ]);
 });
 
 describe("the cron", () => {
   it("tells staff once about a charge that stays unconfirmed for 15 minutes", async () => {
     const row = (minutes: number) => ({ id: "f1", stripeSessionId: "api_x", chargingAt: new Date(Date.now() - minutes * 60_000), partner: { stripeCustomerId: "cus_1" } });
     m.list.mockImplementation(() => { throw new Error("Stripe is down"); });
+    m.findExtensions.mockResolvedValue([]);
     m.findMany.mockResolvedValue([row(5)]);
     await settleLostCharges();
     expect(m.alert).not.toHaveBeenCalled();

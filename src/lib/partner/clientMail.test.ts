@@ -138,7 +138,7 @@ describe("sendEmail partner-client guard", () => {
     expect(sentBody(fetchMock).to).toBe("Desk@Partner.test");
   });
 
-  it.each(["admin_new_order", "partner_login", "ein_application_confirmation", "website_question_reply"])(
+  it.each(["admin_new_order", "partner_login", "ein_application_confirmation", "extension_fax_delivered", "website_question_reply"])(
     "never touches %s",
     async (kind) => {
       db.findFirst.mockResolvedValue(PARTNER_FILING);

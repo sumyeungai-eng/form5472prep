@@ -33,7 +33,7 @@ export default async function AdminQuestionDetailPage({ params }: { params: { id
       where: { email: { equals: question.email, mode: "insensitive" } },
       select: {
         filings: {
-          where: { supersededAt: null },
+          where: { supersededAt: null, testStatus: null },
           orderBy: { createdAt: "desc" },
           take: 5,
           select: { id: true, llcName: true, taxYears: true, status: true, createdAt: true },

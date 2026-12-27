@@ -4,7 +4,8 @@ import { prisma } from "@/lib/prisma";
 import { EIN_PRICE_CENTS, EXTENSION_PRICE_CENTS, ITIN_PRICE_CENTS } from "@/lib/pricing";
 import { stripe } from "@/lib/stripe";
 import { createBrandedSession } from "@/lib/stripeCheckoutBranding";
-import { openExtensionTaxYears } from "@/lib/form7004";
+import { getCurrentPartner } from "@/lib/partner/auth";
+import { closedExtensionYear } from "@/lib/form7004";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -15,6 +16,10 @@ type CheckoutApplication = {
   email: string;
   stripePaymentId: string | null;
   taxYear?: number | null;
+  partnerId?: string | null;
+  stripeSessionId?: string | null;
+  status?: string;
+  chargingAt?: Date | null;
 };
 
 function applicationType(value: string): ApplicationType | null {
@@ -32,7 +37,7 @@ async function findApplication(type: ApplicationType, id: string): Promise<Check
   if (type === "extension") {
     return prisma.extensionApplication.findUnique({
       where: { id },
-      select: { id: true, email: true, stripePaymentId: true, taxYear: true },
+      select: { id: true, email: true, stripePaymentId: true, taxYear: true, partnerId: true, stripeSessionId: true, chargingAt: true, status: true },
     });
   }
   if (type === "ein") {
@@ -47,25 +52,32 @@ async function findApplication(type: ApplicationType, id: string): Promise<Check
   });
 }
 
-async function saveStripeSessionId(type: ApplicationType, id: string, stripeSessionId: string) {
+/** False when a partner's saved card is paying for this order: then this page must not be paid too. */
+async function saveStripeSessionId(type: ApplicationType, app: CheckoutApplication, stripeSessionId: string): Promise<boolean> {
+  const { id } = app;
   if (type === "extension") {
-    await prisma.extensionApplication.update({
-      where: { id },
+    const { count } = await prisma.extensionApplication.updateMany({
+      where: {
+        id, stripePaymentId: null, chargingAt: null,
+        // A partner's order: only over the page or charge we read, or over this same page after a double click.
+        ...(app.partnerId ? { status: "PAYMENT_PENDING" as const, OR: [{ stripeSessionId: app.stripeSessionId ?? null }, { stripeSessionId }] } : {}),
+      },
       data: { stripeSessionId },
     });
-    return;
+    return count > 0;
   }
   if (type === "ein") {
     await prisma.einApplication.update({
       where: { id },
       data: { stripeSessionId },
     });
-    return;
+    return true;
   }
   await prisma.itinApplication.update({
     where: { id },
     data: { stripeSessionId },
   });
+  return true;
 }
 
 function applyPath(type: ApplicationType): string {
@@ -81,15 +93,26 @@ export async function POST(req: Request, { params }: { params: { type: string } 
 
   const app = await findApplication(type, body.applicationId);
   if (!app) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  if (app.stripePaymentId) return NextResponse.json({ error: "Already paid" }, { status: 409 });
-  // A Form 7004 filed after the return's due date extends nothing, so never sell a closed year
-  // (an unknown year is fine: staff confirm it after payment).
-  if (type === "extension" && app.taxYear != null && !openExtensionTaxYears().includes(app.taxYear)) {
-    return NextResponse.json(
-      { error: `The Form 7004 deadline for tax year ${app.taxYear} has passed, so it can no longer be extended. Please choose another tax year.` },
-      { status: 409 },
-    );
+  if (app.partnerId && (await getCurrentPartner())?.id !== app.partnerId) {
+    return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
+  if (app.stripePaymentId) return NextResponse.json({ error: "Already paid" }, { status: 409 });
+  if (app.partnerId && app.status !== "PAYMENT_PENDING") {
+    return NextResponse.json({ error: "This order was cancelled. Start a new one." }, { status: 409 });
+  }
+  const closed = type === "extension" ? closedExtensionYear(app.taxYear) : null;
+  if (closed) return NextResponse.json({ error: closed }, { status: 409 });
+
+  // A partner's order can also be paid with their saved card, so only one way may be open at a time.
+  const paying = () => NextResponse.json({ error: "This order is already being paid. Try again in a few minutes." }, { status: 409 });
+  if (app.chargingAt) return paying();
+  if (app.partnerId && app.stripeSessionId?.startsWith("cs_")) {
+    // The price never changes, so an open page is always the right one. Unless Stripe says it has ended, there is no second one.
+    const previous = await stripe().checkout.sessions.retrieve(app.stripeSessionId).catch(() => null);
+    if (previous?.status === "open" && previous.url) return NextResponse.json({ url: previous.url });
+    if (previous?.status !== "expired") return paying();
+  }
+  const returnTo = app.partnerId ? "partner/extensions" : applyPath(type);
 
   const price = type === "extension" ? EXTENSION_PRICE_CENTS : type === "ein" ? EIN_PRICE_CENTS : ITIN_PRICE_CENTS;
   const product =
@@ -126,8 +149,8 @@ export async function POST(req: Request, { params }: { params: { type: string } 
           },
         },
       ],
-      success_url: `${env.appUrl}/${applyPath(type)}?paid=1`,
-      cancel_url: `${env.appUrl}/${applyPath(type)}?canceled=1`,
+      success_url: `${env.appUrl}/${returnTo}?paid=1`,
+      cancel_url: `${env.appUrl}/${returnTo}?canceled=1`,
       metadata: { applicationType: type, applicationId: app.id },
       custom_text: {
         submit: {
@@ -138,11 +161,12 @@ export async function POST(req: Request, { params }: { params: { type: string } 
       },
     },
     // v2: see src/app/api/checkout/route.ts (keys from before the branded checkout must not be reused).
-    { idempotencyKey: `appcheckout_v3_${type}_${app.id}` },
+    // A partner's closed page must not come back, so theirs also names the page or charge before it.
+    { idempotencyKey: `appcheckout_v3_${type}_${app.id}${app.partnerId ? `_${app.stripeSessionId ?? "first"}` : ""}` },
     (p, o) => stripe().checkout.sessions.create(p, o),
   );
 
-  await saveStripeSessionId(type, app.id, session.id);
+  if (!(await saveStripeSessionId(type, app, session.id))) return paying();
 
   if (!session.url) return NextResponse.json({ error: "Checkout unavailable" }, { status: 500 });
   return NextResponse.json({ url: session.url });

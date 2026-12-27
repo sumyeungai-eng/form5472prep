@@ -74,7 +74,7 @@ export async function getTrafficOverview(range: RangeKey, now = new Date()) {
           COUNT(*)::int AS started, 0 AS paid, 0 AS revenue
         FROM "Filing" f LEFT JOIN "Visitor" v ON v.id = f."visitorId"
         WHERE f."createdAt" >= ${previousStart} AND f."createdAt" < ${now}
-          AND f."linkedToFilingId" IS NULL AND (v.id IS NULL OR v."isBot" = false)
+          AND f."linkedToFilingId" IS NULL AND f."testStatus" IS NULL AND (v.id IS NULL OR v."isBot" = false)
         GROUP BY source, current
         UNION ALL
         SELECT f."attrSource" AS source, (f."paidAt" >= ${start}) AS current,

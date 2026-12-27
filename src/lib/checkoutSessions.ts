@@ -32,13 +32,15 @@ export async function preparePreviousCheckout(
   },
   warn: (message: string, error: unknown) => void,
   preorder = false,
+  // Partner orders: no second page unless Stripe confirms the first one ended.
+  mustConfirm = false,
 ): Promise<Exclude<CheckoutDecision, { action: "expire" }>> {
   let previous: CheckoutSession;
   try {
     previous = await sessions.retrieve(oldId);
   } catch (error) {
     warn("[checkout] existing Stripe session could not be retrieved", error);
-    return { action: "create" };
+    return { action: mustConfirm ? "processing" : "create" };
   }
   const decision = checkoutSessionDecision(previous, expectedCents, preorder);
   if (decision.action !== "expire") return decision;
@@ -46,6 +48,7 @@ export async function preparePreviousCheckout(
   try {
     const expired = await sessions.expire(oldId);
     if (expired.status === "complete") return { action: "processing" };
+    if (expired.status === "expired") return { action: "create" };
   } catch (error) {
     warn("[checkout] previous Stripe session expiry failed", error);
     // The customer may have paid between retrieval and expiry. Stripe rejects
@@ -53,11 +56,12 @@ export async function preparePreviousCheckout(
     try {
       const latest = await sessions.retrieve(oldId);
       if (latest.status === "complete") return { action: "processing" };
+      if (latest.status === "expired") return { action: "create" };
     } catch (retrieveError) {
       warn("[checkout] previous Stripe session status recheck failed", retrieveError);
     }
   }
-  return { action: "create" };
+  return { action: mustConfirm ? "processing" : "create" };
 }
 
 export function isSupersededCheckout(paidSessionId: string, currentSessionId: string | null): boolean {

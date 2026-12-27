@@ -51,6 +51,10 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
     const changes = Object.entries(details.values).filter(
       ([key, value]) => (current as Record<string, unknown>)[key] !== value,
     );
+    // Our emails go to this address, and we never write to a partner's client.
+    if (current.partnerId && changes.some(([key]) => key === "email")) {
+      return NextResponse.json({ error: "A partner ordered this, so the contact email can't be changed." }, { status: 409 });
+    }
     const formChanged = changes.some(([key]) => (EXTENSION_FORM_FIELDS as readonly string[]).includes(key));
     if (formChanged && extensionFaxInFlight(current)) {
       return NextResponse.json(

@@ -112,6 +112,10 @@
   while `Filing.chargingAt` is set, nothing may edit, delete or take payment for the draft.
   Status notices (`src/lib/partner/webhook.ts`, `docs/sessions/2026-12-27-partner-notices.md`) come from a cron that compares
   `apiStatus()` with `Filing.noticedStatus`; status-changing code never calls them. Changing `apiStatus()` sends notices.
+  Test keys (`src/lib/partner/testMode.ts`, `docs/sessions/2026-12-27-partner-api-extras.md`): a test filing stays a hidden,
+  unpaid `DRAFT` for ever and only `Filing.testStatus` moves. Any new list or count of filings needs `testStatus: null`.
+  Form 7004 orders with a `partnerId` are in the partner's name and email, so mail about them never reaches the client.
+  A changed call or field also changes `public/partner-openapi.json` (`openapi.test.ts` checks it).
 - **Generator 2.4.0** (`docs/sessions/2026-11-02-generator-fix-spec.md`): the RCS
   formation state comes ONLY from `Filing.llcFormationState` (never an address
   field; omitted when missing; optional for customers). Pre-flight ends with the

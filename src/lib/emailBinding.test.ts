@@ -558,6 +558,19 @@ describe("C2 (b): the proven owner opening a filing locks out the browser that t
     expect(await getFilingAccess(planted)).toMatchObject({ kind: "locked" });
   });
 
+  it("another partner, or anyone with a test filing's link, isn't told that it exists", async () => {
+    const id = await plantDraftOnVictim();
+    db.state.partners.push({ id: "partner_other", email: "other@partner.test", active: true });
+    browser({ partner: "partner_other" });
+    expect((await getFilingAccess(id)).kind).toBe("locked");
+    row(id).partnerId = "partner_1";
+    expect((await getFilingAccess(id)).kind).toBe("not_found");
+    browser({});
+    expect((await getFilingAccess(id)).kind).toBe("locked");
+    row(id).testStatus = "draft";
+    expect((await getFilingAccess(id)).kind).toBe("not_found");
+  });
+
   it("the owner's first API call (not just a page view) also evicts the holder", async () => {
     const planted = await plantDraftOnVictim();
 

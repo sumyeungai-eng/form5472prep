@@ -15,11 +15,10 @@ import { asPartner } from "./auth";
 // A key stands in for the partner's portal session and the calls run the
 // dashboard's own routes, so there is one set of rules for both.
 
-const KEY_PREFIX = "f5p_live_";
 const REQUESTS_PER_MINUTE = 60;
 
 export const hashApiKey = (key: string) => crypto.createHash("sha256").update(key).digest("hex");
-export const newApiKey = () => KEY_PREFIX + crypto.randomBytes(32).toString("base64url");
+export const newApiKey = (test = false) => (test ? "f5p_test_" : "f5p_live_") + crypto.randomBytes(32).toString("base64url");
 
 const CODES: Record<number, string> = {
   400: "invalid_request", 401: "unauthorized", 402: "payment_failed", 403: "forbidden", 404: "not_found",
@@ -42,13 +41,14 @@ function problem(status: number, message: string, field?: string, headers?: Reco
   return json({ error: { code, message, ...(field ? { field } : {}) } }, status, headers);
 }
 
-export type ApiContext = { req: Request; partner: Partner; params: Record<string, string> };
+/** `test`: called with a test key, which makes and sees only test filings (lib/partner/testMode.ts). */
+export type ApiContext = { req: Request; partner: Partner; test: boolean; params: Record<string, string> };
 
 /** Wraps a v1 handler: checks the key, limits, runs as the partner, logs the call. */
 export function partnerApi(route: string, handler: (ctx: ApiContext) => Promise<Response | object>) {
   return async (req: Request, { params }: { params: Record<string, string> }): Promise<Response> => {
     const started = Date.now();
-    const secret = /^Bearer (f5p_live_[A-Za-z0-9_-]{43})$/.exec(req.headers.get("authorization") ?? "")?.[1];
+    const secret = /^Bearer (f5p_(?:live|test)_[A-Za-z0-9_-]{43})$/.exec(req.headers.get("authorization") ?? "")?.[1];
     let key;
     try {
       key = secret
@@ -68,7 +68,7 @@ export function partnerApi(route: string, handler: (ctx: ApiContext) => Promise<
       res = problem(429, "Too many requests. Wait, then try again.", undefined, { "Retry-After": String(limit.retryAfterSec) });
     } else {
       try {
-        const out = await asPartner(key.partner, () => handler({ req, partner: key.partner, params }));
+        const out = await asPartner(key.partner, () => handler({ req, partner: key.partner, test: key.test, params }));
         res = out instanceof Response ? out : json(out);
       } catch (err) {
         if (err instanceof ApiProblem) {
@@ -152,14 +152,20 @@ export async function readDraftFields(req: Request) {
   return { clientEmail, fields };
 }
 
+// A test filing's client gets an address no mail can reach, so it never touches a real person's account.
+const TEST_EMAIL_END = ".test.invalid";
+
 /** The client's email, never the partner's own: the client is the one who signs. */
-export function clientEmailFrom(value: unknown, partner: Partner): string {
+export function clientEmailFrom(value: unknown, { partner, test }: Pick<ApiContext, "partner" | "test">): string {
   const email = checkoutEmailSchema.safeParse(value);
   if (!email.success) throw new ApiProblem(400, "Enter your client's email address.", "clientEmail");
   if (email.data.toLowerCase() === partner.email.toLowerCase()) {
     throw new ApiProblem(400, "Use your client's email, not your partner account's.", "clientEmail");
   }
-  return email.data;
+  if (!test) return email.data;
+  const address = checkoutEmailSchema.safeParse(email.data + TEST_EMAIL_END);
+  if (!address.success) throw new ApiProblem(400, "Use a shorter email address with a test key.", "clientEmail");
+  return address.data;
 }
 
 const withDetails = { user: { select: { email: true } }, partner: { select: { email: true } }, yearData: true } satisfies Prisma.FilingInclude;
@@ -169,9 +175,13 @@ export function findApiFilings(args: Omit<Prisma.FilingFindManyArgs, "include" |
   return prisma.filing.findMany({ ...args, include: withDetails });
 }
 
+/** What this key may see. A live key never sees test filings, nor a test key live ones. */
+export const visibleTo = ({ partner, test }: Pick<ApiContext, "partner" | "test">) =>
+  ({ partnerId: partner.id, testStatus: test ? { not: null } : null }) satisfies Prisma.FilingWhereInput;
+
 /** This partner's filing, or 404: another partner's filing looks like none at all. */
 export async function ownFiling(ctx: ApiContext): Promise<ApiFiling> {
-  const [filing] = await findApiFilings({ where: { id: ctx.params.id, partnerId: ctx.partner.id }, take: 1 });
+  const [filing] = await findApiFilings({ where: { id: ctx.params.id, ...visibleTo(ctx) }, take: 1 });
   if (!filing) throw new ApiProblem(404, "No filing with this id.");
   return filing;
 }
@@ -179,8 +189,9 @@ export async function ownFiling(ctx: ApiContext): Promise<ApiFiling> {
 export type ApiFilingStatus = "draft" | "in_review" | "ready_to_sign" | "signed" | "faxed" | "confirmed";
 
 export function apiStatus(f: Pick<ApiFiling,
-  "status" | "signaturePngKey" | "signedPdfKey" | "generatedPdfKey" | "reviewApprovedAt" | "reviewApprovedPdfKey">,
+  "testStatus" | "status" | "signaturePngKey" | "signedPdfKey" | "generatedPdfKey" | "reviewApprovedAt" | "reviewApprovedPdfKey">,
 ): ApiFilingStatus {
+  if (f.testStatus) return f.testStatus as ApiFilingStatus;
   if (f.status === "DRAFT") return "draft";
   const fax = clientFaxStatus(f.status);
   if (fax) return fax === "delivered" ? "confirmed" : "faxed";
@@ -188,22 +199,27 @@ export function apiStatus(f: Pick<ApiFiling,
   return releasedPdfKey(f) ? "ready_to_sign" : "in_review";
 }
 
+/** Where every link of a test filing goes: the part of the guide that explains test mode. */
+export const testPageUrl = () => `${env.appUrl}/partner/api#test-mode`;
+
 /** What the API shows. An explicit list, so new columns stay private. */
 export function apiFiling(f: ApiFiling) {
   const status = apiStatus(f);
   // Paying for a draft with no client yet attaches the partner; that is not the client.
   const clientEmail = f.user?.email === f.partner?.email.toLowerCase() ? null : f.user?.email ?? null;
+  const test = !!f.testStatus;
   return {
     id: f.id,
+    test,
     status,
-    clientEmail,
+    clientEmail: test ? clientEmail?.replace(TEST_EMAIL_END, "") ?? null : clientEmail,
     llcName: f.llcName,
     llcEin: f.llcEin,
     ownerName: f.ownerName,
     taxYears: f.taxYears,
     tier: f.tier,
     // Worked out for a draft, as checkout does: the stored figure can lag two edits made at once.
-    priceCents: status === "draft" ? partnerChargeCents(f) : f.amountPaid,
+    priceCents: test || status === "draft" ? partnerChargeCents(f) : f.amountPaid,
     // Fields still to complete. Payment is never blocked by them.
     missing: status === "draft" ? filingCompletionIssues(f, f.yearData) : [],
     ownerSsnLast4: f.ownerSsnLast4,
@@ -212,6 +228,46 @@ export function apiFiling(f: ApiFiling) {
     faxedAt: status === "confirmed" ? f.faxedAt : null,
     createdAt: f.createdAt,
     updatedAt: f.updatedAt,
-    dashboardUrl: `${env.appUrl}/filings/${f.id}${status === "draft" ? "/edit" : ""}`,
+    dashboardUrl: test ? testPageUrl() : `${env.appUrl}/filings/${f.id}${status === "draft" ? "/edit" : ""}`,
   };
+}
+
+const PAGE_MAX = 100;
+
+/** Reads a list's limit, cursor and updatedSince. Oldest change first; see GET /filings. */
+export function readPage(req: Request) {
+  const query = new URL(req.url).searchParams;
+  const limit = Number(query.get("limit") ?? 50);
+  if (!Number.isInteger(limit) || limit < 1 || limit > PAGE_MAX) throw new ApiProblem(400, `Use a limit from 1 to ${PAGE_MAX}.`, "limit");
+
+  const where: { updatedAt?: { gte: Date }; OR?: { updatedAt: Date | { gt: Date }; id?: { gt: string } }[] } = {};
+  const cursor = query.get("cursor");
+  const since = query.get("updatedSince");
+  if (cursor) {
+    const [ms, id] = Buffer.from(cursor, "base64url").toString().split("_");
+    const at = new Date(Number(ms || NaN));
+    if (Number.isNaN(at.getTime()) || !id) throw new ApiProblem(400, "Use the nextCursor from the page before.", "cursor");
+    where.OR = [{ updatedAt: { gt: at } }, { updatedAt: at, id: { gt: id } }];
+  } else if (since) {
+    const at = new Date(since);
+    if (Number.isNaN(at.getTime())) throw new ApiProblem(400, "Use a date like 2027-01-31T09:00:00Z.", "updatedSince");
+    where.updatedAt = { gte: at };
+  }
+  const args = { orderBy: [{ updatedAt: "asc" as const }, { id: "asc" as const }], take: limit + 1 };
+  const answer = <Row extends { id: string; updatedAt: Date }>(rows: Row[], show: (row: Row) => object) => {
+    const page = rows.slice(0, limit);
+    const last = page[page.length - 1];
+    return {
+      data: page.map(show),
+      nextCursor: rows.length > limit ? Buffer.from(`${last.updatedAt.getTime()}_${last.id}`).toString("base64url") : null,
+    };
+  };
+  return { where, args, answer };
+}
+
+/** The caller's Idempotency-Key, if it sent one. */
+export function idempotencyKeyOf(req: Request): string | null {
+  const key = req.headers.get("idempotency-key")?.trim() || null;
+  if (key && key.length > 200) throw new ApiProblem(400, "Keep the Idempotency-Key under 200 characters.");
+  return key;
 }

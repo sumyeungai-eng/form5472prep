@@ -27,7 +27,7 @@ export async function POST() {
       success_url: `${env.appUrl}/partner/api?card={CHECKOUT_SESSION_ID}`,
       cancel_url: `${env.appUrl}/partner/api`,
       metadata: { partnerId: partner.id },
-      custom_text: { submit: { message: "You allow Form5472 Prep to charge this card the partner price of each filing submitted with your API keys. You can remove the card at any time." } },
+      custom_text: { submit: { message: "You allow Form5472 Prep to charge this card the price of each filing and Form 7004 order submitted with your API keys. You can remove the card at any time." } },
     });
     return NextResponse.json({ url: session.url });
   } catch (err) {

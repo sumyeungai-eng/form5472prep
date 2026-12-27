@@ -88,7 +88,7 @@ function post(url: string, secret: string, body: string): Promise<number | null>
 }
 
 const statusFields = {
-  id: true, noticedStatus: true, status: true, signaturePngKey: true, signedPdfKey: true, generatedPdfKey: true,
+  id: true, noticedStatus: true, testStatus: true, status: true, signaturePngKey: true, signedPdfKey: true, generatedPdfKey: true,
   reviewApprovedAt: true, reviewApprovedPdfKey: true,
 } satisfies Prisma.FilingSelect;
 
@@ -157,7 +157,7 @@ export async function sendNotice(id: string): Promise<NoticeOutcome> {
   // Read after the claim, so a changed address or secret is used at once.
   const notice = await prisma.partnerNotice.findUnique({
     where: { id },
-    include: { partner: true, filing: { select: { llcName: true, taxYears: true } } },
+    include: { partner: true, filing: { select: { testStatus: true, llcName: true, taxYears: true } } },
   });
   if (!notice?.partner.active || !notice.partner.webhookUrl || !notice.partner.webhookSecret) return "skipped";
 
@@ -168,6 +168,7 @@ export async function sendNotice(id: string): Promise<NoticeOutcome> {
     data: {
       filing: {
         id: notice.filingId ?? "test",
+        test: !notice.filing || !!notice.filing.testStatus,
         status: notice.status,
         llcName: notice.filing ? notice.filing.llcName : "Example LLC",
         taxYears: notice.filing ? notice.filing.taxYears : [2025],

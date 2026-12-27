@@ -27,10 +27,10 @@ export function SavedCard({ label }: { label: string | null }) {
 
   return (
     <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-700">
-      <h2 className="text-lg font-semibold text-slate-900">Card for API filings</h2>
+      <h2 className="text-lg font-semibold text-slate-900">Card for API orders</h2>
       <p className="mt-2">
-        {label ? <strong>{label}.</strong> : "No card saved."} We charge it only when a filing is submitted with one of your
-        API keys, at your partner price. Stripe keeps the card details; we don&apos;t see the number.
+        {label ? <strong>{label}.</strong> : "No card saved."} We charge it only when a filing or Form 7004
+        order is submitted with one of your live API keys, at the price shown. Stripe keeps the card details; we don&apos;t see the number.
       </p>
       <div className="mt-4 flex flex-wrap items-center gap-4">
         <button type="button" disabled={busy} onClick={() => void send("POST")} className="rounded-lg bg-slate-900 px-4 py-2 font-semibold text-white hover:bg-slate-800 disabled:opacity-50">

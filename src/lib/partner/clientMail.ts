@@ -12,6 +12,7 @@ const EXEMPT_KINDS = new Set([
   "ein_application_confirmation",
   "itin_application_confirmation",
   "extension_application_confirmation",
+  "extension_fax_delivered",
   "application_signature_request",
   "application_message_customer",
   "website_question_reply",

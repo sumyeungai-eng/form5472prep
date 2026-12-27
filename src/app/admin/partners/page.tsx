@@ -12,7 +12,7 @@ export default async function AdminPartnersPage() {
 
   const partners = await prisma.partner.findMany({
     orderBy: { createdAt: "desc" },
-    include: { _count: { select: { filings: true } } },
+    include: { _count: { select: { filings: { where: { testStatus: null } } } } },
   });
 
   return (

@@ -37,7 +37,7 @@ export async function getAdminOverview(): Promise<AdminOverview> {
     await Promise.all([
       getAdminCounters(),
       prisma.filing.findMany({
-        where: { adminHidden: false, supersededAt: null },
+        where: { adminHidden: false, supersededAt: null, testStatus: null },
         select: {
           id: true,
           llcName: true,

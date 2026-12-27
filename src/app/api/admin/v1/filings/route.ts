@@ -137,7 +137,7 @@ export const GET = withAdminAuth(async (req) => {
     return ok({ items, nextCursor: null });
   }
 
-  const filters: Prisma.FilingWhereInput[] = [];
+  const filters: Prisma.FilingWhereInput[] = [{ testStatus: null }];
   // Same default exclusion as the web list (src/app/admin/filings/page.tsx).
   // hidden=1 mirrors the web archive `where` exactly.
   filters.push(

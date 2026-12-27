@@ -30,7 +30,7 @@ const FIELDS: Array<[keyof ExtensionDetails, string]> = [
 
 // Staff correct what the customer typed (customers may pay with missing or
 // wrong data). Changing a field printed on the form clears the generated 7004.
-export function ExtensionDetailsForm({ id, initial }: { id: string; initial: ExtensionDetails }) {
+export function ExtensionDetailsForm({ id, initial, fixedEmail }: { id: string; initial: ExtensionDetails; fixedEmail: boolean }) {
   const router = useRouter();
   const [values, setValues] = useState(initial);
   const [saving, setSaving] = useState(false);
@@ -66,9 +66,10 @@ export function ExtensionDetailsForm({ id, initial }: { id: string; initial: Ext
             <span className="mb-1 block">{label}</span>
             <input
               value={values[key]}
+              readOnly={key === "email" && fixedEmail}
               inputMode={key === "taxYear" ? "numeric" : undefined}
               onChange={(e) => setValues((prev) => ({ ...prev, [key]: e.target.value }))}
-              className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+              className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent read-only:bg-slate-100"
             />
           </label>
         ))}

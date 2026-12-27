@@ -18,7 +18,7 @@ type MessageAttachment = {
 
 export async function postAdminMessage(filingId: string, body: string, attachment?: MessageAttachment) {
   const filing = await prisma.filing.findUnique({
-    where: { id: filingId },
+    where: { id: filingId, testStatus: null },
     select: {
       llcName: true,
       ownerName: true,

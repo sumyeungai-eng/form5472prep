@@ -178,6 +178,7 @@ export async function faxLinkSearch(rawQuery: string | null | undefined): Promis
     }),
     prisma.filing.findMany({
       where: {
+        testStatus: null,
         OR: [
           { id: { contains: q, mode: "insensitive" } },
           { user: { email: { contains: q, mode: "insensitive" } } },

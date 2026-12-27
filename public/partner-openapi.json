@@ -1,0 +1,1350 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "Form5472 Prep partner API",
+  "version": "1",
+  "description": "Guide: https://www.form5472prep.com/partner/api (sign in as a partner). Keys that start with f5p_test_ make test filings: nothing is charged, emailed or filed."
+ },
+ "servers": [
+  {
+   "url": "https://www.form5472prep.com/api/partner/v1"
+  }
+ ],
+ "security": [
+  {
+   "key": []
+  }
+ ],
+ "paths": {
+  "/filings": {
+   "get": {
+    "operationId": "listFilings",
+    "summary": "Your filings, oldest change first",
+    "parameters": [
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "default": 50
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "The nextCursor of the page before."
+     },
+     {
+      "name": "updatedSince",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      },
+      "description": "Set it to 5 minutes before your last check so no change is missed."
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "One page",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Filing"
+           }
+          },
+          "nextCursor": {
+           "type": [
+            "string",
+            "null"
+           ]
+          }
+         },
+         "required": [
+          "data",
+          "nextCursor"
+         ]
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   },
+   "post": {
+    "operationId": "createFiling",
+    "summary": "Start a filing",
+    "parameters": [
+     {
+      "name": "Idempotency-Key",
+      "in": "header",
+      "schema": {
+       "type": "string",
+       "maxLength": 200
+      },
+      "description": "Repeat a request with the same key and you get the first one back, not a second."
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/FilingInput"
+         },
+         {
+          "required": [
+           "clientEmail"
+          ]
+         }
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "The filing this Idempotency-Key made before",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Filing"
+        }
+       }
+      }
+     },
+     "201": {
+      "description": "Created",
+      "content": {
+       "application/json": {
+        "schema": {
+         "allOf": [
+          {
+           "$ref": "#/components/schemas/Filing"
+          },
+          {
+           "type": "object",
+           "properties": {
+            "warnings": {
+             "type": "array",
+             "items": {
+              "type": "object",
+              "properties": {
+               "field": {
+                "type": "string"
+               },
+               "message": {
+                "type": "string"
+               }
+              }
+             },
+             "description": "Values to check. They never stop payment."
+            }
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/filings.csv": {
+   "get": {
+    "operationId": "exportFilings",
+    "summary": "All your filings as a spreadsheet file",
+    "responses": {
+     "200": {
+      "description": "CSV file",
+      "content": {
+       "text/csv": {
+        "schema": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/filings/{id}": {
+   "parameters": [
+    {
+     "name": "id",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string"
+     }
+    }
+   ],
+   "get": {
+    "operationId": "getFiling",
+    "summary": "One filing",
+    "responses": {
+     "200": {
+      "description": "The filing",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Filing"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   },
+   "patch": {
+    "operationId": "updateFiling",
+    "summary": "Change a draft",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FilingInput"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "The filing",
+      "content": {
+       "application/json": {
+        "schema": {
+         "allOf": [
+          {
+           "$ref": "#/components/schemas/Filing"
+          },
+          {
+           "type": "object",
+           "properties": {
+            "warnings": {
+             "type": "array",
+             "items": {
+              "type": "object",
+              "properties": {
+               "field": {
+                "type": "string"
+               },
+               "message": {
+                "type": "string"
+               }
+              }
+             },
+             "description": "Values to check. They never stop payment."
+            }
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/filings/{id}/submit": {
+   "parameters": [
+    {
+     "name": "id",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string"
+     }
+    }
+   ],
+   "post": {
+    "operationId": "submitFiling",
+    "summary": "Pay with your saved card and submit. A test key pays nothing.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "priceCents": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "priceCents"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Paid, or submitted as a test",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Filing"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/filings/{id}/client-link": {
+   "parameters": [
+    {
+     "name": "id",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string"
+     }
+    }
+   ],
+   "post": {
+    "operationId": "createClientLink",
+    "summary": "A link for your client to fill in the draft",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "clientEmail": {
+          "type": "string",
+          "format": "email",
+          "description": "Leave it out when the filing already has one, and send {}."
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "The link",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "url": {
+           "type": "string"
+          },
+          "expiresInDays": {
+           "type": "integer"
+          }
+         },
+         "required": [
+          "url"
+         ]
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/filings/{id}/sign-link": {
+   "parameters": [
+    {
+     "name": "id",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string"
+     }
+    }
+   ],
+   "post": {
+    "operationId": "createSignLink",
+    "summary": "A link for your client to check and sign",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "attestation": {
+          "type": "string",
+          "description": "The version of the statement in the guide. Sending it confirms that only your client will sign."
+         },
+         "clientEmail": {
+          "type": "string",
+          "format": "email"
+         }
+        },
+        "required": [
+         "attestation"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "The link",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "url": {
+           "type": "string"
+          },
+          "expiresInDays": {
+           "type": "integer"
+          }
+         },
+         "required": [
+          "url"
+         ]
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/filings/{id}/owner-ssn": {
+   "parameters": [
+    {
+     "name": "id",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string"
+     }
+    }
+   ],
+   "post": {
+    "operationId": "setOwnerSsn",
+    "summary": "Add the owner's U.S. SSN after payment",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "ssn": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "ssn"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Saved",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "ownerSsnLast4": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/filings/{id}/test-advance": {
+   "parameters": [
+    {
+     "name": "id",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string"
+     }
+    }
+   ],
+   "post": {
+    "operationId": "advanceTestFiling",
+    "summary": "Test keys only: move a submitted test filing to its next status",
+    "responses": {
+     "200": {
+      "description": "The filing",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Filing"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/filings/{id}/documents/faxed-pdf": {
+   "parameters": [
+    {
+     "name": "id",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string"
+     }
+    }
+   ],
+   "get": {
+    "operationId": "getFaxedPdf",
+    "summary": "The filed return, once confirmed",
+    "responses": {
+     "200": {
+      "description": "PDF file",
+      "content": {
+       "application/pdf": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/filings/{id}/documents/fax-receipt": {
+   "parameters": [
+    {
+     "name": "id",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string"
+     }
+    }
+   ],
+   "get": {
+    "operationId": "getFaxReceipt",
+    "summary": "The IRS fax receipt",
+    "responses": {
+     "200": {
+      "description": "PDF file",
+      "content": {
+       "application/pdf": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/extensions": {
+   "get": {
+    "operationId": "listExtensions",
+    "summary": "Your Form 7004 orders, oldest change first",
+    "parameters": [
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "default": 50
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "The nextCursor of the page before."
+     },
+     {
+      "name": "updatedSince",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      },
+      "description": "Set it to 5 minutes before your last check so no change is missed."
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "One page",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Extension"
+           }
+          },
+          "nextCursor": {
+           "type": [
+            "string",
+            "null"
+           ]
+          }
+         },
+         "required": [
+          "data",
+          "nextCursor"
+         ]
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   },
+   "post": {
+    "operationId": "createExtension",
+    "summary": "Start a Form 7004 order (live keys only)",
+    "parameters": [
+     {
+      "name": "Idempotency-Key",
+      "in": "header",
+      "schema": {
+       "type": "string",
+       "maxLength": 200
+      },
+      "description": "Repeat a request with the same key and you get the first one back, not a second."
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ExtensionInput"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "The order this Idempotency-Key made before",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Extension"
+        }
+       }
+      }
+     },
+     "201": {
+      "description": "Created",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Extension"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/extensions/{id}": {
+   "parameters": [
+    {
+     "name": "id",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string"
+     }
+    }
+   ],
+   "get": {
+    "operationId": "getExtension",
+    "summary": "One Form 7004 order",
+    "responses": {
+     "200": {
+      "description": "The order",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Extension"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/extensions/{id}/submit": {
+   "parameters": [
+    {
+     "name": "id",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string"
+     }
+    }
+   ],
+   "post": {
+    "operationId": "submitExtension",
+    "summary": "Pay with your saved card and submit",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "priceCents": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "priceCents"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Paid",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Extension"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/extensions/{id}/documents/form-7004": {
+   "parameters": [
+    {
+     "name": "id",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string"
+     }
+    }
+   ],
+   "get": {
+    "operationId": "getForm7004",
+    "summary": "The faxed form, once confirmed",
+    "responses": {
+     "200": {
+      "description": "PDF file",
+      "content": {
+       "application/pdf": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/extensions/{id}/documents/fax-receipt": {
+   "parameters": [
+    {
+     "name": "id",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string"
+     }
+    }
+   ],
+   "get": {
+    "operationId": "getExtensionFaxReceipt",
+    "summary": "The IRS fax receipt",
+    "responses": {
+     "200": {
+      "description": "PDF file",
+      "content": {
+       "application/pdf": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "securitySchemes": {
+   "key": {
+    "type": "http",
+    "scheme": "bearer",
+    "description": "A key from /partner/api. Keep it on your server."
+   }
+  },
+  "responses": {
+   "Error": {
+    "description": "What went wrong",
+    "content": {
+     "application/json": {
+      "schema": {
+       "type": "object",
+       "properties": {
+        "error": {
+         "type": "object",
+         "properties": {
+          "code": {
+           "type": "string"
+          },
+          "message": {
+           "type": "string"
+          },
+          "field": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "code",
+          "message"
+         ]
+        }
+       },
+       "required": [
+        "error"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "schemas": {
+   "FilingStatus": {
+    "enum": [
+     "draft",
+     "in_review",
+     "ready_to_sign",
+     "signed",
+     "faxed",
+     "confirmed"
+    ]
+   },
+   "Filing": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "test": {
+      "type": "boolean",
+      "description": "Made with a test key."
+     },
+     "status": {
+      "$ref": "#/components/schemas/FilingStatus"
+     },
+     "clientEmail": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "llcName": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "llcEin": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "ownerName": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "taxYears": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     },
+     "tier": {
+      "type": "string"
+     },
+     "priceCents": {
+      "type": "integer"
+     },
+     "missing": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Details still to add. They never stop payment."
+     },
+     "ownerSsnLast4": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "paidAt": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time"
+     },
+     "signedAt": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time"
+     },
+     "faxedAt": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time"
+     },
+     "createdAt": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "dashboardUrl": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "test",
+     "status",
+     "clientEmail",
+     "llcName",
+     "llcEin",
+     "ownerName",
+     "taxYears",
+     "tier",
+     "priceCents",
+     "missing",
+     "ownerSsnLast4",
+     "paidAt",
+     "signedAt",
+     "faxedAt",
+     "createdAt",
+     "updatedAt",
+     "dashboardUrl"
+    ]
+   },
+   "FilingInput": {
+    "type": "object",
+    "properties": {
+     "clientEmail": {
+      "type": "string",
+      "format": "email",
+      "description": "Your client's, not yours."
+     },
+     "tier": {
+      "enum": [
+       "standard",
+       "express"
+      ]
+     },
+     "taxYears": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     },
+     "isFinalReturn": {
+      "type": "boolean"
+     },
+     "dissolvedAt": {
+      "type": "string",
+      "format": "date"
+     },
+     "llcName": {
+      "type": "string"
+     },
+     "llcEin": {
+      "type": "string"
+     },
+     "llcAddress": {
+      "type": "string"
+     },
+     "llcCity": {
+      "type": "string"
+     },
+     "llcState": {
+      "type": "string"
+     },
+     "llcZip": {
+      "type": "string"
+     },
+     "llcCountry": {
+      "type": "string"
+     },
+     "llcCountryBusiness": {
+      "type": "string"
+     },
+     "llcFormationState": {
+      "type": "string"
+     },
+     "llcBusinessActivity": {
+      "type": "string"
+     },
+     "llcBusinessCode": {
+      "type": "string"
+     },
+     "llcDateIncorporated": {
+      "type": "string",
+      "format": "date"
+     },
+     "llcMemberCount": {
+      "type": "integer"
+     },
+     "ownerName": {
+      "type": "string"
+     },
+     "ownerAddressStreet": {
+      "type": "string"
+     },
+     "ownerAddressCity": {
+      "type": "string"
+     },
+     "ownerAddressState": {
+      "type": "string"
+     },
+     "ownerAddressPostal": {
+      "type": "string"
+     },
+     "ownerAddressCountry": {
+      "type": "string"
+     },
+     "ownerCountryCitizenship": {
+      "type": "string"
+     },
+     "ownerCountryTaxResidence": {
+      "type": "string"
+     },
+     "ownerCountryBusiness": {
+      "type": "string"
+     },
+     "ownerFtin": {
+      "type": "string"
+     },
+     "ownerItin": {
+      "type": "string"
+     },
+     "ownerReferenceId": {
+      "type": "string"
+     },
+     "ownerHasFtin": {
+      "type": "boolean"
+     },
+     "yearData": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/YearData"
+      }
+     }
+    }
+   },
+   "YearData": {
+    "type": "object",
+    "properties": {
+     "taxYear": {
+      "type": "integer"
+     },
+     "totalAssetsYearEnd": {
+      "type": "number"
+     },
+     "contributions": {
+      "type": "number"
+     },
+     "distributions": {
+      "type": "number"
+     },
+     "noReportableTransactions": {
+      "type": "boolean"
+     },
+     "reportableTransactions": {
+      "type": "array",
+      "description": "Replaces the list saved for that year.",
+      "items": {
+       "type": "object",
+       "properties": {
+        "date": {
+         "type": "string",
+         "format": "date"
+        },
+        "description": {
+         "type": "string"
+        },
+        "amountCents": {
+         "type": "integer"
+        },
+        "category": {
+         "enum": [
+          "contribution",
+          "distribution",
+          "loan_from_owner",
+          "loan_from_owner_repaid",
+          "loan_to_owner",
+          "loan_to_owner_repaid"
+         ]
+        }
+       }
+      }
+     }
+    },
+    "required": [
+     "taxYear"
+    ]
+   },
+   "Extension": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "status": {
+      "enum": [
+       "draft",
+       "in_review",
+       "faxed",
+       "confirmed",
+       "cancelled"
+      ]
+     },
+     "llcName": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "llcEin": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "llcAddress": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "llcCity": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "llcState": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "llcZip": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "notes": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "taxYear": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "priceCents": {
+      "type": "integer"
+     },
+     "missing": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Details still to add. They never stop payment."
+     },
+     "paidAt": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time"
+     },
+     "faxedAt": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time"
+     },
+     "createdAt": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "dashboardUrl": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "status",
+     "llcName",
+     "llcEin",
+     "llcAddress",
+     "llcCity",
+     "llcState",
+     "llcZip",
+     "notes",
+     "taxYear",
+     "priceCents",
+     "missing",
+     "paidAt",
+     "faxedAt",
+     "createdAt",
+     "updatedAt",
+     "dashboardUrl"
+    ]
+   },
+   "ExtensionInput": {
+    "type": "object",
+    "properties": {
+     "llcName": {
+      "type": "string"
+     },
+     "llcEin": {
+      "type": "string"
+     },
+     "llcAddress": {
+      "type": "string"
+     },
+     "llcCity": {
+      "type": "string"
+     },
+     "llcState": {
+      "type": "string"
+     },
+     "llcZip": {
+      "type": "string"
+     },
+     "notes": {
+      "type": "string"
+     },
+     "taxYear": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     }
+    },
+    "additionalProperties": false
+   }
+  }
+ }
+}

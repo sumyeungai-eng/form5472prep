@@ -13,7 +13,7 @@ export const GET = withAdminAuth(async () => {
       company: true,
       active: true,
       createdAt: true,
-      _count: { select: { filings: true } },
+      _count: { select: { filings: { where: { testStatus: null } } } },
     },
     orderBy: { createdAt: "desc" },
   });

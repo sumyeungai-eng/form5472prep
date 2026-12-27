@@ -94,6 +94,7 @@ export default async function AdminFilingsPage({
   // the admin most wants to see. Junk drafts are handled by Hide, not by
   // hiding the whole status.
   const whereParts: Prisma.FilingWhereInput[] = [
+    { testStatus: null }, // partners' test-key filings
     showHidden
       ? { OR: [{ adminHidden: true }, { supersededAt: { not: null } }] }
       : { adminHidden: false, supersededAt: null },

@@ -83,6 +83,9 @@ export function asPartner<T>(partner: Partner, fn: () => Promise<T>): Promise<T>
   return apiPartner.run(partner, fn);
 }
 
+/** Inside asPartner. Test filings exist only there, never on a page. */
+export const isApiCall = () => !!apiPartner.getStore();
+
 export const PARTNER_COOKIE_NAME = PARTNER_COOKIE;
 export const PARTNER_SESSION_TTL_SECONDS = SESSION_TTL_SECONDS;
 

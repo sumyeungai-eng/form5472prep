@@ -27,7 +27,7 @@ const list = (query: string) => GET(new Request(`https://x.test/api/partner/v1/f
 describe("partner API filings", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    db.key.mockResolvedValue({ id: "k1", revokedAt: null, partner: { id: "p1", email: "desk@acme.test", active: true } });
+    db.key.mockResolvedValue({ id: "k1", test: false, revokedAt: null, partner: { id: "p1", email: "desk@acme.test", active: true } });
     db.log.mockResolvedValue({});
     db.create.mockResolvedValue({ id: "f1" });
     db.findMany.mockResolvedValue([row]);
@@ -79,7 +79,7 @@ describe("partner API filings", () => {
     db.create.mockRejectedValue(new Prisma.PrismaClientKnownRequestError("dup", { code: "P2002", clientVersion: "6" }));
     const res = await post({ clientEmail: "c@client.test" });
     expect(res.status).toBe(200);
-    expect(db.findMany.mock.calls[0][0].where).toEqual({ partnerId: "p1", partnerIdempotencyKey: "order-1" });
+    expect(db.findMany.mock.calls[0][0].where).toEqual({ partnerId: "p1", testStatus: null, partnerIdempotencyKey: "order-1" });
     expect(save.PATCH).not.toHaveBeenCalled();
   });
 
@@ -108,7 +108,7 @@ describe("partner API filings", () => {
     expect(first.data).toHaveLength(1);
     await list(`?cursor=${first.nextCursor}`);
     expect(db.findMany.mock.calls[1][0].where).toEqual({
-      partnerId: "p1", OR: [{ updatedAt: { gt: new Date(1000) } }, { updatedAt: new Date(1000), id: { gt: "f1" } }],
+      partnerId: "p1", testStatus: null, OR: [{ updatedAt: { gt: new Date(1000) } }, { updatedAt: new Date(1000), id: { gt: "f1" } }],
     });
     for (const bad of ["?limit=0", "?limit=101", "?cursor=zzz", "?updatedSince=foo"]) expect((await list(bad)).status).toBe(400);
   });

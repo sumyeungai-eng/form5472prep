@@ -3,24 +3,12 @@ import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
 import { rateLimit, clientIp, tooManyRequests } from "@/lib/rateLimit";
 import { ATTR_COOKIE, parseAttributionCookie } from "@/lib/attribution";
+import { cleanString, extensionDetails } from "@/lib/extensionDetails";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const EMAIL_RE = /^[^\s@,;<>()]+@[^\s@,;<>()]+\.[a-z]{2,}$/i;
-
-function cleanString(value: unknown, max = 200): string | null {
-  if (typeof value !== "string") return null;
-  const trimmed = value.trim();
-  return trimmed ? trimmed.slice(0, max) : null;
-}
-
-// Accept a number or a numeric string; anything else is stored as null and
-// staff confirm the year after payment (never block payment on it).
-function parseTaxYear(value: unknown): number | null {
-  const n = typeof value === "number" ? value : typeof value === "string" ? Number.parseInt(value, 10) : NaN;
-  return Number.isInteger(n) && n >= 2000 && n <= 2100 ? n : null;
-}
 
 // Form 7004 order intake. Only the email is required (checkout receipt and
 // follow-up go there); every other field may be blank or imperfect — staff fix
@@ -55,14 +43,7 @@ export async function POST(req: Request) {
       fullName: cleanString(input.fullName) ?? "",
       email,
       phone: cleanString(input.phone, 40),
-      llcName: cleanString(input.llcName),
-      ein: cleanString(input.ein, 20),
-      llcStreet: cleanString(input.llcStreet),
-      llcCity: cleanString(input.llcCity, 100),
-      llcState: cleanString(input.llcState, 40),
-      llcZip: cleanString(input.llcZip, 20),
-      taxYear: parseTaxYear(input.taxYear),
-      notes: cleanString(input.notes, 2000),
+      ...extensionDetails(input),
       funnelSource,
       attrSource: attribution?.source ?? null,
       attrMedium: attribution?.medium ?? null,

@@ -6,8 +6,10 @@ Keep both in step with the code.
 - **Base URL:** `https://www.form5472prep.com/api/partner/v1`
 - **Sign in:** create a key at `/partner/api` and send `Authorization: Bearer f5p_live_...`. A key is shown once.
   Revoking it works straight away. Keep it on your server.
+- **Test keys:** a key that starts with `f5p_test_` makes test filings only. See "Test keys" below.
+- **OpenAPI file:** <https://www.form5472prep.com/partner-openapi.json> describes every call for your tools.
 - **Format:** JSON. Dates `YYYY-MM-DD`. Yearly amounts are U.S. dollars; transaction `amountCents` is cents.
-- **Limit:** 60 requests a minute per key. After that: status 429 with `Retry-After` in seconds. For each filing, an SSN can be sent 10 times an hour and `submit` 10 times an hour (429 without `Retry-After`).
+- **Limit:** 60 requests a minute per key. After that: status 429 with `Retry-After` in seconds. For each filing or Form 7004 order, `submit` can be sent 10 times an hour, and an SSN 10 times an hour (429 without `Retry-After`).
 
 ## Endpoints
 
@@ -20,15 +22,21 @@ Keep both in step with the code.
 | `POST /filings/:id/submit` | Charges your saved card and submits the filing. Needs `priceCents`. See "Paying" below. |
 | `POST /filings/:id/client-link` | A link for the client to fill in the draft. `clientEmail` as for the sign link. |
 | `POST /filings/:id/sign-link` | A link for the client to check and sign. Only while `ready_to_sign`. Needs `attestation` (below). `clientEmail` is required when the filing's `clientEmail` is null, otherwise optional. |
-| `POST /filings/:id/owner-ssn` | `{ "ssn": "..." }`, only after payment and only if the owner has a U.S. SSN. Stored encrypted. Only the last 4 digits ever come back. |
+| `POST /filings/:id/owner-ssn` | `{ "ssn": "..." }`, only after payment and only if the owner has a U.S. SSN. Stored encrypted. Answers show only the last 4 digits. The filed return (`faxed-pdf`) shows the full number, as the IRS requires, so store that file with care. |
 | `GET /filings/:id/documents/faxed-pdf` | The filed return (PDF), once confirmed. |
 | `GET /filings/:id/documents/fax-receipt` | The IRS fax receipt (PDF). |
+| `GET /filings.csv` | All your filings, newest first, for a spreadsheet. Never any part of an SSN. The dashboard has the same file under "Download all (CSV)". |
+| `POST /filings/:id/test-advance` | Test keys only. Moves a submitted test filing to its next status. |
+| `POST /extensions` | Starts a Form 7004 order. See "Form 7004 extensions" below. |
+| `GET /extensions`, `GET /extensions/:id` | Your Form 7004 orders, with the same options as `GET /filings`, or one of them. |
+| `POST /extensions/:id/submit` | Charges your saved card. Needs `priceCents`. |
+| `GET /extensions/:id/documents/form-7004`, `.../fax-receipt` | The faxed form and its receipt (PDF), once `confirmed`. |
 
 Links work for 14 days. A new link replaces the last one for that filing.
 
 ## A filing
 
-`id`, `status`, `clientEmail`, `llcName`, `llcEin`, `ownerName`, `taxYears`, `tier`, `priceCents`, `missing`,
+`id`, `test`, `status`, `clientEmail`, `llcName`, `llcEin`, `ownerName`, `taxYears`, `tier`, `priceCents`, `missing`,
 `ownerSsnLast4`, `paidAt`, `signedAt`, `faxedAt`, `createdAt`, `updatedAt`, `dashboardUrl`.
 
 - `missing`: draft fields still to complete. `warnings` (on create and update): values to check.
@@ -81,6 +89,35 @@ digits and expiry. Then send `POST /filings/:id/submit` with `{ "priceCents": 99
 Allow 60 seconds for the answer. While a payment is being confirmed the draft can't be changed, deleted or paid on the
 dashboard. After payment the details can't be changed through the API.
 
+## Form 7004 extensions
+
+$19 per LLC, per tax year. `POST /extensions` takes `llcName`, `llcEin`, `llcAddress`, `llcCity`, `llcState`, `llcZip`,
+`taxYear` and `notes`, all optional. What is missing is listed in `missing`; it never stops payment, and our team asks you
+for it. `Idempotency-Key` works as for a filing. Then `POST /extensions/:id/submit` with `{ "priceCents": 1900 }`, with the
+same answers as for a filing. A tax year whose Form 7004 deadline has passed can't be paid for (409).
+
+- Statuses: `draft`, `in_review`, `faxed`, `confirmed`, `cancelled`. The client has nothing to sign.
+- We fax within 2 business days. For a tax year that hasn't ended, we fax in the first business days after January 1.
+- Every email about the order goes to you, never to your client.
+- An order can't be changed or deleted through the API. An unpaid one costs nothing. After payment, email us.
+- Status notices don't cover these orders. Check them with `GET /extensions?updatedSince=...`.
+- The dashboard page is `/partner/extensions`.
+
+## Test keys
+
+Create one at `/partner/api`. Use the same calls as for real filings:
+
+1. `POST /filings`, `PATCH` and `client-link` work as usual. Nobody is emailed.
+2. `submit` checks `priceCents` and moves the filing to `in_review`. No card is needed or charged.
+3. `POST /filings/:id/test-advance` moves it on, one status per call: `ready_to_sign`, `signed`, `faxed`, `confirmed`.
+4. `sign-link` needs the same `attestation`, but the link opens the guide. Documents are a one-page sample, once `confirmed`.
+
+- A test filing has `"test": true` and is not in your list of filings on the dashboard. A live key can't see it, and a test key sees only test filings.
+- Status notices are sent for test filings, with `"test": true` inside `filing`.
+- `paidAt`, `signedAt` and `faxedAt` stay null.
+- Use made-up details. A test SSN is checked and not kept.
+- Form 7004 orders need a live key (403 with a test key).
+
 ## Signing
 
 Only the client may sign. Asking for a sign link needs `"attestation": "2026-12-23"`, which confirms:
@@ -99,7 +136,7 @@ changes, within about 5 minutes:
   "id": "NOTICE_ID",
   "type": "filing.status_changed",
   "createdAt": "2027-01-15T10:05:00.000Z",
-  "data": { "filing": { "id": "FILING_ID", "status": "ready_to_sign", "llcName": "Example LLC", "taxYears": [2025] } }
+  "data": { "filing": { "id": "FILING_ID", "test": false, "status": "ready_to_sign", "llcName": "Example LLC", "taxYears": [2025] } }
 }
 ```
 
@@ -124,4 +161,4 @@ Codes: `invalid_request` 400, `unauthorized` 401, `payment_failed` 402, `forbidd
 
 ## Not in this version
 
-Test keys, deleting a draft and Form 7004. Delete a draft on the dashboard.
+Deleting a draft (do that on the dashboard), and status notices for Form 7004 orders.

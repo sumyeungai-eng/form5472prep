@@ -948,7 +948,7 @@ describe("PATCH write-time ownership", () => {
     const res = await PATCH(request({ llcZip: "bad", yearData: [{ taxYear: 2025 }] }), params);
     expect(res.status).toBe(status);
     expect(db.update).toHaveBeenCalledWith(expect.objectContaining({
-      where: { id: "f1", status: "DRAFT", prepaidPaymentRef: null, chargingAt: null, OR: [{ sessionId: "secret-session" }] },
+      where: { id: "f1", status: "DRAFT", prepaidPaymentRef: null, chargingAt: null, testStatus: null, OR: [{ sessionId: "secret-session" }] },
     }));
     expect(db.upsert).not.toHaveBeenCalled();
   });

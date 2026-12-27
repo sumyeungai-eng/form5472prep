@@ -92,6 +92,7 @@ describe("getAdminCounters", () => {
       where: {
         status: "DRAFT",
         prepaidPaymentRef: null,
+        testStatus: null,
         userId: { not: null },
         adminHidden: false,
         supersededAt: null,

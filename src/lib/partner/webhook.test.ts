@@ -112,7 +112,7 @@ describe("sending", () => {
     expect(await sendNotice("n1")).toBe("delivered");
     expect(JSON.parse(body)).toEqual({
       id: "n1", type: "filing.status_changed", createdAt: "2027-01-15T10:05:00.000Z",
-      data: { filing: { id: "f1", status: "in_review", llcName: "Example LLC", taxYears: [2025] } },
+      data: { filing: { id: "f1", test: false, status: "in_review", llcName: "Example LLC", taxYears: [2025] } },
     });
     const header = m.request.mock.calls[0][1].headers["X-F5P-Signature"] as string;
     const t = Number(/^t=(\d+),/.exec(header)![1]);

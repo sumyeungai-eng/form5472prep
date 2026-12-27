@@ -27,7 +27,9 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
 export default async function AdminExtensionApplicationPage({ params }: { params: { id: string } }) {
   if (!(await isAdmin())) redirect("/admin/login");
 
-  const app = await prisma.extensionApplication.findUnique({ where: { id: params.id } });
+  const app = await prisma.extensionApplication.findUnique({
+    where: { id: params.id }, include: { partner: { select: { name: true, company: true } } },
+  });
   if (!app) notFound();
 
   const title = app.llcName || "Form 7004 order";
@@ -83,6 +85,7 @@ export default async function AdminExtensionApplicationPage({ params }: { params
           <Row label="Name" value={app.fullName} />
           <Row label="Email" value={<a href={`mailto:${app.email}`} className="text-accent hover:underline">{app.email}</a>} />
           <Row label="Phone" value={app.phone} />
+          {app.partner && <Row label="Ordered by partner" value={`${app.partner.company || app.partner.name}. The contact above is the partner, not the client.`} />}
         </Section>
         <Section title="Payment">
           <Row label="Status" value={<PaymentBadge paid={!!app.stripePaymentId} />} />
@@ -140,6 +143,7 @@ export default async function AdminExtensionApplicationPage({ params }: { params
         <ExtensionDetailsForm
           key={`details-${freshKey}`}
           id={app.id}
+          fixedEmail={!!app.partnerId}
           initial={{
             llcName: app.llcName ?? "",
             ein: app.ein ?? "",

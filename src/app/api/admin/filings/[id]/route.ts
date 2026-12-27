@@ -97,7 +97,7 @@ async function handleReviewAction(
   action: "startReview" | "endReview",
 ) {
   const filing = await prisma.filing.findUnique({
-    where: { id: filingId },
+    where: { id: filingId, testStatus: null },
     select: { id: true },
   });
   if (!filing) return NextResponse.json({ error: "filing not found" }, { status: 404 });
@@ -127,7 +127,7 @@ async function handleDraftAction(
   action: "hideDraft" | "unhideDraft" | "deleteDraft" | "sendDraftReminder",
 ) {
   const filing = await prisma.filing.findUnique({
-    where: { id: filingId },
+    where: { id: filingId, testStatus: null },
     select: {
       id: true,
       status: true,

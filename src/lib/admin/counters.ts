@@ -30,6 +30,7 @@ export async function getAdminCounters(): Promise<AdminCounters> {
     prisma.filing.count({
       where: {
         status: "DRAFT",
+        testStatus: null,
         prepaidPaymentRef: null,
         userId: { not: null },
         adminHidden: false,

@@ -8,8 +8,11 @@ export function PartnerBrandCard({ displayName, clientHost, clientEmails }: { di
     <section className="rounded-2xl border border-slate-200 bg-white p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <h2 className="text-lg font-semibold text-slate-900">Your clients deal only with you</h2>
-        <Link href="/partner/api" className="ml-auto py-2 text-sm font-medium text-accent hover:underline">
-          API keys
+        <Link href="/partner/extensions" className="py-2 sm:ml-auto text-sm font-medium text-accent hover:underline">
+          Form 7004 extensions
+        </Link>
+        <Link href="/partner/api" className="py-2 text-sm font-medium text-accent hover:underline">
+          API
         </Link>
         <Link
           href="/partner/branding"

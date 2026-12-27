@@ -23,7 +23,7 @@ const submit = (body: unknown = { priceCents: 9900 }) => POST(new Request("https
 describe("POST /filings/:id/submit", () => {
   beforeEach(() => {
     vi.resetAllMocks();
-    m.key.mockResolvedValue({ id: "k1", revokedAt: null, partner: { id: "p1", email: "desk@acme.test", active: true } });
+    m.key.mockResolvedValue({ id: "k1", test: false, revokedAt: null, partner: { id: "p1", email: "desk@acme.test", active: true } });
     m.limit.mockResolvedValue({ ok: true, retryAfterSec: 0 });
     m.find.mockResolvedValue([draft]);
   });

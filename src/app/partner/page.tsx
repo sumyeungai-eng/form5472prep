@@ -63,7 +63,7 @@ export default async function PartnerDashboard({
     }),
     prisma.filing.groupBy({
       by: ["status"],
-      where: { partnerId: partner.id, partnerHidden: false },
+      where: { partnerId: partner.id, partnerHidden: false, testStatus: null },
       _count: true,
     }),
     // Single extra count (not one query per card) to split DRAFT between
@@ -72,6 +72,7 @@ export default async function PartnerDashboard({
       where: {
         partnerId: partner.id,
         partnerHidden: false,
+        testStatus: null,
         status: "DRAFT",
         clientInviteSentAt: { not: null },
       },
@@ -175,6 +176,10 @@ export default async function PartnerDashboard({
             >
               {query.archived ? "Back to active" : "View archived"}
             </Link>
+            {/* A plain link: this is a file, not a page. */}
+            <a href="/api/partner/filings/export" className="text-sm text-slate-600 hover:text-slate-900 hover:underline">
+              Download all (CSV)
+            </a>
           </form>
         )}
 
