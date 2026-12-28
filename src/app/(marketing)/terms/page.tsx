@@ -1,5 +1,5 @@
 import { LegalLayout } from "@/components/LegalLayout";
-import { SITE_URL } from "@/lib/seo";
+import { COMPANY_LEGAL_NAME, SITE_URL } from "@/lib/seo";
 
 export const metadata = {
   title: "Terms of Service",
@@ -21,6 +21,10 @@ export default function TermsPage() {
         and pro forma Form 1120 from the information you provide, and faxes the signed package
         to the IRS. The Service generates documents from information you provide, and acts as a
         courier in delivering those documents to the IRS.
+      </p>
+      <p>
+        Form5472 Prep is operated by {COMPANY_LEGAL_NAME}. In these Terms, &quot;we&quot;,
+        &quot;us&quot; and &quot;our&quot; mean {COMPANY_LEGAL_NAME}.
       </p>
 
       <h2>2. Professional review and tax planning</h2>
@@ -130,7 +134,7 @@ export default function TermsPage() {
 
       <h2>13. Indemnity</h2>
       <p>
-        You agree to indemnify Form5472 Prep against claims, losses, costs, and expenses
+        You agree to indemnify us against claims, losses, costs, and expenses
         arising from inaccurate information you supplied or from your misuse of the Service,
         except to the extent caused by our own negligence or wilful misconduct.
       </p>
@@ -152,7 +156,7 @@ export default function TermsPage() {
 
       <h2>16. Disputes</h2>
       <p>
-        If a dispute arises, you and Form5472 Prep agree to first try to resolve it by email
+        If a dispute arises, you and we agree to first try to resolve it by email
         within 30 days. If it cannot be resolved, the courts located in Wyoming have exclusive
         jurisdiction. Each party must bring claims individually and not as part of a class
         action.

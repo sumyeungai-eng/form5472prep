@@ -14,6 +14,7 @@ import {
 import { formatPrice } from "@/lib/utils";
 import { SERVICES_HUB_PATH, SERVICE_PAGES, servicePath } from "@/lib/services-pages";
 import {
+  COMPANY_LEGAL_NAME,
   ORG_EMAIL,
   SITE_NAME,
   SITE_URL,
@@ -116,6 +117,7 @@ const KEY_FACTS: string[] = [
   "Other services: late (DIIRSP) catch-up filings, dormant-LLC and final-year filings, EIN and ITIN application support, white-label filing for partners.",
   `Free tools: ${FREE_TOOLS.length} calculators, checkers and reference tables (listed below).`,
   "Scope: Form5472 Prep prepares and submits forms from the information customers give it. It is not a general tax firm and does not give personalised tax planning.",
+  `Company: ${SITE_NAME} is operated by ${COMPANY_LEGAL_NAME}.`,
   `Founded: ${FOUNDED}.`,
   "Website: www.form5472prep.com. Reviews: Trustpilot.",
 ];

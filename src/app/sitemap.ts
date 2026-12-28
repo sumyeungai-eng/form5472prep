@@ -41,12 +41,12 @@ const STATIC_PAGE_UPDATED: Record<string, string> = {
   "/about": ABOUT_LAST_REVIEWED,
   "/editorial-policy": "2026-09-21",
   "/terms": "2026-12-28",
-  "/privacy": "2026-12-22",
+  "/privacy": "2026-12-28",
   "/cookies": "2026-09-21",
   "/data-retention": DATA_RETENTION_LAST_UPDATED,
   "/security": SECURITY_LAST_UPDATED,
   // New hub pages, written 2026-10-04.
-  "/press": "2026-10-04",
+  "/press": "2026-12-28",
   "/compare": COMPARISON_HUB_REVIEWED,
   // Statistics page; mirrors STATS_LAST_REVIEWED in src/lib/form5472-stats.ts.
   "/form-5472-statistics": "2026-10-05",

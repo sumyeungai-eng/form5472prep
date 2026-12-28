@@ -2,7 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { formatDuration } from "@/components/HowToSummary";
-import { AREA_SERVED, howTo, organizationNode, pageMeta, SITE_NAME, SITE_URL } from "./seo";
+import enMessages from "@/i18n/marketing/en.json";
+import { AREA_SERVED, COMPANY_LEGAL_NAME, howTo, organizationNode, pageMeta, SITE_NAME, SITE_URL } from "./seo";
 
 describe("pageMeta", () => {
   it("emits canonical, RSS discovery, Open Graph, and Twitter metadata", () => {
@@ -67,8 +68,9 @@ describe("organizationNode", () => {
     ]);
   });
 
-  it("does not assert an unverified legalName (owner-gated)", () => {
-    expect(organizationNode()).not.toHaveProperty("legalName");
+  it("names the registered company the owner supplied", () => {
+    expect(organizationNode()).toHaveProperty("legalName", "Horizon Furness LLC");
+    expect(enMessages.chrome.s058).toContain(COMPANY_LEGAL_NAME);
   });
 
   it("points the logo at a crawlable raster ImageObject that exists in public/", () => {

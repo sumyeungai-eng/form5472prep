@@ -4,6 +4,9 @@ import type { Metadata } from "next";
 import { env } from "@/lib/env";
 
 export const SITE_NAME = "Form5472 Prep";
+// Registered company behind the brand, supplied by the owner on 2026-12-28.
+// Change it only on the owner's word.
+export const COMPANY_LEGAL_NAME = "Horizon Furness LLC";
 export const SITE_URL = env.appUrl; // always the www form
 // IRS Ogden PIN Unit fax line for Form 5472 — NOT our phone; never emit as Organization.telephone
 export const IRS_OGDEN_FAX = "+1-855-887-7737";
@@ -216,10 +219,7 @@ export function organizationNode(extra: Record<string, unknown> = {}) {
     "@id": ORG_ID,
     name: SITE_NAME,
     alternateName: ["Form5472Prep", "Form 5472 Prep", "form5472prep.com"],
-    // No `legalName` on purpose: "Form5472 Prep" is the brand, not a verified
-    // registered entity name, and a wrong legalName is a trust signal against
-    // us. TODO(owner-gated): add `legalName` with the exact registered name of
-    // the operating company once the owner supplies it.
+    legalName: COMPANY_LEGAL_NAME,
     url: SITE_URL,
     logo: {
       "@type": "ImageObject",

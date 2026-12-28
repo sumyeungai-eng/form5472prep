@@ -67,6 +67,7 @@
 ## Update log (newest first)
 
 ### 28 December 2026
+- **Company name:** the terms, privacy policy, About page, press page and footer now say Form5472 Prep is operated by Horizon Furness LLC. Use exactly that wording if a customer asks who runs the service. Do not state where it is registered until the owner confirms it.
 - **Terms of Service, section 1:** it now says Form5472 Prep is a done-for-you service that prepares the forms and faxes the signed package to the IRS. It used to say "self-service tool". Prices, refunds and responsibilities have not changed. Never describe us as do-it-yourself software.
 
 ### 27 December 2026
