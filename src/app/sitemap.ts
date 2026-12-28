@@ -40,7 +40,7 @@ const STATIC_PAGE_UPDATED: Record<string, string> = {
   "/contact": "2026-09-21",
   "/about": ABOUT_LAST_REVIEWED,
   "/editorial-policy": "2026-09-21",
-  "/terms": "2026-09-21",
+  "/terms": "2026-12-28",
   "/privacy": "2026-12-22",
   "/cookies": "2026-09-21",
   "/data-retention": DATA_RETENTION_LAST_UPDATED,

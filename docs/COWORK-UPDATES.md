@@ -10,7 +10,7 @@
 
 ---
 
-## Live now (last updated 27 December 2026)
+## Live now (last updated 28 December 2026)
 
 | Item | Now |
 |---|---|
@@ -65,6 +65,9 @@
 ---
 
 ## Update log (newest first)
+
+### 28 December 2026
+- **Terms of Service, section 1:** it now says Form5472 Prep is a done-for-you service that prepares the forms and faxes the signed package to the IRS. It used to say "self-service tool". Prices, refunds and responsibilities have not changed. Never describe us as do-it-yourself software.
 
 ### 27 December 2026
 - **Form 7004 for partners:** a partner can order a Form 7004 extension for a client at https://www.form5472prep.com/partner/extensions, or through the API. $19 per LLC, per tax year. The client signs nothing and gets no email from us: the receipt, questions and fax confirmation go to the partner. On our order page, "Ordered by partner" shows who ordered it. The contact email on these orders is locked for that reason. Write to the partner, never to the client.

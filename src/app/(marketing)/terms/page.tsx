@@ -14,13 +14,13 @@ export const metadata = {
 
 export default function TermsPage() {
   return (
-    <LegalLayout title="Terms of Service" lastUpdated="2026-11-24">
+    <LegalLayout title="Terms of Service" lastUpdated="2026-12-28">
       <h2>1. What this service is</h2>
       <p>
-        Form5472 Prep (the &quot;Service&quot;) is a self-service tool for preparing IRS Form 5472
-        and pro forma Form 1120, and for transmitting the signed package to the IRS by fax on
-        the user&apos;s behalf. The Service generates documents from information the user
-        provides, and acts as a courier in delivering those documents to the IRS.
+        Form5472 Prep (the &quot;Service&quot;) is a done-for-you service that prepares IRS Form 5472
+        and pro forma Form 1120 from the information you provide, and faxes the signed package
+        to the IRS. The Service generates documents from information you provide, and acts as a
+        courier in delivering those documents to the IRS.
       </p>
 
       <h2>2. Professional review and tax planning</h2>
