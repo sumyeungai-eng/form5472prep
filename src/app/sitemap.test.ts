@@ -55,7 +55,7 @@ describe("sitemap static page dates", () => {
     ["/compare/form-5472-filing-services", "2026-12-22"],
     ["/compare", "2026-12-22"],
     ["/about", "2026-12-28"],
-    ["/faq", "2026-12-13"],
+    ["/faq", "2026-12-28"],
     ["/security", "2026-11-24"],
     ["/privacy", "2026-12-28"],
     ["/form-5472-penalty", "2026-12-22"],

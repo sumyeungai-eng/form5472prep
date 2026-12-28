@@ -2793,7 +2793,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         q: "Money-back guarantee — what does it cover?",
-        a: "If we fail to submit your filing to the IRS, you get a 100% refund. And if the IRS ever assesses a penalty because of an error in our preparation, we handle the response with the IRS at no charge. It does not cover an IRS penalty assessed on a correctly filed return (no service can guarantee an IRS outcome) or change-of-mind cancellations after the package has been faxed.",
+        a: "If we fail to submit your filing to the IRS, you get a 100% refund. And if the IRS ever assesses a penalty because of an error in our preparation, we handle the response with the IRS at no charge. It does not cover an IRS penalty assessed on a correctly filed return (no service can guarantee an IRS outcome) or change-of-mind cancellations, which follow the refund policy in our terms.",
       },
     ],
     relatedSlugs: [],

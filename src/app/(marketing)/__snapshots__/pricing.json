@@ -1,6 +1,6 @@
 {
-  "title": "Pricing for Form 5472 Filing",
-  "description": "Pricing for Form 5472 + pro forma 1120 filing: Standard $149 ready in 5-7 business days, Express $199 ready to sign in under 3 days, IRS fax included.",
+  "title": "Form 5472 Filing Cost: $149 / $199",
+  "description": "Form 5472 filing cost: $149 Standard or $199 Express for one tax year. Preparation, accountant review and IRS fax included. No IRS filing fee.",
   "alternates": {
     "canonical": "http://localhost:3000/pricing",
     "types": {
@@ -12,8 +12,8 @@
     "type": "website",
     "siteName": "Form5472 Prep",
     "locale": "en_US",
-    "title": "Pricing — Form 5472 Filing for Foreign-Owned LLCs",
-    "description": "Pricing for Form 5472 + pro forma 1120 filing: Standard $149 ready in 5-7 business days, Express $199 ready to sign in under 3 days, IRS fax included.",
+    "title": "Form 5472 Filing Cost: $149 / $199",
+    "description": "Form 5472 filing cost: $149 Standard or $199 Express for one tax year. Preparation, accountant review and IRS fax included. No IRS filing fee.",
     "url": "http://localhost:3000/pricing",
     "images": [
       {
@@ -26,8 +26,8 @@
   },
   "twitter": {
     "card": "summary_large_image",
-    "title": "Pricing — Form 5472 Filing for Foreign-Owned LLCs",
-    "description": "Pricing for Form 5472 + pro forma 1120 filing: Standard $149 ready in 5-7 business days, Express $199 ready to sign in under 3 days, IRS fax included.",
+    "title": "Form 5472 Filing Cost: $149 / $199",
+    "description": "Form 5472 filing cost: $149 Standard or $199 Express for one tax year. Preparation, accountant review and IRS fax included. No IRS filing fee.",
     "images": [
       "http://localhost:3000/opengraph-image"
     ]

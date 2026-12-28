@@ -423,11 +423,11 @@ You pay once per filing, with no subscription, and we take only foreign-owned si
     },
     secondaryKeywords: ["delinquent form 5472 filing service", "form 5472 catch up filing multiple years"],
     category: "situations",
-    lastModified: PAGES_REWRITTEN,
-    lastReviewed: "2026-12-22",
+    lastModified: "2026-12-28",
+    lastReviewed: "2026-12-28",
     title: "Late Form 5472 Filing Service for Past Years | Form5472 Prep",
     metaDescription:
-      "Late Form 5472 filing service for missed years: one package with a reasonable-cause statement for each year, reviewed and faxed to the IRS Ogden PIN Unit.",
+      `Late Form 5472 filing service from ${STD}. Missed Form 5472? We prepare, review and fax the returns for past years that have no IRS penalty notice.`,
     longDescription:
       "Form5472 Prep prepares one package for foreign-owned US single-member LLCs covering all missed tax years without an IRS penalty notice. It includes a cover letter and each year's Form 5472, pro forma Form 1120 and Part V supporting statement and its own reasonable-cause statement under Treas. Reg. §1.6038A-4(b). A tax accountant who holds an IRS PTIN reviews it. After you check and sign, we fax the package to the IRS Ogden PIN Unit and send one timestamped receipt.",
     h1: "Late Form 5472 Filing Service for Missed Years",
@@ -444,8 +444,8 @@ Filing late does not cancel the $25,000 [IRS penalty for late filing of Form 547
 If you claim reasonable cause, you may attach a statement to each affected return. The IRS may assess penalties first. Its delinquent return procedures apply only if the IRS has not contacted you about those returns and you are under no IRS civil examination or criminal investigation.`,
       },
       {
-        heading: "Which late-filing route applies to you?",
-        body: `The IRS's published late-filing route, the Delinquent International Information Return Submission Procedures (DIIRSP), is for taxpayers who are not under a civil examination or a criminal investigation by the IRS and have not already been contacted by the IRS about the delinquent information returns.
+        heading: "What should I do if I missed Form 5472?",
+        body: `File the missing return for each year with a reportable transaction, as soon as you can. The IRS's published late-filing route, the Delinquent International Information Return Submission Procedures (DIIRSP), is open if the IRS has not contacted you about those returns and you are not under its civil examination or criminal investigation.
 
 If that fits, the IRS says to file the delinquent returns "through normal filing procedures". For a foreign-owned LLC we read that as the pro forma 1120 with Form 5472 attached, sent as the Form 5472 instructions direct. That reading is ours: the DIIRSP page does not mention disregarded entities by name.
 
@@ -1618,7 +1618,7 @@ const SERVICE_OPENINGS: Record<string, string> = {
   "pro-forma-1120-filing-service":
     `A pro forma 1120 filing service prepares the short cover return that a foreign-owned US disregarded LLC uses to send Form 5472 to the IRS. The LLC generally files for each year it has a reportable transaction with its owner or another related party. Form5472 Prep completes both for one tax year at ${STD} on Standard or ${EXP} on Express.`,
   "late-form-5472-filing-service":
-    `Using a late Form 5472 filing service is optional: you can also complete and send the forms yourself. Each missed year with a reportable transaction needs its own pro forma 1120 with Form 5472 attached. For years without an IRS penalty notice, Form5472 Prep charges ${STD} for the first on Standard (${EXP} on Express) and ${ADD} for each further year.`,
+    `Our late Form 5472 filing service is for owners who missed Form 5472 in past years. File every missed year with a reportable transaction; Form5472 Prep prepares, reviews and faxes the returns for ${STD} on Standard or ${EXP} on Express, plus ${ADD} per extra past year. We cannot take a year already covered by an IRS penalty notice.`,
   "foreign-owned-llc-tax-filing-service":
     `A foreign-owned LLC tax filing service suits a founder who needs one federal filing done, while an accounting firm can also help with tax planning. For a year when your disregarded LLC had a reportable transaction with you or another related party, Form5472 Prep prepares Form 5472 and the pro forma 1120 for ${STD} on Standard or ${EXP} on Express.`,
   "form-5472-fax-filing-service":

@@ -2,7 +2,7 @@
 title: "Filed Late or Never Filed Form 5472? Here's What to Do Now"
 description: "Late Form 5472 filings can trigger a $25,000 penalty per form and year. Learn how DIIRSP, complete catch-up returns, and reasonable cause requests work."
 date: 2026-05-28
-updated: 2026-12-22
+updated: 2026-12-28
 author: "Form5472 Prep"
 tags: ["form-5472", "late-filing", "diirsp", "penalty-abatement", "foreign-owned-llc"]
 readingMinutes: 8
@@ -10,6 +10,8 @@ draft: false
 ---
 
 **If you never filed a required Form 5472, check whether you qualify for the [IRS's DIIRSP](https://www.irs.gov/individuals/international-taxpayers/delinquent-international-information-return-submission-procedures), then file promptly with a reasonable-cause statement.** If you already filed late, keep proof of what you sent and answer any IRS letter by its date. The IRS can assess a penalty before it considers your statement, and relief is not guaranteed. The IRS decides each case on its facts. The continuation penalty starts only when a failure lasts more than 90 days after an IRS notice, so file promptly and completely.
+
+For years without an IRS penalty notice, our [late Form 5472 filing service](/services/late-form-5472-filing-service) prepares, reviews and faxes the catch-up returns.
 
 You missed a Form 5472 filing — maybe one year, maybe several. You might have just found out the requirement exists. Or you knew about it and kept putting it off, hoping the IRS wouldn't notice.
 
@@ -126,7 +128,7 @@ If you want to handle this yourself, you need:
 - A separate Form 5472 for each related party with a reportable transaction in that year, on the form revision for that year (Parts I to III for the LLC, the owner and the related party; Part IV for money transactions with a foreign related party; Parts V and VI where they apply; and the Part VII questions)
 - A well-drafted reasonable cause statement
 
-[We prepare preventative catch-up packages](/diirsp) only for tax years not covered by an IRS penalty notice, including the reasonable cause statement and IRS fax delivery, from {{price.standard}}. The [late Form 5472 filing service](/services/late-form-5472-filing-service) page shows what the package contains for each year.
+[We prepare preventative catch-up packages](/diirsp) only for tax years not covered by an IRS penalty notice, including the reasonable cause statement and IRS fax delivery, from {{price.standard}}.
 
 Current service tiers and multi-year options are listed on the [pricing page](/pricing).
 

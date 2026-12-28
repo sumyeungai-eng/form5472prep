@@ -3,7 +3,7 @@ title: "Formed With Stripe Atlas, doola or Firstbase? Who Files Your Form 5472"
 seoTitle: "Stripe Atlas, doola or Firstbase: Who Files Your Form 5472?"
 description: "Your formation service formed the LLC. Whether it also files Form 5472 depends on your plan. What each provider's own pages say, checked December 2026."
 date: 2026-09-18
-updated: 2026-12-22
+updated: 2026-12-28
 author: "Form5472 Prep"
 tags: ["form-5472", "stripe-atlas", "doola", "firstbase", "foreign-owned-llc"]
 draft: false
@@ -71,7 +71,7 @@ Look for written evidence, not an impression from the sign-up page. These are th
 | Filing confirmation | Documents area or email | A copy of the filed Form 5472 and pro forma 1120, with a fax or mail receipt |
 | Extension | Documents or email | A copy of Form 7004 if the provider says it extended the deadline |
 
-If you cannot find a filed copy and a transmission receipt for last year, assume it was not filed and ask the provider in writing. If it was not, our [guide to late or never-filed Form 5472](/blog/form-5472-filed-late-never-filed) covers the next steps.
+If you cannot find a filed copy and a transmission receipt for last year, assume it was not filed and ask the provider in writing. If it was not, our [guide to late or never-filed Form 5472](/blog/form-5472-filed-late-never-filed) covers the next steps. For years without an IRS penalty notice, we can help you [file the years you missed](/services/late-form-5472-filing-service).
 
 ## What if your formation plan did not include federal filing?
 

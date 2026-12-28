@@ -34,13 +34,13 @@ function createPricing(locale: "en" | MarketingLocale, t: MarketingTranslator) {
 
 
   const metadata: Metadata = {
-    title: t("pricing.s001"),
+    title: t("pricing.s001", { value1: formatPrice(TIERS.standard.priceCents), value2: formatPrice(TIERS.express.priceCents) }),
     description:
-      t("pricing.s002", { value1: formatPrice(TIERS.standard.priceCents), value2: STANDARD_TURNAROUND, value3: formatPrice(TIERS.express.priceCents), value4: EXPRESS_TURNAROUND }),
+      t("pricing.s002", { value1: formatPrice(TIERS.standard.priceCents), value2: formatPrice(TIERS.express.priceCents) }),
     ...pageMeta({
-      title: t("pricing.s003"),
+      title: t("pricing.s003", { value1: formatPrice(TIERS.standard.priceCents), value2: formatPrice(TIERS.express.priceCents) }),
       description:
-        t("pricing.s002", { value1: formatPrice(TIERS.standard.priceCents), value2: STANDARD_TURNAROUND, value3: formatPrice(TIERS.express.priceCents), value4: EXPRESS_TURNAROUND }),
+        t("pricing.s002", { value1: formatPrice(TIERS.standard.priceCents), value2: formatPrice(TIERS.express.priceCents) }),
       path: "/pricing",
     }),
   };
@@ -49,8 +49,8 @@ function createPricing(locale: "en" | MarketingLocale, t: MarketingTranslator) {
 
   // Visible "Last reviewed" date and the WebPage dateModified share this one
   // constant so they cannot drift. Bump it whenever pricing or process copy changes.
-  const PRICING_LAST_REVIEWED = locale === "en" ? "2026-12-12" : "2026-10-26";
-  const PRICING_LAST_REVIEWED_LABEL = locale === "en" ? "December 12, 2026" : t("pricing.s004");
+  const PRICING_LAST_REVIEWED = locale === "en" ? "2026-12-28" : "2026-10-26";
+  const PRICING_LAST_REVIEWED_LABEL = locale === "en" ? "December 28, 2026" : t("pricing.s004");
 
   // The H2 cost capsule and the brand FAQ entries are the shared brand capsules
   // (src/lib/faq.ts) — the same words as /, /about, /faq and llms.txt, with
@@ -230,17 +230,23 @@ function createPricing(locale: "en" | MarketingLocale, t: MarketingTranslator) {
             </span>
           </div>
           {locale === "en" && (
-            <div className="mt-4 text-center text-sm text-slate-600">
-              <p className="font-semibold text-slate-900">Example: filing two tax years</p>
-              <ul className="mt-1 flex flex-wrap justify-center gap-x-6 gap-y-1">
-                {tierEntries.map(([slug, tier]) => (
-                  <li key={slug}>
-                    {tier.label}: {formatPrice(tier.priceCents)} + {formatPrice(MULTI_YEAR_ADDON_CENTS)} ={" "}
-                    <strong>{formatPrice(totalPriceCents(slug, 2))}</strong>
-                  </li>
+            <table className="mt-4 mx-auto w-full max-w-xl text-center text-sm text-slate-600">
+              <caption className="mb-2 font-semibold text-slate-900">What will my Form 5472 filing cost?</caption>
+              <thead>
+                <tr>
+                  <th scope="col" className="px-3 py-1">Tax years in one order</th>
+                  {tierEntries.map(([slug, tier]) => <th key={slug} scope="col" className="px-3 py-1">{tier.label}</th>)}
+                </tr>
+              </thead>
+              <tbody>
+                {[1, 2, 3].map((years) => (
+                  <tr key={years} className="border-t border-slate-200">
+                    <th scope="row" className="px-3 py-1 font-normal">{years}</th>
+                    {tierEntries.map(([slug]) => <td key={slug} className="px-3 py-1">{formatPrice(totalPriceCents(slug, years))}</td>)}
+                  </tr>
                 ))}
-              </ul>
-            </div>
+              </tbody>
+            </table>
           )}
           <p className="mt-4 text-center text-sm text-slate-600">
             {t("pricing.s036")}{" "}

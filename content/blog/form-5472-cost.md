@@ -2,13 +2,13 @@
 title: "Form 5472 Filing Cost: IRS Fees, DIY and Paid Help"
 description: "Form 5472 has no IRS filing fee. Compare the real preparation, delivery, recordkeeping, and scope costs of DIY and paid filing help."
 date: 2026-07-05
-updated: 2026-12-22
+updated: 2026-12-28
 author: "Form5472 Prep"
 tags: ["form-5472", "cost", "pricing", "foreign-owned-llc", "filing-guide"]
 draft: false
 ---
 
-**The IRS does not charge a filing fee for Form 5472 or the pro forma Form 1120 it is attached to. Your cost is the work of preparing a complete package, retaining support, and delivering it by an accepted method.** DIY may have delivery and time costs. [Form5472 Prep](/pricing) charges a flat {{price.standard}} for the first tax year on Standard or {{price.express}} on Express. Each additional past tax year adds {{price.additionalYear}} on either tier.
+**The IRS does not charge a filing fee for Form 5472 or the pro forma Form 1120 it is attached to. Your cost is the work of preparing a complete package, retaining support, and delivering it by an accepted method.** DIY may have delivery and time costs. Our [Form 5472 filing prices](/pricing) are {{price.standard}} for the first tax year on Standard or {{price.express}} on Express. Each additional past tax year adds {{price.additionalYear}} on either tier.
 
 ## How much does Form5472 Prep cost?
 

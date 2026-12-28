@@ -236,9 +236,9 @@
     "diirspTag": "Bei DIIRSP"
   },
   "pricing": {
-    "s001": "Preise für die Form 5472 Einreichung",
-    "s002": "Preise für Form 5472 + pro forma 1120: Standard {value1}, bereit in {value2}; Express {value3}, unterschriftsbereit in {value4}. IRS-Fax enthalten.",
-    "s003": "Preise — Form 5472 für ausländisch gehaltene LLCs",
+    "s001": "Form 5472: Kosten der Einreichung {value1} / {value2}",
+    "s002": "Form 5472: {value1} Standard oder {value2} Express für ein Steuerjahr. Vorbereitung, Prüfung und IRS-Fax inklusive. Keine IRS-Einreichungsgebühr.",
+    "s003": "Form 5472: Kosten der Einreichung {value1} / {value2}",
     "s004": "26. Oktober 2026",
     "s005": "Was unterscheidet die beiden Tarife?",
     "s006": "Nur die Bearbeitungszeit. Die Leistung ist gleich: Wir erstellen Form 5472 + pro forma 1120, eine Steuerfachkraft mit IRS-PTIN prüft sie, wir faxen an die IRS Ogden PIN Unit und senden den Beleg mit Zeitstempel per E-Mail. Beide Tarife enthalten bei verspäteter Einreichung eine DIIRSP-Begründung und eine Erinnerung in der zweiten Januarwoche des Folgejahres. {value1} ({value2}) ist in {value3} bereit; {value4} ({value5}) ist in {value6} unterschriftsbereit und bietet bevorzugten E-Mail-Support.",
@@ -670,7 +670,7 @@
       },
       "refund-policy": {
         "q": "Wie lautet Ihre Erstattungsrichtlinie?",
-        "a": "Nach Erstellung einer PDF-Datei sind Gebühren außer in ausdrücklich genannten Fällen nicht erstattbar. Maßgeblich ist die Erzeugung der PDF Ihres Pakets. Können wir die Einreichung nach drei Versuchen nicht an den IRS übermitteln, sind die Gebühren erstattbar.",
+        "a": "Bevor wir mit der Vorbereitung Ihrer Formulare beginnen, erstatten wir auf Wunsch den vollen Betrag. Nach Beginn der Vorbereitung und vor der Übermittlung erstatten wir die Gebühr abzüglich des Werts der bereits geleisteten Arbeit. Nach der Übermittlung an den IRS ist keine Erstattung möglich. Können wir Ihre Unterlagen nach drei Versuchen nicht an den IRS übermitteln, erstatten wir ebenfalls den vollen Betrag.",
         "learnMore": "Bedingungen lesen"
       },
       "data-retention": {

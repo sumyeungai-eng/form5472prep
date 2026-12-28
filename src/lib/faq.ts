@@ -588,9 +588,9 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
     category: "after-we-file",
     question: "What is your refund policy?",
     answer:
-      "Fees are non-refundable once a PDF has been generated, except as expressly stated. Read that as the cutoff tied to the generated PDF for your filing package. Fees are refundable if we are unable to transmit your filing to the IRS after three attempts.",
+      "Before we begin preparing your forms, we give a full refund on request. After preparation has begun and before submission, we refund the fee minus the value of the work already done. After submission to the IRS, no refund is available. We also give a full refund if we cannot transmit your filing to the IRS after three attempts.",
     learnMore: { href: "/terms", label: "Read the terms" },
-    source: "src/app/(marketing)/terms/page.tsx:42",
+    source: "src/app/(marketing)/terms/page.tsx:71 (section 6); transmission-refund promise retained from this FAQ",
   },
   {
     id: "data-retention",
@@ -603,4 +603,4 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
   },
 ] as const;
 
-export const FAQ_LAST_REVIEWED = "2026-12-13";
+export const FAQ_LAST_REVIEWED = "2026-12-28";

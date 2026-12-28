@@ -2,7 +2,7 @@
 title: "Form 5472 for a Dormant LLC With No Income"
 description: "Zero revenue doesn't mean no filing. A dormant foreign-owned LLC almost always still owes Form 5472 — contributions and distributions count as reportable."
 date: 2026-05-28
-updated: 2026-12-22
+updated: 2026-12-28
 author: "Form5472 Prep"
 tags: ["form-5472", "dormant-llc", "no-income", "foreign-owned-llc"]
 readingMinutes: 7
@@ -28,7 +28,7 @@ Usually yes. Form 5472 reports transactions between the LLC and its related part
 - **The only exemption** is a tax year with no reportable transactions of the types in Parts IV, V and VI of Form 5472. This is narrower than most people assume.
 - **Forming or funding the LLC counts.** The instructions treat contributions and amounts paid in connection with forming the LLC as Part V transactions, so a genuinely transaction-free year is rare.
 - **The penalty** is $25,000 per form, per year, under IRC §6038A(d).
-- **The fix is a late filing.** If you haven't filed, [DIIRSP](/diirsp) is the IRS route for late information returns when you are not under IRS examination or investigation and have not been contacted about them.
+- **The fix is a late filing.** If you haven't filed, [DIIRSP](/diirsp) is the IRS route for late information returns when you are not under IRS examination or investigation and have not been contacted about them. Our [late Form 5472 filing service](/services/late-form-5472-filing-service) covers missed years without an IRS penalty notice.
 - **Want it handled?** [Start your Form 5472 filing](/start) after you collect the LLC EIN and owner transaction history.
 
 ---
