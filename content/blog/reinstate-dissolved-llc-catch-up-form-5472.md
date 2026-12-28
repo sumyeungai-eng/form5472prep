@@ -4,7 +4,7 @@ seoTitle: "Dissolved LLC: Do You Still Owe Form 5472?"
 description: "Administrative dissolution is a state action. It does not erase a Form 5472 that was already due. The two tracks, in order, and which one we handle."
 date: 2026-10-08
 publishAt: "2026-10-08T09:00:00+01:00"
-updated: 2026-12-22
+updated: 2026-12-28
 author: "Form5472 Prep"
 tags: ["form-5472", "administrative-dissolution", "llc-reinstatement", "late-filing", "foreign-owned-llc"]
 draft: false
@@ -94,7 +94,7 @@ The IRS [single-member LLC page](https://www.irs.gov/businesses/small-businesses
 
 Our Standard package is **{{price.standard}}** and is prepared in 5–7 business days; **{{price.express}}** Express is prepared ready for you to check and sign in under 3 days, 7 days a week; each additional past tax year is **+{{price.additionalYear}}**. IRS fax delivery is included in every package, and current tiers are listed on our [pricing page](/pricing).
 
-**We are not a CPA firm and we do not give tax advice.** Each package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN) before it leaves. We prepare preventative filings for tax years that are not themselves covered by an IRS penalty notice. If a year already has a notice, speak to an enrolled agent, CPA or attorney; we do not offer notice-response, appeal or penalty-negotiation services. If an error in our own preparation causes a penalty, we handle the IRS response at no charge.
+**We are not a CPA firm and we do not give tax advice.** Each package is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN) before it leaves. We prepare preventative filings for tax years that are not themselves covered by an IRS penalty notice. If a year already has a notice, speak to an enrolled agent, CPA or attorney; we do not offer notice-response, appeal or penalty-negotiation services. If an error in our own preparation causes a penalty, we write the follow-up response to the IRS at no charge, for you to sign and send.
 
 What we do is narrow on purpose: establish the outstanding years with you, prepare the pro forma Form 1120 and Form 5472 for each one, deliver the package to the IRS, and give you the receipt and a copy to keep.
 

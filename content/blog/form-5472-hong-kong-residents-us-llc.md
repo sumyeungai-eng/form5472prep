@@ -2,7 +2,7 @@
 title: "Form 5472 for Hong Kong Residents With a US LLC"
 description: "Hong Kong owners of US LLCs usually file Form 5472 using an HKID as the FTIN. See the treaty, transaction, deadline and filing rules."
 date: 2026-08-19
-updated: 2026-12-22
+updated: 2026-12-28
 author: "Form5472 Prep"
 tags: ["form-5472", "hong-kong", "foreign-owned-llc", "ftin"]
 draft: false
@@ -113,7 +113,7 @@ File the missing package promptly and assess whether a [reasonable-cause stateme
 
 The $25,000 exposure applies separately to each missing form and year. If the IRS has already sent a notice, the 90-day continuation timetable makes a quick, accurate response especially important. Our [late Form 5472 guide](/blog/form-5472-filed-late-never-filed) explains the catch-up sequence. The IRS delinquent-return procedures are for owners who are not under a civil examination or criminal investigation and have not been contacted about the missing returns. Penalties can still be assessed before the IRS considers your statement.
 
-We prepare preventative filings for tax years that are not themselves covered by an IRS penalty notice. For notice responses, appeals or penalty negotiations, consult an enrolled agent, CPA or attorney. If an error in our own preparation causes a penalty, we handle the IRS response at no charge.
+We prepare preventative filings for tax years that are not themselves covered by an IRS penalty notice. For notice responses, appeals or penalty negotiations, consult an enrolled agent, CPA or attorney. If an error in our own preparation causes a penalty, we write the follow-up response to the IRS at no charge, for you to sign and send.
 
 ## How can Form5472 Prep handle the Hong Kong filing?
 

@@ -145,7 +145,7 @@ export function ReasonableCauseStep({
       <div>
         <h2 className="text-xl font-semibold">{w("Reasonable cause statement")}</h2>
         <p className="text-sm text-slate-700 mt-1">{w("Pick a reason for each missed year, or choose “Other” to write your own.")}</p>
-        <p className="text-sm text-slate-500 mt-2">{w("The statement asks the IRS for penalty relief; the IRS decides. The IRS Delinquent International Information Return Submission Procedures (DIIRSP) apply only if the IRS hasn't contacted you about these returns and you aren't under IRS civil examination or criminal investigation. We cover years without an IRS penalty notice, not notice responses, appeals or penalty negotiations. If our preparation error causes a penalty, we handle the IRS response at no charge.")}</p>
+        <p className="text-sm text-slate-500 mt-2">{w("The statement asks the IRS for penalty relief; the IRS decides. The IRS Delinquent International Information Return Submission Procedures (DIIRSP) apply only if the IRS hasn't contacted you about these returns and you aren't under IRS civil examination or criminal investigation. We cover years without an IRS penalty notice, not notice responses, appeals or penalty negotiations. If an error in our own preparation causes a penalty, we write the follow-up response to the IRS at no charge, for you to sign and send.")}</p>
       </div>
 
       <div className="space-y-4">

@@ -2,7 +2,7 @@
 title: "I Got a $25,000 Form 5472 Penalty Notice — Now What?"
 description: "Got a $25,000 Form 5472 penalty notice? See what CP215 means, why your reasonable-cause letter may not have been considered, and how to respond."
 date: 2026-08-15
-updated: 2026-12-22
+updated: 2026-12-28
 author: "Form5472 Prep"
 tags: ["form-5472", "penalty", "diirsp", "reasonable-cause", "foreign-owned-llc"]
 draft: false
@@ -133,7 +133,7 @@ For eligible tax years, [Form5472 Prep](/) prepares pro forma Form 1120, Form 54
 
 For current flat-fee options before you start, [see current pricing](/pricing).
 
-We are not a CPA firm and we do not give tax advice. If an error in our own preparation ever causes a penalty, we handle the IRS response at no charge.
+We are not a CPA firm and we do not give tax advice. If an error in our own preparation causes a penalty, we write the follow-up response to the IRS at no charge, for you to sign and send.
 
 For a tax year not covered by an IRS penalty notice, [start your preventative filing here](/start) — about 15 minutes of your time, IRS fax delivery included.
 

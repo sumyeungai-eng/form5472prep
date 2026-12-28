@@ -14,7 +14,7 @@ import {
 import { formatPrice } from "@/lib/utils";
 import { SERVICES_HUB_PATH, SERVICE_PAGES, servicePath } from "@/lib/services-pages";
 import {
-  COMPANY_LEGAL_NAME,
+  COMPANY_LEGAL_NAME, COMPANY_STATE,
   ORG_EMAIL,
   SITE_NAME,
   SITE_URL,
@@ -117,7 +117,7 @@ const KEY_FACTS: string[] = [
   "Other services: late (DIIRSP) catch-up filings, dormant-LLC and final-year filings, EIN and ITIN application support, white-label filing for partners.",
   `Free tools: ${FREE_TOOLS.length} calculators, checkers and reference tables (listed below).`,
   "Scope: Form5472 Prep prepares and submits forms from the information customers give it. It is not a general tax firm and does not give personalised tax planning.",
-  `Company: ${SITE_NAME} is operated by ${COMPANY_LEGAL_NAME}.`,
+  `Company: ${SITE_NAME} is operated by ${COMPANY_LEGAL_NAME}, a ${COMPANY_STATE} limited liability company.`,
   `Founded: ${FOUNDED}.`,
   "Website: www.form5472prep.com. Reviews: Trustpilot.",
 ];
@@ -220,6 +220,9 @@ export default function PressPage() {
           <h1 className="mt-8 font-serif text-3xl font-semibold leading-[1.1] tracking-tight text-balance sm:text-4xl lg:text-5xl">
             Form5472 Prep press kit
           </h1>
+          <p className="mt-4 text-sm text-slate-400">
+            Last reviewed: <time dateTime="2026-12-28">28 December 2026</time>
+          </p>
           <p className="lead mt-6 max-w-3xl text-lg leading-relaxed text-slate-300" data-speakable>
             Everything needed to describe Form5472 Prep accurately: a short blurb, a longer description, key facts,
             logo files, brand colours and a contact for press enquiries. Text can be copied and quoted as written.

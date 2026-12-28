@@ -4,7 +4,7 @@ seoTitle: "Decoding IRS Form 5472 Penalty Notices"
 description: "Decode the number on your IRS envelope — CP215, CP259, CP518B, CP161, CP162, CP504, LT11 and Notice 972CG — and what each one asks a filer for."
 date: 2026-10-05
 publishAt: "2026-10-05T09:00:00+01:00"
-updated: 2026-12-22
+updated: 2026-12-28
 author: "Form5472 Prep"
 tags: ["form-5472", "irs-notice", "penalty", "foreign-owned-llc", "cp215"]
 draft: false
@@ -110,7 +110,7 @@ Not necessarily — assuming so is risky. The table covers a narrow set. Search 
 
 ### Can you tell me what my specific notice means?
 
-We can tell you whether a tax year has a Form 5472 package on file with us. We offer no general notice-response, appeal or penalty-negotiation service, and we do not give tax advice. If an error in our own preparation causes a penalty, we handle the IRS response at no charge. For other notices, contact an enrolled agent, CPA or attorney.
+We can tell you whether a tax year has a Form 5472 package on file with us. We offer no general notice-response, appeal or penalty-negotiation service, and we do not give tax advice. If an error in our own preparation causes a penalty, we write the follow-up response to the IRS at no charge, for you to sign and send. For other notices, contact an enrolled agent, CPA or attorney.
 
 ---
 

@@ -2,7 +2,7 @@
 title: "Form 5472 Reasonable Cause Letter: What to Include"
 description: "A Form 5472 reasonable cause letter needs a dated, evidence-backed account of ordinary care — here's what to include and what the IRS credits."
 date: 2026-08-19
-updated: 2026-12-22
+updated: 2026-12-28
 author: "Form5472 Prep"
 tags: ["form-5472", "reasonable-cause", "late-filing", "penalty"]
 draft: false
@@ -122,7 +122,7 @@ For a 2026 calendar-year foreign-owned U.S. DE package, the normal due date is g
 
 Our [late Form 5472 filing service](/services/late-form-5472-filing-service) prepares Form 5472, the pro forma Form 1120, the Part V statement where needed and a reasonable cause statement based on the facts you provide. A tax accountant who holds an IRS PTIN reviews the package. You check and sign before we fax it to the IRS Ogden PIN Unit with a timestamped receipt.
 
-We prepare preventative filings for tax years that are not themselves covered by an IRS penalty notice. We do not offer a general notice-response, appeal or penalty-negotiation service. If an error in our own preparation causes a penalty, we handle the IRS response at no charge.
+We prepare preventative filings for tax years that are not themselves covered by an IRS penalty notice. We do not offer a general notice-response, appeal or penalty-negotiation service. If an error in our own preparation causes a penalty, we write the follow-up response to the IRS at no charge, for you to sign and send.
 
 Standard service is **{{price.standard}}** in 5-7 business days, Express is **{{price.express}}**, ready for you to check and sign in under 3 days, 7 days a week, each additional past tax year is **+{{price.additionalYear}}**, and fax delivery is included. EIN service is **{{price.ein}}** at [/ein](/ein). We are not a CPA firm and do not give tax advice.
 

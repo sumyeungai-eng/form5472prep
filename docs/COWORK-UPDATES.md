@@ -67,8 +67,10 @@
 ## Update log (newest first)
 
 ### 28 December 2026
+- **Follow-up after our error:** if an error in our own preparation causes a penalty, we write the follow-up response to the IRS at no charge, for you to sign and send. We do not represent customers before the IRS.
+- **Company state:** Horizon Furness LLC is a Wyoming limited liability company. The terms, privacy policy, About page, press facts and llms company line use this owner-confirmed description.
 - **Pricing and late-filing pages:** `/pricing` now targets Form 5472 filing cost, with a one/two/three-year price table. The late-service lead explains missed years, prices and the exclusion for years covered by an IRS penalty notice. The refund FAQ follows Terms section 6 and keeps the existing full refund after three failed transmission attempts. Prices and the terms themselves are unchanged. Released to main after an independent review. Handoff: `docs/sessions/2026-12-28-pricing-and-late-pages.md`.
-- **Company name:** the terms, privacy policy, About page, press page and footer now say Form5472 Prep is operated by Horizon Furness LLC. Use exactly that wording if a customer asks who runs the service. Do not state where it is registered until the owner confirms it.
+- **Company name:** the terms, privacy policy, About page, press page and footer now say Form5472 Prep is operated by Horizon Furness LLC. Use exactly that wording if a customer asks who runs the service. The owner also confirmed Wyoming on 28 December 2026.
 - **Terms of Service, section 1:** it now says Form5472 Prep is a done-for-you service that prepares the forms and faxes the signed package to the IRS. It used to say "self-service tool". Prices, refunds and responsibilities have not changed. Never describe us as do-it-yourself software.
 
 ### 27 December 2026

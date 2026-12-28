@@ -7,6 +7,7 @@ export const SITE_NAME = "Form5472 Prep";
 // Registered company behind the brand, supplied by the owner on 2026-12-28.
 // Change it only on the owner's word.
 export const COMPANY_LEGAL_NAME = "Horizon Furness LLC";
+export const COMPANY_STATE = "Wyoming";
 export const SITE_URL = env.appUrl; // always the www form
 // IRS Ogden PIN Unit fax line for Form 5472 — NOT our phone; never emit as Organization.telephone
 export const IRS_OGDEN_FAX = "+1-855-887-7737";

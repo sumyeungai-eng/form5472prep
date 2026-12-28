@@ -25,7 +25,7 @@ import {
   TIERS,
 } from "@/lib/pricing";
 import { BRAND_CAPSULES } from "@/lib/faq";
-import { COMPANY_LEGAL_NAME, IRS_OGDEN_FAX, ORG_EMAIL, organizationNode, SITE_NAME, TRUSTPILOT_PROFILE_URL } from "@/lib/seo";
+import { COMPANY_LEGAL_NAME, COMPANY_STATE, IRS_OGDEN_FAX, ORG_EMAIL, organizationNode, SITE_NAME, TRUSTPILOT_PROFILE_URL } from "@/lib/seo";
 import { getServicePage, servicePath } from "@/lib/services-pages";
 import { formatPrice } from "@/lib/utils";
 
@@ -69,7 +69,7 @@ export const KEY_FACTS: Array<{ term: string; detail: string }> = [
   { term: "Review", detail: TRUST_LINE },
   { term: "Delivery", detail: "Fax to the IRS Ogden PIN Unit, with a timestamped transmission receipt" },
   { term: "Prices", detail: `Standard ${STD}, Express ${EXP}, +${ADDON} per additional past tax year` },
-  { term: "Company", detail: `${SITE_NAME} is operated by ${COMPANY_LEGAL_NAME}` },
+  { term: "Company", detail: `${SITE_NAME} is operated by ${COMPANY_LEGAL_NAME}, a ${COMPANY_STATE} limited liability company` },
   { term: "Founded", detail: FOUNDED },
   { term: "Contact", detail: ORG_EMAIL },
 ];

@@ -43,7 +43,7 @@ import {
   IRS_OGDEN_MAIL_ADDRESS,
   MARKDOWN_GUIDE_PATHS,
   MARKDOWN_LANDING_PATHS,
-  COMPANY_LEGAL_NAME,
+  COMPANY_LEGAL_NAME, COMPANY_STATE,
   ORG_EMAIL,
   organizationNode,
   SITE_NAME,
@@ -552,7 +552,7 @@ Source: ${SITE_URL}/about and ${SITE_URL}/press
 
 - What it does: prepares and files IRS Form 5472 with the pro forma Form 1120 for foreign-owned US single-member LLCs.
 - Who it is for: non-US owners of single-member US LLCs, plus formation agents, registered agents and accounting firms that file for client LLCs.
-- Company: ${SITE_NAME} is operated by ${COMPANY_LEGAL_NAME}. Founded: ${foundingDate}.
+- Company: ${SITE_NAME} is operated by ${COMPANY_LEGAL_NAME}, a ${COMPANY_STATE} limited liability company. Founded: ${foundingDate}.
 - Review: every filing is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN) before it is submitted. A PTIN is the identification number the IRS requires of every paid tax return preparer; it is not a licence or IRS approval.
 - Delivery: the signed package is faxed to the IRS Ogden PIN Unit (${IRS_OGDEN_FAX}) and a timestamped transmission receipt is stored. The receipt is evidence of transmission, not IRS acceptance.
 - Prices: Standard ${STD} (${STANDARD_TURNAROUND}), Express ${EXP} (ready to sign in ${EXPRESS_TURNAROUND}), +${ADDON} per additional past tax year; IRS fax delivery included. ${ADDON_RULE} EIN service ${EIN_PRICE}; ITIN service ${ITIN_PRICE}; Form 7004 extension service ${EXT_PRICE}.

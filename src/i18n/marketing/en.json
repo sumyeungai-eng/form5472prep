@@ -78,7 +78,7 @@
     "s011": "Do you store my bank statements or signed forms?",
     "s012": "Yes, with your filing. The bank statement files you upload and the transactions taken from them are stored so we can prepare and review your return. Your signed forms, the exact PDF we fax to the IRS and the fax receipt are kept in your account for up to 7 years so you can download them. Ask us and we delete them sooner.",
     "s013": "What's your guarantee?",
-    "s014": "100% money-back guarantee if we fail to submit your filing to the IRS. If the fax doesn't deliver on the first send, we automatically retry. If it still fails, you get a full refund — no questions asked. And if the IRS ever assesses a penalty because of an error in our preparation, we handle the response with the IRS at no charge.",
+    "s014": "100% money-back guarantee if we fail to submit your filing to the IRS. If the fax doesn't deliver on the first send, we automatically retry. If it still fails, you get a full refund — no questions asked. If an error in our own preparation causes a penalty, we write the follow-up response to the IRS at no charge, for you to sign and send.",
     "s015": "Form 5472 filing service for US LLCs with one foreign owner. From {value1} for Form 5472 and pro forma 1120 preparation, review and IRS fax delivery.",
     "s016": "Enter your LLC, owner, and money details",
     "s017": "Answer the guided questions about your LLC (name, EIN, address, formation details), the foreign owner (name, tax ID, country of residence), and the year's money movements: capital in, distributions out, loans, and year-end total assets. It takes about fifteen minutes, and no accounting software is needed.",
@@ -574,7 +574,7 @@
       },
       "irs-notice-help": {
         "q": "I've received an IRS penalty notice — can you still help?",
-        "a": "We prepare preventative filings for tax years that are not themselves covered by an IRS penalty notice. We do not offer a general notice-response, appeal or penalty-negotiation service. If an error in our own preparation causes a penalty, we handle the IRS response at no charge.",
+        "a": "We prepare preventative filings for tax years that are not themselves covered by an IRS penalty notice. We do not offer a general notice-response, appeal or penalty-negotiation service. If an error in our own preparation causes a penalty, we write the follow-up response to the IRS at no charge, for you to sign and send.",
         "learnMore": "Contact support"
       },
       "ein-needed-for-form-5472": {

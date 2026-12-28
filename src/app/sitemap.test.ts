@@ -51,13 +51,20 @@ describe("sitemap Form 7004 service", () => {
 
 describe("sitemap static page dates", () => {
   it.each([
-    ["/", "2026-12-26"],
+    ["/", "2026-12-28"],
     ["/compare/form-5472-filing-services", "2026-12-22"],
     ["/compare", "2026-12-22"],
     ["/about", "2026-12-28"],
     ["/faq", "2026-12-28"],
     ["/security", "2026-11-24"],
     ["/privacy", "2026-12-28"],
+    ["/terms", "2026-12-28"],
+    ["/press", "2026-12-28"],
+    ["/diirsp", "2026-12-28"],
+    ["/late-form-5472", "2026-12-28"],
+    ["/form-5472-germany", "2026-12-28"],
+    ["/form-5472-uae", "2026-12-28"],
+    ["/form-5472-reasonable-cause-statement", "2026-12-28"],
     ["/form-5472-penalty", "2026-12-22"],
     ["/services/form-5472-filing-for-dormant-llc", "2026-12-22"],
     ["/data-retention", "2026-11-24"],

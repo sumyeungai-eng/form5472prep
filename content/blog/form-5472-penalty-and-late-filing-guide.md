@@ -4,7 +4,7 @@ seoTitle: "Form 5472 Penalty and Late Filing Guide"
 description: "Use a Form 5472 penalty decision tree: unfiled returns, late filings, IRS notices, denied reasonable cause and multiple missing years."
 date: 2026-12-15
 publishAt: "2026-12-15T09:00:00+00:00"
-updated: 2026-12-22
+updated: 2026-12-28
 author: "Form5472 Prep"
 tags: ["form-5472", "penalty", "late-filing", "reasonable-cause", "foreign-owned-llc"]
 draft: false
@@ -118,7 +118,7 @@ No. Preserve the receipt as transmission evidence. The instructions do not descr
 
 ### Can Form5472 Prep respond to my penalty notice?
 
-We offer no general notice-response, appeal or penalty-negotiation service. If an error in our own preparation causes a penalty, we handle the IRS response at no charge. For other notices, contact an enrolled agent, CPA or attorney.
+We offer no general notice-response, appeal or penalty-negotiation service. If an error in our own preparation causes a penalty, we write the follow-up response to the IRS at no charge, for you to sign and send. For other notices, contact an enrolled agent, CPA or attorney.
 
 ### What should I keep after reasonable cause is denied?
 

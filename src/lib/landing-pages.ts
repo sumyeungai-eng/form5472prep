@@ -389,7 +389,7 @@ export const LANDING_PAGES: LandingPage[] = [
       { label: "IRC §6038A", url: "https://www.law.cornell.edu/uscode/text/26/6038A" },
     ],
     published: "2026-05-19",
-    updated: "2026-12-22",
+    updated: "2026-12-28",
     h1: "DIIRSP: How to File a Late Form 5472 with a Reasonable-Cause Statement",
     intro:
       "The IRS Delinquent International Information Return Submission Procedures (DIIRSP) are the IRS's published route for eligible filers of missed Form 5472 returns. You file each late return with a reasonable-cause statement; the IRS may still assess the $25,000-per-form-per-year penalty during processing, and the statement is then the basis for your response.",
@@ -791,7 +791,7 @@ export const LANDING_PAGES: LandingPage[] = [
       { label: "IRS: Instructions for Form 5472", url: "https://www.irs.gov/instructions/i5472" },
     ],
     published: "2026-05-19",
-    updated: "2026-12-22",
+    updated: "2026-12-28",
     h1: "Filed Form 5472 Late? Here's What to Do Now",
     intro:
       "If you missed the April 15 deadline for Form 5472, file as soon as possible. If you are not under IRS civil examination or criminal investigation and the IRS has not contacted you about the return, DIIRSP lets you file late with a Reasonable Cause Statement. The IRS may still assess the $25,000 penalty.",
@@ -1274,7 +1274,7 @@ export const LANDING_PAGES: LandingPage[] = [
       { label: "IRC §6038A", url: "https://www.law.cornell.edu/uscode/text/26/6038A" },
     ],
     published: "2026-07-03",
-    updated: "2026-12-22",
+    updated: "2026-12-28",
     h1: "Form 5472 for German-Resident Owners of US LLCs",
     intro:
       "German tax residents who own a single-member US LLC file IRS Form 5472 with a pro forma Form 1120 for each year the LLC has a reportable transaction, even with zero US tax due. For the foreign tax ID field, use your Steuerliche Identifikationsnummer (Steuer-ID), not your Steuernummer or VAT ID.",
@@ -1319,7 +1319,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "What is the bottom line for German-resident LLC owners?",
-        body: "German-resident LLC owners have two compliance tracks: the US federal Form 5472 + pro forma 1120 (our job), and German-side reporting of the LLC's income on their own tax return (your Steuerberater's job). Missing a required US filing risks a $25,000 penalty per form, per year, regardless of how much — or how little — US tax is actually owed.\n\nOur service handles the federal piece in about 15 minutes, accountant-reviewed, with a money-back guarantee if we fail to submit — and if the IRS ever assesses a penalty because of an error in our preparation, we handle the response with the IRS at no charge.\n\nFor a longer walkthrough with German-specific examples, read [Form 5472 for Germany residents](/blog/form-5472-germany-residents-us-llc).",
+        body: "German-resident LLC owners have two compliance tracks: the US federal Form 5472 + pro forma 1120 (our job), and German-side reporting of the LLC's income on their own tax return (your Steuerberater's job). Missing a required US filing risks a $25,000 penalty per form, per year, regardless of how much — or how little — US tax is actually owed.\n\nOur service handles the federal piece in about 15 minutes, accountant-reviewed, with a money-back guarantee if we fail to submit. If an error in our own preparation causes a penalty, we write the follow-up response to the IRS at no charge, for you to sign and send.\n\nFor a longer walkthrough with German-specific examples, read [Form 5472 for Germany residents](/blog/form-5472-germany-residents-us-llc).",
       },
     ],
     faqs: [
@@ -1371,7 +1371,7 @@ export const LANDING_PAGES: LandingPage[] = [
       { label: "IRC §6038A", url: "https://www.law.cornell.edu/uscode/text/26/6038A" },
     ],
     published: "2026-07-03",
-    updated: "2026-12-22",
+    updated: "2026-12-28",
     h1: "Form 5472 for UAE Residents Who Own a US LLC",
     intro:
       "Dubai and Abu Dhabi-based founders who run a US LLC file IRS Form 5472 with a pro forma Form 1120 for each year the LLC has a reportable transaction. The UAE has no personal income tax and many individuals have no tax ID there, so the owner's identification lines need care.",
@@ -1416,7 +1416,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         heading: "What is the bottom line for UAE-resident LLC owners?",
-        body: "Owning a US LLC from the UAE means filing Form 5472 + pro forma 1120 for each year with a reportable transaction, whatever the UAE's personal income tax rate. An owner with no foreign tax ID from any country enters \"None\" on that line, and an owner with no SSN or ITIN also uses a self-assigned reference ID.\n\nOur service handles the federal filing in about 15 minutes, accountant-reviewed, with a money-back guarantee if we fail to submit — and if the IRS ever assesses a penalty because of an error in our preparation, we handle the response with the IRS at no charge.\n\nFor a longer walkthrough with UAE-specific examples, read [Form 5472 for UAE residents](/blog/form-5472-uae-dubai-residents-us-llc).",
+        body: "Owning a US LLC from the UAE means filing Form 5472 + pro forma 1120 for each year with a reportable transaction, whatever the UAE's personal income tax rate. An owner with no foreign tax ID from any country enters \"None\" on that line, and an owner with no SSN or ITIN also uses a self-assigned reference ID.\n\nOur service handles the federal filing in about 15 minutes, accountant-reviewed, with a money-back guarantee if we fail to submit. If an error in our own preparation causes a penalty, we write the follow-up response to the IRS at no charge, for you to sign and send.\n\nFor a longer walkthrough with UAE-specific examples, read [Form 5472 for UAE residents](/blog/form-5472-uae-dubai-residents-us-llc).",
       },
     ],
     faqs: [
@@ -2587,7 +2587,7 @@ export const LANDING_PAGES: LandingPage[] = [
       { label: "IRC §6038A", url: "https://www.law.cornell.edu/uscode/text/26/6038A" },
     ],
     published: "2026-05-22",
-    updated: "2026-12-22",
+    updated: "2026-12-28",
     h1: "Reasonable cause statement for Form 5472 — what to include",
     intro:
       "Late Form 5472 filings under DIIRSP need a Reasonable Cause Statement for each late return to request abatement of the $25,000-per-form-per-year penalty. Done well, it can prevent major penalties; done poorly or skipped, the IRS can assess the penalty systemically during processing, so the request needs careful structure before fax submission.",
@@ -2701,7 +2701,7 @@ export const LANDING_PAGES: LandingPage[] = [
       { label: "IRC §6038A", url: "https://www.law.cornell.edu/uscode/text/26/6038A" },
     ],
     published: "2026-05-22",
-    updated: "2026-12-22",
+    updated: "2026-12-28",
     h1: `Form 5472, filed properly — from ${PRICE_STD}, everything included.`,
     intro:
       `Answer 12 questions in 15 minutes and get a Form 5472 plus pro forma Form 1120 package reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN) before fax submission to the IRS Ogden PIN Unit. Standard is ${PRICE_STD} and ready in 5-7 business days; Express is ${PRICE_EXP} and ready to sign in under 3 days.`,
@@ -2793,7 +2793,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         q: "Money-back guarantee — what does it cover?",
-        a: "If we fail to submit your filing to the IRS, you get a 100% refund. And if the IRS ever assesses a penalty because of an error in our preparation, we handle the response with the IRS at no charge. It does not cover an IRS penalty assessed on a correctly filed return (no service can guarantee an IRS outcome) or change-of-mind cancellations, which follow the refund policy in our terms.",
+        a: "If we fail to submit your filing to the IRS, you get a 100% refund. If an error in our own preparation causes a penalty, we write the follow-up response to the IRS at no charge, for you to sign and send. The money-back guarantee does not cover an IRS penalty assessed on a correctly filed return (no service can guarantee an IRS outcome) or change-of-mind cancellations, which follow the refund policy in our terms.",
       },
     ],
     relatedSlugs: [],

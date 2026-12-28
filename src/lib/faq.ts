@@ -13,7 +13,7 @@ const FOUNDED = String(organizationNode().foundingDate);
 export const ADDON_RULE = `The ${ADD} add-on applies only to each additional past tax year, never to the first year.`;
 
 export const PENALTY_NOTICE_SERVICE_SCOPE =
-  "We prepare preventative filings for tax years that are not themselves covered by an IRS penalty notice. We do not offer a general notice-response, appeal or penalty-negotiation service. If an error in our own preparation causes a penalty, we handle the IRS response at no charge.";
+  "We prepare preventative filings for tax years that are not themselves covered by an IRS penalty notice. We do not offer a general notice-response, appeal or penalty-negotiation service. If an error in our own preparation causes a penalty, we write the follow-up response to the IRS at no charge, for you to sign and send.";
 
 export const MISSED_PRIOR_YEARS_ANSWER =
   `We prepare preventative filings for missed years without an IRS penalty notice and include a reasonable-cause statement for each missed year. To qualify for the IRS delinquent return procedures, you must have no ongoing IRS civil examination or criminal investigation and no prior IRS contact about the delinquent returns. Each additional past tax year costs ${ADD}.`;

@@ -3,7 +3,7 @@ title: "Best Form 5472 Filing Service for 2027: Our Pick and Who Should Choose A
 seoTitle: "Best Form 5472 Filing Service for 2027, by Situation"
 description: "Our pick for the best Form 5472 filing service in 2027, the price and review facts behind it, and when software, a CPA or a bundle fits better."
 date: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-28
 author: "Form5472 Prep"
 tags: ["form-5472", "comparison", "pricing", "foreign-owned-llc", "filing"]
 draft: false
@@ -64,7 +64,7 @@ Best service is our own opinion, as the company that publishes this page. It res
 - **Turnaround:** Standard is ready in 5-7 business days. Express is ready for you to check and sign in under 3 days, 7 days a week.
 - **Late years:** each extra past year costs {{price.additionalYear}}, with a reasonable-cause statement, for missed years without an IRS penalty notice.
 
-We also handle the IRS response at no charge if an error in our own preparation causes a penalty. We did not rank on this point, because we did not record every provider's policy.
+If an error in our own preparation causes a penalty, we write the follow-up response to the IRS at no charge, for you to sign and send. We did not rank on this point, because we did not record every provider's policy.
 
 Other services are stronger on single points. 5472Direct says its founder reviewed half of its 2026-season filings within 3 hours of payment, and that it pays a CPA to defend you if its own error causes a penalty. Form5472.online and tax-usa.net advertise a licensed CPA's signature and their own Zero-Penalty Guarantee.
 

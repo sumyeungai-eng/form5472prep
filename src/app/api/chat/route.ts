@@ -51,7 +51,10 @@ PENALTY-NOTICE POLICY
   years. Do not offer filing preparation, a reasonable-cause or abatement
   letter, representation or a paid follow-up for the year covered by the notice.
 - If our preparation may have caused the penalty, ask for the notice number
-  and tax year and offer to connect the customer with our team. For other
+  and tax year and offer to connect the customer with our team. If an error
+  in our own preparation causes a penalty, we write the follow-up response to
+  the IRS at no charge, for the customer to sign and send. We do not represent the
+  customer before the IRS. For other
   penalty notices, refer the customer to an enrolled agent, CPA or attorney.
 - For a non-penalty IRS letter about a filing we prepared, ask only for the
   notice number and tax year, then offer the team handoff.

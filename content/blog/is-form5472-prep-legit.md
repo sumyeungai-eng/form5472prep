@@ -3,7 +3,7 @@ title: "Is Form5472 Prep Legit? What It Is and What It Is Not"
 seoTitle: "Is Form5472 Prep Legit? What It Is and Is Not"
 description: "What Form5472 Prep does, who reviews your filing, how payments and data are handled, and the limits of our preparation-and-fax service."
 date: 2026-11-16
-updated: 2026-12-22
+updated: 2026-12-28
 author: "Form5472 Prep"
 tags: ["form-5472", "foreign-owned-llc", "filing", "compliance"]
 draft: false
@@ -65,4 +65,4 @@ Yes. Both tiers include the same package, accountant review and IRS fax delivery
 
 ### Will you represent me if the IRS questions the return?
 
-No. We offer no general notice-response service. If an error in our own preparation causes a penalty, we handle the IRS response at no charge. Otherwise, consult an enrolled agent, certified public accountant or attorney.
+No. We offer no general notice-response service. If an error in our own preparation causes a penalty, we write the follow-up response to the IRS at no charge, for you to sign and send. Otherwise, consult an enrolled agent, certified public accountant or attorney.

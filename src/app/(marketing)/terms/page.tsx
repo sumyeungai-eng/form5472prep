@@ -1,5 +1,5 @@
 import { LegalLayout } from "@/components/LegalLayout";
-import { COMPANY_LEGAL_NAME, SITE_URL } from "@/lib/seo";
+import { COMPANY_LEGAL_NAME, COMPANY_STATE, SITE_URL } from "@/lib/seo";
 
 export const metadata = {
   title: "Terms of Service",
@@ -23,7 +23,7 @@ export default function TermsPage() {
         courier in delivering those documents to the IRS.
       </p>
       <p>
-        Form5472 Prep is operated by {COMPANY_LEGAL_NAME}. In these Terms, &quot;we&quot;,
+        Form5472 Prep is operated by {COMPANY_LEGAL_NAME}, a {COMPANY_STATE} limited liability company. In these Terms, &quot;we&quot;,
         &quot;us&quot; and &quot;our&quot; mean {COMPANY_LEGAL_NAME}.
       </p>
 

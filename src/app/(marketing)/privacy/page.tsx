@@ -1,5 +1,5 @@
 import { LegalLayout } from "@/components/LegalLayout";
-import { COMPANY_LEGAL_NAME, SITE_URL } from "@/lib/seo";
+import { COMPANY_LEGAL_NAME, COMPANY_STATE, SITE_URL } from "@/lib/seo";
 
 export const metadata = {
   title: "Privacy Policy",
@@ -17,8 +17,8 @@ export default function PrivacyPage() {
     <LegalLayout title="Privacy Policy" lastUpdated="2026-12-28">
       <h2>1. Who we are</h2>
       <p>
-        Form5472 Prep is operated by {COMPANY_LEGAL_NAME}, the data controller for personal
-        information you submit through the Service. We are based in the United States and process data on servers located in the
+        Form5472 Prep is operated by {COMPANY_LEGAL_NAME}, a {COMPANY_STATE} limited liability company and the data
+        controller for personal information you submit through the Service. We are based in the United States and process data on servers located in the
         United States and the European Union.
       </p>
 

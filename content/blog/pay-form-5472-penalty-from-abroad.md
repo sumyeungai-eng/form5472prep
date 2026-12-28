@@ -14,7 +14,7 @@ draft: false
 
 The problem is practical: the LLC has an EIN and a penalty notice, but the owner has only a foreign bank account. An online payment button is useful only if the payment reaches the LLC's correct penalty account.
 
-For a tax year not covered by an IRS penalty notice, [start a preventative Form 5472 filing](/start). For an existing notice, consult an enrolled agent, CPA or attorney. We offer no general notice-response, appeal or penalty-negotiation service. If an error in our own preparation causes a penalty, we handle the IRS response at no charge.
+For a tax year not covered by an IRS penalty notice, [start a preventative Form 5472 filing](/start). For an existing notice, consult an enrolled agent, CPA or attorney. We offer no general notice-response, appeal or penalty-negotiation service. If an error in our own preparation causes a penalty, we write the follow-up response to the IRS at no charge, for you to sign and send.
 
 ## Which payment routes can you use in 2027?
 

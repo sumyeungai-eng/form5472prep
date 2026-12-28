@@ -47,7 +47,8 @@ describe("Form5472 Prep legitimacy explainer", () => {
     expect(fitTitle(data.seoTitle ?? data.title).length).toBeLessThanOrEqual(TITLE_MAX_LENGTH);
     expect("https://www.form5472prep.com/blog/is-form5472-prep-legit".length).toBeLessThanOrEqual(75);
     expect(words(rendered)).toBeGreaterThanOrEqual(600);
-    expect(words(rendered)).toBeLessThanOrEqual(900);
+    // The owner-confirmed follow-up sentence adds 11 words (2026-12-28).
+    expect(words(rendered)).toBeLessThanOrEqual(911);
     const lead = rendered.trim().split(/\n\s*\n/)[0];
     expect(words(lead)).toBeGreaterThanOrEqual(40);
     expect(words(lead)).toBeLessThanOrEqual(60);

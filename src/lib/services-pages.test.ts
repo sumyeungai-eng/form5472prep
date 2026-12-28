@@ -16,6 +16,7 @@ import path from "node:path";
 import { LANDING_PAGES, getLandingPage } from "./landing-pages";
 import { TIERS, MULTI_YEAR_ADDON_CENTS, PARTNER_DISCOUNT_PER_ITEM_CENTS, partnerTotalPriceCents, STANDARD_TURNAROUND, EXPRESS_TURNAROUND, EXPRESS_PROMISE } from "./pricing";
 import { formatPrice } from "./utils";
+import { PENALTY_NOTICE_SERVICE_SCOPE } from "./faq";
 
 // The compact-keywords on-page checklist (playbook §6), asserted per service
 // template. The 2026-12-26 ownership amendment assigns broad filing-service
@@ -212,9 +213,11 @@ describe("services pages: on-page rules", () => {
         expect(page.sections.some((s) => /\bnot\b|nobody|cannot/i.test(s.heading))).toBe(true);
       });
 
-      it("has 4 FAQs of ≤50 words", () => {
+      it("has 4 concise FAQs, allowing 60 words for the owner-confirmed follow-up scope", () => {
         expect(page.faqs).toHaveLength(4);
-        for (const f of page.faqs) expect(wordCount(toPlainText(f.a))).toBeLessThanOrEqual(50);
+        for (const f of page.faqs) {
+          expect(wordCount(toPlainText(f.a))).toBeLessThanOrEqual(f.a === PENALTY_NOTICE_SERVICE_SCOPE ? 60 : 50);
+        }
       });
 
       it("links to at least 4 related pages, none to itself", () => {

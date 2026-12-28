@@ -2,7 +2,7 @@
 title: "Missed Your LLC Annual Report? Late Fees in 10 States"
 description: "Late state fees for foreign-owned LLCs, sourced: Delaware's $200 penalty, Florida's $400 charge, Wyoming's 60-day dissolution rule and seven more states."
 date: 2026-09-30
-updated: 2026-12-22
+updated: 2026-12-28
 author: "Form5472 Prep"
 tags: ["foreign-owned-llc", "annual-report", "late-filing", "state-fees", "form-5472"]
 draft: false
@@ -93,7 +93,7 @@ These figures come straight from the sources cited above. They are not estimates
 
 ## How does Form5472 Prep help when state and federal filings are both behind?
 
-We handle the federal side. We prepare each year's pro forma Form 1120 and Form 5472, with a Part V statement where one is required, including missing past years, and fax the package to the IRS Ogden PIN Unit with a timestamped transmission receipt. State reports, taxes and reinstatements stay with you or your registered agent. We prepare preventative filings for tax years that are not themselves covered by an IRS penalty notice. If a year already has a notice, speak to an enrolled agent, CPA or attorney; we do not offer notice-response, appeal or penalty-negotiation services. If an error in our own preparation causes a penalty, we handle the IRS response at no charge. Every filing is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN) before it is submitted.
+We handle the federal side. We prepare each year's pro forma Form 1120 and Form 5472, with a Part V statement where one is required, including missing past years, and fax the package to the IRS Ogden PIN Unit with a timestamped transmission receipt. State reports, taxes and reinstatements stay with you or your registered agent. We prepare preventative filings for tax years that are not themselves covered by an IRS penalty notice. If a year already has a notice, speak to an enrolled agent, CPA or attorney; we do not offer notice-response, appeal or penalty-negotiation services. If an error in our own preparation causes a penalty, we write the follow-up response to the IRS at no charge, for you to sign and send. Every filing is reviewed by a tax accountant who holds an IRS Preparer Tax Identification Number (PTIN) before it is submitted.
 
 - **Standard:** {{price.standard}}, ready in 5–7 business days
 - **Express:** {{price.express}}, ready for you to check and sign in under 3 days, 7 days a week

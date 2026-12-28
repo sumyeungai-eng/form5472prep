@@ -78,7 +78,7 @@
     "s011": "Speichern Sie Kontoauszüge oder unterschriebene Formulare?",
     "s012": "Ja, zusammen mit Ihren Einreichungsunterlagen. Die von Ihnen hochgeladenen Kontoauszugsdateien und die daraus entnommenen Transaktionen werden gespeichert, damit wir Ihre Erklärung vorbereiten und prüfen können. Ihre unterschriebenen Formulare, die genaue PDF-Datei, die wir an den IRS faxen, und der Faxbeleg werden bis zu 7 Jahre in Ihrem Konto aufbewahrt, damit Sie sie herunterladen können. Auf Ihre Anfrage löschen wir sie früher.",
     "s013": "Welche Geld-zurück-Garantie bieten Sie?",
-    "s014": "100 % Geld-zurück-Garantie, wenn wir Ihre Erklärung nicht an den IRS übermitteln können. Scheitert das erste Fax, versuchen wir es automatisch erneut. Scheitert es weiterhin, erhalten Sie den vollen Betrag zurück, ohne weitere Fragen. Verhängt der IRS wegen eines Fehlers bei unserer Erstellung ein Bußgeld, übernehmen wir die Antwort an den IRS ohne Zusatzkosten.",
+    "s014": "100 % Geld-zurück-Garantie, wenn wir Ihre Erklärung nicht an den IRS übermitteln können. Scheitert das erste Fax, versuchen wir es automatisch erneut. Scheitert es weiterhin, erhalten Sie den vollen Betrag zurück, ohne weitere Fragen. Wenn ein Fehler bei unserer eigenen Vorbereitung ein Bußgeld verursacht, verfassen wir die Folgeantwort an den IRS kostenlos, damit Sie sie unterschreiben und versenden können.",
     "s015": "Form 5472 und pro forma 1120 für eine ausländisch gehaltene US-LLC, ab {value1}. Erstellt, geprüft und per Fax bei der IRS Ogden PIN Unit eingereicht.",
     "s016": "LLC-, Inhaber- und Finanzdaten eingeben",
     "s017": "Beantworten Sie die geführten Fragen zu Ihrer LLC (Name, EIN, Anschrift, Gründung), zum ausländischen Inhaber (Name, Steuer-ID, Wohnsitzland) und zu den Geldbewegungen des Jahres: Einlagen, Entnahmen, Darlehen und Vermögen zum Jahresende. Das dauert etwa fünfzehn Minuten; Buchhaltungssoftware ist nicht erforderlich.",
@@ -572,7 +572,7 @@
       },
       "irs-notice-help": {
         "q": "Ich habe einen Bußgeldbescheid vom IRS erhalten — können Sie mir noch helfen?",
-        "a": "Nein. Wir kümmern uns um vorsorgliche verspätete Einreichungen, bevor der IRS einen Bußgeldbescheid versendet. Wenn Sie bereits einen CP 215-Bescheid oder ein §6038A-Bußgeldschreiben erhalten haben, wenden Sie sich an einen Steueranwalt oder Enrolled Agent, der Bußgelder im Zusammenhang mit internationalen Informationsmeldungen bearbeitet. Unabhängig davon übernehmen wir die Antwort an den IRS kostenlos, falls ein Fehler bei unserer eigenen Vorbereitung jemals ein Bußgeld verursacht.",
+        "a": "Nein. Wir kümmern uns um vorsorgliche verspätete Einreichungen, bevor der IRS einen Bußgeldbescheid versendet. Wenn Sie bereits einen CP 215-Bescheid oder ein §6038A-Bußgeldschreiben erhalten haben, wenden Sie sich an einen Steueranwalt oder Enrolled Agent, der Bußgelder im Zusammenhang mit internationalen Informationsmeldungen bearbeitet. Wenn ein Fehler bei unserer eigenen Vorbereitung ein Bußgeld verursacht, verfassen wir die Folgeantwort an den IRS kostenlos, damit Sie sie unterschreiben und versenden können.",
         "learnMore": "Support kontaktieren"
       },
       "ein-needed-for-form-5472": {

@@ -2,7 +2,7 @@
 title: "Form 5472 for Mexico Residents With a US LLC"
 description: "Mexico residents with US LLCs usually file Form 5472 using an RFC as the FTIN. See treaty, transaction, conversion and deadline rules."
 date: 2026-08-19
-updated: 2026-12-22
+updated: 2026-12-28
 author: "Form5472 Prep"
 tags: ["form-5472", "mexico", "foreign-owned-llc", "rfc", "ftin"]
 draft: false
@@ -116,7 +116,7 @@ Prepare the missing return promptly and consider whether the facts support a rea
 
 Each missing form and year has its own $25,000 exposure. If the IRS has issued a notice, the continuation-penalty timetable makes delay more dangerous. Our [late Form 5472 guide](/blog/form-5472-filed-late-never-filed) sets out the catch-up workflow, but income-tax questions should go to a qualified adviser. The IRS delinquent-return procedures are for owners who are not under a civil examination or criminal investigation and have not been contacted about the missing returns. Penalties can still be assessed before the IRS considers your statement.
 
-We prepare preventative filings for tax years that are not themselves covered by an IRS penalty notice. For notice responses, appeals or penalty negotiations, consult an enrolled agent, CPA or attorney. If an error in our own preparation causes a penalty, we handle the IRS response at no charge.
+We prepare preventative filings for tax years that are not themselves covered by an IRS penalty notice. For notice responses, appeals or penalty negotiations, consult an enrolled agent, CPA or attorney. If an error in our own preparation causes a penalty, we write the follow-up response to the IRS at no charge, for you to sign and send.
 
 ## How can Form5472 Prep handle the Mexico filing?
 
