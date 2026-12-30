@@ -1011,6 +1011,8 @@
   "save": {
     "weCouldNotSaveYourChangesTry": "Impossible d’enregistrer vos modifications. Réessayez.",
     "yourAnswersAreSavedUseTheSame": "Vos réponses sont enregistrées. Utilisez le même lien fourni par ",
+    "hasBeenNotified": " a été informé.",
+    "backToPartner": "Retour à {v0}",
     "yourProvider": "votre prestataire",
     "toComeBack": " pour revenir.",
     "tooManyRequestsTryAgainInA": "Trop de demandes. Réessayez dans quelques minutes.",

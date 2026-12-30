@@ -409,6 +409,8 @@ model Filing {
   partnerIdempotencyKey String? // Idempotency-Key of the API call that created this draft
   chargingAt DateTime? // set while the partner's saved card is being charged; the draft is locked
   noticedStatus String? // API status last put in a partner notice; null = draft
+  clientFinishedAt DateTime? // Last time the partner's client pressed Finish
+  clientReturnUrl String? // Where the client's Back to button goes, set by the partner API
   // Set = made with a partner's test key: the API status it pretends to have. The
   // real status stays DRAFT, so nothing can ever charge, prepare, sign or fax it
   // (the database refuses another status: Filing_test_stays_draft).

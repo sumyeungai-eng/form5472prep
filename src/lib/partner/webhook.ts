@@ -21,8 +21,8 @@ const PER_PARTNER = 25; // so one partner's backlog leaves room for the others
 const QUEUE_MS = 20_000; // leaves time to send before the function's 60 seconds are up
 const AT_ONCE = 25;
 
-/** The address to save, or null. Only a named public https host on the normal port. */
-export function cleanWebhookUrl(value: unknown): string | null {
+/** Only a named public https host on the normal port. */
+export function publicHttpsUrl(value: unknown): URL | null {
   if (typeof value !== "string" || value.length > 500) return null;
   let url;
   try {
@@ -32,6 +32,12 @@ export function cleanWebhookUrl(value: unknown): string | null {
   }
   // The last label must start with a letter, so no IP address in any spelling gets through.
   if (url.protocol !== "https:" || url.port || url.username || url.password || !/\.[a-z][a-z0-9-]*$/.test(url.hostname)) return null;
+  return url;
+}
+
+export function cleanWebhookUrl(value: unknown): string | null {
+  const url = publicHttpsUrl(value);
+  if (!url) return null;
   url.hash = "";
   return url.href;
 }
@@ -141,6 +147,26 @@ export async function queueNotices(): Promise<number> {
   return queued;
 }
 
+export async function recordClientFinished(filingId: string, partnerId: string, testStatus: "draft" | null): Promise<boolean> {
+  return prisma.$transaction(async (tx) => {
+    // Lock in the same order as saveWebhook, which can update the filing after locking the partner.
+    const [partner] = await tx.$queryRaw<{ active: boolean; webhookUrl: string | null }[]>`
+      SELECT "active", "webhookUrl" FROM "Partner" WHERE "id" = ${partnerId} FOR SHARE
+    `;
+    const now = new Date();
+    const { count } = await tx.filing.updateMany({
+      where: { id: filingId, partnerId, status: "DRAFT", testStatus },
+      data: { clientFinishedAt: now },
+    });
+    if (!count) return false;
+    if (partner?.active && partner.webhookUrl) {
+      await tx.partnerNotice.deleteMany({ where: { filingId, deliveredAt: null } });
+      await tx.partnerNotice.create({ data: { partnerId, filingId, status: "client_finished", nextAttemptAt: now } });
+    }
+    return true;
+  });
+}
+
 export type NoticeOutcome = "delivered" | "will_retry" | "gave_up" | "skipped";
 
 /** Try one due notice. The next try is booked first, so a crash here only delays it. */
@@ -161,15 +187,16 @@ export async function sendNotice(id: string): Promise<NoticeOutcome> {
   });
   if (!notice?.partner.active || !notice.partner.webhookUrl || !notice.partner.webhookSecret) return "skipped";
 
+  const clientFinished = notice.status === "client_finished";
   const body = JSON.stringify({
     id: notice.id,
-    type: notice.filingId ? "filing.status_changed" : "test",
+    type: notice.filingId ? (clientFinished ? "filing.client_finished" : "filing.status_changed") : "test",
     createdAt: notice.createdAt,
     data: {
       filing: {
         id: notice.filingId ?? "test",
         test: !notice.filing || !!notice.filing.testStatus,
-        status: notice.status,
+        status: clientFinished ? "draft" : notice.status,
         llcName: notice.filing ? notice.filing.llcName : "Example LLC",
         taxYears: notice.filing ? notice.filing.taxYears : [2025],
       },

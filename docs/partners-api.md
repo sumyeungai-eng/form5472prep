@@ -20,13 +20,14 @@ Keep both in step with the code.
 | `GET /filings/:id` | One filing. |
 | `PATCH /filings/:id` | Changes a draft. Send only what changes. Not possible after payment (409). |
 | `POST /filings/:id/submit` | Charges your saved card and submits the filing. Needs `priceCents`. See "Paying" below. |
-| `POST /filings/:id/client-link` | A link for the client to fill in the draft. `clientEmail` as for the sign link. |
+| `POST /filings/:id/client-link` | A link for the client to fill in the draft. `clientEmail` as for the sign link. Optional `returnUrl` adds a button back to your site after Finish. |
 | `POST /filings/:id/sign-link` | A link for the client to check and sign. Only while `ready_to_sign`. Needs `attestation` (below). `clientEmail` is required when the filing's `clientEmail` is null, otherwise optional. |
 | `POST /filings/:id/owner-ssn` | `{ "ssn": "..." }`, only after payment and only if the owner has a U.S. SSN. Stored encrypted. Answers show only the last 4 digits. The filed return (`faxed-pdf`) shows the full number, as the IRS requires, so store that file with care. |
 | `GET /filings/:id/documents/faxed-pdf` | The filed return (PDF), once confirmed. |
 | `GET /filings/:id/documents/fax-receipt` | The IRS fax receipt (PDF). |
 | `GET /filings.csv` | All your filings, newest first, for a spreadsheet. Never any part of an SSN. The dashboard has the same file under "Download all (CSV)". |
 | `POST /filings/:id/test-advance` | Test keys only. Moves a submitted test filing to its next status. |
+| `POST /filings/:id/test-client-finished` | Test keys only. Simulates Finish on a draft and returns the filing. Returns 409 after the draft moves on and 404 with a live key. |
 | `POST /extensions` | Starts a Form 7004 order. See "Form 7004 extensions" below. |
 | `GET /extensions`, `GET /extensions/:id` | Your Form 7004 orders, with the same options as `GET /filings`, or one of them. |
 | `POST /extensions/:id/submit` | Charges your saved card. Needs `priceCents`. |
@@ -34,14 +35,29 @@ Keep both in step with the code.
 
 Links work for 14 days. A new link replaces the last one for that filing.
 
+On `client-link`, `returnUrl` must be a named public HTTPS address on port 443, at most 500 characters, with no
+IP address or credentials. A `#fragment` is kept. Send null to remove the button or leave the field out to keep the
+saved address. Sending `returnUrl` to `sign-link` returns 400.
+
+## Selling on your own site
+
+1. Create a draft with `POST /filings`.
+2. Call `client-link` with `returnUrl` and give your client the intake link.
+3. Wait for `filing.client_finished`. Your client can still edit the draft after finishing, until it is paid.
+4. Read the filing and check `missing` for details you may want to collect.
+5. Call `submit` with the filing's `priceCents` to pay and start preparation.
+6. Wait for `ready_to_sign`, then call `sign-link` with the attestation and give the link to your client.
+7. Wait for `confirmed`, then download the filed PDF and fax receipt.
+
 ## A filing
 
 `id`, `test`, `status`, `clientEmail`, `llcName`, `llcEin`, `ownerName`, `taxYears`, `tier`, `priceCents`, `missing`,
-`ownerSsnLast4`, `paidAt`, `signedAt`, `faxedAt`, `createdAt`, `updatedAt`, `dashboardUrl`.
+`ownerSsnLast4`, `clientFinishedAt`, `paidAt`, `signedAt`, `faxedAt`, `createdAt`, `updatedAt`, `dashboardUrl`.
 
 - `missing`: draft fields still to complete. `warnings` (on create and update): values to check.
   Neither stops payment; our team follows up after it.
 - `clientEmail`: null when no client has been added yet.
+- `clientFinishedAt`: date and time of the latest Finish on the draft, or null until then.
 - `priceCents`: the partner price for the tier and years on the draft.
 
 | Status | Meaning |
@@ -107,7 +123,7 @@ same answers as for a filing. A tax year whose Form 7004 deadline has passed can
 
 Create one at `/partner/api`. Use the same calls as for real filings:
 
-1. `POST /filings`, `PATCH` and `client-link` work as usual. Nobody is emailed.
+1. `POST /filings`, `PATCH` and `client-link` work as usual. Call `test-client-finished` while the filing is a draft to record Finish and queue the notice. Nobody is emailed.
 2. `submit` checks `priceCents` and moves the filing to `in_review`. No card is needed or charged.
 3. `POST /filings/:id/test-advance` moves it on, one status per call: `ready_to_sign`, `signed`, `faxed`, `confirmed`.
 4. `sign-link` needs the same `attestation`, but the link opens the guide. Documents are a one-page sample, once `confirmed`.
@@ -128,8 +144,8 @@ We record who confirmed it and when. A browser signed in to the partner account 
 
 ## Status notices (webhooks)
 
-Turn them on at `/partner/api` with an `https://` address on your own domain. We send a POST there when a filing's status
-changes, within about 5 minutes:
+Turn them on at `/partner/api` with an `https://` address on your own domain. We send a POST there within about 5 minutes
+when a filing's status changes or when your client finishes the draft:
 
 ```json
 {
@@ -148,6 +164,9 @@ changes, within about 5 minutes:
 - **Up to 25 notices go out every 5 minutes.** A larger batch takes a few rounds.
 - **Only the latest status is sent.** If a filing moves twice between checks, or moves on while a notice is waiting, you
   hear only the newest status. A status can also go back, for example when a corrected return must be signed again.
+- **`filing.client_finished`** has the same fields as the example, with `data.filing.status` set to `draft`.
+  A later Finish replaces a waiting notice and sends a new one if the previous one was delivered.
+  A newer status notice can replace a waiting Finish notice.
 - **Ignore repeats by `id`.** The same notice can arrive twice.
 - `type` is `test` for a test notice, which is sent once. Ignore types you don't know.
 - Your server needs an IPv4 address and the normal https port (443).

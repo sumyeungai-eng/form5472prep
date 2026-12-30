@@ -223,6 +223,7 @@ export function apiFiling(f: ApiFiling) {
     // Fields still to complete. Payment is never blocked by them.
     missing: status === "draft" ? filingCompletionIssues(f, f.yearData) : [],
     ownerSsnLast4: f.ownerSsnLast4,
+    clientFinishedAt: f.clientFinishedAt ?? null,
     paidAt: f.paidAt,
     signedAt: f.signedAt,
     faxedAt: status === "confirmed" ? f.faxedAt : null,

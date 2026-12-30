@@ -1011,6 +1011,8 @@
   "save": {
     "weCouldNotSaveYourChangesTry": "We could not save your changes. Try again.",
     "yourAnswersAreSavedUseTheSame": "Your answers are saved. Use the same link from ",
+    "hasBeenNotified": " has been notified.",
+    "backToPartner": "Back to {v0}",
     "yourProvider": "your provider",
     "toComeBack": " to come back.",
     "tooManyRequestsTryAgainInA": "Too many requests. Try again in a few minutes.",

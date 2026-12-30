@@ -7,6 +7,8 @@ import { payWithSavedCard } from "@/lib/partner/card";
 import { rateLimit } from "@/lib/rateLimit";
 import { testAdvance, testLink, testSsn, testSubmit } from "@/lib/partner/testMode";
 import { ATTESTATION_TEXT, ATTESTATION_VERSION } from "@/lib/partner/attestationText";
+import { publicHttpsUrl, recordClientFinished } from "@/lib/partner/webhook";
+import { prisma } from "@/lib/prisma";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -19,15 +21,35 @@ export const maxDuration = 60;
 export const POST = partnerApi("POST /filings/:id/:action", async (ctx) => {
   const started = performance.now();
   const { action } = ctx.params;
-  if (!["client-link", "sign-link", "owner-ssn", "submit"].includes(action) && !(ctx.test && action === "test-advance")) {
+  if (!["client-link", "sign-link", "owner-ssn", "submit"].includes(action) &&
+      !(ctx.test && ["test-advance", "test-client-finished"].includes(action))) {
     throw new ApiProblem(404, "No such endpoint.");
+  }
+  const linkBody = action === "client-link" ? await readObject(ctx.req) : undefined;
+  const requestedReturnUrl = linkBody?.returnUrl;
+  let returnUrl: string | null | undefined;
+  if (requestedReturnUrl !== undefined) {
+    const url = publicHttpsUrl(requestedReturnUrl);
+    if (requestedReturnUrl !== null && !url) {
+      throw new ApiProblem(400, "Enter a public HTTPS address on the normal port, without credentials, up to 500 characters.", "returnUrl");
+    }
+    returnUrl = url?.href ?? null;
   }
   const filing = await ownFiling(ctx);
   if (action === "test-advance") {
     await testAdvance(filing);
     return apiFiling(await ownFiling(ctx));
   }
-  const body = await readObject(ctx.req);
+  if (action === "test-client-finished") {
+    if (filing.testStatus !== "draft" || !(await recordClientFinished(filing.id, ctx.partner.id, "draft"))) {
+      throw new ApiProblem(409, "Your client can finish only while the filing is a draft.");
+    }
+    return apiFiling(await ownFiling(ctx));
+  }
+  const body = linkBody ?? await readObject(ctx.req);
+  if (action === "sign-link" && "returnUrl" in body) {
+    throw new ApiProblem(400, "returnUrl works with client-link only.", "returnUrl");
+  }
 
   if (action === "submit") {
     if (apiStatus(filing) !== "draft") return apiFiling(filing);
@@ -56,13 +78,20 @@ export const POST = partnerApi("POST /filings/:id/:action", async (ctx) => {
     const { last4 } = await (await callRoute(ctx, filing.id, "POST", saveSsn, { ssn: body.ssn, confirm: body.ssn })).json();
     return { ownerSsnLast4: last4 };
   }
-  if (ctx.test) {
-    if (action === "client-link" && apiStatus(filing) !== "draft") throw new ApiProblem(409, "The client intake link only works before payment. Use the sign link instead.");
-    return testLink(ctx, body.clientEmail);
+  if (ctx.test && action === "client-link" && apiStatus(filing) !== "draft") {
+    throw new ApiProblem(409, "The client intake link only works before payment. Use the sign link instead.");
   }
-  const email = clientEmailFrom(body.clientEmail ?? filing.user?.email, ctx);
-  const { url } = await (await callRoute(
-    ctx, filing.id, "POST", action === "sign-link" ? signLink : clientLink, { email, attestation: body.attestation },
-  )).json();
+  const { url } = ctx.test
+    ? testLink(ctx, body.clientEmail)
+    : await (await callRoute(ctx, filing.id, "POST", action === "sign-link" ? signLink : clientLink, {
+      email: clientEmailFrom(body.clientEmail ?? filing.user?.email, ctx), attestation: body.attestation,
+    })).json();
+  if (returnUrl !== undefined) {
+    const { count } = await prisma.filing.updateMany({
+      where: { id: filing.id, partnerId: ctx.partner.id, status: "DRAFT", testStatus: ctx.test ? "draft" : null, chargingAt: null },
+      data: { clientReturnUrl: returnUrl },
+    });
+    if (!count) throw new ApiProblem(409, "This filing changed. Get it again before you retry.");
+  }
   return { url, expiresInDays: INVITE_TTL_DAYS };
 });

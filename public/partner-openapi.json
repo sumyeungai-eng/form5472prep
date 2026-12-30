@@ -335,6 +335,7 @@
    "post": {
     "operationId": "createClientLink",
     "summary": "A link for your client to fill in the draft",
+    "description": "The client can edit the draft until it is paid. With notices enabled, Finish queues filing.client_finished with data.filing.status set to draft.",
     "requestBody": {
      "required": true,
      "content": {
@@ -346,6 +347,15 @@
           "type": "string",
           "format": "email",
           "description": "Leave it out when the filing already has one, and send {}."
+         },
+         "returnUrl": {
+          "type": [
+           "string",
+           "null"
+          ],
+          "format": "uri",
+          "maxLength": 500,
+          "description": "Adds a button back to your site after Finish. Use a named public HTTPS address on port 443 without an IP address or credentials. The fragment is kept. Null removes it. Omit to keep the saved address. Invalid values return 400 with field returnUrl."
          }
         }
        }
@@ -394,6 +404,7 @@
    "post": {
     "operationId": "createSignLink",
     "summary": "A link for your client to check and sign",
+    "description": "Sending returnUrl returns 400. Only client-link accepts it.",
     "requestBody": {
      "required": true,
      "content": {
@@ -523,6 +534,44 @@
         }
        }
       }
+     },
+     "default": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/filings/{id}/test-client-finished": {
+   "parameters": [
+    {
+     "name": "id",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string"
+     }
+    }
+   ],
+   "post": {
+    "operationId": "finishTestClientIntake",
+    "summary": "Test keys only. Simulate Finish on a draft",
+    "description": "Records clientFinishedAt and queues filing.client_finished when notices are on, with test set to true and status set to draft inside data.filing. No email is sent.",
+    "responses": {
+     "200": {
+      "description": "The filing",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Filing"
+        }
+       }
+      }
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     },
+     "409": {
+      "$ref": "#/components/responses/Error"
      },
      "default": {
       "$ref": "#/components/responses/Error"
@@ -973,6 +1022,14 @@
        "null"
       ]
      },
+     "clientFinishedAt": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time",
+      "description": "When the client last pressed Finish on the draft. Null until then."
+     },
      "paidAt": {
       "type": [
        "string",
@@ -1019,6 +1076,7 @@
      "priceCents",
      "missing",
      "ownerSsnLast4",
+     "clientFinishedAt",
      "paidAt",
      "signedAt",
      "faxedAt",

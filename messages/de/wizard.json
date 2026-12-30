@@ -1011,6 +1011,8 @@
   "save": {
     "weCouldNotSaveYourChangesTry": "Ihre Änderungen konnten nicht gespeichert werden. Bitte versuchen Sie es erneut.",
     "yourAnswersAreSavedUseTheSame": "Ihre Antworten sind gespeichert. Verwenden Sie denselben Link von ",
+    "hasBeenNotified": " wurde benachrichtigt.",
+    "backToPartner": "Zurück zu {v0}",
     "yourProvider": "Ihrem Anbieter",
     "toComeBack": " , um zurückzukehren.",
     "tooManyRequestsTryAgainInA": "Zu viele Anfragen. Versuchen Sie es in einigen Minuten erneut.",

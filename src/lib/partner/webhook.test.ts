@@ -4,14 +4,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const m = vi.hoisted(() => ({
   request: vi.fn(), lookup: vi.fn(), find: vi.fn(), due: vi.fn(), noticeUpdate: vi.fn(), noticeDelete: vi.fn(), create: vi.fn(),
-  filings: vi.fn(), raw: vi.fn(), current: vi.fn(), partnerUpdate: vi.fn(),
+  filings: vi.fn(), filingUpdate: vi.fn(), raw: vi.fn(), current: vi.fn(), partnerUpdate: vi.fn(),
 }));
 vi.mock("node:https", () => ({ default: { request: m.request } }));
 vi.mock("node:dns", () => ({ default: { lookup: m.lookup } }));
 vi.mock("@/lib/prisma", () => {
   const prisma = {
     partnerNotice: { findUnique: m.find, findMany: m.due, updateMany: m.noticeUpdate, deleteMany: m.noticeDelete, create: m.create },
-    filing: { findMany: m.filings },
+    filing: { findMany: m.filings, updateMany: m.filingUpdate },
     partner: { update: m.partnerUpdate },
     $executeRaw: m.raw,
     $queryRaw: m.current,
@@ -22,7 +22,7 @@ vi.mock("@/lib/prisma", () => {
 vi.stubEnv("PII_ENCRYPTION_KEY", Buffer.alloc(32, 7).toString("base64"));
 
 import { decryptPii, encryptPii } from "@/lib/crypto/pii";
-import { cleanWebhookUrl, isPublicIpv4, LAST_TRY, queueNotices, saveWebhook, sendDueNotices, sendNotice, sign } from "./webhook";
+import { cleanWebhookUrl, isPublicIpv4, LAST_TRY, queueNotices, recordClientFinished, saveWebhook, sendDueNotices, sendNotice, sign } from "./webhook";
 
 const paid = {
   id: "f1", partnerId: "p1", noticedStatus: null as string | null, status: "PAID", signaturePngKey: null, signedPdfKey: null,
@@ -103,6 +103,35 @@ describe("noticing changes", () => {
   });
 });
 
+describe("client finishes intake", () => {
+  it.each([null, "draft"] as const)("records Finish and replaces only this filing's undelivered notices (%s)", async (testStatus) => {
+    m.current.mockResolvedValue([{ active: true, webhookUrl: "https://firm.example.com/hook" }]);
+    m.filingUpdate.mockResolvedValue({ count: 1 });
+    expect(await recordClientFinished("f1", "p1", testStatus)).toBe(true);
+    expect(m.filingUpdate).toHaveBeenCalledWith({
+      where: { id: "f1", partnerId: "p1", status: "DRAFT", testStatus },
+      data: { clientFinishedAt: expect.any(Date) },
+    });
+    expect(m.noticeDelete).toHaveBeenCalledWith({ where: { filingId: "f1", deliveredAt: null } });
+    expect(m.noticeDelete.mock.invocationCallOrder[0]).toBeLessThan(m.create.mock.invocationCallOrder[0]);
+    expect(m.create).toHaveBeenCalledWith({
+      data: { filingId: "f1", partnerId: "p1", status: "client_finished", nextAttemptAt: m.filingUpdate.mock.calls[0][0].data.clientFinishedAt },
+    });
+  });
+
+  it.each([
+    ["no webhook", true, null, 1],
+    ["inactive partner", false, "https://firm.example.com/hook", 1],
+    ["paid filing", true, "https://firm.example.com/hook", 0],
+  ])("queues nothing with %s", async (_label, active, webhookUrl, count) => {
+    m.current.mockResolvedValue([{ active, webhookUrl }]);
+    m.filingUpdate.mockResolvedValue({ count });
+    expect(await recordClientFinished("f1", "p1", null)).toBe(count === 1);
+    expect(m.noticeDelete).not.toHaveBeenCalled();
+    expect(m.create).not.toHaveBeenCalled();
+  });
+});
+
 describe("sending", () => {
   it("signs the exact body and carries only the id, status, LLC name and years", async () => {
     let body = "";
@@ -120,6 +149,19 @@ describe("sending", () => {
     expect(header).toContain(crypto.createHmac("sha256", "shh").update(`${t}.${body}`).digest("hex"));
     expect(m.noticeUpdate).toHaveBeenLastCalledWith({
       where: { id: "n1", deliveredAt: null }, data: { lastResult: "Answered 204", deliveredAt: expect.any(Date), nextAttemptAt: null },
+    });
+  });
+
+  it.each([null, "draft"])("sends a Finish notice with draft status and the existing fields (%s)", async (testStatus) => {
+    m.find.mockResolvedValue(notice({ status: "client_finished", filing: { testStatus, llcName: "Example LLC", taxYears: [2025] } }));
+    let body = "";
+    m.request.mockImplementation((_url, _options, onAnswer) => Object.assign(new EventEmitter(), {
+      end: (text: string) => { body = text; onAnswer({ statusCode: 204, destroy: vi.fn() }); },
+    }));
+    expect(await sendNotice("n1")).toBe("delivered");
+    expect(JSON.parse(body)).toEqual({
+      id: "n1", type: "filing.client_finished", createdAt: "2027-01-15T10:05:00.000Z",
+      data: { filing: { id: "f1", test: testStatus !== null, status: "draft", llcName: "Example LLC", taxYears: [2025] } },
     });
   });
 

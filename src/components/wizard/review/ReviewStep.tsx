@@ -54,6 +54,7 @@ export type ReviewStepFiling = {
   tier: string | null;
   funnelSource: string | null;
   partnerId?: string | null;
+  clientReturnUrl?: string | null;
   prepaidPaymentRef?: string | null;
   prepaidTaxYear?: number | null;
   prepaidAmountCents?: number | null;
@@ -212,6 +213,7 @@ export function ReviewStep({
     error: null,
   });
   const who = partnerName?.trim() || w("your provider");
+  const returnUrl = /^https:\/\//i.test(filing.clientReturnUrl ?? "") ? filing.clientReturnUrl : null;
 
   async function handleFinish() {
     setFinish({ status: "sending", error: null });
@@ -389,8 +391,18 @@ export function ReviewStep({
             <h3 id="review-handoff-title" className="font-serif text-xl font-semibold text-ink">
               {w("That's everything")}</h3>
             {finish.status === "sent" ? (
-              <p role="status" className="mt-2 text-sm leading-relaxed text-slate-700">
-                {w("Sent. ")}{who} {w(" has been notified. You can close this page.")}</p>
+              <>
+                <p role="status" className="mt-2 text-sm leading-relaxed text-slate-700">
+                  {w("Sent. ")}{who} {returnUrl ? w(" has been notified.") : w(" has been notified. You can close this page.")}</p>
+                {returnUrl && (
+                  <a
+                    href={returnUrl}
+                    className="mt-4 inline-flex h-12 w-full items-center justify-center rounded-lg bg-accent px-6 text-base font-medium text-white transition-colors hover:bg-accent-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  >
+                    {w("Back to {v0}", { v0: who })}
+                  </a>
+                )}
+              </>
             ) : (
               <>
                 <p className="mt-2 text-sm leading-relaxed text-slate-700">

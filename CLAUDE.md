@@ -112,6 +112,8 @@
   while `Filing.chargingAt` is set, nothing may edit, delete or take payment for the draft.
   Status notices (`src/lib/partner/webhook.ts`, `docs/sessions/2026-12-27-partner-notices.md`) come from a cron that compares
   `apiStatus()` with `Filing.noticedStatus`; status-changing code never calls them. Changing `apiStatus()` sends notices.
+  Finishing intake on a draft records `Filing.clientFinishedAt` and queues `filing.client_finished` separately from that status check
+  (`docs/sessions/2026-12-30-partner-client-finished.md`).
   Test keys (`src/lib/partner/testMode.ts`, `docs/sessions/2026-12-27-partner-api-extras.md`): a test filing stays a hidden,
   unpaid `DRAFT` for ever and only `Filing.testStatus` moves. Any new list or count of filings needs `testStatus: null`.
   Form 7004 orders with a `partnerId` are in the partner's name and email, so mail about them never reaches the client.

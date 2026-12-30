@@ -49,7 +49,7 @@ export function Notices({ url, notices }: { url: string | null; notices: Notice[
     <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-700">
       <h2 className="text-lg font-semibold text-slate-900">Status notices</h2>
       <p className="mt-2">
-        Give us an address on your server (a webhook) and we tell it when a filing&apos;s status changes.
+        Give us an address on your server (a webhook) and we tell it when a filing&apos;s status changes or your client finishes intake.
         {url ? " Notices are on." : " Notices are off."}
       </p>
       <form className="mt-4 flex flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); save(); }}>
@@ -108,7 +108,7 @@ export function Notices({ url, notices }: { url: string | null; notices: Notice[
           <ul className="mt-1 divide-y divide-slate-100">
             {notices.map((n) => (
               <li key={n.id} className="py-2">
-                <strong>{n.name}</strong> <code className="text-xs">{n.status}</code>
+                <strong>{n.name}</strong> {n.status === "client_finished" ? <span className="text-xs">Client finished intake</span> : <code className="text-xs">{n.status}</code>}
                 <span className="block text-xs text-slate-500">{n.created}. {n.result}.</span>
               </li>
             ))}

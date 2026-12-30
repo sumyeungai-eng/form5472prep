@@ -1011,6 +1011,8 @@
   "save": {
     "weCouldNotSaveYourChangesTry": "無法儲存您的變更。請重試。",
     "yourAnswersAreSavedUseTheSame": "您的答案已儲存。回來時請使用以下服務商提供的原連結： ",
+    "hasBeenNotified": " 已收到通知。",
+    "backToPartner": "返回{v0}",
     "yourProvider": "您的服務商",
     "toComeBack": " 即可返回。",
     "tooManyRequestsTryAgainInA": "請求過多。請幾分鐘後重試。",

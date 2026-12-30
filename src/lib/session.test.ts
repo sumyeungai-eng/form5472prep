@@ -97,6 +97,7 @@ describe("toClientFiling", () => {
       id: "f1",
       sessionId: "s",
       llcName: "Synthetic Test LLC",
+      clientReturnUrl: "https://partner.example.test/intake",
       reviewedBy: "a@gmail.com",
       reviewApprovedBy: "a@gmail.com",
       preflightOverrideBy: "a@gmail.com",
@@ -105,7 +106,12 @@ describe("toClientFiling", () => {
       ownerSsnConfirmedBy: "a@gmail.com",
       reviewApprovedAt: "2026-10-07T00:00:00Z",
     });
-    expect(out).toEqual({ id: "f1", llcName: "Synthetic Test LLC", reviewApprovedAt: "2026-10-07T00:00:00Z" });
+    expect(out).toEqual({
+      id: "f1",
+      llcName: "Synthetic Test LLC",
+      clientReturnUrl: "https://partner.example.test/intake",
+      reviewApprovedAt: "2026-10-07T00:00:00Z",
+    });
     expect(STAFF_ONLY_FILING_FIELDS).toContain("reviewApprovedBy");
   });
 

@@ -10,7 +10,7 @@
 
 ---
 
-## Live now (last updated 28 December 2026)
+## Live now (last updated 30 December 2026)
 
 | Item | Now |
 |---|---|
@@ -65,6 +65,9 @@
 ---
 
 ## Update log (newest first)
+
+### 30 December 2026
+- **When a partner's client finishes intake:** partners can get a notice on their server and see when the client last pressed Finish in the API. They can set a return address when they make the intake link so the client sees a button back to their site. The client can still edit the draft until it is paid. Partners still get the email and can try the notice with a test key.
 
 ### 28 December 2026
 - **Follow-up after our error:** if an error in our own preparation causes a penalty, we write the follow-up response to the IRS at no charge, for you to sign and send. We do not represent customers before the IRS.

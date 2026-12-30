@@ -36,6 +36,19 @@ const baseFiling: ReviewStepFiling = {
   funnelSource: null,
 };
 
+const handoff = vi.hoisted(() => ({ sent: false }));
+vi.mock("react", async (original) => {
+  const react = await original<typeof import("react")>();
+  return {
+    ...react,
+    useState: (initial: unknown) => react.useState(
+      handoff.sent && initial && typeof initial === "object" && "status" in initial && initial.status === "idle"
+        ? { ...initial, status: "sent" }
+        : initial,
+    ),
+  };
+});
+
 function render(filing: ReviewStepFiling): string {
   return renderToStaticMarkup(
     <ReviewStep
@@ -151,10 +164,12 @@ describe("ReviewStep reasonable-cause row", () => {
 });
 
 describe("ReviewStep viewer modes", () => {
-  function renderAs(viewer: "retail" | "partner" | "client") {
+  afterEach(() => { handoff.sent = false; });
+
+  function renderAs(viewer: "retail" | "partner" | "client", clientReturnUrl?: string | null) {
     return renderToStaticMarkup(
       <ReviewStep
-        filing={baseFiling}
+        filing={{ ...baseFiling, clientReturnUrl }}
         onBack={() => {}}
         onPay={async () => {}}
         onSelectTier={async () => {}}
@@ -185,6 +200,27 @@ describe("ReviewStep viewer modes", () => {
 
   it("retail view still has the email input", () => {
     expect(renderAs("retail")).toContain('type="email"');
+  });
+
+  it("shows a same-tab return link only after the client has sent the draft", () => {
+    const url = "https://firm.example.com/orders#/done";
+    expect(renderAs("client", url)).not.toContain("Back to Acme Tax");
+    handoff.sent = true;
+    const html = renderAs("client", url);
+    expect(html).toContain("Sent.");
+    expect(html).not.toContain("You can close this page");
+    const link = html.match(/<a [^>]+>Back to Acme Tax<\/a>/)?.[0];
+    expect(link).toContain(`href="${url}"`);
+    expect(link).not.toContain("target=");
+    expect(renderAs("partner", url)).not.toContain("Back to Acme Tax");
+    expect(renderAs("retail", url)).not.toContain("Back to Acme Tax");
+  });
+
+  it.each([null, "http://firm.example.com/", "javascript:alert(1)"])("shows no return link for %s", (url) => {
+    handoff.sent = true;
+    const html = renderAs("client", url);
+    expect(html).toContain("You can close this page");
+    expect(html).not.toContain("Back to Acme Tax");
   });
 });
 

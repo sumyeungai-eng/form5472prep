@@ -21,9 +21,9 @@ const CODE = "mt-3 overflow-x-auto rounded-lg bg-slate-900 p-4 text-xs leading-r
 const ENDPOINTS: [string, string][] = [
   ["POST /filings", "Start a client filing. Needs clientEmail; every other field is optional and can be added later."],
   ["PATCH /filings/:id", "Add or change details on a draft. Send only what changes."],
-  ["GET /filings/:id", "One filing: its status, price and any missing fields."],
+  ["GET /filings/:id", "One filing with its status, price, missing fields and clientFinishedAt. That time is empty until the client presses Finish."],
   ["GET /filings", "Your filings, oldest change first. Options: updatedSince, limit (up to 100), cursor. When you check for changes, set updatedSince to 5 minutes before your last check so none are missed."],
-  ["POST /filings/:id/client-link", "A link for your client to fill in the draft themselves."],
+  ["POST /filings/:id/client-link", "A link for your client to fill in the draft. Send returnUrl to add a button back to your site after Finish."],
   ["POST /filings/:id/submit", "Pay for the filing with your saved card and submit it. Send the priceCents you were shown."],
   ["POST /filings/:id/sign-link", "A link for your client to check and sign, once the status is ready_to_sign."],
   ["POST /filings/:id/owner-ssn", "Add the owner's U.S. SSN, if they have one, after payment. Stored encrypted; answers show only the last 4 digits. The filed return itself shows it in full, as the IRS requires."],
@@ -31,6 +31,7 @@ const ENDPOINTS: [string, string][] = [
   ["GET /filings/:id/documents/fax-receipt", "The IRS fax receipt as a PDF."],
   ["GET /filings.csv", "All your filings as a spreadsheet file. It never contains an SSN."],
   ["POST /filings/:id/test-advance", "Test keys only. Moves a submitted test filing to its next status."],
+  ["POST /filings/:id/test-client-finished", "Test keys only. Records Finish on a draft, queues the notice if enabled and returns the filing. Returns 409 after the draft moves on and 404 with a live key."],
   ["POST /extensions", "Start a Form 7004 order for a client's LLC. Free until you submit it."],
   ["GET /extensions", "Your Form 7004 orders, with the same options as GET /filings."],
   ["GET /extensions/:id", "One Form 7004 order."],
@@ -199,6 +200,11 @@ export default async function PartnerApiPage({ searchParams }: { searchParams: {
             <div key={name}><dt className="font-mono text-xs font-semibold text-slate-900">{name}</dt><dd>{text}</dd></div>
           ))}
         </dl>
+        <p className="mt-4">
+          Use a named public HTTPS address on port 443 for <code>returnUrl</code>, up to 500 characters, without
+          an IP address or credentials. A fragment such as <code>#/orders</code> is kept. Send <code>null</code> to
+          remove the address or leave it out to keep the saved one. Only <code>client-link</code> accepts this option.
+        </p>
       </section>
 
       <section className={CARD}>
@@ -243,6 +249,11 @@ function isFromForm5472Prep(header, body, secret) {
           <li>Answer with any 2xx status within 10 seconds. Otherwise we try again, up to 8 tries over about a day.</li>
           <li>Notices go out within about 5 minutes of a change, up to 25 at a time. If a filing moves twice in that time, you hear only about the latest status.</li>
           <li>The same notice can arrive twice. Use its <code>id</code> to ignore repeats.</li>
+          <li>
+            <code>filing.client_finished</code> means your client pressed Finish. It has the same fields as the example,
+            with <code>status</code> set to <code>draft</code>. Your client can still edit until payment.
+            Another Finish or a newer status can replace a waiting Finish notice.
+          </li>
           <li>A test notice has the type <code>test</code> and is sent once.</li>
         </ul>
       </section>
