@@ -64,6 +64,12 @@ export const ADMIN_NAV: NavGroup[] = [
             param: { key: "paid", value: "1" },
           },
           {
+            label: "Pre-orders",
+            href: "/admin/filings?preorder=1",
+            badge: "preorders",
+            param: { key: "preorder", value: "1" },
+          },
+          {
             label: "Unfinished drafts",
             href: "/admin/filings?status=DRAFT",
             badge: "unfinishedDrafts",

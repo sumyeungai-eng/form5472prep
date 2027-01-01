@@ -100,6 +100,25 @@ describe("getAdminCounters", () => {
     });
   });
 
+  it("counts visible pre-orders and prepaid years awaiting submission", async () => {
+    db.filingCount.mockResolvedValueOnce(0).mockResolvedValueOnce(0).mockResolvedValueOnce(5);
+    db.einApplicationCount.mockResolvedValue(0);
+    db.itinApplicationCount.mockResolvedValue(0);
+    db.messageCount.mockResolvedValue(0);
+
+    await expect(getAdminCounters()).resolves.toMatchObject({ preorders: 5 });
+    expect(db.filingCount).toHaveBeenNthCalledWith(3, {
+      where: {
+        status: "DRAFT",
+        prepaidPaymentRef: { not: null },
+        stripePaymentId: null,
+        testStatus: null,
+        adminHidden: false,
+        supersededAt: null,
+      },
+    });
+  });
+
   it("sums EIN, ITIN and paid Form 7004 orders awaiting review", async () => {
     db.filingCount.mockResolvedValue(0);
     db.einApplicationCount.mockResolvedValue(2);

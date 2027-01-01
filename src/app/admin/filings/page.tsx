@@ -5,7 +5,8 @@ import { Inbox } from "lucide-react";
 import type { FilingStatus, Prisma } from "@prisma/client";
 import { displayStaffIdentity, isAdmin } from "@/lib/admin/auth";
 import { PAID_FILING_STATUSES } from "@/lib/admin/traffic";
-import { prepaidLabel } from "@/lib/preorder";
+import { filingSection, isPreorderRow, SECTION_WHERE } from "@/lib/admin/filingSections";
+import { heldPreorderYear, prepaidLabel } from "@/lib/preorder";
 import { prisma } from "@/lib/prisma";
 import { formatUsd } from "@/lib/utils";
 import { formatAttribution } from "@/lib/attribution";
@@ -38,6 +39,7 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "Filings · Admin" };
 
 type SearchParams = {
+  preorder?: string;
   status?: string;
   q?: string;
   hidden?: string;
@@ -63,27 +65,28 @@ export default async function AdminFilingsPage({
 }) {
   if (!(await isAdmin())) redirect("/admin/login");
 
-  const statusFilter = searchParams.status?.toUpperCase();
+  const section = filingSection(searchParams);
+  const preorders = section === "preorders";
+  const statusFilter = preorders ? undefined : searchParams.status?.toUpperCase();
   const q = (searchParams.q ?? "").trim();
   // hidden=1 flips the list into the archive view: rows dismissed by the admin
   // plus system-superseded false starts. Any other value means the normal list,
   // which must never show either kind of archived draft.
-  const showHidden = searchParams.hidden === "1";
-  // Every view that can contain DRAFT rows — the default (all statuses), the
-  // explicit DRAFT filter, and the archive. Only these pay for the extra
-  // yearData join + the completeness pass; a PAID-only filter skips it.
-  // paid=1 narrows to orders money was actually received for, at any stage
-  // after checkout (PAID through CONFIRMED, plus FAILED faxes that were paid).
-  const paidOnly = searchParams.paid === "1";
+  const showHidden = !preorders && searchParams.hidden === "1";
+  // paid=1 narrows to submitted orders money was actually received for (PAID
+  // through CONFIRMED, plus FAILED faxes). Paid but unsubmitted = Pre-orders.
+  const paidOnly = !preorders && searchParams.paid === "1";
   // queue=1: the review queue (PR 8) — awaiting-review orders, most urgent
   // first. Opt-in, so the plain /admin/filings link keeps its meaning.
-  const queueView = searchParams.queue === "1";
+  const queueView = !preorders && searchParams.queue === "1";
+  // Every view that can contain DRAFT rows. Only these pay for the extra
+  // yearData join + the completeness pass.
   const draftView = (!statusFilter || statusFilter === "DRAFT" || showHidden) && !paidOnly && !queueView;
   // ready=1 narrows to the drafts checkout would accept — the customers who
   // filled everything in and stopped at the payment step.
-  const readyOnly = draftView && searchParams.ready === "1";
-  const reviewOnly = searchParams.review === "1";
-  const awaitingReviewOnly = searchParams.awaitingReview === "1";
+  const readyOnly = draftView && !preorders && searchParams.ready === "1";
+  const reviewOnly = !section && searchParams.review === "1";
+  const awaitingReviewOnly = !section && searchParams.awaitingReview === "1";
   // partner=1 narrows to filings started from a partner account; partner=0
   // narrows to direct-customer filings; absent shows both.
   const partnerFilter = searchParams.partner === "1" ? true : searchParams.partner === "0" ? false : undefined;
@@ -99,6 +102,7 @@ export default async function AdminFilingsPage({
       ? { OR: [{ adminHidden: true }, { supersededAt: { not: null } }] }
       : { adminHidden: false, supersededAt: null },
   ];
+  if (section) whereParts.push(SECTION_WHERE[section]);
   if (statusFilter && isFilingStatus(statusFilter)) {
     whereParts.push({ status: statusFilter });
   }
@@ -113,13 +117,11 @@ export default async function AdminFilingsPage({
   if (paidOnly) {
     // NOT amountPaid: on a Filing that column holds the QUOTED price, written
     // when the draft is created (findOrCreateDraft.ts), so it is > 0 on rows
-    // nobody ever paid for. Money actually received is a post-DRAFT status or
-    // a Stripe payment id, the same rule src/lib/admin/traffic.ts uses.
+    // nobody ever paid for. Prepaid drafts are listed under Pre-orders instead.
     whereParts.push({
       OR: [
         { status: { in: [...PAID_FILING_STATUSES] } },
         { stripePaymentId: { not: null } },
-        { status: "DRAFT", prepaidPaymentRef: { not: null }, stripePaymentId: null },
       ],
     });
   }
@@ -165,7 +167,7 @@ export default async function AdminFilingsPage({
   });
   // Open paid orders always show, even when 100 newer rows (mostly drafts)
   // would push them off: they are the work still to do.
-  const openWork: FilingRow[] = queueIds
+  const openWork: FilingRow[] = queueIds || section
     ? []
     : await prisma.filing.findMany({
         where: { AND: [...whereParts, { status: { in: OPEN_WORK_STATUSES } }] },
@@ -207,34 +209,6 @@ export default async function AdminFilingsPage({
     : filings;
   const turnCounts = new Map<Turn, number>();
   for (const f of visibleFilings) turnCounts.set(turnOfRow(f), (turnCounts.get(turnOfRow(f)) ?? 0) + 1);
-
-  // Quick stats: last 30 days
-  const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
-  const [statsPaid, statsConfirmed, statsFailed, statsRevenue, statsUnfinished] = await Promise.all([
-    // Extra returns on an existing order aren't new paid orders.
-    prisma.filing.count({ where: { status: "PAID", linkedToFilingId: null, updatedAt: { gte: since } } }),
-    prisma.filing.count({ where: { status: "CONFIRMED", updatedAt: { gte: since } } }),
-    prisma.filing.count({ where: { status: "FAILED", updatedAt: { gte: since } } }),
-    prisma.filing.aggregate({
-      where: { status: { in: ["PAID", "PDF_GENERATED", "SIGNATURE_PENDING", "SIGNED_UPLOADED", "FAXED", "CONFIRMED"] }, updatedAt: { gte: since } },
-      _sum: { amountPaid: true },
-    }),
-    // Unfinished = abandoned wizard drafts that got far enough to leave an
-    // email. Drafts without a user are anonymous bounces (every /start visit
-    // creates one), so counting those would drown the real recovery pipeline.
-    // adminHidden rows are excluded too: the admin already triaged them, and a
-    // count that keeps them alive would never fall to zero.
-    prisma.filing.count({
-      where: {
-        status: "DRAFT",
-        prepaidPaymentRef: null,
-        userId: { not: null },
-        adminHidden: false,
-        supersededAt: null,
-        updatedAt: { gte: since },
-      },
-    }),
-  ]);
 
   // "Show hidden" / "Hide archived" toggle, keeping the current status+search
   // filters so the archive view isn't a context reset.
@@ -308,6 +282,7 @@ export default async function AdminFilingsPage({
   // the owner isolate partner-originated filings from direct-customer ones.
   function partnerHref(next: boolean | undefined): string {
     const query = new URLSearchParams();
+    if (preorders) query.set("preorder", "1");
     if (statusFilter) query.set("status", statusFilter);
     if (q) query.set("q", q);
     if (queueView) query.set("queue", "1");
@@ -327,27 +302,24 @@ export default async function AdminFilingsPage({
   return (
     <div className="max-w-6xl mx-auto px-6 py-10">
       <AdminPageHeader
-        title="Filings"
-        description="Every Form 5472 order — drafts, paid, signed, faxed. Filter by status or search by company or email."
+        title={preorders ? "Pre-orders" : section === "drafts" ? "Unfinished drafts" : "Filings"}
+        description={
+          preorders
+            ? "Paid, but not submitted yet. An order moves to Paid orders by itself when the customer submits it."
+            : section === "drafts"
+              ? "Started but never paid."
+              : "Every Form 5472 order — drafts, paid, signed, faxed. Filter by status or search by company or email."
+        }
       />
 
-      <PreflightSweepButton />
-
-      {/* Quick stats — last 30 days */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-8">
-        <StatCard label="Paid (30d)" value={statsPaid.toString()} />
-        <StatCard label="Delivered" value={statsConfirmed.toString()} />
-        <StatCard label="Failed" value={statsFailed.toString()} tone={statsFailed > 0 ? "danger" : "default"} />
-        <StatCard
-          label="Unfinished (30d)"
-          value={statsUnfinished.toString()}
-          href="/admin/filings?status=DRAFT"
-        />
-        <StatCard label="Revenue (30d)" value={formatUsd(statsRevenue._sum.amountPaid ?? 0)} />
-      </div>
+      {!section && <FilingStats />}
 
       {/* Filters */}
       <form className="mb-2 flex flex-col sm:flex-row gap-2" method="get">
+        {preorders && <input type="hidden" name="preorder" value="1" />}
+        {section && partnerFilter !== undefined && (
+          <input type="hidden" name="partner" value={partnerFilter ? "1" : "0"} />
+        )}
         {/* Keep the archive view sticky when re-filtering from inside it. */}
         {showHidden && <input type="hidden" name="hidden" value="1" />}
         {/* Same for the ready-to-pay narrowing. */}
@@ -366,16 +338,18 @@ export default async function AdminFilingsPage({
           placeholder="Search by LLC name, email, or filing ID…"
           className="flex-1 px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent"
         />
-        <select
-          name="status"
-          defaultValue={statusFilter ?? ""}
-          className="px-3 py-2 text-sm border border-slate-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent"
-        >
-          <option value="">All statuses</option>
-          {STATUS_VALUES.map((s) => (
-            <option key={s} value={s}>{s}</option>
-          ))}
-        </select>
+        {!preorders && (
+          <select
+            name="status"
+            defaultValue={statusFilter ?? ""}
+            className="px-3 py-2 text-sm border border-slate-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent"
+          >
+            <option value="">All statuses</option>
+            {STATUS_VALUES.map((s) => (
+              <option key={s} value={s}>{s}</option>
+            ))}
+          </select>
+        )}
         <button
           type="submit"
           className="px-4 py-2 text-sm font-medium bg-slate-900 text-white rounded-md hover:bg-slate-800"
@@ -385,33 +359,41 @@ export default async function AdminFilingsPage({
       </form>
 
       <div className="mb-4 text-xs flex gap-4">
-        <Link
-          href={queueView ? "/admin/filings" : "/admin/filings?queue=1"}
-          className={queueView ? "font-medium text-accent hover:underline" : "text-slate-500 hover:text-slate-900 hover:underline"}
-          title="Awaiting review: express first, then pre-flight failed, then oldest payment"
-        >
-          {queueView ? "← All rows" : "Review queue"}
-        </Link>
-        <Link href={toggleHref} className="text-slate-500 hover:text-slate-900 hover:underline">
-          {showHidden ? "← Hide archived" : "Show hidden"}
-        </Link>
-        {draftView && (
+        {!section && (
+          <>
+            <Link
+              href={queueView ? "/admin/filings" : "/admin/filings?queue=1"}
+              className={queueView ? "font-medium text-accent hover:underline" : "text-slate-500 hover:text-slate-900 hover:underline"}
+              title="Awaiting review: express first, then pre-flight failed, then oldest payment"
+            >
+              {queueView ? "← All rows" : "Review queue"}
+            </Link>
+            <Link href={toggleHref} className="text-slate-500 hover:text-slate-900 hover:underline">
+              {showHidden ? "← Hide archived" : "Show hidden"}
+            </Link>
+          </>
+        )}
+        {draftView && !preorders && (
           <Link href={readyHref} className="text-slate-500 hover:text-slate-900 hover:underline">
             {readyOnly ? "← All rows" : "Ready to pay only"}
           </Link>
         )}
-        <Link href={reviewHref} className="text-slate-500 hover:text-slate-900 hover:underline">
-          {reviewOnly ? "← All rows" : "In review only"}
-        </Link>
-        <Link href={awaitingReviewHref} className="text-slate-500 hover:text-slate-900 hover:underline">
-          {awaitingReviewOnly ? "← All rows" : "Awaiting review"}
-        </Link>
-        <Link
-          href={paidHref}
-          className={paidOnly ? "font-medium text-accent hover:underline" : "text-slate-500 hover:text-slate-900 hover:underline"}
-        >
-          {paidOnly ? "← All rows" : "Paid only"}
-        </Link>
+        {!section && (
+          <>
+            <Link href={reviewHref} className="text-slate-500 hover:text-slate-900 hover:underline">
+              {reviewOnly ? "← All rows" : "In review only"}
+            </Link>
+            <Link href={awaitingReviewHref} className="text-slate-500 hover:text-slate-900 hover:underline">
+              {awaitingReviewOnly ? "← All rows" : "Awaiting review"}
+            </Link>
+            <Link
+              href={paidHref}
+              className={paidOnly ? "font-medium text-accent hover:underline" : "text-slate-500 hover:text-slate-900 hover:underline"}
+            >
+              {paidOnly ? "← All rows" : "Paid only"}
+            </Link>
+          </>
+        )}
         <span className="flex items-center gap-1">
           <Link
             href={partnerAllHref}
@@ -451,8 +433,12 @@ export default async function AdminFilingsPage({
       {visibleFilings.length === 0 ? (
         <div className="bg-white border border-slate-200 rounded-lg p-12 text-center">
           <Inbox className="mx-auto h-10 w-10 text-slate-300" />
-          <p className="mt-4 font-medium text-slate-900">No filings match your filters</p>
-          <p className="mt-1 text-sm text-slate-500">Try a different status or clear the search.</p>
+          <p className="mt-4 font-medium text-slate-900">
+            {preorders && !q ? "No pre-orders waiting" : "No filings match your filters"}
+          </p>
+          <p className="mt-1 text-sm text-slate-500">
+            {preorders && !q ? "Paid orders that are not submitted yet appear here." : "Try a different status or clear the search."}
+          </p>
         </div>
       ) : (
         <>
@@ -465,11 +451,15 @@ export default async function AdminFilingsPage({
                 <th className="text-left font-semibold px-4 py-3">Customer / LLC</th>
                 <th className="text-left font-semibold px-4 py-3">Years</th>
                 <th className="text-left font-semibold px-4 py-3">Status</th>
-                <th className="text-left font-semibold px-4 py-3">Review</th>
-                <th className="text-left font-semibold px-4 py-3">Signed</th>
+                {!section && (
+                  <>
+                    <th className="text-left font-semibold px-4 py-3">Review</th>
+                    <th className="text-left font-semibold px-4 py-3">Signed</th>
+                  </>
+                )}
                 <th className="text-left font-semibold px-4 py-3">Source</th>
                 <th className="text-left font-semibold px-4 py-3">Partner</th>
-                <th className="text-right font-semibold px-4 py-3">Paid</th>
+                <th className="text-right font-semibold px-4 py-3">{section === "drafts" ? "Quote" : "Paid"}</th>
                 <th className="text-left font-semibold px-4 py-3">Updated</th>
                 <th className="text-right font-semibold px-4 py-3"><span className="sr-only">Actions</span></th>
               </tr>
@@ -478,7 +468,10 @@ export default async function AdminFilingsPage({
               {visibleFilings.map((f, i) => {
                 const intake = queueView ? reviewQueueIntake(f, now) : null;
                 const turn = turnOfRow(f);
-                const startsGroup = !queueView && (i === 0 || turnOfRow(visibleFilings[i - 1]) !== turn);
+                const startsGroup = !section && !queueView && (i === 0 || turnOfRow(visibleFilings[i - 1]) !== turn);
+                const preorder = isPreorderRow(f);
+                const heldYear = preorder ? heldPreorderYear(f, now) : null;
+                const issues = draftIssues.get(f.id);
                 return (
                 <Fragment key={f.id}>
                 {startsGroup && <TurnHeader turn={turn} count={turnCounts.get(turn) ?? 0} />}
@@ -507,7 +500,7 @@ export default async function AdminFilingsPage({
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex flex-wrap items-center gap-1">
-                      <StatusBadge status={f.status} />
+                      {preorder ? <PreorderBadge filing={f} heldYear={heldYear} /> : <StatusBadge status={f.status} />}
                       {f.inReview && <ReviewBadge filing={f} />}
                       {f.status === "PAID" && !f.generatedPdfKey && f.preflightStatus === "failed" && (
                         <span className="rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-semibold text-red-700">
@@ -537,8 +530,14 @@ export default async function AdminFilingsPage({
                         </span>
                       )}
                     </div>
-                    {/* Draft views only: did they actually finish the wizard? */}
-                    {draftIssues.has(f.id) && <CompletenessHint issues={draftIssues.get(f.id)!} prepaid={f.prepaidPaymentRef != null} />}
+                    {heldYear !== null && (
+                      <span className="mt-1 block w-fit text-[11px] font-medium rounded-full px-2 py-0.5 bg-amber-50 text-amber-800">
+                        Waiting for the {heldYear} IRS form
+                      </span>
+                    )}
+                    {issues && (heldYear === null || issues.length > 0) && (
+                      <CompletenessHint issues={issues} prepaid={f.prepaidPaymentRef != null} />
+                    )}
                     {intake && (
                       <details className="mt-1 max-w-sm text-xs text-amber-900">
                         <summary className="cursor-pointer">{intake.packageMissing ? "Package missing · intake details" : "Intake warnings"}</summary>
@@ -552,16 +551,27 @@ export default async function AdminFilingsPage({
                     )}
                     <ExtensionHint filing={f} />
                   </td>
-                  <td className="px-4 py-3 align-top">
-                    <ReviewToggle filingId={f.id} inReview={f.inReview} />
-                  </td>
-                  <td className="px-4 py-3"><SignedCell filing={f} /></td>
+                  {!section && (
+                    <>
+                      <td className="px-4 py-3 align-top">
+                        <ReviewToggle filingId={f.id} inReview={f.inReview} />
+                      </td>
+                      <td className="px-4 py-3"><SignedCell filing={f} /></td>
+                    </>
+                  )}
                   <td className="px-4 py-3"><SourceCell filing={f} /></td>
                   <td className="px-4 py-3"><PartnerCell filing={f} /></td>
                   <td className="px-4 py-3 text-right tabular-nums">
-                    {f.status === "DRAFT" && f.prepaidPaymentRef != null && f.stripePaymentId == null
-                      ? <span className="text-sm text-slate-700">{prepaidLabel(f)} {formatUsd(f.prepaidAmountCents ?? 0)} (unsubmitted)</span>
-                      : <PaidCell status={f.status} amountCents={f.amountPaid} />}
+                    {preorders ? (
+                      <>
+                        <span className="text-slate-700">{formatUsd(f.prepaidAmountCents ?? 0)}</span>
+                        {f.prepaidAt && <div className="mt-1 text-xs text-slate-400">paid {formatRelative(f.prepaidAt)}</div>}
+                      </>
+                    ) : preorder ? (
+                      <span className="text-sm text-slate-700">{prepaidLabel(f)} {formatUsd(f.prepaidAmountCents ?? 0)} (unsubmitted)</span>
+                    ) : (
+                      <PaidCell status={f.status} amountCents={f.amountPaid} />
+                    )}
                   </td>
                   <td className="px-4 py-3 text-slate-500 text-xs whitespace-nowrap">
                     {formatRelative(f.updatedAt)}
@@ -584,7 +594,7 @@ export default async function AdminFilingsPage({
 
       {fetched.length === 100 && (
         <p className="mt-4 text-xs text-slate-500 text-center">
-          {queueView ? "Showing the 100 most urgent." : "Showing the newest 100, plus every open paid order."} Use filters to narrow down.
+          {queueView ? "Showing the 100 most urgent." : section ? "Showing the newest 100." : "Showing the newest 100, plus every open paid order."} Use filters to narrow down.
         </p>
       )}
     </div>
@@ -619,6 +629,15 @@ function DueChip({ due, now }: { due: Date | null; now: Date }) {
       title={due ? `Ready-to-sign target: ${due.toLocaleString()}` : "Payment time unknown (paid before tracking began)"}
     >
       {text}
+    </span>
+  );
+}
+
+function PreorderBadge({ filing, heldYear }: { filing: FilingRow; heldYear: number | null }) {
+  const isPreorder = heldYear !== null || prepaidLabel(filing).startsWith("Pre-order");
+  return (
+    <span className="inline-block text-[11px] font-medium rounded-full px-2 py-0.5 bg-violet-100 text-violet-800">
+      {isPreorder ? "Pre-order" : "Prepaid"}
     </span>
   );
 }
@@ -860,6 +879,53 @@ function PartnerCell({ filing }: { filing: FilingRow }) {
     >
       {label}
     </Link>
+  );
+}
+
+async function FilingStats() {
+  const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+  const [statsPaid, statsConfirmed, statsFailed, statsRevenue, statsUnfinished] = await Promise.all([
+    // Extra returns on an existing order aren't new paid orders.
+    prisma.filing.count({ where: { status: "PAID", linkedToFilingId: null, updatedAt: { gte: since } } }),
+    prisma.filing.count({ where: { status: "CONFIRMED", updatedAt: { gte: since } } }),
+    prisma.filing.count({ where: { status: "FAILED", updatedAt: { gte: since } } }),
+    prisma.filing.aggregate({
+      where: { status: { in: ["PAID", "PDF_GENERATED", "SIGNATURE_PENDING", "SIGNED_UPLOADED", "FAXED", "CONFIRMED"] }, updatedAt: { gte: since } },
+      _sum: { amountPaid: true },
+    }),
+    // Unfinished = abandoned wizard drafts that got far enough to leave an
+    // email. Drafts without a user are anonymous bounces (every /start visit
+    // creates one), so counting those would drown the real recovery pipeline.
+    // adminHidden rows are excluded too: the admin already triaged them, and a
+    // count that keeps them alive would never fall to zero.
+    prisma.filing.count({
+      where: {
+        status: "DRAFT",
+        prepaidPaymentRef: null,
+        userId: { not: null },
+        adminHidden: false,
+        supersededAt: null,
+        updatedAt: { gte: since },
+      },
+    }),
+  ]);
+
+  return (
+    <>
+      <PreflightSweepButton />
+
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-8">
+        <StatCard label="Paid (30d)" value={statsPaid.toString()} />
+        <StatCard label="Delivered" value={statsConfirmed.toString()} />
+        <StatCard label="Failed" value={statsFailed.toString()} tone={statsFailed > 0 ? "danger" : "default"} />
+        <StatCard
+          label="Unfinished (30d)"
+          value={statsUnfinished.toString()}
+          href="/admin/filings?status=DRAFT"
+        />
+        <StatCard label="Revenue (30d)" value={formatUsd(statsRevenue._sum.amountPaid ?? 0)} />
+      </div>
+    </>
   );
 }
 

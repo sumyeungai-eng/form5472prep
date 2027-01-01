@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { PREORDER_WHERE } from "./filingSections";
 
 export type AdminCounters = {
   filingsInReview: number;
@@ -7,6 +8,7 @@ export type AdminCounters = {
   unreadMessages: number;
   unreadFaxes: number;
   openQuestions: number;
+  preorders: number;
 };
 
 export async function getAdminCounters(): Promise<AdminCounters> {
@@ -19,6 +21,7 @@ export async function getAdminCounters(): Promise<AdminCounters> {
     unreadMessages,
     unreadFaxes,
     openQuestions,
+    preorders,
   ] = await Promise.all([
     prisma.filing.count({
       where: {
@@ -51,6 +54,9 @@ export async function getAdminCounters(): Promise<AdminCounters> {
     }),
     prisma.receivedFax.count({ where: { readAt: null, archivedAt: null } }),
     prisma.websiteQuestion.count({ where: { repliedAt: null, archivedAt: null } }),
+    prisma.filing.count({
+      where: { ...PREORDER_WHERE, testStatus: null, adminHidden: false, supersededAt: null },
+    }),
   ]);
 
   return {
@@ -60,5 +66,6 @@ export async function getAdminCounters(): Promise<AdminCounters> {
     unreadMessages,
     unreadFaxes,
     openQuestions,
+    preorders,
   };
 }

@@ -10,7 +10,7 @@
 
 ---
 
-## Live now (last updated 30 December 2026)
+## Live now (last updated 1 January 2027)
 
 | Item | Now |
 |---|---|
@@ -42,7 +42,7 @@
 **No email after paying $99?** Check spam, then reply to us with the LLC name. The payment is safe.
 
 ### Staff
-- These orders show as "Pre-order 2026" in admin. Leave them until the customer submits.
+- These orders are in admin under **Filings → Pre-orders** (since 1 January 2027), no longer under Paid orders. Leave them until the customer submits; the order then moves to Paid orders by itself.
 - The turnaround clock starts when the customer submits, not when they pay.
 
 | Alert | Meaning | What to do |
@@ -65,6 +65,11 @@
 ---
 
 ## Update log (newest first)
+
+### 1 January 2027
+- **Admin: new Pre-orders section** under Filings, with a count. It lists orders that are paid but not submitted yet. They no longer appear under Paid orders or Unfinished drafts.
+- "Unfinished drafts" now shows only people who never paid, with fewer columns and links.
+- Customers see no change. The 2026 Form 1120 is still not released, so 2026 stays a pre-order.
 
 ### 30 December 2026
 - **When a partner's client finishes intake:** partners can get a notice on their server and see when the client last pressed Finish in the API. They can set a return address when they make the intake link so the client sees a button back to their site. The client can still edit the draft until it is paid. Partners still get the email and can try the notice with a test key.
