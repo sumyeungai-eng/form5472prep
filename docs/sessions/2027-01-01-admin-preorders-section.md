@@ -8,6 +8,7 @@ Files: `src/app/admin/filings/page.tsx`, `src/app/admin/_components/adminNavConf
 - **Paid orders** (`?paid=1`) no longer lists unsubmitted prepaid drafts.
 - **Unfinished drafts** (`?status=DRAFT`) lists never-paid drafts only. Both sections drop the summary boxes, the Review and Signed columns and the links that only fit paid orders.
 - View only: no order, payment, email or database change.
+- Follow-up: `finalizeFaxDelivered` also sets `inReview: false`, so delivered orders leave Needs review. Setting the status to CONFIRMED by hand does not.
 
 ## Contracts
 - A paid, unsubmitted order is still `status: DRAFT` with `prepaidPaymentRef` set. `PREORDER_WHERE` and `isPreorderRow` in `src/lib/admin/filingSections.ts` are the one rule; change them together.
@@ -16,6 +17,8 @@ Files: `src/app/admin/filings/page.tsx`, `src/app/admin/_components/adminNavConf
 
 ## Evidence
 - Related tests (40), `tsc`, `eslint` and `next build` pass. Review: Opus, read-only: ship. Its two small findings are fixed (sticky review filters in the drafts list; a Stripe-paid order set back to DRAFT is no longer listed as never paid).
+
+- CI failed on `00db628e`: `src/app/api/admin/filings/[id]/route.test.ts` checks the text of the filings page and still expected prepaid drafts under paid-only. Fixed in the follow-up. Run that file whenever the filings page changes.
 
 ## Open
 - The 2026 Form 1120 was not released on 1 January 2027. Release steps: `docs/specs/f1120-2026-swap.md`.

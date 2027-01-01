@@ -10,6 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 // the process.
 
 type Row = {
+  inReview?: boolean;
   id: string;
   status: string;
   faxJobId: string | null;
@@ -372,7 +373,7 @@ describe("telnyx-webhook: unsigned terminal events are confirmed with the Telnyx
   });
 
   it("finalizes once Telnyx agrees: CONFIRMED, receipt stored, customer + admin emailed, change logged", async () => {
-    seedFiling();
+    seedFiling({ inReview: true });
     stubTelnyx(() => new Response(JSON.stringify(telnyxRecord("delivered")), { status: 200 }));
 
     // The (forgeable) payload claims 99 pages; the API record's 7 must win.
@@ -382,6 +383,7 @@ describe("telnyx-webhook: unsigned terminal events are confirmed with the Telnyx
     expect(row()).toMatchObject({
       status: "CONFIRMED",
       faxStatus: "delivered",
+      inReview: false,
       faxConfirmationKey: "filing_1_fax_receipt.pdf",
     });
     expect(receipt.generateFaxReceiptPdf).toHaveBeenCalledTimes(1);

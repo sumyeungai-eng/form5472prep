@@ -144,7 +144,7 @@ export async function finalizeFaxDelivered(
   // emails and a second receipt.
   const claim = await prisma.filing.updateMany({
     where: { id: filing.id, faxJobId: facts.faxId, status: { not: "CONFIRMED" } },
-    data: { faxStatus: "delivered", status: "CONFIRMED" },
+    data: { faxStatus: "delivered", status: "CONFIRMED", inReview: false },
   });
   if (claim.count !== 1) {
     console.log(`[${tag}] ${filing.id} already CONFIRMED or no longer on fax job ${facts.faxId} — skipping`);

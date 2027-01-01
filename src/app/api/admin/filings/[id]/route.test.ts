@@ -97,9 +97,12 @@ describe("POST /api/admin/filings/[id] draft actions", () => {
     expect(ordinary).toContain("Send reminder");
   });
 
-  it("includes prepaid unsubmitted drafts in paid-only list and displays their prepaid amount", () => {
+  it("lists prepaid unsubmitted drafts under Pre-orders, not paid-only, and displays their prepaid amount", () => {
     const list = readFileSync(new URL("../../../../admin/filings/page.tsx", import.meta.url), "utf8");
-    expect(list).toMatch(/if \(paidOnly\) \{[\s\S]*?OR: \[[\s\S]*?\{ status: "DRAFT", prepaidPaymentRef: \{ not: null \}, stripePaymentId: null \}/);
+    expect(list).toContain("if (section) whereParts.push(SECTION_WHERE[section]);");
+    const paidOnly = list.match(/if \(paidOnly\) \{[\s\S]*?\n  \}/)?.[0];
+    expect(paidOnly).toContain("PAID_FILING_STATUSES");
+    expect(paidOnly).not.toContain("prepaidPaymentRef");
     expect(list).toContain("{prepaidLabel(f)} {formatUsd(f.prepaidAmountCents ?? 0)} (unsubmitted)");
     const detail = readFileSync(new URL("../../../../admin/filings/[id]/page.tsx", import.meta.url), "utf8");
     expect(detail).toContain("formatUsd(filing.prepaidAmountCents ?? 0)");

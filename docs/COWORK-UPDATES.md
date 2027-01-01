@@ -69,6 +69,7 @@
 ### 1 January 2027
 - **Admin: new Pre-orders section** under Filings, with a count. It lists orders that are paid but not submitted yet. They no longer appear under Paid orders or Unfinished drafts.
 - "Unfinished drafts" now shows only people who never paid, with fewer columns and links.
+- **"In review" unticks itself** when the fax is confirmed as delivered, so finished orders leave Needs review. Older delivered orders that are still ticked need one untick by hand.
 - Customers see no change. The 2026 Form 1120 is still not released, so 2026 stays a pre-order.
 
 ### 30 December 2026
