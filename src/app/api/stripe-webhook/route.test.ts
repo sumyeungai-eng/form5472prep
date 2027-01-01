@@ -170,6 +170,7 @@ const cronRequest = (secret = "cron-secret") => new Request("https://example.tes
 
 beforeEach(() => {
   vi.resetAllMocks();
+  metaPurchase.mockResolvedValue({ sent: true });
   vi.stubEnv("RESEND_API_KEY", "re_test");
   vi.stubEnv("EMAIL_PREVIEW_DIR", undefined);
   vi.stubEnv("VERCEL_ENV", undefined);
@@ -490,12 +491,17 @@ describe("payment and durable fulfilment", () => {
   });
 
   it("claims the same charge only once when the webhook and return lane race", async () => {
+    filing.marketingConsent = true;
     mock.retrieve.mockResolvedValue(event());
     const [res, page] = await Promise.all([
       POST(req()),
       FilingDetailPage({ params: { id: "filing1" }, searchParams: { paid: "1" } }),
     ]);
     expect(page).toBeTruthy();
+    expect(metaPurchase).toHaveBeenCalledOnce();
+    expect(metaPurchase).toHaveBeenCalledWith(expect.objectContaining({
+      eventId: "purchase_filing1", amountCents: 14900,
+    }));
     expect(mock.retrieve).toHaveBeenCalledWith("cs_1", {}, expect.any(Object));
     expect(res.status).toBe(200);
     expect(mock.outboxTask.createMany).toHaveBeenCalledOnce();
@@ -1621,6 +1627,28 @@ describe("2026 pre-orders", () => {
     .filter((row) => matches(row, where)).slice(0, take)
     .map((row) => ({ ...row, user: users.find((user) => user.id === row.userId) ?? null }));
   const alertCodes = () => tasks.filter(({ kind }) => kind === "admin.alert").map(({ payload }) => (payload as Row).code);
+
+  it("keeps a paid order successful but records disabled Meta delivery", async () => {
+    filing.marketingConsent = true;
+    metaPurchase.mockResolvedValue({ sent: false });
+    await pay();
+    expect(tasks.find(({ kind }) => kind === "meta.purchase")).toMatchObject({
+      status: "DONE", result: { skipped: "meta_disabled" },
+    });
+    expect(filing.prepaidPaymentRef).toBe("pi_1");
+  });
+
+  it.each([true, false])("only reports one paid pre-order with consent=%s across duplicate deliveries", async (marketingConsent) => {
+    filing.marketingConsent = marketingConsent;
+    await pay();
+    await pay();
+    expect(metaPurchase).toHaveBeenCalledTimes(marketingConsent ? 1 : 0);
+    if (marketingConsent) {
+      expect(metaPurchase).toHaveBeenCalledWith(expect.objectContaining({
+        eventId: "purchase_filing1", amountCents: 14900,
+      }));
+    }
+  });
 
   it.each(["webhook", "redirect"])("keeps the draft, once, when the %s arrives first", async (first) => {
     Object.assign(filing, { adminHidden: true, supersededAt: new Date(), supersededById: "other" });

@@ -14,13 +14,17 @@ import { fireMetaPurchase } from "@/lib/analytics/meta";
 export function PurchaseConversionPing({
   amountCents,
   filingId,
+  metaEligible,
 }: {
   amountCents: number;
   filingId: string;
+  metaEligible: boolean;
 }) {
   useEffect(() => {
     firePurchaseConversion({ amountCents, transactionId: filingId });
-    fireMetaPurchase({ amountCents, filingId });
   }, [amountCents, filingId]);
+  useEffect(() => {
+    if (metaEligible) fireMetaPurchase({ amountCents, filingId });
+  }, [amountCents, filingId, metaEligible]);
   return null;
 }

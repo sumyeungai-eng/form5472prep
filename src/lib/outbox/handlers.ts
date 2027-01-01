@@ -31,7 +31,9 @@ import { paymentAlert, paymentMail, taskKey, type AlertCode, type ApplicationTyp
 import { withOutboxWrite } from "./write";
 
 type Clock = () => Date;
-type TaskOutcome = { runAfter: Date; pdfConflict?: true } | { skipped: "superseded" } | { completed: number } | void;
+type TaskOutcome = { runAfter: Date; pdfConflict?: true }
+  | { skipped: "superseded" | "meta_ineligible" | "meta_disabled" }
+  | { completed: number } | void;
 const generationFindings = {
   PDF_MISSING_FORMATION_DATE: "Enter the LLC formation date before generating the package.",
   PDF_MISSING_FIELDS: "Complete the required filing fields before generating the package.",
@@ -372,14 +374,16 @@ async function runFilingNotification(
   }
 
   switch (task.kind) {
-    case "meta.purchase":
-      if (filing.marketingConsent && user && amountPaidCents > 0) {
-        await sendMetaPurchase({
-          email: user.email, eventId: `purchase_${filingId}`,
-          amountCents: amountPaidCents, sourceUrl: `${env.appUrl}/pricing`, signal,
-        });
+    case "meta.purchase": {
+      if (partnerId || filing.partnerId || !filing.marketingConsent || !user || !(amountPaidCents > 0)) {
+        return { skipped: "meta_ineligible" };
       }
-      return;
+      const { sent } = await sendMetaPurchase({
+        email: user.email, eventId: `purchase_${filingId}`,
+        amountCents: amountPaidCents, sourceUrl: `${env.appUrl}/pricing`, signal,
+      });
+      return sent ? undefined : { skipped: "meta_disabled" };
+    }
     case "admin.push_new_order":
       if (apnsConfigured()) {
         try {

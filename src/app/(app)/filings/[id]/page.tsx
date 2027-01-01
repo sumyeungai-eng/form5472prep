@@ -39,6 +39,14 @@ const DEADLINE_VISIBLE_STATUSES = new Set([
   "FAXED",
 ]);
 
+// Only report recent direct payments to Meta. The filing page can be
+// reopened years later, long after an event ID would be deduplicated.
+function recentDirectPayment(paidAt: Date | null, partnerId: string | null) {
+  if (!paidAt || partnerId) return false;
+  const age = Date.now() - paidAt.getTime();
+  return age >= 0 && age < 24 * 60 * 60 * 1000;
+}
+
 export default async function FilingDetailPage({
   params,
   searchParams,
@@ -96,7 +104,11 @@ export default async function FilingDetailPage({
     return (
       <div className="mx-auto max-w-3xl space-y-4 px-6 py-10">
         {!isExtraYearPrepayment(filing) && (
-          <PurchaseConversionPing amountCents={filing.prepaidAmountCents ?? 0} filingId={filing.id} />
+          <PurchaseConversionPing
+            amountCents={filing.prepaidAmountCents ?? 0}
+            filingId={filing.id}
+            metaEligible={recentDirectPayment(filing.prepaidAt, filing.partnerId)}
+          />
         )}
         <h1 className="text-2xl font-semibold">Pre-order paid</h1>
         <p role="status" className="text-slate-700">
@@ -176,7 +188,11 @@ export default async function FilingDetailPage({
           Nor for a submitted pre-order: that purchase was reported when it was paid,
           and Meta forgets an event id after 48 hours. */}
       {(filing.status as string) !== "DRAFT" && !filing.linkedToFilingId && !submittedPreorder && (
-        <PurchaseConversionPing amountCents={filing.amountPaid} filingId={filing.id} />
+        <PurchaseConversionPing
+          amountCents={filing.amountPaid}
+          filingId={filing.id}
+          metaEligible={recentDirectPayment(filing.paidAt, filing.partnerId)}
+        />
       )}
       <div>
         {user ? (

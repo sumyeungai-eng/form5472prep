@@ -57,6 +57,17 @@ describe("filing detail filed documents", () => {
     };
   });
 
+  it.each([
+    [0, null, true],
+    [24, null, false],
+    [0, "partner1", false],
+  ] as const)("checks Meta eligibility at %i hours with partner %s", async (hours, partnerId, metaEligible) => {
+    ping.mockClear();
+    Object.assign(state.filing, { amountPaid: 14900, paidAt: new Date(Date.now() - hours * 3600000), partnerId });
+    await render();
+    expect(ping.mock.calls.map(([props]) => props)).toEqual([{ amountCents: 14900, filingId: "f1", metaEligible }]);
+  });
+
   it("shows all final document downloads after delivery without exposing storage keys", async () => {
     const html = await render();
     expect(html).toContain('id="documents"');
@@ -168,14 +179,15 @@ describe("filing payment return", () => {
 
     it.each(["before", "after"])("confirms the pre-order when the webhook arrives %s the customer", async (webhook) => {
       state.retrieve.mockResolvedValue({ id: "cs_1", metadata: { filingId: "f1" }, payment_status: "paid" });
-      state.recordPayment.mockImplementation(async () => { Object.assign(state.filing, paid); });
-      if (webhook === "before") Object.assign(state.filing, paid);
+      const payment = { ...paid, prepaidAt: new Date() };
+      state.recordPayment.mockImplementation(async () => { Object.assign(state.filing, payment); });
+      if (webhook === "before") Object.assign(state.filing, payment);
       const html = await open();
       expect(html).toContain("Pre-order paid");
       expect(html).toContain("$199.00");
       expect(html).toContain('href="/filings/f1/edit"');
       expect(html).not.toContain("being processed");
-      expect(ping.mock.calls.map(([props]) => props)).toEqual([{ amountCents: 19900, filingId: "f1" }]);
+      expect(ping.mock.calls.map(([props]) => props)).toEqual([{ amountCents: 19900, filingId: "f1", metaEligible: true }]);
       expect(state.recordPayment).toHaveBeenCalledTimes(webhook === "before" ? 0 : 1);
     });
 

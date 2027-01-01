@@ -3,38 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { readMetaConsent, saveMetaConsent, META_PIXEL_ID } from "@/lib/analytics/meta";
-import { onPortalHost } from "@/lib/partner/portalHost";
+import { initializePixel, readMetaConsent, saveMetaConsent, META_PIXEL_ID } from "@/lib/analytics/meta";
 
 type Consent = "granted" | "denied" | null;
-
-function initializePixel(): void {
-  if (!META_PIXEL_ID || window.__form5472MetaPixelInitialized) return;
-
-  const fbq = function (...args: unknown[]) {
-    const queue = fbq as unknown as {
-      callMethod?: (...values: unknown[]) => void;
-      queue?: unknown[][];
-    };
-    if (typeof queue.callMethod === "function") {
-      queue.callMethod(...args);
-    } else {
-      (queue.queue ||= []).push(args);
-    }
-  };
-  Object.assign(fbq, { push: fbq, loaded: true, version: "2.0", queue: [] });
-  window.fbq = fbq;
-  window._fbq = fbq;
-
-  const script = document.createElement("script");
-  script.async = true;
-  script.src = "https://connect.facebook.net/en_US/fbevents.js";
-  document.head.appendChild(script);
-
-  window.fbq("consent", "grant");
-  window.fbq("init", META_PIXEL_ID);
-  window.__form5472MetaPixelInitialized = true;
-}
 
 export function MetaPixel() {
   const pathname = usePathname();
@@ -48,11 +19,9 @@ export function MetaPixel() {
 
   useEffect(() => {
     if (consent !== "granted") return;
-    // Admin traffic is the operator, not a prospect — never feed it to Meta.
-    if (isAdminPath || onPortalHost()) return;
+    if (isAdminPath) return;
     try {
-      initializePixel();
-      window.fbq?.("track", "PageView");
+      if (initializePixel()) window.fbq?.("track", "PageView");
     } catch {
       // Ignore a blocked tracking script without taking down the page.
     }
