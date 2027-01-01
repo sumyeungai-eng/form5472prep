@@ -69,6 +69,14 @@ describe("a test key", () => {
     expect(m.link).not.toHaveBeenCalled();
   });
 
+  it("refuses a year that can't be prepared yet, as a live key does", async () => {
+    m.row.taxYears = [2100];
+    const res = await action("submit", { priceCents: 9900 });
+    expect(res.status).toBe(409);
+    expect(JSON.stringify(await res.json())).toContain("taxYears");
+    expect(m.row.testStatus).toBe("draft");
+  });
+
   it("sees only test filings, and a live key only live ones", async () => {
     await action("submit", { priceCents: 1 });
     expect(m.findMany.mock.calls[0][0].where).toEqual({ id: "f1", partnerId: "p1", testStatus: { not: null } });

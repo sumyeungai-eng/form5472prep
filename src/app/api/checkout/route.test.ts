@@ -208,6 +208,18 @@ describe("prepaid checkout", () => {
     expect(stored.status).toBe("DRAFT");
   });
 
+  it("opens no payment page for a partner's year that can't be prepared yet", async () => {
+    Object.assign(stored, {
+      partnerId: "p1", stripeSessionId: null, prepaidPaymentRef: null, prepaidSourceFilingId: null, funnelSource: null, taxYears: [2100],
+    });
+    m.partnerOwns.mockResolvedValue(true);
+    const response = await post();
+    expect(response.status).toBe(409);
+    expect((await response.json()).error).toContain("Tax year 2100 can't be paid for yet.");
+    expect(m.stripeCreate).not.toHaveBeenCalled();
+    expect(stored.status).toBe("DRAFT");
+  });
+
   it("never opens a payment page while the partner's saved card is being charged", async () => {
     const retail = { stripeSessionId: null, prepaidPaymentRef: null, prepaidSourceFilingId: null, funnelSource: null };
     Object.assign(stored, retail, { chargingAt: new Date() });

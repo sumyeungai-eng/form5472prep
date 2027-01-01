@@ -17,7 +17,7 @@ import { makeMagicLink } from "@/lib/magicLink";
 import { checkoutEmailSchema, effectiveDueDateUtc, extensionUnclear, formatDueDate } from "@/lib/schemas";
 import { filingCompletionIssues, requiresReasonableCause } from "@/lib/completeness";
 import { brandForFiling } from "@/lib/partnerBrand";
-import { isPreorderOrder, preorderEmailPromise, preorderHeldMessage } from "@/lib/preorder";
+import { isPreorderOrder, partnerWaitMessage, preorderEmailPromise, preorderHeldMessage } from "@/lib/preorder";
 import { createBrandedSession } from "@/lib/stripeCheckoutBranding";
 import { stampPaidAt } from "@/lib/paidAt";
 
@@ -47,6 +47,9 @@ export async function POST(req: Request) {
 
   const charging = () => NextResponse.json({ error: "This filing is already being paid. Try again in a few minutes." }, { status: 409 });
   if (filing.chargingAt) return charging();
+
+  const wait = partnerWaitMessage(filing);
+  if (wait) return NextResponse.json({ error: wait }, { status: 409 });
 
   // Checked again inside the submit transaction.
   const held = filing.status === "DRAFT" ? preorderHeldMessage(filing) : null;

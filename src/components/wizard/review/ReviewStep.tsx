@@ -21,7 +21,7 @@ import {
   isTestTier,
   type Tier,
 } from "@/lib/pricing";
-import { heldPreorderYear, isPreorderOrder, mixedPreorderYear, preorderEmailPromise, preorderFinishNow, preorderIntro, preorderMixedNotice } from "@/lib/preorder";
+import { heldPreorderYear, isPreorderOrder, mixedPreorderYear, partnerWaitMessage, preorderEmailPromise, preorderFinishNow, preorderIntro, preorderMixedNotice } from "@/lib/preorder";
 import { formatUsd } from "@/lib/utils";
 import { DocumentsUploader } from "@/components/DocumentsUploader";
 import { FilingDetails } from "./FilingDetails";
@@ -106,6 +106,7 @@ export function ReviewStep({
   const mixedYear = mixedPreorderYear(filing);
   const preorder = !prepaid && isPreorderOrder(filing);
   const isPartner = viewer === "partner";
+  const partnerWait = isPartner ? partnerWaitMessage(filing) : null;
   // Tier is pre-selected upstream (/pricing, /start?tier=) but the customer
   // can still switch it here. This is the last screen before payment and the
   // only place the two turnarounds sit side by side, so it's where the
@@ -254,6 +255,11 @@ export function ReviewStep({
           />
         </Field>
       )}
+      {partnerWait && (
+        <p id="partner-wait" role="status" className="rounded-md bg-amber-50 p-3 text-sm text-amber-900">
+          {w(partnerWait)}
+        </p>
+      )}
       {/* Blocked while a tier switch is in flight: checkout prices off the
           stored filing.tier, so paying mid-PATCH could charge the plan the
           customer just switched away from. */}
@@ -261,8 +267,8 @@ export function ReviewStep({
         type="button"
         size="lg"
         onClick={handlePay}
-        disabled={paying || saving || tierSaving || held}
-        aria-describedby={held ? "preorder-held" : undefined}
+        disabled={paying || saving || tierSaving || held || !!partnerWait}
+        aria-describedby={held ? "preorder-held" : partnerWait ? "partner-wait" : undefined}
         aria-busy={paying}
         className="h-12 w-full text-base shadow-lg shadow-accent/20"
       >

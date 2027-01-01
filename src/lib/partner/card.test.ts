@@ -86,6 +86,13 @@ describe("paying with the saved card", () => {
     expect(m.row).toMatchObject({ chargingAt: null, stripeSessionId: null });
   });
 
+  it("charges nothing for a year that can't be prepared yet, and leaves the draft unlocked", async () => {
+    m.row.taxYears = [2100];
+    await expect(pay()).rejects.toMatchObject({ status: 409, field: "taxYears" });
+    expect(m.create).not.toHaveBeenCalled();
+    expect(m.row.chargingAt).toBeNull();
+  });
+
   it("needs a card, and never charges a test filing", async () => {
     await expect(pay(9900, { ...partner, cardPaymentMethodId: null })).rejects.toMatchObject({ status: 409 });
     m.row.tier = "test";

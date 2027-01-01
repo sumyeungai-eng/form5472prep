@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { form1120PaidPreparerFieldMaps } from "@/lib/pdf/fieldMaps";
 import { form1120MapForRevision } from "@/lib/pdf/generatePackage";
 import { maxSelectableTaxYear, selectableTaxYears } from "@/lib/schemas";
-import { firstPreorderYear, heldPreorderYear, isPreorderOrder, isPreorderYear, mixedPreorderYear, preorderHeldMessage, preorderMixedNotice, prepaidLabel, toggleTaxYear } from "./preorder";
+import { firstPreorderYear, heldPreorderYear, isPreorderOrder, isPreorderYear, mixedPreorderYear, partnerWaitMessage, preorderHeldMessage, preorderMixedNotice, prepaidLabel, toggleTaxYear } from "./preorder";
 
 const years = vi.hoisted(() => ({ latest: 2025 }));
 vi.mock("@/lib/form1120Years", () => ({ get LATEST_FORM_1120_YEAR() { return years.latest; }, PREORDER_TAX_YEAR: 2026 }));
@@ -121,4 +121,17 @@ it("adds the pre-order year to the picker, except for partner filings", () => {
   expect(maxSelectableTaxYear(false, new Date("2028-02-01"))).toBe(2027);
   expect(selectableTaxYears(false, "2026-04-10", december)).toEqual([2026]);
   expect(selectableTaxYears(false, "2026-04-10", december, false)).toEqual([]);
+});
+
+it("makes a partner wait only for a year that cannot be prepared yet", () => {
+  const draft = { partnerId: "p1", tier: "standard", taxYears: [2026] };
+  expect(partnerWaitMessage(draft, january)).toMatch(/^Tax year 2026 can't be paid for yet\./);
+  expect(partnerWaitMessage(draft, january)).toContain("expected in January 2027");
+  expect(partnerWaitMessage(draft, january)).not.toContain("remove 2026");
+  expect(partnerWaitMessage({ ...draft, taxYears: [2025, 2026] }, january)).toContain("remove 2026");
+  for (const change of [{ taxYears: [2025] }, { taxYears: [] }, { partnerId: null }, { tier: "test" }, final("2026-10-01")]) {
+    expect(partnerWaitMessage({ ...draft, ...change }, january)).toBeNull();
+  }
+  years.latest = 2026;
+  expect(partnerWaitMessage(draft, january)).toBeNull();
 });

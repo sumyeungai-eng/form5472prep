@@ -59,6 +59,16 @@ export function mixedPreorderYear(filing: PreorderFiling & { tier?: string | nul
   return waiting.length && waiting.length < filing.taxYears.length ? Math.max(...waiting) : null;
 }
 
+/** What to tell a partner whose draft has a year that cannot be prepared yet, or null. Partners have no pre-orders, so they pay once the year opens. */
+export function partnerWaitMessage(filing: PreorderFiling & { tier?: string | null }, now = new Date()): string | null {
+  if (!filing.partnerId || isTestTier(filing.tier)) return null;
+  const waiting = filing.taxYears.filter((year) => isPreorderYear(year, filing, now));
+  if (!waiting.length) return null;
+  const year = Math.max(...waiting);
+  return `Tax year ${year} can't be paid for yet. We can prepare it once the IRS releases the ${year} Form 1120, expected in January ${year + 1}. Nothing was charged and the draft is saved.${
+    waiting.length < filing.taxYears.length ? ` To pay for the other years now, remove ${year} and order it separately later.` : ""} ${preorderFinishNow(year, !!filing.isFinalReturn)}`;
+}
+
 /** The years a paid draft is for: the paid year until the customer picks others. */
 function paidDraftYears(filing: Pick<PaidFiling, "taxYears" | "prepaidTaxYear">): number[] {
   return filing.taxYears.length || filing.prepaidTaxYear == null ? filing.taxYears : [filing.prepaidTaxYear];

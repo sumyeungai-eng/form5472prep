@@ -2,6 +2,7 @@ import { PDFDocument } from "pdf-lib";
 import { validateSsn } from "@/lib/crypto/ssn";
 import { INVITE_TTL_DAYS } from "@/lib/filingInvite";
 import { partnerChargeCents } from "@/lib/pricing";
+import { partnerWaitMessage } from "@/lib/preorder";
 import { prisma } from "@/lib/prisma";
 import { apiStatus, ApiProblem, clientEmailFrom, testPageUrl, type ApiContext, type ApiFilingStatus, type ownFiling } from "./api";
 import { confirmPrice } from "./card";
@@ -26,6 +27,8 @@ async function move(filing: TestFiling, to: ApiFilingStatus) {
 }
 
 export async function testSubmit(filing: TestFiling, priceCents: unknown) {
+  const wait = partnerWaitMessage(filing);
+  if (wait) throw new ApiProblem(409, wait, "taxYears");
   confirmPrice(partnerChargeCents(filing), priceCents);
   await move(filing, "in_review");
 }

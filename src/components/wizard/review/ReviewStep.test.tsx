@@ -248,6 +248,15 @@ describe("partner review prices", () => {
     }
   });
 
+  it("makes the partner wait to pay for a year that can't be prepared yet, without telling the client", () => {
+    const filing = { ...baseFiling, partnerId: "p1", taxYears: [2100] };
+    const review = (viewer: "partner" | "client") => renderToStaticMarkup(<ReviewStep filing={filing} viewer={viewer} onBack={() => {}} onPay={async () => {}} onSelectTier={async () => {}} saving={false} />);
+    const html = review("partner");
+    expect(html).toContain("Tax year 2100 can&#x27;t be paid for yet.");
+    expect(html.match(/<button[^>]*>(?:(?!<\/button>).)*Pay \$/)?.[0]).toMatch(/ disabled=""/);
+    expect(review("client")).not.toContain("be paid for yet");
+  });
+
   it("keeps client review free of prices and payment buttons", () => {
     const html = renderToStaticMarkup(<ReviewStep filing={{ ...baseFiling, partnerId: "p1" }} viewer="client" onBack={() => {}} onPay={async () => {}} onSelectTier={async () => {}} saving={false} />);
     expect(html).not.toContain("$99");

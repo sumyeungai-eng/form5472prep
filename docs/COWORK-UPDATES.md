@@ -70,7 +70,8 @@
 - **Admin: new Pre-orders section** under Filings, with a count. It lists orders that are paid but not submitted yet. They no longer appear under Paid orders or Unfinished drafts.
 - "Unfinished drafts" now shows only people who never paid, with fewer columns and links.
 - **"In review" unticks itself** when the fax is confirmed as delivered, so finished orders leave Needs review. Older delivered orders that are still ticked need one untick by hand.
-- Customers see no change. The 2026 Form 1120 is still not released, so 2026 stays a pre-order.
+- **Partners can't pay for tax year 2026 yet**, on the dashboard or through the API. They can prepare the draft and let the client fill it in, then pay once the IRS releases the 2026 Form 1120. Filings for an LLC that closed before 31 December 2026 can go ahead now. Partners get no email when 2026 opens, so tell them if they ask.
+- Direct customers see no change. The 2026 Form 1120 is still not released, so 2026 stays a pre-order.
 
 ### 30 December 2026
 - **When a partner's client finishes intake:** partners can get a notice on their server and see when the client last pressed Finish in the API. They can set a return address when they make the intake link so the client sees a button back to their site. The client can still edit the draft until it is paid. Partners still get the email and can try the notice with a test key.

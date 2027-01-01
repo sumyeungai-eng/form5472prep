@@ -97,6 +97,12 @@ digits and expiry. Then send `POST /filings/:id/submit` with `{ "priceCents": 99
 
 - **200:** paid and submitted. The answer is the filing. Sending it again returns the filing and charges nothing.
 - **409 with `field: "priceCents"`:** the price is different. Nothing was charged. The message has the current price.
+- **409 with `field: "taxYears"`:** the filing has a tax year we can't prepare yet, because the IRS hasn't released that
+  year's Form 1120. Nothing was charged and the draft stays. For 2026 we expect this to end in January 2027; then send
+  `submit` again. An LLC that closed before December 31 of that year doesn't have to wait: `PATCH` the
+  draft with `{"isFinalReturn": true, "dissolvedAt": "2026-10-01"}` and the real closing date. One that closed on
+  December 31 does. Without a saved card, a live key gets the "Save a card first" answer before this one. Test keys
+  get the same `taxYears` answer.
 - **402 `payment_failed`:** the card was refused, or the bank wants the cardholder's approval. Nothing was charged and
   the filing is still a draft. Pay on the dashboard, or save another card and send it again.
 - **409 "still being confirmed", 500, or no answer:** send the same request again in 2 minutes. If the first one was

@@ -8,6 +8,7 @@ import { drainPaymentOutbox } from "@/lib/outbox/drain";
 import { recordCheckoutPayment } from "@/lib/outbox/record";
 import { paymentAlert } from "@/lib/outbox/tasks";
 import { EXTENSION_PRICE_CENTS, isTestTier, partnerChargeCents } from "@/lib/pricing";
+import { partnerWaitMessage } from "@/lib/preorder";
 import { prisma } from "@/lib/prisma";
 import { stripe } from "@/lib/stripe";
 import { formatPrice } from "@/lib/utils";
@@ -125,6 +126,8 @@ export async function payWithSavedCard(partner: Partner, filing: Chargeable, exp
     // Read under the row lock, so the price is for exactly what gets submitted.
     const locked = await tx.filing.findUniqueOrThrow({ where: { id: filing.id } });
     if (isTestTier(locked.tier)) throw new ApiProblem(409, "This test filing can't be paid through the API.");
+    const wait = partnerWaitMessage(locked);
+    if (wait) throw new ApiProblem(409, wait, "taxYears");
     const cents = partnerChargeCents(locked);
     confirmPrice(cents, expectedCents);
     // As checkout does: no client yet means the payment emails need the partner's account.
